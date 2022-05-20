@@ -2,6 +2,7 @@ abstract type ScenarioType end
 
 abstract type NodeType end
 
+abstract type CaseDataType end
 
 struct Scenario <: ScenarioType #Scenario when we don't use geography
     Name::String
@@ -30,7 +31,8 @@ end
     Techs_Areas::Dict
 end =#
 
-struct CaseData
+
+struct CaseData <: CaseDataType
 Scenario::ScenarioType
 Types::Dict
 T::TimeStructures.TimeStructure

@@ -1,3 +1,5 @@
+scenario=Scenario("Base",
+         ["Source1","Test1","Test4","Sink1"])
 
 scenario1=Scenario1("Base",
          ["Source1","Test1","Test4","Sink1"])
@@ -28,6 +30,5 @@ types=Dict("RefSource" => EnergyModelsBase.RefSource,
  )
 
  T = UniformTwoLevel(1, 4, 1, UniformTimes(1, 24, 1))
-
                                   
- casedata= CaseData(scenario1,types,T)
+#casedata= CaseData(scenario,types,T)
