@@ -15,7 +15,9 @@ function __init__()
     @require InvestmentModels="fca3f8eb-b383-437d-8e7b-aac76bb2004f" include("investmentmodels/datastructures.jl")
     @require InvestmentModels="fca3f8eb-b383-437d-8e7b-aac76bb2004f" include("investmentmodels/utils.jl")
     @require InvestmentModels="fca3f8eb-b383-437d-8e7b-aac76bb2004f" include("investmentmodels/functions.jl")
-    @require InvestmentModels="fca3f8eb-b383-437d-8e7b-aac76bb2004f" include("investmentmodels/casedata.jl")
+    @require Geography="3f775d88-a4da-46c4-a2cc-aa9f16db6708" include("geography/datastructures.jl")
+    @require Geography="3f775d88-a4da-46c4-a2cc-aa9f16db6708" include("geography/utils.jl")
+    @require Geography="3f775d88-a4da-46c4-a2cc-aa9f16db6708" include("geography/functions.jl")
 end
 
 export read_resources
