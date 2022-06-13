@@ -1,25 +1,18 @@
-scenario=Scenario("Base",
-         ["Source1","Test1","Test4","Sink1"])
+case_desc=["Source1","Test1","Test4","Sink1"]
 
-scenario1=Scenario1("Base",
-         ["Source1","Test1","Test4","Sink1"])
-
-Scenario2("Test2",
-         ["Source1","Test2","Test4","Sink1"])
-
-Scenario3("Test3",
-         ["Source1","Test3","Test4","Sink1"])
+storyline=Storyline("Base",
+         case_desc)
 
 
-#=          Scenario1(Base,
+#= Storyline1(Base,
          ["Area1","Area2"], 
          Dict("Area1"=>["Source1","Test1","Test4","Sink1"],"Area2"=>["Source1","Test1","Test4"]))
 
-Scenario2(Base,
+Storyline2(Base,
          ["Area1","Area2"], 
          Dict("Area1"=>["Source1","Test2","Test4","Sink1"],"Area2"=>["Source1","Test2","Test4"]))
 
-Scenario3(Base,
+Storyline3(Base,
          ["Area1","Area2"], 
          Dict("Area1"=>["Source1","Test2","Test4","Sink1"],"Area2"=>["Source1","Test3","Test4"]))
  =#

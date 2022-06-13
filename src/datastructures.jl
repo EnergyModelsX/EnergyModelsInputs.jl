@@ -1,25 +1,30 @@
-abstract type ScenarioType end
+abstract type StorylineType end
 
 abstract type NodeType end
 
 abstract type CaseDataType end
 
-struct Scenario <: ScenarioType #Scenario when we don't use geography
+struct Storyline <: StorylineType #Scenario when we don't use geography
     Name::String
     Techs::Array
 end
 
-struct Scenario1 <: ScenarioType #Scenario when we don't use geography
+struct Storyline1 <: StorylineType #Scenario when we don't use geography
     Name::String
     Techs::Array
 end
 
-struct Scenario2 <: ScenarioType #Scenario when we don't use geography
+struct Storyline2 <: StorylineType #Scenario when we don't use geography
     Name::String
     Techs::Array
 end
 
-struct Scenario3 <: ScenarioType #Scenario when we don't use geography
+struct Storyline3 <: StorylineType #Scenario when we don't use geography
+    Name::String
+    Techs::Array
+end
+
+struct Storyline4 <: StorylineType #Scenario when we don't use geography
     Name::String
     Techs::Array
 end
@@ -33,7 +38,7 @@ end =#
 
 
 struct CaseData <: CaseDataType
-Scenario::ScenarioType
+Storyline::StorylineType
 Types::Dict
 T::TimeStructures.TimeStructure
 end
