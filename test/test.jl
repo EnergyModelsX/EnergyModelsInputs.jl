@@ -14,10 +14,10 @@ const CEM=CleanExportMain
 datafolder="C:\\Users\\dimitrip\\CleanExport\\Data"
 
 #casedata= CaseData(scenario,types,T)
-casedata= CEM.InvCaseData(CEM.scenario,CEM.types,CEM.T,0.05)
+casedata= CEM.CaseData(CEM.case,CEM.storyline,CEM.read_CaseDesc(datafolder,"CaseDesc"),CEM.types,CEM.T,Dict("InvestmentModel"=>CEM.InvCaseData(0.05)))
 
 #modeltype=EnergyModelsBase.OperationalModel()
-modeltype=InvestmentModels.InvestmentModel(casedata.r)
+modeltype=InvestmentModels.InvestmentModel(casedata.ExtraCaseData["InvestmentModel"].r)
 
 #CEM.create_case(modeltype,datafolder,CEM.casedata)
 

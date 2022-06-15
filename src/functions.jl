@@ -34,7 +34,7 @@ function create_case(modeltype,folder,casedata)
 
     nodes=create_nodes(folder,casedata,modeltype,products)
     links = create_links(nodes)
-    global_data = create_globaldata(folder,products,casedata.T)
+    global_data = create_globaldata(folder,products,casedata.T,casedata.Storyline)
 
     case = Dict(
         :nodes          => nodes,
@@ -63,7 +63,7 @@ function create_extra_data_stor(node,nodetype,modeltype,T)
     end
 end
 
-function create_single_node(nodetype::Type{EnergyModelsBase.RefSource},modeltype,node,T::TimeStructures.TimeStructure,products,i,scenario)
+function create_single_node(nodetype::Type{EnergyModelsBase.RefSource},modeltype,node,T::TimeStructures.TimeStructure,products,i,storyline,case)
     return EnergyModelsBase.RefSource(i,timeprofile(input_shape(node["Cap"]),T),
     timeprofile(input_shape(node["Opex_var"]),T),
     timeprofile(input_shape(node["Opex_fixed"]),T),
@@ -72,7 +72,7 @@ function create_single_node(nodetype::Type{EnergyModelsBase.RefSource},modeltype
     create_extra_data(node,nodetype,modeltype,T))
 end
 
-function create_single_node(nodetype::Type{EnergyModelsBase.RefGeneration},modeltype,node,T::TimeStructures.TimeStructure,products,i,scenario)
+function create_single_node(nodetype::Type{EnergyModelsBase.RefGeneration},modeltype,node,T::TimeStructures.TimeStructure,products,i,storyline,case)
     return EnergyModelsBase.RefGeneration(i,timeprofile(input_shape(node["Cap"]),T),
     timeprofile(input_shape(node["Opex_var"]),T),
     timeprofile(input_shape(node["Opex_fixed"]),T),
@@ -82,7 +82,7 @@ function create_single_node(nodetype::Type{EnergyModelsBase.RefGeneration},model
     create_extra_data(node,nodetype,modeltype,T))
 end
 
-function create_single_node(nodetype::Type{EnergyModelsBase.RefStorage},modeltype,node,T::TimeStructures.TimeStructure,products,i,scenario)
+function create_single_node(nodetype::Type{EnergyModelsBase.RefStorage},modeltype,node,T::TimeStructures.TimeStructure,products,i,storyline,case)
     return EnergyModelsBase.RefStorage(i,timeprofile(input_shape(node["Rate_cap"]),T),timeprofile(input_shape(node["Stor_cap"]),T),
     timeprofile(input_shape(node["Opex_var"]),T),
     timeprofile(input_shape(node["Opex_fixed"]),T),
@@ -91,7 +91,7 @@ function create_single_node(nodetype::Type{EnergyModelsBase.RefStorage},modeltyp
     create_extra_data_stor(node,nodetype,modeltype,T))
 end
 
-function create_single_node(nodetype::Type{EnergyModelsBase.RefSink},modeltype,node,T::TimeStructures.TimeStructure,products,i,scenario)
+function create_single_node(nodetype::Type{EnergyModelsBase.RefSink},modeltype,node,T::TimeStructures.TimeStructure,products,i,storyline,case)
     return EnergyModelsBase.RefSink(i,timeprofile(input_shape(node["Cap"]),T),
     Dict(k=>timeprofile(v,T) for (k,v) ∈ node["Penalty"]),
     resource_dict(Dict(node["Input"]),products),
@@ -182,20 +182,41 @@ end
 function create_nodes(folder,casedata,modeltype,products)
     nodes=Array{EnergyModelsBase.Node}([EnergyModelsBase.GenAvailability(1, Dict(k  => 0 for k ∈ products), Dict(k  => 0 for k ∈ products))])
     #data= JSON.parsefile("$(folder)\\Technologies.json")
-    if isfile("$(folder)\\$(casedata.Storylines.Name)\\Technologies.json")
-        data= JSON3.read(read("$(folder)\\$(casedata.Storylines.Name)\\Technologies.json",String))
+    if isfile("$(folder)\\$(casedata.Storyline.Name)\\Technologies.json")
+        data= JSON3.read(read("$(folder)\\$(casedata.Storyline.Name)\\Technologies.json",String))
+        data_def=true
+    else
+        data_def=false
     end
     default_data= JSON3.read(read("$(folder)\\Default\\Technologies.json",String))
     i=2
-    for tech ∈ casedata.Storyline.Techs
-        if data && haskey(data, tech)
-            push!(nodes,create_single_node(casedata.Types[data[tech]["Type"]],modeltype,data[tech],casedata.T,products,i,casedata.Storyline))
+    for tech ∈ casedata.CaseDesc.Techs
+        if data_def && haskey(data, tech) # also possible to remove data_def and use @isdefined(data), must check performance
+            push!(nodes,create_single_node(casedata.Types[data[tech]["Type"]],modeltype,data[tech],casedata.T,products,i,casedata.Storyline,casedata.Case))
         elseif haskey(default_data, tech)
-            push!(nodes,create_single_node(casedata.Types[default_data[tech]["Type"]],modeltype,default_data[tech],casedata.T,products,i,casedata.Storyline))
+            push!(nodes,create_single_node(casedata.Types[default_data[tech]["Type"]],modeltype,default_data[tech],casedata.T,products,i,casedata.Storyline,casedata.Case))
         else 
-            print("WARNING: $(tech) not found in input data files.")
+            error("$(tech) not found in input data files.")
         end
         i+=1
     end
     return nodes
+end
+
+function read_CaseDesc(folder) # should we provide a file name as well. This would allow to keep several case descriptions, for example for use with or without investments or for runnign different cases.
+    if isfile("$(folder)\\$(storyline.Name)\\CaseDesc.json")
+        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\CaseDesc.json",String))
+    else
+        data = JSON3.read(read("$(folder)\\Default\\CaseDesc.json",String))
+    end
+return CaseDesc(copy(data))
+end
+
+function read_CaseDesc(folder,name) 
+    if isfile("$(folder)\\$(storyline.Name)\\$(name).json")
+        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\$(name).json",String))
+    else
+        data = JSON3.read(read("$(folder)\\Default\\$(name).json",String))
+    end
+return CaseDesc(copy(data))
 end

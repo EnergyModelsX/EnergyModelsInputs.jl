@@ -8,8 +8,10 @@ using Requires
 using JSON3
 
 include("datastructures.jl")
-include("casedata.jl")
 include("functions.jl")
+include("utils.jl")
+include("casedata.jl")
+
 
 function __init__()
     @require InvestmentModels="fca3f8eb-b383-437d-8e7b-aac76bb2004f" include("investmentmodels/datastructures.jl")
@@ -20,5 +22,5 @@ function __init__()
     @require Geography="3f775d88-a4da-46c4-a2cc-aa9f16db6708" include("geography/functions.jl")
 end
 
-export read_resources
+export read_resources, input_shape, timeprofile, resource_dict
 end # module
