@@ -20,6 +20,10 @@ function __init__()
     @require Geography="3f775d88-a4da-46c4-a2cc-aa9f16db6708" include("geography/datastructures.jl")
     @require Geography="3f775d88-a4da-46c4-a2cc-aa9f16db6708" include("geography/utils.jl")
     @require Geography="3f775d88-a4da-46c4-a2cc-aa9f16db6708" include("geography/functions.jl")
+    @require Geography="3f775d88-a4da-46c4-a2cc-aa9f16db6708" begin
+        @require InvestmentModels="fca3f8eb-b383-437d-8e7b-aac76bb2004f" include("investmentgeography/utils.jl")
+        @require InvestmentModels="fca3f8eb-b383-437d-8e7b-aac76bb2004f" include("investmentgeography/functions.jl")
+    end
 end
 
 export read_resources, input_shape, timeprofile, resource_dict

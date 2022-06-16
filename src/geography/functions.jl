@@ -83,7 +83,7 @@ function create_transmission(casedata, areas, transmissionmodes)
     return transmissions
 end
 
-function create_extra_data_trans(transmission,modeltype,T)
+function create_extra_data_trans(transmission,modeltype,T::TimeStructures.TimeStructure)
     extra_data = [Dict(""=> EnergyModelsBase.EmptyData())]
 end
 

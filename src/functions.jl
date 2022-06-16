@@ -48,19 +48,11 @@ end
 
 
 function create_extra_data(node,nodetype,modeltype,T)
-    if isempty(node["Data"])
-        extra_data = Dict(""=> EnergyModelsBase.EmptyData())
-    else
-        extra_data = node["Data"]
-    end
+    extra_data = Dict(""=> EnergyModelsBase.EmptyData())
 end
 
 function create_extra_data_stor(node,nodetype,modeltype,T)
-    if isempty(node["Data"])
-        extra_data = Dict(""=> EnergyModelsBase.EmptyData())
-    else
-        extra_data = node["Data"]
-    end
+    extra_data = Dict(""=> EnergyModelsBase.EmptyData())
 end
 
 function create_single_node(nodetype::Type{EnergyModelsBase.RefSource},modeltype,node,T::TimeStructures.TimeStructure,products,i,storyline,case)
