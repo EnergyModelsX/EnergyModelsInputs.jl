@@ -34,7 +34,7 @@ function create_case(modeltype,folder,casedata)
 
     nodes=create_nodes(folder,casedata,modeltype,products)
     links = create_links(nodes)
-    global_data = create_globaldata(folder,products,casedata.T,casedata.Storyline)
+    global_data = create_globaldata(folder,products,casedata.T,casedata.Storyline,modeltype)
 
     case = Dict(
         :nodes          => nodes,
@@ -107,7 +107,7 @@ Loads the file Resources.json located in the given folder.
     else
         data = JSON3.read(read("$(folder)\\Default\\Resources.json",String))
     end
-    products = []
+    products = EnergyModelsBase.Resource[]
     for (k,v) ∈ pairs(data)
         if v["type"]=="ResourceEmit"
             push!(products,EnergyModelsBase.ResourceEmit(k,v["CO2Int"]))
@@ -119,7 +119,7 @@ Loads the file Resources.json located in the given folder.
 end
 
 function create_links(nodes)
-    links=[]
+    links=EnergyModelsBase.Link[]
     for node ∈ nodes[2:end]
         append!(links,create_single_link(node,nodes))
     end
@@ -150,7 +150,7 @@ function create_single_link(node::EnergyModelsBase.RefSink,nodes::Array{EnergyMo
 end
 
 
-function create_globaldata(folder,products,T,Storyline::StorylineType)
+function create_globaldata(folder,products,T,Storyline::StorylineType,modeltype)
     #data = JSON.parsefile("$(folder)\\Global_Data.json")
     if isfile("$(folder)\\$(storyline.Name)\\Resources.json")
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\Global_Data.json",String))
@@ -159,7 +159,7 @@ function create_globaldata(folder,products,T,Storyline::StorylineType)
     end
     gbd=Dict()
     for emit ∈ EnergyModelsBase.res_sub(products, EnergyModelsBase.ResourceEmit)
-        for (k,v) ∈ pairs(data)
+        for (k,v) ∈ pairs(data["Emission_Limit"])
             if k == emit.id
                 gbd[emit] = timeprofile(input_shape(v),T)
             end
@@ -184,9 +184,9 @@ function create_nodes(folder,casedata,modeltype,products)
     i=2
     for tech ∈ casedata.CaseDesc.Techs
         if data_def && haskey(data, tech) # also possible to remove data_def and use @isdefined(data), must check performance
-            push!(nodes,create_single_node(casedata.Types[data[tech]["Type"]],modeltype,data[tech],casedata.T,products,i,casedata.Storyline,casedata.Case))
+            push!(nodes,create_single_node(Types[data[tech]["Type"]],modeltype,data[tech],casedata.T,products,i,casedata.Storyline,casedata.Case))
         elseif haskey(default_data, tech)
-            push!(nodes,create_single_node(casedata.Types[default_data[tech]["Type"]],modeltype,default_data[tech],casedata.T,products,i,casedata.Storyline,casedata.Case))
+            push!(nodes,create_single_node(Types[default_data[tech]["Type"]],modeltype,default_data[tech],casedata.T,products,i,casedata.Storyline,casedata.Case))
         else 
             error("$(tech) not found in input data files.")
         end

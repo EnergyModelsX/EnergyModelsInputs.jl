@@ -42,7 +42,6 @@ struct CaseData <: CaseDataType
 Case::CaseType
 Storyline::StorylineType
 CaseDesc::CaseDescType
-Types::Dict
 T::TimeStructures.TimeStructure
 ExtraCaseData::Dict{String,ExtraCaseDataType}
 end

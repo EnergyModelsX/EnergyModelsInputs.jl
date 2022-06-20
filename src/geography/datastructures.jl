@@ -3,7 +3,7 @@
     Transmissions::Array{Geography.Transmission}
 end =#
 struct GeoCaseDesc <: CaseDescType
-    Areas::Dict{String,Dict}
-    Techs::Dict{String,Array}
+    Areas::Dict{Union{AbstractString,Symbol},Dict}
+    Techs::Dict{Union{AbstractString,Symbol},Array}
     Transmissions::Array{Dict}
 end
