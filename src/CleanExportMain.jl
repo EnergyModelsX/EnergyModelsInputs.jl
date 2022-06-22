@@ -1,10 +1,19 @@
+"""
+Main module for `CleanExportMain.jl`.
+
+This module implements functions to run a case study, from reading and controlling the input data, to running the model and processing the results.
+
+TO DO: - Implement input data quality checks
+       - Implement inoput data visualization
+       - Implement module test
+       - Results processing
+"""
 module CleanExportMain
 
 using JuMP
 using TimeStructures
 using EnergyModelsBase; const EMB = EnergyModelsBase
 using Requires
-
 using JSON3
 
 include("datastructures.jl")

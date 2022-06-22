@@ -1,43 +1,82 @@
+
+""" An abstract stroyline type
+"""
 abstract type StorylineType end
-abstract type NodeType end
+""" An abstract case data type
+"""
 abstract type CaseDataType end
+""" An abstract case description type
+"""
 abstract type CaseDescType end 
-abstract type CaseType end # case type used to dispatch over functionswhen doing sensitivities for example
+""" An abstract case type
+"""
+abstract type CaseType end
+""" An abstract type for additional case data
+"""
 abstract type ExtraCaseDataType end
 
-struct Storyline <: StorylineType #Scenario when we don't use geography
+""" Base storyline
+
+The storylines are used to explore specific uncertain future pathways by changing assumptions about,
+ for instance, technology data, by reading different input data or using multiple dispatch.
+
+# Fields 
+**`Name::String`** Name of the storyline and of the subfolder containing specific storyline data.
+"""
+struct Storyline <: StorylineType
     Name::String
 end
 
-struct Storyline1 <: StorylineType #Scenario when we don't use geography
+struct Storyline1 <: StorylineType
     Name::String
 end
 
-struct Storyline2 <: StorylineType #Scenario when we don't use geography
+struct Storyline2 <: StorylineType
     Name::String
 end
 
-struct Storyline3 <: StorylineType #Scenario when we don't use geography
+struct Storyline3 <: StorylineType
     Name::String
 end
 
-struct Storyline4 <: StorylineType #Scenario when we don't use geography
+struct Storyline4 <: StorylineType
     Name::String
 end
 
+""" Case Description
+
+Description of the energy system in the case, i.e. list of technologies technologies used.
+
+# Fields 
+**`Techs::Array`** Array of technologies present in the case study.
+"""
 struct CaseDesc <: CaseDescType
     Techs::Array
 end
 
+""" Base Case
+
+Definition of the case used. Other case can be defined to run sensitivities while taking advantage of multiple dispatch.
+"""
 struct BaseCase <: CaseType end 
 
-#= struct Scenario3 <: ScenarioType #scenarios in the case where we use geographjy
-    Name::String
-    Areas::String
-    Techs_Areas::Dict
-end =#
+""" EmptyExtraCaseData
+
+Empty extra case data.
+"""
 struct EmptyExtraCaseData <: ExtraCaseDataType end
 
+""" Case Data
+
+Defines all the necessary data for running the case.
+
+# Fields 
+**`Case::CaseType`** Case to be used.
+**`Storyline::StorylineType`** Storyline to be used.
+**`CaseDesc::CaseDescType`** Description of the case, incl. technologies and if necessary areas.
+**`T::TimeStructures.TimeStructure`** Timestructrue to be used.
+**`ExtraCaseData::Dict{String,ExtraCaseDataType}`** Can be used to define extra case data needed in other packages.
+"""
 struct CaseData <: CaseDataType
 Case::CaseType
 Storyline::StorylineType

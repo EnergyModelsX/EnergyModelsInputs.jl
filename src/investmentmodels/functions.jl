@@ -1,3 +1,8 @@
+"""
+    create_extra_data(node, nodetype, modeltype::InvestmentModels.InvestmentModel,T::TimeStructures.TimeStructure)
+
+The function is used to create the extra data of a node when using the InvestmentModels package.
+"""
 function create_extra_data(node, nodetype, modeltype::InvestmentModels.InvestmentModel,T::TimeStructures.TimeStructure)
     if "InvestmentModels" ∈ keys(node["Data"])
         extra_data = Dict("InvestmentModels" => InvestmentModels.extra_inv_data(
@@ -17,6 +22,11 @@ function create_extra_data(node, nodetype, modeltype::InvestmentModels.Investmen
     return extra_data
 end
 
+"""
+    create_extra_data_stor(node, nodetype, modeltype::InvestmentModels.InvestmentModel,T::TimeStructures.TimeStructure)
+
+The function is used to create the extra data of a storage node when using the InvestmentModels package.
+"""
 function create_extra_data_stor(node, nodetype, modeltype::InvestmentModels.InvestmentModel,T::TimeStructures.TimeStructure)
     if "InvestmentModels" ∈ keys(node["Data"])
         extra_data = Dict("InvestmentModels" => InvestmentModels.extra_inv_data(
@@ -42,7 +52,12 @@ function create_extra_data_stor(node, nodetype, modeltype::InvestmentModels.Inve
     return extra_data
 end
 
-function create_globaldata(folder,products,T,Storyline::StorylineType,modeltype)
+"""
+    create_globaldata(folder,products,T,Storyline::StorylineType,modeltype::InvestmentModels.InvestmentModel)
+
+This function reads the gloabal data from Global_Data.json in the given folder and Storyline of Default subfolder when using the InvestmentModels.jl package.
+"""
+function create_globaldata(folder,products,T,Storyline::StorylineType,modeltype::InvestmentModels.InvestmentModel)
     #data = JSON.parsefile("$(folder)\\Global_Data.json")
     if isfile("$(folder)\\$(storyline.Name)\\Resources.json")
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\Global_Data.json",String))

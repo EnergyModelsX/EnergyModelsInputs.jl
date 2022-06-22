@@ -1,3 +1,8 @@
+"""
+    create_extra_data_trans(transmission, transmissionmodes, modeltype::InvestmentModels.InvestmentModel,T::TimeStructures.TimeStructure)
+
+The function is used to create the extra data of a transmission line when using the InvestmentModels package with the Geography Package.
+"""
 function create_extra_data_trans(transmission, transmissionmodes, modeltype::InvestmentModels.InvestmentModel,T::TimeStructures.TimeStructure)
     if :Data ∈ keys(transmission) && :InvestmentModels ∈ keys(transmission[:Data])
         extra_data= Dict("InvestmentModels"=> Dict{Geography.TransmissionMode,EnergyModelsBase.Data}())

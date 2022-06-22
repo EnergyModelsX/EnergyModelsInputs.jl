@@ -1,17 +1,19 @@
 function run_model(model,optimizer,folder,casedata)
-    """
-    
-    """
-        case=create_case(model,folder,casedata)
+    case=create_case(model,folder,casedata)
         
         #m = EnergyModelsBase.create_model(case, model)
-        m = Geography.create_model(case, model)
+    m = Geography.create_model(case, model)
     
-        set_optimizer(m, optimizer)
-        optimize!(m)
-        return m,case
-    end
+    set_optimizer(m, optimizer)
+    optimize!(m)
+    return m,case
+end
 
+"""
+    read_TransmissionModes(folder,casedata,modeltype,products)
+
+The function reads the transmisison modes from TransmissionModes.json in the given folder and subfolder and creates the julia object from Geography.
+"""
 function read_TransmissionModes(folder,casedata,modeltype,products)
     if isfile("$(folder)\\$(storyline.Name)\\TransmissionModes.json")
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\TransmissionModes.json",String))
@@ -37,7 +39,11 @@ function read_TransmissionModes(folder,casedata,modeltype,products)
 
 end
 
+"""
+    create_single_tm(tmtype,modeltype,tmname,tm,T::TimeStructures.TimeStructure,products,storyline,case)
 
+The function create an instance of a single Geography.TransmissionMode. 
+"""
 function create_single_tm(tmtype::Type{Geography.RefStatic},modeltype,tmname,tm,T::TimeStructures.TimeStructure,products,storyline,case)
 return Geography.RefStatic(tmname,product_tm(tm,products),tm["Trans_Cap"],tm["Trans_Loss"],tm["Directions"])
 end
@@ -46,6 +52,11 @@ function create_single_tm(tmtype::Type{Geography.RefDynamic},modeltype,tmname,tm
     return Geography.RefStatic(tmname,product_tm(tm,products),tm["Trans_Cap"],tm["Trans_Loss"],tm["Directions"])
 end
 
+"""
+    create_areas_nodes_links(folder,casedata,modeltype,products)
+
+The function creates all the area, nodes and links as described in the GeoCaseDesc. It reads the technology data from Technology.json in the given folder and subfolders. 
+"""
 function create_areas_nodes_links(folder,casedata,modeltype,products)
     if isfile("$(folder)\\$(casedata.Storyline.Name)\\Technologies.json")
         data= JSON3.read(read("$(folder)\\$(casedata.Storyline.Name)\\Technologies.json",String))
@@ -72,7 +83,11 @@ function create_areas_nodes_links(folder,casedata,modeltype,products)
 end
 
 
+"""
+    create_nodes(i, casedata, data_def, data, default_data, modeltype, products)
 
+The function handles the creation of the nodes for a given area i based on the input data given. 
+"""
 function create_nodes(i, casedata, data_def, data, default_data, modeltype, products)
     nodes=Array{EnergyModelsBase.Node}([EnergyModelsBase.GenAvailability(parse(Int,"$i"*"1"), Dict(k  => 0 for k ∈ products), Dict(k  => 0 for k ∈ products))])
 
@@ -90,6 +105,11 @@ function create_nodes(i, casedata, data_def, data, default_data, modeltype, prod
     return nodes
 end
 
+"""
+    create_transmissions(casedata, areas, transmissionmodes,modeltype)
+
+The function handles the creation of the transmission based on the case description and transmission modes
+"""
 function create_transmissions(casedata, areas, transmissionmodes,modeltype)
     transmissions=Geography.Transmission[]
     for t ∈ casedata.CaseDesc.Transmissions
@@ -98,11 +118,21 @@ function create_transmissions(casedata, areas, transmissionmodes,modeltype)
     return transmissions
 end
 
+"""
+    create_extra_data_trans(transmission, transmissionmodes, modeltype,T::TimeStructures.TimeStructure)
+
+The function is used to create the extra data of a transmission line when using additional packages.
+"""
 function create_extra_data_trans(transmission,transmissionmodes,modeltype,T::TimeStructures.TimeStructure)
     return Dict(""=> EnergyModelsBase.EmptyData())
 end
 
+"""
+    create_case(modeltype,folder,casedata)
 
+The function is used to create an instance of the case to be run using the given modeltype, casedata and name of the folder containing the input data.
+The case returned contains the areas, transmissions, nodes, links, products, timestructure and global data.
+"""
 function create_case(modeltype,folder,casedata)
 
     # Define the different resources
@@ -131,6 +161,11 @@ function create_case(modeltype,folder,casedata)
     return case
 end
 
+"""
+    read_CaseDesc(folder,name)
+
+This function read the files of the given name in the given folder subfolders to create the case description when using Geography.
+"""
 function read_CaseDesc(folder,name) 
     if isfile("$(folder)\\$(storyline.Name)\\$(name).json")
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\$(name).json",String))

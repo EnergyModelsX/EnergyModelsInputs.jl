@@ -1,10 +1,15 @@
 
+""" 
+File used to define the data related to the case to solve
+
+TO DO: Should it be also read from other input files?
+"""
+
 storyline=Storyline("Base")
 
+T = UniformTwoLevel(1, 4, 1, UniformTimes(1, 24, 1))
 
- T = UniformTwoLevel(1, 4, 1, UniformTimes(1, 24, 1))
+case= BaseCase()
 
- case= BaseCase()
-
- extracasedata=Dict(""=>EmptyExtraCaseData())
+extracasedata=Dict(""=>EmptyExtraCaseData())
                                   

@@ -1,7 +1,9 @@
-function input_shape(x::Nothing)
-    return nothing
-end
 
+"""
+    init_capstart(x)
+
+The function handles the initialization of the starting capacity, specifically in the case where an unwanted format or null is given.
+"""
 function init_capstart(x)
     return nothing
 end
@@ -10,6 +12,11 @@ function init_capstart(x::Real)
     return x
 end
 
+"""
+    init_capincrement(x)
+
+The function handles the initialization of the capacity increment, specifically in the case where an unwanted format or null is given.
+"""
 function init_capincrement(x::Array)
     return x
 end
@@ -22,6 +29,11 @@ function init_capincrement(x)
     return 0
 end
 
+"""
+    inv_type(inv::String)
+
+The function maps the investment type string given to the julia investment type
+"""
 function inv_type(inv::String)
     if inv == "DiscreteInvestment"
         return InvestmentModels.DiscreteInvestment()
@@ -44,6 +56,11 @@ function inv_type(inv::Nothing)
     return InvestmentModels.ContinuousInvestment()
 end
 
+"""
+    lifemode(mode::String)
+
+The function maps the lifetime mode string given to the julia lifetime mode.
+"""
 function lifemode(mode::String)
     if mode == "UnlimitedLife"
         return InvestmentModels.UnlimitedLife()

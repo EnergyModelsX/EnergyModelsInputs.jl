@@ -1,18 +1,10 @@
-#= 
-function create_scenarios(folder)
-    
-    data= JSON.parsefile("$(folder)\\Scenarios.json")
-    scenarios = []
-    for (k,v) ∈ pairs(data)
-        push!(scenarios,Scenarios(k,collect(keys(v)),v))
-    end
-    return scenarios
-end =#
 
+"""
+    run_model(model,optimizer,folder,casedata)
+
+The function is used to run an instance of the model (case creation including data reading, model creation and optimization) using the given modeltype, optimizer, casedata and name of the folder containing the input data.
+"""
 function run_model(model,optimizer,folder,casedata)
-"""
-
-"""
     case=create_case(model,folder,casedata)
     
     m = EnergyModelsBase.create_model(case, model)
@@ -22,6 +14,12 @@ function run_model(model,optimizer,folder,casedata)
     return m,case
 end
 
+"""
+    create_case(modeltype,folder,casedata)
+
+The function is used to create an instance of the case to be run using the given modeltype, casedata and name of the folder containing the input data.
+The case returned contains the nodes, links products, timestructure and global data (and can contain more depending on the package used (e.g.: Areas with Geography.jl))
+"""
 function create_case(modeltype,folder,casedata)
 
     # Define the different resources
@@ -46,15 +44,29 @@ function create_case(modeltype,folder,casedata)
     return case
 end
 
+"""
+    create_extra_data(node,nodetype,modeltype,T)
 
+The function is used to create the extra data of a node when using additional packages. An example is ExtraInvData when using InvesmtneModels.jl.
+The function is redipatched over for use with specific packages. 
+"""
 function create_extra_data(node,nodetype,modeltype,T)
     extra_data = Dict(""=> EnergyModelsBase.EmptyData())
 end
+"""
+    create_extra_data_stor(node,nodetype,modeltype,T)
 
+The function is used to create the extra data of a storage node when using additional packages. An example is ExtraInvData when using InvesmtneModels.jl. 
+"""
 function create_extra_data_stor(node,nodetype,modeltype,T)
     extra_data = Dict(""=> EnergyModelsBase.EmptyData())
 end
 
+"""
+    create_single_node(nodetype,modeltype,node,T::TimeStructures.TimeStructure,products,i,storyline,case)
+
+Creates a single node of the given type with the data provided in node. The function can be redispatched for specific storylines or cases.
+"""
 function create_single_node(nodetype::Type{EnergyModelsBase.RefSource},modeltype,node,T::TimeStructures.TimeStructure,products,i,storyline,case)
     return EnergyModelsBase.RefSource(i,timeprofile(input_shape(node["Cap"]),T),
     timeprofile(input_shape(node["Opex_var"]),T),
@@ -90,17 +102,13 @@ function create_single_node(nodetype::Type{EnergyModelsBase.RefSink},modeltype,n
     resource_dict(Dict(node["Emissions"]),products))
 end
 
-#TO DO convert int from data read to FixedProfile.
+"""
+    read_resources(folder,Storyline::StorylineType)
 
-#= function create_node_data(::NodeType,::ScenarioType)
-
-
-end  =#
-
+This function read the products to be used in the case from the file Resources.json contained in a subfolder of the given folder. 
+It first checks for a subfoler of the same name as the storyline, then checks in the Default subfolder.
+"""
 function read_resources(folder,Storyline::StorylineType)
-"""
-Loads the file Resources.json located in the given folder.
-"""
     #data = JSON.parsefile("$(folder)\\Resources.json")
     if isfile("$(folder)\\$(storyline.Name)\\Resources.json")
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\Resources.json",String))
@@ -118,6 +126,11 @@ Loads the file Resources.json located in the given folder.
     return products
 end
 
+"""
+    create_links(nodes)
+
+This function creates links between all the given nodes and the availability node.
+"""
 function create_links(nodes)
     links=EnergyModelsBase.Link[]
     for node ∈ nodes[2:end]
@@ -126,6 +139,11 @@ function create_links(nodes)
     return links
 end
 
+"""
+    create_links(nodes)
+
+This function creates appropiate link(s) between the given node and the availability node base on the type of the given node.
+"""
 function create_single_link(node,nodes::Array{EnergyModelsBase.Node})
     temp=[
     EnergyModelsBase.Direct(parse(Int64,string(nodes[1].id, node.id)),
@@ -149,7 +167,11 @@ function create_single_link(node::EnergyModelsBase.RefSink,nodes::Array{EnergyMo
     return temp
 end
 
+"""
+    create_globaldata(folder,products,T,Storyline::StorylineType,modeltype)
 
+This function reads the gloabal data from Global_Data.json in the given folder and Storyline of Default subfolder. 
+"""
 function create_globaldata(folder,products,T,Storyline::StorylineType,modeltype)
     #data = JSON.parsefile("$(folder)\\Global_Data.json")
     if isfile("$(folder)\\$(storyline.Name)\\Resources.json")
@@ -168,9 +190,12 @@ function create_globaldata(folder,products,T,Storyline::StorylineType,modeltype)
     return EnergyModelsBase.GlobalData(gbd)
 end
 
+"""
+    create_nodes(folder,casedata,modeltype,products)
 
-#allsame(x) = all(y -> y == first(x), x)
-
+This function read the files Technology.json in the given folder subfolders to create the nodes specified in the case description.
+It uses the data from the Storyline subfolder if it exists and, if not, uses the default data.
+"""
 function create_nodes(folder,casedata,modeltype,products)
     nodes=Array{EnergyModelsBase.Node}([EnergyModelsBase.GenAvailability(1, Dict(k  => 0 for k ∈ products), Dict(k  => 0 for k ∈ products))])
     #data= JSON.parsefile("$(folder)\\Technologies.json")
@@ -195,7 +220,12 @@ function create_nodes(folder,casedata,modeltype,products)
     return nodes
 end
 
-function read_CaseDesc(folder) # should we provide a file name as well. This would allow to keep several case descriptions, for example for use with or without investments or for runnign different cases.
+"""
+    read_CaseDesc(folder)
+
+This function read the files CaseDesc.json in the given folder subfolders to create the case description.
+"""
+function read_CaseDesc(folder)
     if isfile("$(folder)\\$(storyline.Name)\\CaseDesc.json")
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\CaseDesc.json",String))
     else
@@ -203,7 +233,11 @@ function read_CaseDesc(folder) # should we provide a file name as well. This wou
     end
 return CaseDesc(copy(data))
 end
+"""
+    read_CaseDesc(folder,name)
 
+This function read the files of the given name in the given folder subfolders to create the case description.
+"""
 function read_CaseDesc(folder,name) 
     if isfile("$(folder)\\$(storyline.Name)\\$(name).json")
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\$(name).json",String))
