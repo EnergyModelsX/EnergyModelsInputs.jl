@@ -7,7 +7,10 @@ using CleanExportMain
 using EnergyModelsBase
 using TimeStructures
 using GLPK
+using Test
+using JuMP
 
+const EMB=EnergyModelsBase
 const IM=InvestmentModels
 const CEM=CleanExportMain
 const GEO=Geography
@@ -23,4 +26,15 @@ modeltype=InvestmentModels.InvestmentModel(casedata.ExtraCaseData["InvestmentMod
 
 #CEM.create_case(modeltype,datafolder,CEM.casedata)
 
-m=CEM.run_model(modeltype,GLPK.Optimizer,datafolder,casedata)
+m,case=CEM.run_model(modeltype,GLPK.Optimizer,datafolder,casedata)
+
+@test termination_status(m) == MOI.OPTIMAL
+
+@testset "Inv Geography Data" begin
+    @test "InvestmentModels" in keys(case[:transmission][3].Data)
+    @test EMB.EmptyData() == collect(values(case[:transmission][3].Data["InvestmentModels"]))[2]
+    @test collect(values(case[:transmission][3].Data["InvestmentModels"]))[1].Trans_min_add.vals ==20
+    @test collect(values(case[:transmission][3].Data["InvestmentModels"]))[1].Trans_start ==0
+    @test collect(values(case[:transmission][3].Data["InvestmentModels"]))[1].Inv_mode ==IM.IntegerInvestment()
+ 
+end;

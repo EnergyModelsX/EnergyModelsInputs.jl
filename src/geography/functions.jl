@@ -45,11 +45,15 @@ end
 The function create an instance of a single Geography.TransmissionMode. 
 """
 function create_single_tm(tmtype::Type{Geography.RefStatic},modeltype,tmname,tm,T::TimeStructures.TimeStructure,products,storyline,case)
-return Geography.RefStatic(tmname,product_tm(tm,products),tm["Trans_Cap"],tm["Trans_Loss"],tm["Directions"])
+return Geography.RefStatic(tmname,product_tm(tm["Resource"],products),tm["Trans_Cap"],tm["Trans_Loss"],tm["Directions"])
 end
 
 function create_single_tm(tmtype::Type{Geography.RefDynamic},modeltype,tmname,tm,T::TimeStructures.TimeStructure,products,storyline,case)
-    return Geography.RefStatic(tmname,product_tm(tm,products),tm["Trans_Cap"],tm["Trans_Loss"],tm["Directions"])
+    return Geography.RefStatic(tmname,product_tm(tm["Resource"],products),tm["Trans_Cap"],tm["Trans_Loss"],tm["Directions"])
+end
+
+function create_single_tm(tmtype::Type{Geography.PipelineMode},modeltype,tmname,tm,T::TimeStructures.TimeStructure,products,storyline,case)
+    return Geography.PipelineMode(tmname,product_tm(tm["Inlet"],products),product_tm(tm["Outlet"],products),product_tm(tm["Consuming"],products),tm["Consumption_rate"],tm["Trans_cap"],tm["Trans_loss"],init_dir(tm["Directions"]))
 end
 
 """
@@ -127,12 +131,6 @@ function create_extra_data_trans(transmission,transmissionmodes,modeltype,T::Tim
     return Dict(""=> EnergyModelsBase.EmptyData())
 end
 
-"""
-    create_case(modeltype,folder,casedata)
-
-The function is used to create an instance of the case to be run using the given modeltype, casedata and name of the folder containing the input data.
-The case returned contains the areas, transmissions, nodes, links, products, timestructure and global data.
-"""
 function create_case(modeltype,folder,casedata)
 
     # Define the different resources
@@ -161,11 +159,6 @@ function create_case(modeltype,folder,casedata)
     return case
 end
 
-"""
-    read_CaseDesc(folder,name)
-
-This function read the files of the given name in the given folder subfolders to create the case description when using Geography.
-"""
 function read_CaseDesc(folder,name) 
     if isfile("$(folder)\\$(storyline.Name)\\$(name).json")
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\$(name).json",String))
