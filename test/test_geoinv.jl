@@ -13,7 +13,7 @@ const CEM=CleanExportMain
 const GEO=Geography
 
 
-datafolder="C:\\Users\\dimitrip\\CleanExport\\TestData"
+datafolder="$(pwd())\\Data\\TestData"
 
 #casedata= CaseData(scenario,types,T)
 casedata= CEM.CaseData(CEM.case,CEM.storyline,CEM.read_CaseDesc(datafolder,"GeoCaseDesc"),CEM.T,Dict("InvestmentModel"=>CEM.InvCaseData(0.05)))
