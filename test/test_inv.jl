@@ -10,7 +10,7 @@ const IM=InvestmentModels
 const CEM=CleanExportMain
 
 
-datafolder="$(pwd())\\TestData"
+datafolder="$(pwd())\\Data\\TestData"
 
 #casedata= CaseData(scenario,types,T)
 casedata= CEM.CaseData(CEM.case,CEM.storyline,CEM.read_CaseDesc(datafolder,"CaseDesc"),CEM.T,Dict("InvestmentModel"=>CEM.InvCaseData(0.05)))
