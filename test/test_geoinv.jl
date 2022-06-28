@@ -1,6 +1,3 @@
-push!(LOAD_PATH,"C:\\Users\\dimitrip\\CleanExport")
-push!(LOAD_PATH,"C:\\Users\\dimitrip\\CleanExport\\Packages")
-
 using InvestmentModels
 using Geography
 using CleanExportMain
