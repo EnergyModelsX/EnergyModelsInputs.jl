@@ -78,5 +78,5 @@ function create_globaldata(folder,products,T,Storyline::StorylineType,modeltype:
             end
         end
     end
-    return InvestmentModels.InvGlobalData(em_lim,em_pr)
+    return InvestmentModels.GlobalData(em_lim,em_pr,data["Discount_Rate"])
 end

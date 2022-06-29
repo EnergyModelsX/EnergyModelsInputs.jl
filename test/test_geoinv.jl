@@ -16,10 +16,10 @@ const GEO=Geography
 datafolder="$(pwd())\\Data\\TestData"
 
 #casedata= CaseData(scenario,types,T)
-casedata= CEM.CaseData(CEM.case,CEM.storyline,CEM.read_CaseDesc(datafolder,"GeoCaseDesc"),CEM.T,Dict("InvestmentModel"=>CEM.InvCaseData(0.05)))
+casedata= CEM.CaseData(CEM.case,CEM.storyline,CEM.read_CaseDesc(datafolder,"GeoCaseDesc"),CEM.T,Dict(""=> CEM.EmptyExtraCaseData()))
 
 #modeltype=EnergyModelsBase.OperationalModel()
-modeltype=InvestmentModels.InvestmentModel(casedata.ExtraCaseData["InvestmentModel"].r)
+modeltype=InvestmentModels.InvestmentModel()
 
 #CEM.create_case(modeltype,datafolder,CEM.casedata)
 
