@@ -9,7 +9,7 @@ const CEM=CleanExportMain
 const EMB=EnergyModelsBase
 
 
-datafolder="$(pwd())\\Data\\TestData"
+datafolder = joinpath(pkgdir(CleanExportMain), "Data", "TestData")
 
 #casedata= CaseData(scenario,types,T)
 casedata= CEM.CaseData(CEM.case,CEM.Storyline("Storyline_Test"),CEM.read_CaseDesc(datafolder,"CaseDesc"),CEM.T,Dict(""=> CEM.EmptyExtraCaseData()))
