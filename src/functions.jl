@@ -110,7 +110,7 @@ It first checks for a subfoler of the same name as the storyline, then checks in
 """
 function read_resources(folder,Storyline::StorylineType)
     #data = JSON.parsefile("$(folder)\\Resources.json")
-    if isfile("$(folder)\\$(storyline.Name)\\Resources.json")
+    if isfile(joinpath(folder, storyline.Name, "Resources.json"))
         data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\Resources.json",String))
     else
         data = JSON3.read(read("$(folder)\\Default\\Resources.json",String))
