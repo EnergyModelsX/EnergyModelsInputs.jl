@@ -15,13 +15,13 @@ end
 The function reads the transmisison modes from TransmissionModes.json in the given folder and subfolder and creates the julia object from Geography.
 """
 function read_TransmissionModes(folder,casedata,modeltype,products)
-    if isfile("$(folder)\\$(storyline.Name)\\TransmissionModes.json")
-        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\TransmissionModes.json",String))
+    if isfile(joinpath(folder, casedata.Storyline.Name, "TransmissionModes.json"))
+        data = JSON3.read(read(joinpath(folder, casedata.Storyline.Name, "TransmissionModes.json")))
         data_def=true
     else
         data_def=false
     end
-    default_data = JSON3.read(read("$(folder)\\Default\\TransmissionModes.json",String))
+    default_data = JSON3.read(read(joinpath(folder, "Default", "TransmissionModes.json")))
 
     transmissionmodes = Geography.TransmissionMode[]
     i=1
@@ -62,14 +62,14 @@ end
 The function creates all the area, nodes and links as described in the GeoCaseDesc. It reads the technology data from Technology.json in the given folder and subfolders. 
 """
 function create_areas_nodes_links(folder,casedata,modeltype,products)
-    if isfile("$(folder)\\$(casedata.Storyline.Name)\\Technologies.json")
-        data= JSON3.read(read("$(folder)\\$(casedata.Storyline.Name)\\Technologies.json",String))
+    if isfile(joinpath(folder, casedata.Storyline.Name, "Technologies.json"))
+        data= JSON3.read(read(joinpath(folder, casedata.Storyline.Name, "Technologies.json")))
         data_def=true
     else
         data_def=false
         data=[]
     end
-    default_data= JSON3.read(read("$(folder)\\Default\\Technologies.json",String))
+    default_data= JSON3.read(read(joinpath(folder, "Default", "Technologies.json")))
 
     nodes=EnergyModelsBase.Node[]
     links=EnergyModelsBase.Link[]
@@ -159,11 +159,11 @@ function create_case(modeltype,folder,casedata)
     return case
 end
 
-function read_CaseDesc(folder,name) 
-    if isfile("$(folder)\\$(storyline.Name)\\$(name).json")
-        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\$(name).json",String))
+function read_CaseDesc(folder,name,Storyline::StorylineType) 
+    if isfile(joinpath(folder, Storyline.Name, "$(name).json"))
+        data = JSON3.read(read(joinpath(folder, Storyline.Name, "$(name).json")))
     else
-        data = JSON3.read(read("$(folder)\\Default\\$(name).json",String))
+        data = JSON3.read(read(joinpath(folder, "Default", "$(name).json")))
     end
 return GeoCaseDesc(copy(data["Areas"]),copy(data["Techs"]),copy(data["Transmissions"]))
 end

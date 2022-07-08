@@ -10,10 +10,11 @@ const GEO=Geography
 const CEM=CleanExportMain
 
 
-datafolder="$(pwd())\\Data\\TestData"
+datafolder = joinpath(pkgdir(CleanExportMain), "test", "TestData")
 
 #casedata= CaseData(scenario,types,T)
-casedata= CEM.CaseData(CEM.case,CEM.Storyline("Storyline_Test"),CEM.read_CaseDesc(datafolder,"GeoCaseDesc"),CEM.T,Dict(""=> CEM.EmptyExtraCaseData()))
+sl=CEM.Storyline("Storyline_Test")
+casedata= CEM.CaseData(CEM.case,sl,CEM.read_CaseDesc(datafolder,"GeoCaseDesc",sl),CEM.T,Dict(""=> CEM.EmptyExtraCaseData()))
 
 #modeltype=EnergyModelsBase.OperationalModel()
 modeltype=EnergyModelsBase.OperationalModel()

@@ -9,10 +9,11 @@ const CEM=CleanExportMain
 const EMB=EnergyModelsBase
 
 
-datafolder = joinpath(pkgdir(CleanExportMain), "Data", "TestData")
+datafolder = joinpath(pkgdir(CleanExportMain), "test", "TestData")
 
 #casedata= CaseData(scenario,types,T)
-casedata= CEM.CaseData(CEM.case,CEM.Storyline("Storyline_Test"),CEM.read_CaseDesc(datafolder,"CaseDesc"),CEM.T,Dict(""=> CEM.EmptyExtraCaseData()))
+sl=CEM.Storyline("Storyline_Test")
+casedata= CEM.CaseData(CEM.case,sl,CEM.read_CaseDesc(datafolder,"CaseDesc",sl),CEM.T,Dict(""=> CEM.EmptyExtraCaseData()))
 
 #modeltype=EnergyModelsBase.OperationalModel()
 modeltype=EMB.OperationalModel()

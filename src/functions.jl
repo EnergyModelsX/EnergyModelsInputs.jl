@@ -110,10 +110,10 @@ It first checks for a subfoler of the same name as the storyline, then checks in
 """
 function read_resources(folder,Storyline::StorylineType)
     #data = JSON.parsefile("$(folder)\\Resources.json")
-    if isfile(joinpath(folder, storyline.Name, "Resources.json"))
-        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\Resources.json",String))
+    if isfile(joinpath(folder, Storyline.Name, "Resources.json"))
+        data = JSON3.read(read(joinpath(folder, Storyline.Name, "Resources.json")))
     else
-        data = JSON3.read(read("$(folder)\\Default\\Resources.json",String))
+        data = JSON3.read(read(joinpath(folder, "Default", "Resources.json")))
     end
     products = EnergyModelsBase.Resource[]
     for (k,v) ∈ pairs(data)
@@ -174,10 +174,10 @@ This function reads the gloabal data from Global_Data.json in the given folder a
 """
 function create_globaldata(folder,products,T,Storyline::StorylineType,modeltype)
     #data = JSON.parsefile("$(folder)\\Global_Data.json")
-    if isfile("$(folder)\\$(storyline.Name)\\Resources.json")
-        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\Global_Data.json",String))
+    if isfile(joinpath(folder, Storyline.Name,"Global_Data.json"))
+        data = JSON3.read(read(joinpath(folder, Storyline.Name,"Global_Data.json")))
     else
-        data = JSON3.read(read("$(folder)\\Default\\Global_Data.json",String))
+        data = JSON3.read(read(joinpath(folder, "Default","Global_Data.json")))
     end
     gbd=Dict()
     for emit ∈ EnergyModelsBase.res_sub(products, EnergyModelsBase.ResourceEmit)
@@ -199,13 +199,13 @@ It uses the data from the Storyline subfolder if it exists and, if not, uses the
 function create_nodes(folder,casedata,modeltype,products)
     nodes=Array{EnergyModelsBase.Node}([EnergyModelsBase.GenAvailability(1, Dict(k  => 0 for k ∈ products), Dict(k  => 0 for k ∈ products))])
     #data= JSON.parsefile("$(folder)\\Technologies.json")
-    if isfile("$(folder)\\$(casedata.Storyline.Name)\\Technologies.json")
-        data= JSON3.read(read("$(folder)\\$(casedata.Storyline.Name)\\Technologies.json",String))
+    if isfile(joinpath(folder, casedata.Storyline.Name,"Technologies.json"))
+        data= JSON3.read(read(joinpath(folder, casedata.Storyline.Name,"Technologies.json")))
         data_def=true
     else
         data_def=false
     end
-    default_data= JSON3.read(read("$(folder)\\Default\\Technologies.json",String))
+    default_data= JSON3.read(read(joinpath(folder, "Default","Technologies.json")))
     i=2
     for tech ∈ casedata.CaseDesc.Techs
         if data_def && haskey(data, tech) # also possible to remove data_def and use @isdefined(data), must check performance
@@ -225,11 +225,11 @@ end
 
 This function read the files CaseDesc.json in the given folder subfolders to create the case description.
 """
-function read_CaseDesc(folder)
-    if isfile("$(folder)\\$(storyline.Name)\\CaseDesc.json")
-        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\CaseDesc.json",String))
+function read_CaseDesc(folder, Storyline::StorylineType)
+    if isfile(joinpath(folder, Storyline.Name,"CaseDesc.json"))
+        data = JSON3.read(read(joinpath(folder, Storyline.Name,"CaseDesc.json")))
     else
-        data = JSON3.read(read("$(folder)\\Default\\CaseDesc.json",String))
+        data = JSON3.read(read(joinpath(folder, "Default","CaseDesc.json")))
     end
 return CaseDesc(copy(data))
 end
@@ -238,11 +238,11 @@ end
 
 This function read the files of the given name in the given folder subfolders to create the case description.
 """
-function read_CaseDesc(folder,name) 
-    if isfile("$(folder)\\$(storyline.Name)\\$(name).json")
-        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\$(name).json",String))
+function read_CaseDesc(folder,name, Storyline::StorylineType) 
+    if isfile(joinpath(folder, Storyline.Name, "$(name).json"))
+        data = JSON3.read(read(joinpath(folder, Storyline.Name, "$(name).json")))
     else
-        data = JSON3.read(read("$(folder)\\Default\\$(name).json",String))
+        data = JSON3.read(read(joinpath(folder, "Default", "$(name).json")))
     end
 return CaseDesc(copy(data))
 end

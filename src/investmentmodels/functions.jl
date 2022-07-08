@@ -59,10 +59,10 @@ This function reads the gloabal data from Global_Data.json in the given folder a
 """
 function create_globaldata(folder,products,T,Storyline::StorylineType,modeltype::InvestmentModels.InvestmentModel)
     #data = JSON.parsefile("$(folder)\\Global_Data.json")
-    if isfile("$(folder)\\$(storyline.Name)\\Resources.json")
-        data = JSON3.read(read("$(folder)\\$(Storyline.Name)\\Global_Data.json",String))
+    if isfile(joinpath(folder, Storyline.Name, "Global_Data.json"))
+        data = JSON3.read(read(joinpath(folder, Storyline.Name, "Global_Data.json")))
     else
-        data = JSON3.read(read("$(folder)\\Default\\Global_Data.json",String))
+        data = JSON3.read(read(joinpath(folder, "Default", "Global_Data.json")))
     end
     em_lim=Dict()
     em_pr=Dict()
