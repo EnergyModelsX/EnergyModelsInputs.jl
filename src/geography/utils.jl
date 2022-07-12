@@ -1,13 +1,13 @@
 """ 
-    product_tm(tm,products)
+    product_tm(tm, products)
 
-    Return product of type EnergyModelsBase.Resource corresponding to the product name of a given transmission mode
+Return product of type `Resource` corresponding to the product name of a given `TransmissionMode`.
 """
-function product_tm(resource,products)
-    product=nothing
+function product_tm(resource, products)
+    product = nothing
     for p ∈ products
         if String(p.id) == resource
-            product= p
+            product = p
         end
     end
     if isnothing(product)
@@ -17,27 +17,28 @@ function product_tm(resource,products)
 end
 
 """
-    to_area(area,areas)
+    to_area(area, areas)
 
-    Find and return the first instance of an area with a given name in a list of areas of type Geography.Area. 
+Find and return the first instance of an `Area` with a given name in a list of `Area`s. 
 """
-function to_area(area,areas)
+function to_area(area, areas)
     return areas[findfirst(x-> String(x.Name) == area, areas)]
 end
 
 """
-    to_modes(mode,transmissionmodes)
+    to_modes(mode, transmissionmodes)
 
-    Find and return the first instance of a transmission mode with a given name in a list of transmission modes of type Geography.TransmissionMode. 
+Find and return the first instance of a `TransmissionMode` with a given name in a list of `TransmissionMode`s.
 """
-function to_modes(mode,transmissionmodes)
+function to_modes(mode, transmissionmodes)
     return transmissionmodes[findfirst(x-> String(x.Name) == mode, transmissionmodes)]
 end
 
 """
     init_dir(x)
 
-The function handles the initialization of the direction (for example for PipelineMode), specifically in the case where an unwanted format or null is given.
+The function handles the initialization of the direction (for example for `PipelineMode`),
+specifically in the case where an unwanted format or null is given.
 """
 function init_dir(x)
     return 1

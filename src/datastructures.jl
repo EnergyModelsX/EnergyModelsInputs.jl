@@ -18,7 +18,7 @@ abstract type ExtraCaseDataType end
 """ Base storyline
 
 The storylines are used to explore specific uncertain future pathways by changing assumptions about,
- for instance, technology data, by reading different input data or using multiple dispatch.
+for instance, technology data, by reading different input data or using multiple dispatch.
 
 # Fields 
 **`Name::String`** Name of the storyline and of the subfolder containing specific storyline data.
@@ -73,14 +73,14 @@ Defines all the necessary data for running the case.
 # Fields 
 **`Case::CaseType`** Case to be used.
 **`Storyline::StorylineType`** Storyline to be used.
-**`CaseDesc::CaseDescType`** Description of the case, incl. technologies and if necessary areas.
-**`T::TimeStructures.TimeStructure`** Timestructrue to be used.
-**`ExtraCaseData::Dict{String,ExtraCaseDataType}`** Can be used to define extra case data needed in other packages.
+**`Case_desc::CaseDescType`** Description of the case, incl. technologies and if necessary areas.
+**`T::TimeStructure`** Timestructrue to be used.
+**`Extra_case_data::Dict{String,ExtraCaseDataType}`** Can be used to define extra case data needed in other packages.
 """
 struct CaseData <: CaseDataType
-Case::CaseType
-Storyline::StorylineType
-CaseDesc::CaseDescType
-T::TimeStructures.TimeStructure
-ExtraCaseData::Dict{String,ExtraCaseDataType}
+    Case::CaseType
+    Storyline::StorylineType
+    Case_desc::CaseDescType
+    T::TimeStructure
+    Extra_case_data::Dict{String, ExtraCaseDataType}
 end
