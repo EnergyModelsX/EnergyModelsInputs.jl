@@ -17,6 +17,43 @@ function run_model(model, optimizer, folder, casedata)
 end
 
 """
+    create_case(modeltype, folder, casedata)
+
+The function is used to create an instance of the case to be run using the given modeltype,
+casedata and name of the folder containing the input data.
+The case returned contains the nodes, links products, timestructure and global data
+(and can contain more depending on the package used (e.g.: Areas with Geography.jl))
+"""
+function create_case(modeltype, folder, casedata)
+
+    # Define the different resources
+    products = read_resources(folder, casedata.Storyline)
+
+    # Creation of a dictionary with entries of 0. for all resources
+    𝒫₀ = Dict(k  => 0 for k ∈ products)
+    # Creation of a dictionary with entries of 0. for all emission resources
+    𝒫ᵉᵐ₀ = Dict(k  => 0. for k ∈ products if typeof(k) == ResourceEmit{Float64})
+
+    transmission_modes = read_TransmissionModes(folder, casedata, modeltype, products)
+
+    areas, nodes, links = create_areas_nodes_links(folder, casedata, modeltype, products)
+    transmission = create_transmissions(casedata, areas, transmission_modes, modeltype)
+    global_data = create_globaldata(folder, products, casedata.T, casedata.Storyline, modeltype)
+
+    case = Dict(
+        :areas          => areas,
+        :transmission   => transmission,
+        :nodes          => nodes,
+        :links          => links,
+        :products       => products,
+        :T              => casedata.T,
+        :global_data    => global_data,
+    )
+
+    return case
+end
+
+"""
     read_TransmissionModes(folder, casedata, modeltype::EnergyModel, products)
 
 The function reads the transmisison modes from TransmissionModes.json in the given folder
@@ -158,9 +195,9 @@ function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, prod
     end
     default_data= JSON3.read(read(joinpath(folder, "Default", "Technologies.json")))
 
-    nodes = Node[]
-    links = Link[]
-    areas = Area[]
+    nodes = EMB.Node[]
+    links = EMB.Link[]
+    areas = Geography.Area[]
     area_names = [x for x ∈ keys(casedata.Case_desc.Areas)]
 
     for i ∈ 1:length(casedata.Case_desc.Areas)
@@ -169,7 +206,7 @@ function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, prod
         area = area_names[i]
         push!(
             areas,
-            Area(
+            Geography.Area(
                 i,
                 area,
                 casedata.Case_desc.Areas[area][:Lat],
@@ -263,35 +300,6 @@ The function is used to create the extra data of a transmission line when using 
 """
 function create_extra_data_trans(transmission,transmissionmodes,modeltype::EnergyModel,T::TimeStructure)
     return Dict(""=> EnergyModelsBase.EmptyData())
-end
-
-function create_case(modeltype, folder, casedata)
-
-    # Define the different resources
-    products = read_resources(folder, casedata.Storyline)
-
-    # Creation of a dictionary with entries of 0. for all resources
-    𝒫₀ = Dict(k  => 0 for k ∈ products)
-    # Creation of a dictionary with entries of 0. for all emission resources
-    𝒫ᵉᵐ₀ = Dict(k  => 0. for k ∈ products if typeof(k) == ResourceEmit{Float64})
-
-    transmission_modes = read_TransmissionModes(folder, casedata, modeltype, products)
-
-    areas, nodes, links = create_areas_nodes_links(folder, casedata, modeltype, products)
-    transmission = create_transmissions(casedata, areas, transmission_modes, modeltype)
-    global_data = create_globaldata(folder, products, casedata.T, casedata.Storyline, modeltype)
-
-    case = Dict(
-        :areas          => areas,
-        :transmission   => transmission,
-        :nodes          => nodes,
-        :links          => links,
-        :products       => products,
-        :T              => casedata.T,
-        :global_data    => global_data,
-    )
-
-    return case
 end
 
 function read_CaseDesc(folder, name, storyline::StorylineType) 

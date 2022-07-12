@@ -24,7 +24,7 @@ casedata and name of the folder containing the input data.
 The case returned contains the nodes, links products, timestructure and global data
 (and can contain more depending on the package used (e.g.: Areas with Geography.jl))
 """
-function create_case(modeltype::EnergyModel, folder, casedata)
+function create_case(modeltype, folder, casedata)
 # Define the different resources
     products = read_resources(folder, casedata.Storyline)
 
