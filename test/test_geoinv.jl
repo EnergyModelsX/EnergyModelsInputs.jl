@@ -17,7 +17,7 @@ datafolder = joinpath(pkgdir(CleanExportMain), "test", "TestData")
 
 #casedata= CaseData(scenario,types,T)
 sl = CEM.Storyline("Storyline_Test")
-casedata= CEM.CaseData(
+casedata = CEM.CaseData(
     CEM.case,
     sl,
     CEM.read_CaseDesc(datafolder,"GeoCaseDesc",sl),
@@ -26,20 +26,30 @@ casedata= CEM.CaseData(
 )
 
 #modeltype=EnergyModelsBase.OperationalModel()
-modeltype=InvestmentModels.InvestmentModel()
+modeltype = InvestmentModels.InvestmentModel()
 
 #CEM.create_case(modeltype,datafolder,CEM.casedata)
 
-m,case=CEM.run_model(modeltype,GLPK.Optimizer,datafolder,casedata)
+m, case = CEM.run_model(modeltype, GLPK.Optimizer, datafolder, casedata)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL
 
+# Identify the TransmissionModes
+
+
+
 @testset "Inv Geography Data" begin
     @test "InvestmentModels" in keys(case[:transmission][3].Data)
-    @test EMB.EmptyData() == collect(values(case[:transmission][3].Data["InvestmentModels"]))[2]
-    @test collect(values(case[:transmission][3].Data["InvestmentModels"]))[1].Trans_min_add.vals == 20
-    @test collect(values(case[:transmission][3].Data["InvestmentModels"]))[1].Trans_start == 0
-    @test collect(values(case[:transmission][3].Data["InvestmentModels"]))[1].Inv_mode == IM.IntegerInvestment()
- 
+    for k ∈ case[:transmission][3].Modes
+        if k.Name == "OverheadLine_50MW"
+            @test EMB.EmptyData() == case[:transmission][3].Data["InvestmentModels"][k]
+
+        elseif k.Name == "LNG_Ship_100MW"
+            @test case[:transmission][3].Data["InvestmentModels"][k].Trans_min_add.vals == 20
+            @test case[:transmission][3].Data["InvestmentModels"][k].Trans_start == 0
+            @test case[:transmission][3].Data["InvestmentModels"][k].Inv_mode == IM.IntegerInvestment()
+            
+        end
+    end
 end;
