@@ -1,16 +1,12 @@
+import ..EMB
+import ..CEM
+import ..MOI
+import ..termination_status
+import ..datafolder
+import ..optimizer
+
 using Geography
-using CleanExportMain
-using EnergyModelsBase
-using TimeStructures
-using GLPK
-using Test
-using JuMP
-
 const GEO = Geography
-const CEM = CleanExportMain
-
-
-datafolder = joinpath(pkgdir(CleanExportMain), "test", "TestData")
 
 #casedata= CaseData(scenario,types,T)
 sl = CEM.Storyline("Storyline_Test")
@@ -22,12 +18,11 @@ casedata = CEM.CaseData(
     Dict("" => CEM.EmptyExtraCaseData()),
 )
 
-#modeltype=EnergyModelsBase.OperationalModel()
-modeltype = EnergyModelsBase.OperationalModel()
+modeltype = EMB.OperationalModel()
 
 #CEM.create_case(modeltype,datafolder,CEM.casedata)
 
-m, case = CEM.run_model(modeltype, GLPK.Optimizer, datafolder, casedata)
+m, case = CEM.run_model(modeltype, optimizer, datafolder, casedata)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL

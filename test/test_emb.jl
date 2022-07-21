@@ -1,19 +1,12 @@
-using CleanExportMain
-using EnergyModelsBase
-using TimeStructures
-using GLPK
-using Test
-using JuMP
+import ..EMB
+import ..CEM
+import ..MOI
+import ..termination_status
+import ..FixedProfile
+import ..StrategicFixedProfile
+import ..datafolder
+import ..optimizer
 
-const CEM = CleanExportMain
-const EMB = EnergyModelsBase
-const TS = TimeStructures
-
-
-
-datafolder = joinpath(pkgdir(CleanExportMain), "test", "TestData")
-
-#casedata= CaseData(scenario,types,T)
 sl = CEM.Storyline("Storyline_Test")
 casedata = CEM.CaseData(
     CEM.case,
@@ -28,7 +21,7 @@ modeltype = EMB.OperationalModel()
 
 #CEM.create_case(modeltype,datafolder,CEM.casedata)
 
-m, case = CEM.run_model(modeltype, GLPK.Optimizer, datafolder, casedata)
+m, case = CEM.run_model(modeltype, optimizer, datafolder, casedata)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL

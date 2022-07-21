@@ -1,21 +1,15 @@
+import ..EMB
+import ..CEM
+import ..MOI
+import ..termination_status
+import ..datafolder
+import ..optimizer
+
 using InvestmentModels
 using Geography
-using CleanExportMain
-using EnergyModelsBase
-using TimeStructures
-using GLPK
-using Test
-using JuMP
-
-const EMB = EnergyModelsBase
 const IM = InvestmentModels
-const CEM = CleanExportMain
 const GEO = Geography
 
-
-datafolder = joinpath(pkgdir(CleanExportMain), "test", "TestData")
-
-#casedata= CaseData(scenario,types,T)
 sl = CEM.Storyline("Storyline_Test")
 casedata = CEM.CaseData(
     CEM.case,
@@ -25,18 +19,12 @@ casedata = CEM.CaseData(
     Dict("" => CEM.EmptyExtraCaseData()),
 )
 
-#modeltype=EnergyModelsBase.OperationalModel()
-modeltype = InvestmentModels.InvestmentModel()
+modeltype = IM.InvestmentModel()
 
-#CEM.create_case(modeltype,datafolder,CEM.casedata)
-
-m, case = CEM.run_model(modeltype, GLPK.Optimizer, datafolder, casedata)
+m, case = CEM.run_model(modeltype, optimizer, datafolder, casedata)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL
-
-# Identify the TransmissionModes
-
 
 
 @testset "Inv Geography Data" begin
