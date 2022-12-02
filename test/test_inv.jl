@@ -6,8 +6,8 @@ import ..termination_status
 import ..datafolder
 import ..optimizer
 
-using InvestmentModels
-const IM = InvestmentModels
+using EnergyModelsInvestments
+const IM = EnergyModelsInvestments
 
 sl = CEM.Storyline("Storyline_Test")
 casedata = CEM.CaseData(

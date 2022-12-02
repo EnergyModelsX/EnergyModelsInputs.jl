@@ -3,10 +3,10 @@
 
 The function is used to create the extra data of a node when using the InvestmentModels package.
 """
-function create_extra_data(node, nodetype, modeltype::InvestmentModels.InvestmentModel, T::TimeStructure)
+function create_extra_data(node, nodetype, modeltype::EnergyModelsInvestments.InvestmentModel, T::TimeStructure)
     if "InvestmentModels" ∈ keys(node["Data"])
         extra_data = Dict(
-            "InvestmentModels" => InvestmentModels.extra_inv_data(
+            "InvestmentModels" => EnergyModelsInvestments.extra_inv_data(
                 Capex_Cap = timeprofile(input_shape(node["Data"]["InvestmentModels"]["Capex_Cap"]), T),
                 Cap_max_inst = timeprofile(input_shape(node["Data"]["InvestmentModels"]["Cap_max_inst"]), T),
                 Cap_max_add = timeprofile(input_shape(node["Data"]["InvestmentModels"]["Cap_max_add"]), T),
@@ -30,10 +30,10 @@ end
 
 The function is used to create the extra data of a storage node when using the InvestmentModels package.
 """
-function create_extra_data_stor(node, nodetype, modeltype::InvestmentModels.InvestmentModel, T::TimeStructure)
+function create_extra_data_stor(node, nodetype, modeltype::EnergyModelsInvestments.InvestmentModel, T::TimeStructure)
     if "InvestmentModels" ∈ keys(node["Data"])
         extra_data = Dict(
-            "InvestmentModels" => InvestmentModels.extra_inv_data(
+            "InvestmentModels" => EnergyModelsInvestments.extra_inv_data(
                 Capex_rate = timeprofile(input_shape(node["Data"]["InvestmentModels"]["Capex_rate"]), T),
                 Rate_max_inst = timeprofile(input_shape(node["Data"]["InvestmentModels"]["Rate_max_inst"]), T),
                 Rate_max_add = timeprofile(input_shape(node["Data"]["InvestmentModels"]["Rate_max_add"]), T),
@@ -64,7 +64,7 @@ end
 This function reads the `GlobalData` from Global_Data.json in the given folder and
 `storyline` of Default subfolder when using the `InvestmentModels.jl` package.
 """
-function create_globaldata(folder, products, T, storyline::StorylineType, modeltype::InvestmentModels.InvestmentModel)
+function create_globaldata(folder, products, T, storyline::StorylineType, modeltype::EnergyModelsInvestments.InvestmentModel)
     #data = JSON.parsefile("$(folder)\\Global_Data.json")
     if isfile(joinpath(folder, storyline.Name, "Global_Data.json"))
         data = JSON3.read(read(joinpath(folder, storyline.Name, "Global_Data.json")))
@@ -87,5 +87,5 @@ function create_globaldata(folder, products, T, storyline::StorylineType, modelt
         end
     end
 
-    return InvestmentModels.GlobalData(em_lim, em_pr, data["Discount_Rate"])
+    return EnergyModelsInvestments.GlobalData(em_lim, em_pr, data["Discount_Rate"])
 end

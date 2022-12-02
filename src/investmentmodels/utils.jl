@@ -39,24 +39,24 @@ The function maps the investment type string given to the julia investment type
 """
 function inv_type(inv::String)
     if inv == "DiscreteInvestment"
-        return InvestmentModels.DiscreteInvestment()
+        return EnergyModelsInvestments.DiscreteInvestment()
     elseif inv == "IntegerInvestment"
-        return InvestmentModels.IntegerInvestment()
+        return EnergyModelsInvestments.IntegerInvestment()
     elseif inv == "ContinuousInvestment"
-        return InvestmentModels.ContinuousInvestment()
+        return EnergyModelsInvestments.ContinuousInvestment()
     elseif inv == "SemiContinuousInvestment"
-        return InvestmentModels.SemiContinuousInvestment()
+        return EnergyModelsInvestments.SemiContinuousInvestment()
     elseif inv == "FixedInvestment"
-        return InvestmentModels.FixedInvestment()
+        return EnergyModelsInvestments.FixedInvestment()
     elseif inv == "IndividualInvestment"
-        return InvestmentModels.IndividualInvestment()
+        return EnergyModelsInvestments.IndividualInvestment()
     else
-        return InvestmentModels.ContinuousInvestment() 
+        return EnergyModelsInvestments.ContinuousInvestment() 
     end
 end
 
 function inv_type(inv::Nothing)
-    return InvestmentModels.ContinuousInvestment()
+    return EnergyModelsInvestments.ContinuousInvestment()
 end
 
 """
@@ -66,18 +66,18 @@ The function maps the lifetime mode string given to the julia lifetime mode.
 """
 function lifemode(mode::String)
     if mode == "UnlimitedLife"
-        return InvestmentModels.UnlimitedLife()
+        return EnergyModelsInvestments.UnlimitedLife()
     elseif mode == "StudyLife"
-        return InvestmentModels.StudyLife()
+        return EnergyModelsInvestments.StudyLife()
     elseif mode == "PeriodLife"
-        return InvestmentModels.PeriodLife()
+        return EnergyModelsInvestments.PeriodLife()
     elseif mode == "RollingLife"
-        return InvestmentModels.RollingLife()
+        return EnergyModelsInvestments.RollingLife()
     else
-        return InvestmentModels.UnlimitedLife()
+        return EnergyModelsInvestments.UnlimitedLife()
     end
 end
 
 function lifemode(mode::Nothing)
-    return InvestmentModels.UnlimitedLife()
+    return EnergyModelsInvestments.UnlimitedLife()
 end

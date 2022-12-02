@@ -9,7 +9,7 @@ of the folder containing the input data.
 function run_model(model, optimizer, folder, casedata)
     case = create_case(model, folder, casedata)
         
-    m = Geography.create_model(case, model)
+    m = EnergyModelsGeography.create_model(case, model)
     
     set_optimizer(m, optimizer)
     optimize!(m)
@@ -22,7 +22,7 @@ end
 The function is used to create an instance of the case to be run using the given modeltype,
 casedata and name of the folder containing the input data.
 The case returned contains the nodes, links products, timestructure and global data
-(and can contain more depending on the package used (e.g.: Areas with Geography.jl))
+(and can contain more depending on the package used (e.g.: Areas with EnergyModelsGeography.jl))
 """
 function create_case(modeltype, folder, casedata)
 
@@ -57,7 +57,7 @@ end
     read_TransmissionModes(folder, casedata, modeltype::EnergyModel, products)
 
 The function reads the transmisison modes from TransmissionModes.json in the given folder
-and subfolder and creates the julia object from `Geography.jl`.
+and subfolder and creates the julia object from `EnergyModelsGeography.jl`.
 """
 function read_TransmissionModes(folder, casedata, modeltype::EnergyModel, products)
     if isfile(joinpath(folder, casedata.Storyline.Name, "TransmissionModes.json"))
@@ -68,7 +68,7 @@ function read_TransmissionModes(folder, casedata, modeltype::EnergyModel, produc
     end
     default_data = JSON3.read(read(joinpath(folder, "Default", "TransmissionModes.json")))
 
-    transmissionmodes = Geography.TransmissionMode[]
+    transmissionmodes = EnergyModelsGeography.TransmissionMode[]
     i = 1
     for tm ∈ unique([t for ts ∈ casedata.Case_desc.Transmissions for t ∈ ts[:Modes]])
         if data_def && haskey(data, tm) # also possible to remove data_def and use @isdefined(data), must check performance
@@ -114,7 +114,7 @@ end
 The function create an instance of a single `TransmissionMode`. 
 """
 function create_single_tm(
-    tmtype::Type{Geography.RefStatic},
+    tmtype::Type{EnergyModelsGeography.RefStatic},
     modeltype::EnergyModel,
     tmname,
     tm,
@@ -123,7 +123,7 @@ function create_single_tm(
     storyline::StorylineType,
     case
 )
-    tmp = Geography.RefStatic(
+    tmp = EnergyModelsGeography.RefStatic(
         tmname,
         product_tm(tm["Resource"], products),
         tm["Trans_Cap"],
@@ -135,7 +135,7 @@ function create_single_tm(
 end
 
 function create_single_tm(
-    tmtype::Type{Geography.RefDynamic},
+    tmtype::Type{EnergyModelsGeography.RefDynamic},
     modeltype::EnergyModel,
     tmname,
     tm,
@@ -144,7 +144,7 @@ function create_single_tm(
     storyline::StorylineType,
     case
 )
-    tmp = Geography.RefDynamic(
+    tmp = EnergyModelsGeography.RefDynamic(
         tmname,
         product_tm(tm["Resource"], products),
         tm["Trans_Cap"],
@@ -156,7 +156,7 @@ function create_single_tm(
 end
 
 function create_single_tm(
-    tmtype::Type{Geography.PipelineMode},
+    tmtype::Type{EnergyModelsGeography.PipelineMode},
     modeltype::EnergyModel,
     tmname,
     tm,
@@ -165,7 +165,7 @@ function create_single_tm(
     storyline::StorylineType,
     case,
 )
-    tmp = Geography.PipelineMode(
+    tmp = EnergyModelsGeography.PipelineMode(
         tmname,
         product_tm(tm["Inlet"], products),
         product_tm(tm["Outlet"], products),
@@ -197,7 +197,7 @@ function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, prod
 
     nodes = EMB.Node[]
     links = EMB.Link[]
-    areas = Geography.Area[]
+    areas = EnergyModelsGeography.Area[]
     area_names = [x for x ∈ keys(casedata.Case_desc.Areas)]
 
     for i ∈ 1:length(casedata.Case_desc.Areas)
@@ -206,7 +206,7 @@ function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, prod
         area = area_names[i]
         push!(
             areas,
-            Geography.Area(
+            EnergyModelsGeography.Area(
                 i,
                 area,
                 casedata.Case_desc.Areas[area][:Lat],
@@ -277,11 +277,11 @@ end
 The function handles the creation of the transmission based on the case description and transmission modes.
 """
 function create_transmissions(casedata, areas, transmissionmodes, modeltype::EnergyModel)
-    transmissions = Geography.Transmission[]
+    transmissions = EnergyModelsGeography.Transmission[]
     for t ∈ casedata.Case_desc.Transmissions
         push!(
             transmissions,
-            Geography.Transmission(
+            EnergyModelsGeography.Transmission(
                 to_area(t[:From], areas),
                 to_area(t[:To], areas),
                 [to_modes(x, transmissionmodes) for x ∈ t[:Modes]],

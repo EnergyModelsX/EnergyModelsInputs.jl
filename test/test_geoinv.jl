@@ -5,10 +5,10 @@ import ..termination_status
 import ..datafolder
 import ..optimizer
 
-using InvestmentModels
-using Geography
-const IM = InvestmentModels
-const GEO = Geography
+using EnergyModelsInvestments
+using EnergyModelsGeography
+const IM = EnergyModelsInvestments
+const GEO = EnergyModelsGeography
 
 sl = CEM.Storyline("Storyline_Test")
 casedata = CEM.CaseData(

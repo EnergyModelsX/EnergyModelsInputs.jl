@@ -5,8 +5,8 @@ import ..termination_status
 import ..datafolder
 import ..optimizer
 
-using Geography
-const GEO = Geography
+using EnergyModelsGeography
+const GEO = EnergyModelsGeography
 
 #casedata= CaseData(scenario,types,T)
 sl = CEM.Storyline("Storyline_Test")

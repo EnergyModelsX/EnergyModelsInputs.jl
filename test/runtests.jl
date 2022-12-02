@@ -1,4 +1,4 @@
-using CleanExportMain
+using CleanExport
 using EnergyModelsBase
 using HiGHS
 using JuMP
@@ -7,9 +7,9 @@ using Test
 using TimeStructures
 
 const EMB = EnergyModelsBase
-const CEM = CleanExportMain
+const CEM = CleanExport
 
-const datafolder = joinpath(pkgdir(CleanExportMain), "test", "TestData")
+const datafolder = joinpath(pkgdir(CleanExport), "test", "TestData")
 const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 
 @safetestset "EnergyModelsBase" begin

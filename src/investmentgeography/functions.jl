@@ -1,18 +1,18 @@
 """
-    create_extra_data_trans(transmission, transmissionmodes, modeltype::InvestmentModels.InvestmentModel,T::TimeStructure)
+    create_extra_data_trans(transmission, transmissionmodes, modeltype::EnergyModelsInvestments.InvestmentModel,T::TimeStructure)
 
 The function is used to create the extra data of a transmission line when using the
-`InvestmentModels.jl` with `Geography.jl`.
+`EnergyModelsInvestments.jl` with `Geography.jl`.
 """
-function create_extra_data_trans(transmission, transmissionmodes, modeltype::InvestmentModels.InvestmentModel,T::TimeStructure)
+function create_extra_data_trans(transmission, transmissionmodes, modeltype::EnergyModelsInvestments.InvestmentModel,T::TimeStructure)
     if :Data ∈ keys(transmission) && :InvestmentModels ∈ keys(transmission[:Data])
-        extra_data= Dict("InvestmentModels" => Dict{Geography.TransmissionMode, Data}())
+        extra_data= Dict("InvestmentModels" => Dict{EnergyModelsGeography.TransmissionMode, Data}())
 
         for (tm,v) ∈ pairs(transmission[:Data][:InvestmentModels])
             transmission_mode = transmissionmodes[findfirst(x -> x.Name==String(tm), transmissionmodes)]
             
             if !isnothing(transmission_mode)
-                extra_data["InvestmentModels"][transmission_mode] = InvestmentModels.TransInvData(
+                extra_data["InvestmentModels"][transmission_mode] = EnergyModelsInvestments.TransInvData(
                     Capex_trans    = timeprofile(input_shape(v[:Capex_trans]), T),
                     Trans_max_inst = timeprofile(input_shape(v[:Trans_max_inst]), T),
                     Trans_max_add  = timeprofile(input_shape(v[:Trans_max_add]), T),
