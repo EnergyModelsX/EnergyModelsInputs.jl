@@ -11,20 +11,10 @@ const IM = EnergyModelsInvestments
 
 sl = CEM.Storyline("Storyline_Test")
 
-casedata, products, merge_folder = CEM.create_casedata(datafolder,sl, "CaseDesc", CEM.case, CEM.T)
-
-casedata = CEM.CaseData(
-    CEM.case,
-    sl,
-    CEM.read_CaseDesc(merge_folder, "CaseDesc", sl),
-    CEM.T,
-    products,
-    CEM.read_globaldata(merge_folder, products, CEM.T, sl),
-    Dict("" => CEM.EmptyExtraCaseData()),
-)
+casedata, merge_folder = CEM.create_casedata(datafolder,sl, "CaseDesc", CEM.case, CEM.T)
 
 modeltype = IM.InvestmentModel(casedata.GlobalData["Emission_Limit"],casedata.GlobalData["Emission_Price"],
-    products[4],casedata.GlobalData["Discount_Rate"])
+    casedata.Products[4],casedata.GlobalData["Discount_Rate"])
 
 m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
 

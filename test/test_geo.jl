@@ -11,19 +11,9 @@ const GEO = EnergyModelsGeography
 #casedata= CaseData(scenario,types,T)
 sl = CEM.Storyline("Storyline_Test")
 
-casedata, products, merge_folder = CEM.create_casedata(datafolder,sl, "GeoCaseDesc", CEM.case, CEM.T)
+casedata, merge_folder = CEM.create_casedata(datafolder,sl, "GeoCaseDesc", CEM.case, CEM.T)
 
-casedata = CEM.CaseData(
-    CEM.case,
-    sl,
-    CEM.read_CaseDesc(merge_folder, "GeoCaseDesc", sl),
-    CEM.T,
-    products,
-    CEM.read_globaldata(merge_folder, products, CEM.T, sl),
-    Dict("" => CEM.EmptyExtraCaseData()),
-)
-
-modeltype = EMB.OperationalModel(casedata.GlobalData["Emission_Limit"],products[4])
+modeltype = EMB.OperationalModel(casedata.GlobalData["Emission_Limit"],casedata.Products[4])
 
 #CEM.create_case(modeltype,datafolder,CEM.casedata)
 

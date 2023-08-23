@@ -41,6 +41,10 @@ function timeprofile(x::AbstractMatrix, T::TimeStructure)
     return DynamicProfile(x)
 end
 
+function timeprofile(x::String, T::TimeStructure)
+    return timeprofile(input_shape(profile_from_csv(x)))
+end
+
 """ 
     resource_dict(dic::Dict{String, Any},products)
 
@@ -133,4 +137,27 @@ end
 
 function input_shape(x::Nothing)
     return nothing
+end
+
+function input_shape(x::DataFrames.DataFrame)
+    if size(x)[1] > 1 && size(x)[2] > 1
+        return copy(Matrix(x)')
+    else
+        return vec(Matrix(x))
+    end
+end
+
+function input_shape(inp::String)
+    x=profile_from_csv(inp)
+    return input_shape(x)
+end
+
+"""
+profile_from_csv(file; header=false)
+
+read a CSV file at the path defined in file. Headers are ignored by default. The rows starting with a # will be ignored. 
+The metadata of the file can bedefined using the #
+"""
+function profile_from_csv(file; header=false)
+    return CSV.read(file, DataFrame; header, comment ="#")
 end

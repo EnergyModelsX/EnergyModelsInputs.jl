@@ -1,11 +1,3 @@
-
-"""
-run_model(model, optimizer, folder, casedata)
-
-The function is used to run an instance of the model (case creation including data reading,
-model creation and optimization) using the given modeltype, optimizer, casedata, and name 
-of the folder containing the input data.
-"""
 function run_model(model, optimizer, folder, casedata)
     case = create_case(model, folder, casedata)
         
@@ -16,14 +8,6 @@ function run_model(model, optimizer, folder, casedata)
     return m,case
 end
 
-"""
-    create_case(modeltype, folder, casedata)
-
-The function is used to create an instance of the case to be run using the given modeltype,
-casedata and name of the folder containing the input data.
-The case returned contains the nodes, links products, timestructure and global data
-(and can contain more depending on the package used (e.g.: Areas with EnergyModelsGeography.jl))
-"""
 function create_case(modeltype, folder, casedata)
 
     # Define the different resources
@@ -260,7 +244,7 @@ function create_single_area(areatype::Type{EnergyModelsGeography.LimitedExchange
         casedata.Case_desc.Areas[area]["Lon"],
         casedata.Case_desc.Areas[area]["Lat"],
         an,
-        resource_dict(Dict(k => timeprofile(v,T)  for (k,v) ∈ pairs(casedata.Case_desc.Areas[area]["Exchange_limit"])), products))
+        resource_dict(Dict(k => timeprofile(input_shape(v),T)  for (k,v) ∈ pairs(casedata.Case_desc.Areas[area]["Exchange_limit"])), products))
 end
 
 """
@@ -338,7 +322,7 @@ function create_casedata(folder, storyline::StorylineType, case_desc_file, case,
 
     merge_folder=joinpath(folder,"Merged","$(String(nameof(typeof(case))))_$(storyline.Name)")
     if !isdir(merge_folder)
-        mkdir(merge_folder)
+        mkpath(merge_folder)
     end
 
     merge_inputs(folder, storyline, case, "Resources.yml")
@@ -360,5 +344,5 @@ function create_casedata(folder, storyline::StorylineType, case_desc_file, case,
     merge_inputs(folder, storyline, case, "TransmissionModes.yml")
 
 
-    return casedata, products, merge_folder
+    return casedata, merge_folder
 end
