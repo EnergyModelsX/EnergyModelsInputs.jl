@@ -1,6 +1,6 @@
 Sink1 : 
     <<: *Default_EL_Sink
-    Cap: cleanexport.jl\test\TestData\Storyline_Test\Timeseries\Sink1_Cap.csv
+    Cap: 'joinpath(pkgdir(CleanExport),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
     Penalty:
         Surplus: 20
         Deficit: 1e6
