@@ -47,7 +47,21 @@ end
 Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
 from the package EnergyModelsBase.
 """
-function resource_dict(dic::Dict{String, Any}, products)
+function resource_dict(dic::Dict{Any, Any}, products::Array{EnergyModelsBase.Resource})
+    new_dic = Dict()
+    for resource ∈ products
+        for (k,v) ∈ pairs(dic)
+            if k == resource.id
+                new_dic[resource] = v
+            end
+        end
+    end
+
+    return new_dic
+end
+
+
+function resource_dict(dic::Dict{String, Any}, products::Array{EnergyModelsBase.Resource})
     new_dic = Dict()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)
@@ -60,7 +74,33 @@ function resource_dict(dic::Dict{String, Any}, products)
     return new_dic
 end
     
-function resource_dict(dic::Dict{Symbol, Any}, products)
+function resource_dict(dic::Dict{Symbol, Any}, products::Array{EnergyModelsBase.Resource})
+    new_dic = Dict()
+    for resource ∈ products
+        for (k,v) ∈ pairs(dic)
+            if k == resource.id
+                new_dic[resource] = v
+            end
+        end
+    end
+
+    return new_dic
+end
+
+function resource_dict(dic::Dict{Symbol, StrategicFixedProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
+    new_dic = Dict()
+    for resource ∈ products
+        for (k,v) ∈ pairs(dic)
+            if k == resource.id
+                new_dic[resource] = v
+            end
+        end
+    end
+
+    return new_dic
+end
+
+function resource_dict(dic::Dict{String, StrategicFixedProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
     new_dic = Dict()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)
@@ -86,17 +126,10 @@ function input_shape(inp::Array{<:Real,1})
     return inp
 end
 
-function input_shape(inp::JSON3.Array)
-    return copy(reduce(hcat, [Array(x) for x ∈ inp])') # the copy changes the type from a transpose to a matrice
+function input_shape(inp::Vector{Vector{Int64}})
+    return copy(reduce(hcat, inp)') # ' makes the transposition, copy changes the type from an adjoint to a matrix
 end
 
-function input_shape(inp::JSON3.Array{Int64})
-    return [x for x ∈ inp] # the copy changes the type from a transpose to a matrice
-end
-
-function input_shape(inp::JSON3.Array{Float64})
-    return [x for x ∈ inp] # the copy changes the type from a transpose to a matrice
-end
 
 function input_shape(x::Nothing)
     return nothing

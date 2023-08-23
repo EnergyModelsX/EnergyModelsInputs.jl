@@ -3,12 +3,12 @@
     run_model(model, optimizer, folder, casedata)
 
 The function is used to run an instance of the model (case creation including data reading,
-model creation and optimization) using the given modeltype, optimizer, casedata, and name 
+model creation and optimization) using the given modeltype, optimizer, casedata, and name
 of the folder containing the input data.
 """
 function run_model(model, optimizer, folder, casedata)
     case = create_case(model, folder, casedata)
-    
+
     m = create_model(case, model)
 
     set_optimizer(m, optimizer)
@@ -35,7 +35,7 @@ function create_case(modeltype, folder, casedata)
 
     nodes = create_nodes(folder, casedata, modeltype, products)
     links = create_links(nodes)
-    global_data = create_globaldata(folder, products, casedata.T, casedata.Storyline, modeltype)
+    global_data = casedata.GlobalData
 
     case = Dict(
         :nodes          => nodes,
@@ -53,19 +53,19 @@ end
 
 The function is used to create the extra data of a node when using additional packages.
 An example is ExtraInvData when using InvesmtneModels.jl. The function is redipatched
-over for use with specific packages. 
+over for use with specific packages.
 """
 function create_extra_data(node, nodetype, modeltype::EnergyModel, T)
-    extra_data = Dict("" => EmptyData())
+    extra_data = [EmptyData()]
 end
 """
     create_extra_data_stor(node, nodetype, modeltype::EnergyModel, T)
 
-The function is used to create the extra data of a storage node when using additional 
-packages. An example is ExtraInvData when using InvesmtneModels.jl. 
+The function is used to create the extra data of a storage node when using additional
+packages. An example is ExtraInvData when using InvesmtneModels.jl.
 """
 function create_extra_data_stor(node, nodetype, modeltype::EnergyModel, T)
-    extra_data = Dict("" => EmptyData())
+    extra_data = [EmptyData()]
 end
 
 """
@@ -90,15 +90,15 @@ function create_single_node(
         timeprofile(input_shape(node["Opex_var"]), T),
         timeprofile(input_shape(node["Opex_fixed"]), T),
         resource_dict(Dict(node["Output"]), products),
-        resource_dict(Dict(node["Emissions"]), products),
         create_extra_data(node, nodetype, modeltype, T),
+        resource_dict(Dict(node["Emissions"]), products),
     )
 
     return tmp
 end
 
 function create_single_node(
-    nodetype::Type{RefGeneration},
+    nodetype::Type{RefNetwork},
     modeltype::EnergyModel,
     node,
     T::TimeStructure,
@@ -107,7 +107,30 @@ function create_single_node(
     storyline::StorylineType,
     case
 )
-    tmp = RefGeneration(
+    tmp = RefNetwork(
+        i,
+        timeprofile(input_shape(node["Cap"]), T),
+        timeprofile(input_shape(node["Opex_var"]), T),
+        timeprofile(input_shape(node["Opex_fixed"]), T),
+        resource_dict(Dict(node["Input"]), products),
+        resource_dict(Dict(node["Output"]), products),
+        create_extra_data(node, nodetype, modeltype, T),
+    )
+
+    return tmp
+end
+
+function create_single_node(
+    nodetype::Type{RefNetworkEmissions},
+    modeltype::EnergyModel,
+    node,
+    T::TimeStructure,
+    products,
+    i,
+    storyline::StorylineType,
+    case
+)
+    tmp = RefNetworkEmissions(
         i,
         timeprofile(input_shape(node["Cap"]), T),
         timeprofile(input_shape(node["Opex_var"]), T),
@@ -138,6 +161,32 @@ function create_single_node(
         timeprofile(input_shape(node["Stor_cap"]), T),
         timeprofile(input_shape(node["Opex_var"]), T),
         timeprofile(input_shape(node["Opex_fixed"]), T),
+        ResourceCarrier(node[""], node["CO2Int"]),
+        resource_dict(Dict(node["Input"]), products),
+        resource_dict(Dict(node["Output"]), products),
+        create_extra_data_stor(node, nodetype, modeltype, T),
+    )
+
+    return tmp
+end
+
+function create_single_node(
+    nodetype::Type{RefStorageEmissions},
+    modeltype::EnergyModel,
+    node,
+    T::TimeStructure,
+    products,
+    i,
+    storyline::StorylineType,
+    case,
+)
+    tmp = RefStorageEmissions(
+        i,
+        timeprofile(input_shape(node["Rate_cap"]), T),
+        timeprofile(input_shape(node["Stor_cap"]), T),
+        timeprofile(input_shape(node["Opex_var"]), T),
+        timeprofile(input_shape(node["Opex_fixed"]), T),
+        ResourceEmit(k, v["CO2Int"]),
         resource_dict(Dict(node["Input"]), products),
         resource_dict(Dict(node["Output"]), products),
         create_extra_data_stor(node, nodetype, modeltype, T),
@@ -159,7 +208,7 @@ function create_single_node(
     tmp = RefSink(
         i,
         timeprofile(input_shape(node["Cap"]), T),
-        Dict(k=>timeprofile(v,T) for (k,v) ∈ node["Penalty"]),
+        Dict(Symbol(k)=>timeprofile(v,T) for (k,v) ∈ node["Penalty"]),
         resource_dict(Dict(node["Input"]), products),
         resource_dict(Dict(node["Emissions"]), products),
     )
@@ -170,17 +219,13 @@ end
 """
     read_resources(folder, storyline::StorylineType)
 
-This function read the products to be used in the case from the file Resources.json
-contained in a subfolder of the given folder. It first checks for a subfoler of the 
+This function read the products to be used in the case from the file Resources.yml
+contained in a subfolder of the given folder. It first checks for a subfoler of the
 same name as the storyline, then checks in the default subfolder.
 """
 function read_resources(folder, storyline::StorylineType)
-    #data = JSON.parsefile("$(folder)\\Resources.json")
-    if isfile(joinpath(folder, storyline.Name, "Resources.json"))
-        data = JSON3.read(read(joinpath(folder, storyline.Name, "Resources.json")))
-    else
-        data = JSON3.read(read(joinpath(folder, "Default", "Resources.json")))
-    end
+    data = YAML.load_file(joinpath(folder, "Resources.yml"))
+
     products = Resource[]
     for (k,v) ∈ pairs(data)
         if v["type"] == "ResourceEmit"
@@ -258,50 +303,43 @@ function create_single_link(node::RefSink, nodes::Array{EMB.Node})
     return tmp
 end
 
-"""
-    create_globaldata(folder, products, T, storyline::StorylineType, modeltype::EnergyModel)
+function read_globaldata(folder, products, T, storyline::StorylineType)
+    data = YAML.load_file(joinpath(folder, "Global_Data.yml"))
 
-This function reads the gloabal data from Global_Data.json in the given folder and storyline of Default subfolder. 
-"""
-function create_globaldata(folder, products, T, storyline::StorylineType, modeltype::EnergyModel)
-    #data = JSON.parsefile("$(folder)\\Global_Data.json")
-    if isfile(joinpath(folder, storyline.Name, "Global_Data.json"))
-        data = JSON3.read(read(joinpath(folder, storyline.Name, "Global_Data.json")))
-    else
-        data = JSON3.read(read(joinpath(folder, "Default", "Global_Data.json")))
-    end
-    gbd = Dict()
-    for emit ∈ EMB.res_sub(products, ResourceEmit)
-        for (k,v) ∈ pairs(data["Emission_Limit"])
-            if k == emit.id
-                gbd[emit] = timeprofile(input_shape(v), T)
+    all_dicts = Dict()
+    for (dk, dv) ∈ data
+        if typeof(dv)<:Number
+            all_dicts[dk]=dv
+        elseif isa(dv,Dict)
+            all_dicts[dk] = Dict()
+            for emit ∈ EnergyModelsBase.res_sub(products, ResourceEmit)
+                for (k,v) ∈ pairs(dv)
+                    if k == emit.id
+                        all_dicts[dk][emit] = timeprofile(input_shape(v), T)
+                    end
+                end
             end
         end
     end
 
-    return GlobalData(gbd)
+    return all_dicts
 end
 
 """
     create_nodes(folder, casedata, modeltype::EnergyModel, products)
 
-This function read the files Technology.json in the given folder subfolders to create
+This function read the files Technology.yml in the given folder subfolders to create
 the nodes specified in the case description. It uses the data from the storyline subfolder
 if it exists and, if not, uses the default data.
 """
 function create_nodes(folder, casedata, modeltype::EnergyModel, products)
     nodes = Array{EMB.Node}([GenAvailability(1, Dict(k  => 0 for k ∈ products), Dict(k  => 0 for k ∈ products))])
-    #data= JSON.parsefile("$(folder)\\Technologies.json")
-    if isfile(joinpath(folder, casedata.Storyline.Name, "Technologies.json"))
-        data = JSON3.read(read(joinpath(folder, casedata.Storyline.Name, "Technologies.json")))
-        data_def = true
-    else
-        data_def = false
-    end
-    default_data = JSON3.read(read(joinpath(folder, "Default", "Technologies.json")))
+
+    data = YAML.load_file(joinpath(folder, "Technologies.yml"))
+
     i = 2
     for tech ∈ casedata.Case_desc.Techs
-        if data_def && haskey(data, tech) # also possible to remove data_def and use @isdefined(data), must check performance
+        if haskey(data, tech)
             push!(
                 nodes,
                 create_single_node(
@@ -315,21 +353,7 @@ function create_nodes(folder, casedata, modeltype::EnergyModel, products)
                     casedata.Case
                 )
             )
-        elseif haskey(default_data, tech)
-            push!(
-                nodes,
-                create_single_node(
-                    Types[default_data[tech]["Type"]],
-                    modeltype,
-                    default_data[tech],
-                    casedata.T,
-                    products,
-                    i,
-                    casedata.Storyline,
-                    casedata.Case
-                )
-            )
-        else 
+        else
             error("$(tech) not found in input data files.")
         end
         i += 1
@@ -339,31 +363,56 @@ function create_nodes(folder, casedata, modeltype::EnergyModel, products)
 end
 
 """
-    read_CaseDesc(folder, storyline::StorylineType)
-
-This function read the files CaseDesc.json in the given folder subfolders to create the case description.
-"""
-function read_CaseDesc(folder, storyline::StorylineType)
-    if isfile(joinpath(folder, storyline.Name, "CaseDesc.json"))
-        data = JSON3.read(read(joinpath(folder, storyline.Name, "CaseDesc.json")))
-    else
-        data = JSON3.read(read(joinpath(folder, "Default", "CaseDesc.json")))
-    end
-
-    return CaseDesc(copy(data))
-end
-
-"""
     read_CaseDesc(folder, name, storyline::StorylineType)
 
 This function read the files of the given name in the given folder subfolders to create the case description.
 """
-function read_CaseDesc(folder, name, storyline::StorylineType) 
-    if isfile(joinpath(folder, storyline.Name, "$(name).json"))
-        data = JSON3.read(read(joinpath(folder, storyline.Name, "$(name).json")))
-    else
-        data = JSON3.read(read(joinpath(folder, "Default", "$(name).json")))
+function read_CaseDesc(folder, name, storyline::StorylineType)
+    data = YAML.load_file(joinpath(folder, "$(name).yml"))
+    return CaseDesc(copy(data["Techs"]))
+end
+
+function merge_inputs(folder,storyline, case, filename)
+    merge_dir = joinpath(folder,"Merged","$(String(nameof(typeof(case))))_$(storyline.Name)")
+
+    #read both files as txt, then merge them to a single file
+    open(joinpath(merge_dir, filename), "w") do file
+        write(file,read(joinpath(folder, "Default", filename), String))
+        write(file,"\n")
+        if isfile(joinpath(folder, storyline.Name, filename))
+            write(file,read(joinpath(folder, storyline.Name, filename), String))
+        end
+    end
+    # Load the merged file using YAML, this removes duplicate, keeping the data coming last
+    merged_data = YAML.load_file(joinpath(merge_dir, filename))
+    # save this cleaned data as a yml file
+    YAML.write_file(joinpath(merge_dir, filename),merged_data)
+    return
+end
+
+function create_casedata(folder, storyline::StorylineType, case_desc_file, case, T)
+
+    merge_folder=joinpath(folder,"Merged","$(String(nameof(typeof(case))))_$(storyline.Name)")
+    if !isdir(merge_folder)
+        mkpath(merge_folder)
     end
 
-    return CaseDesc(copy(data))
+    merge_inputs(folder, storyline, case, "Resources.yml")
+    products = read_resources(merge_folder, storyline)
+
+    merge_inputs(folder, storyline, case, "Global_Data.yml")
+    merge_inputs(folder, storyline, case, "$(case_desc_file).yml")
+    casedata = CaseData(
+        case,
+        storyline,
+        read_CaseDesc(merge_folder, "$(case_desc_file)", storyline),
+        T,
+        products,
+        read_globaldata(merge_folder, products, T, storyline),
+        Dict("" => EmptyExtraCaseData()),
+    )
+
+    merge_inputs(folder, storyline, case, "Technologies.yml")
+
+    return casedata, products, merge_folder
 end

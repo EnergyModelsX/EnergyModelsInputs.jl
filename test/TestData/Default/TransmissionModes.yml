@@ -1,0 +1,102 @@
+OverheadLine_50MW_Oslo_Bergen: 
+    Type: RefStatic 
+    Name: Powerline_50
+    Resource: Power
+    Trans_cap: 50
+    Trans_loss: 0.05
+    Opex_var: 0
+    Opex_fixed: 0
+    Directions: 2
+    Data: 
+        InvestmentData:
+            Capex_trans: 500
+            Trans_max_inst: 1000
+            Trans_max_add: 1000
+            Trans_min_add: 0
+            Inv_mode: null 
+            Trans_start: null
+            Trans_increment: null
+            Capex_trans_offset: 0
+
+OverheadLine_50MW_Bergen_Trondheim: 
+    Type: RefStatic 
+    Name: Powerline_50
+    Resource: Power
+    Trans_cap: 50
+    Trans_loss: 0.05
+    Opex_var: 0
+    Opex_fixed: 0
+    Directions: 2
+    Data: 
+        InvestmentData:
+            Capex_trans: 500
+            Trans_max_inst: 1000
+            Trans_max_add: 1000
+            Trans_min_add: 0
+            Inv_mode: null 
+            Trans_start: null
+            Trans_increment: null
+            Capex_trans_offset: 0
+
+LNG_Ship_100MW_Oslo_Bergen: 
+    Type: RefDynamic 
+    Name: LNG_100
+    Resource: NG
+    Trans_cap: 100
+    Trans_loss: 0.05
+    Opex_var: 0
+    Opex_fixed: 0
+    Directions: 1
+    Data: 
+        InvestmentData:
+            Capex_trans: 200
+            Trans_max_inst: 500
+            Trans_max_add: 100
+            Trans_min_add: 20
+            Inv_mode: DiscreteInvestment
+            Trans_start: 0
+            Trans_increment: 20
+            Capex_trans_offset: 0
+
+LNG_Ship_100MW_Bergen_Trondheim: 
+    Type: RefDynamic 
+    Name: LNG_100
+    Resource: NG
+    Trans_cap: 100
+    Trans_loss: 0.05
+    Opex_var: 0
+    Opex_fixed: 0
+    Directions: 1
+    Data: 
+        InvestmentData:
+            Capex_trans: 200
+            Trans_max_inst: 500
+            Trans_max_add: 100
+            Trans_min_add: 20
+            Inv_mode: DiscreteInvestment
+            Trans_start: 0
+            Trans_increment: 20
+            Capex_trans_offset: 0
+
+NG_Pipeline_35MW_Oslo_Trondheim: 
+    Type: PipeMode 
+    Name: NG_Pipeline_35MW
+    Inlet: NG
+    Outlet: NG
+    Consuming: NG
+    Consumption_rate: 0.01
+    Trans_cap: 35
+    Trans_loss: 0.01
+    Opex_var: 0
+    Opex_fixed: 0
+    Directions: null
+    Data: 
+        InvestmentData:
+            Capex_trans: 200
+            Trans_max_inst: 500
+            Trans_max_add: 100
+            Trans_min_add: 20
+            Inv_mode: DiscreteInvestment
+            Trans_start: 0
+            Trans_increment: 20
+            Capex_trans_offset: 0
