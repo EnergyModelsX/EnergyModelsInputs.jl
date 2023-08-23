@@ -12,9 +12,9 @@ module CleanExport
 
 using EnergyModelsBase
 using JuMP
-using JSON3
 using Requires
 using TimeStructures
+using YAML
 
 const EMB = EnergyModelsBase
 

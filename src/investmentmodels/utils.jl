@@ -38,18 +38,18 @@ end
 The function maps the investment type string given to the julia investment type
 """
 function inv_type(inv::String)
-    if inv == "DiscreteInvestment"
+    if inv == "BinaryInvestment"
+        return EnergyModelsInvestments.BinaryInvestment()
+    elseif inv == "DiscreteInvestment"
         return EnergyModelsInvestments.DiscreteInvestment()
-    elseif inv == "IntegerInvestment"
-        return EnergyModelsInvestments.IntegerInvestment()
     elseif inv == "ContinuousInvestment"
         return EnergyModelsInvestments.ContinuousInvestment()
-    elseif inv == "SemiContinuousInvestment"
-        return EnergyModelsInvestments.SemiContinuousInvestment()
+    elseif inv == "SemiContiInvestment"
+        return EnergyModelsInvestments.SemiContiInvestment()
     elseif inv == "FixedInvestment"
         return EnergyModelsInvestments.FixedInvestment()
-    elseif inv == "IndividualInvestment"
-        return EnergyModelsInvestments.IndividualInvestment()
+    elseif inv == "SemiContinuousOffsetInvestment"
+        return EnergyModelsInvestments.SemiContinuousOffsetInvestment()
     else
         return EnergyModelsInvestments.ContinuousInvestment() 
     end

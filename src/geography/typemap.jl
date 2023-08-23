@@ -4,5 +4,10 @@ TMTypes is a mapping of the transmission mode type names to the transmission mod
 TMTypes = Dict(
     "RefStatic" => EnergyModelsGeography.RefStatic,
     "RefDynamic" => EnergyModelsGeography.RefDynamic,
-    "PipelineMode"=> EnergyModelsGeography.PipelineMode,
+    "PipeMode"=> EnergyModelsGeography.PipeSimple,
+)
+
+AreaTypes = Dict(
+    "RefArea" => EnergyModelsGeography.RefArea,
+    "LimitedExchangeArea" => EnergyModelsGeography.LimitedExchangeArea,
 )
