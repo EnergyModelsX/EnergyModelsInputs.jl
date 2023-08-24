@@ -208,7 +208,7 @@ function create_single_node(
     tmp = RefSink(
         i,
         timeprofile(input_shape(node["Cap"]), T),
-        Dict(Symbol(k)=>timeprofile(v,T) for (k,v) ∈ node["Penalty"]),
+        Dict(Symbol(k)=>timeprofile(input_shape(v),T) for (k,v) ∈ node["Penalty"]),
         resource_dict(Dict(node["Input"]), products),
         resource_dict(Dict(node["Emissions"]), products),
     )
@@ -372,6 +372,13 @@ function read_CaseDesc(folder, name, storyline::StorylineType)
     return CaseDesc(copy(data["Techs"]))
 end
 
+"""
+    merge_inputs(folder,storyline, case, filename)
+
+This function merges the input files of a given filename from the given storyline folder and of the default folder.
+The folder input is the root folder containing the data.
+It produces merged files that can be read to run the case in a merged folder named based on the case and storyline.
+"""
 function merge_inputs(folder,storyline, case, filename)
     merge_dir = joinpath(folder,"Merged","$(String(nameof(typeof(case))))_$(storyline.Name)")
 
@@ -390,6 +397,12 @@ function merge_inputs(folder,storyline, case, filename)
     return
 end
 
+"""
+    create_casedata(folder, storyline::StorylineType, case_desc_file, case, T)
+
+This function runs the merging of the input files contained in the root data folder then creates the casedata by reading the merged files.
+It produces merged files that can be read to run the case in a merged folder named based on the case and storyline.
+"""
 function create_casedata(folder, storyline::StorylineType, case_desc_file, case, T)
 
     merge_folder=joinpath(folder,"Merged","$(String(nameof(typeof(case))))_$(storyline.Name)")
@@ -414,5 +427,5 @@ function create_casedata(folder, storyline::StorylineType, case_desc_file, case,
 
     merge_inputs(folder, storyline, case, "Technologies.yml")
 
-    return casedata, products, merge_folder
+    return casedata, merge_folder
 end

@@ -137,3 +137,15 @@ Sink1:
     Emissions:
         CO2: 0
         NG: 0
+
+Default_EL_Sink: &Default_EL_Sink
+    Type: RefSink
+    Cap: 100
+    Penalty:
+        Surplus: 0
+        Deficit: 1e6
+    Input:
+        Power: 1
+    Emissions:
+        CO2: 0
+        NG: 0

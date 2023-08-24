@@ -12,4 +12,7 @@ Types = Dict(
 
 )
 
+"""
+DataTypes initializes a mapping of the Data types that can be used to define package specific extra data.
+"""
 DataTypes = Dict{String,Data}()

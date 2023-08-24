@@ -6,7 +6,9 @@ TMTypes = Dict(
     "RefDynamic" => EnergyModelsGeography.RefDynamic,
     "PipeMode"=> EnergyModelsGeography.PipeSimple,
 )
-
+""" 
+AreaTypes is a mapping of the areas type names to the areas julia types necessary to create the correct instances when reading input data.
+"""
 AreaTypes = Dict(
     "RefArea" => EnergyModelsGeography.RefArea,
     "LimitedExchangeArea" => EnergyModelsGeography.LimitedExchangeArea,
