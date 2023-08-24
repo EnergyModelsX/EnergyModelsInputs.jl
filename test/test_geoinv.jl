@@ -32,12 +32,12 @@ m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
         @test !isempty(filter(x -> isa(x,IM.TransInvData), tm.Data))
         
         if tm.Name == "OverheadLine_50MW_Bergen_Trondheim"
-            @test filter(x -> isa(x,IM.TransInvData), tm.Data)[1].Trans_max_inst.vals == 1000
+            @test filter(x -> isa(x,IM.TransInvData), tm.Data)[1].Trans_max_inst.val == 1000
             @test filter(x -> isa(x,IM.TransInvData), tm.Data)[1].Trans_start == nothing
             @test filter(x -> isa(x,IM.TransInvData), tm.Data)[1].Inv_mode == IM.ContinuousInvestment()
 
         elseif tm.Name == "LNG_Ship_100MW_Bergen_Trondheim"
-            @test filter(x -> isa(x,IM.TransInvData), tm.Data)[1].Trans_min_add.vals == 20
+            @test filter(x -> isa(x,IM.TransInvData), tm.Data)[1].Trans_min_add.val == 20
             @test filter(x -> isa(x,IM.TransInvData), tm.Data)[1].Trans_start == 0
             @test filter(x -> isa(x,IM.TransInvData), tm.Data)[1].Inv_mode == IM.DiscreteInvestment()
         end

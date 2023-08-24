@@ -5,7 +5,7 @@ Transform a given input x into a Timeprofile as defines in the Timestructures pa
 The type of timeprofile returned depends on the form of x
 
 - Real                      -> FixedProfile
-- Array{<:Real,1}           -> StrategicFixedProfile or OperationalFixedProfile; based on length of array
+- Array{<:Real,1}           -> StrategicProfile or OperationalProfile; based on length of array
 - Array{<:Real,2}           -> DynamicProfile
 - AbstractArray{<:Real,2}   -> DynamicProfile
 - AbstractMatrix            -> DynamicProfile
@@ -23,22 +23,19 @@ end
 
 function timeprofile(x::Array{<:Real,1}, T::TimeStructure)
     if length(x) == T.len
-        return StrategicFixedProfile(x)
+        return StrategicProfile(x)
     else
-        return OperationalFixedProfile(x)
+        return OperationalProfile(x)
     end
 end
 
-function timeprofile(x::Array{<:Real,2}, T::TimeStructure)
-    return DynamicProfile(x)
-end
-
-function timeprofile(x::AbstractArray{<:Real,2}, T::TimeStructure)
-    return DynamicProfile(x)
-end
-
 function timeprofile(x::AbstractMatrix, T::TimeStructure)
-    return DynamicProfile(x)
+    r,c=size(x)
+    if c == T.len
+        return StrategicProfile([OperationalProfile(x[:,i]) for i in 1:c])
+    elseif r == T.len
+        return StrategicProfile([OperationalProfile(x[i,:]) for i in 1:r])
+    end
 end
 
 function timeprofile(x::String, T::TimeStructure)
@@ -91,7 +88,7 @@ function resource_dict(dic::Dict{Symbol, Any}, products::Array{EnergyModelsBase.
     return new_dic
 end
 
-function resource_dict(dic::Dict{Symbol, StrategicFixedProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
+function resource_dict(dic::Dict{Symbol, StrategicProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
     new_dic = Dict()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)
@@ -104,7 +101,7 @@ function resource_dict(dic::Dict{Symbol, StrategicFixedProfile{Int64}}, products
     return new_dic
 end
 
-function resource_dict(dic::Dict{String, StrategicFixedProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
+function resource_dict(dic::Dict{String, StrategicProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
     new_dic = Dict()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)

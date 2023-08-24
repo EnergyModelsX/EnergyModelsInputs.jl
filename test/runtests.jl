@@ -4,7 +4,7 @@ using HiGHS
 using JuMP
 using SafeTestsets
 using Test
-using TimeStructures
+using TimeStruct
 
 const EMB = EnergyModelsBase
 const CEM = CleanExport
