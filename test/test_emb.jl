@@ -3,7 +3,7 @@ import ..CEM
 import ..MOI
 import ..termination_status
 import ..FixedProfile
-import ..StrategicFixedProfile
+import ..StrategicProfile
 import ..datafolder
 import ..optimizer
 
@@ -31,10 +31,10 @@ m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
     @test case[:nodes][2].Cap == FixedProfile(Float64(1e12))
     @test case[:nodes][3].Opex_var == FixedProfile(5.5)
     #@test case[:nodes][4].Cap==StrategicFixedProfile([10,15,20,30])
-    @test sum(case[:nodes][4].Cap[t] == StrategicFixedProfile([10, 15, 20, 30])[t] for t in case[:T]) == length(case[:T])
-    @test case[:nodes][5].Penalty[:Surplus].vals==20
+    @test sum(case[:nodes][4].Cap[t] == StrategicProfile([10, 15, 20, 30])[t] for t in case[:T]) == length(case[:T])
+    @test case[:nodes][5].Penalty[:Surplus].val==20
     @test "NG" ∈ [x.id for x in keys(case[:global_data]["Emission_Limit"])]
     @test "CO2" ∈ [x.id for x in keys(case[:global_data]["Emission_Limit"])]
-    @test Int(1e6) ∈ [x.vals for x in values(case[:global_data]["Emission_Limit"])]
-    @test [450,400,350,300] ∈ [x.vals for x in values(case[:global_data]["Emission_Limit"])]
+    @test case[:global_data]["Emission_Limit"][casedata.Products[3]].val == Int(1e6)
+    @test [x.val for x in case[:global_data]["Emission_Limit"][casedata.Products[4]].vals] == [450,400,350,300]
 end;

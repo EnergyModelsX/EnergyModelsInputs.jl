@@ -6,7 +6,7 @@ TO DO: Should it be also read from other input files?
 """
 
 storyline = Storyline("Base")
-T = UniformTwoLevel(1, 4, 1, UniformTimes(1, 24, 1))
+T = TwoLevel(4, 1, SimpleTimes(24, 1))
 case = BaseCase()
 Extra_case_data = Dict("" => EmptyExtraCaseData())
                                   
