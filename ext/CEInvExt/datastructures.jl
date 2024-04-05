@@ -3,6 +3,6 @@
 # Fields
 **'r::Real'** Discount rate to use in the investment analysis.\n
 """
-struct InvCaseData <: ExtraCaseDataType
+struct InvCaseData <: CEM.ExtraCaseDataType
     r::Real
 end

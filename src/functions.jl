@@ -58,15 +58,6 @@ over for use with specific packages.
 function create_extra_data(node, nodetype, modeltype::EnergyModel, T)
     extra_data = [EmptyData()]
 end
-"""
-    create_extra_data_stor(node, nodetype, modeltype::EnergyModel, T)
-
-The function is used to create the extra data of a storage node when using additional
-packages. An example is ExtraInvData when using InvesmtneModels.jl.
-"""
-function create_extra_data_stor(node, nodetype, modeltype::EnergyModel, T)
-    extra_data = [EmptyData()]
-end
 
 """
     create_single_node(nodetype, modeltype::EnergyModel, node, T::TimeStructure, products, i, storyline::StorylineType, case)
@@ -86,33 +77,9 @@ function create_single_node(
 )
     tmp = RefSource(
         i,
-        timeprofile(input_shape(node["Cap"]), T),
-        timeprofile(input_shape(node["Opex_var"]), T),
-        timeprofile(input_shape(node["Opex_fixed"]), T),
-        resource_dict(Dict(node["Output"]), products),
-        create_extra_data(node, nodetype, modeltype, T),
-        resource_dict(Dict(node["Emissions"]), products),
-    )
-
-    return tmp
-end
-
-function create_single_node(
-    nodetype::Type{RefNetwork},
-    modeltype::EnergyModel,
-    node,
-    T::TimeStructure,
-    products,
-    i,
-    storyline::StorylineType,
-    case
-)
-    tmp = RefNetwork(
-        i,
-        timeprofile(input_shape(node["Cap"]), T),
-        timeprofile(input_shape(node["Opex_var"]), T),
-        timeprofile(input_shape(node["Opex_fixed"]), T),
-        resource_dict(Dict(node["Input"]), products),
+        time_profile(node["Capacity"], T),
+        time_profile(node["Opex_var"], T),
+        time_profile(node["Opex_fixed"], T),
         resource_dict(Dict(node["Output"]), products),
         create_extra_data(node, nodetype, modeltype, T),
     )
@@ -121,7 +88,7 @@ function create_single_node(
 end
 
 function create_single_node(
-    nodetype::Type{RefNetworkEmissions},
+    nodetype::Type{RefNetworkNode},
     modeltype::EnergyModel,
     node,
     T::TimeStructure,
@@ -130,20 +97,19 @@ function create_single_node(
     storyline::StorylineType,
     case
 )
-    tmp = RefNetworkEmissions(
+    tmp = RefNetworkNode(
         i,
-        timeprofile(input_shape(node["Cap"]), T),
-        timeprofile(input_shape(node["Opex_var"]), T),
-        timeprofile(input_shape(node["Opex_fixed"]), T),
+        time_profile(node["Capacity"], T),
+        time_profile(node["Opex_var"], T),
+        time_profile(node["Opex_fixed"], T),
         resource_dict(Dict(node["Input"]), products),
         resource_dict(Dict(node["Output"]), products),
-        resource_dict(Dict(node["Emissions"]), products),
-        node["CO2_capture"],
         create_extra_data(node, nodetype, modeltype, T),
     )
 
     return tmp
 end
+
 
 function create_single_node(
     nodetype::Type{RefStorage},
@@ -157,14 +123,14 @@ function create_single_node(
 )
     tmp = RefStorage(
         i,
-        timeprofile(input_shape(node["Rate_cap"]), T),
-        timeprofile(input_shape(node["Stor_cap"]), T),
-        timeprofile(input_shape(node["Opex_var"]), T),
-        timeprofile(input_shape(node["Opex_fixed"]), T),
+        time_profile(node["Rate_cap"], T),
+        time_profile(node["Stor_cap"], T),
+        time_profile(node["Opex_var"], T),
+        time_profile(node["Opex_fixed"], T),
         ResourceCarrier(node[""], node["CO2Int"]),
         resource_dict(Dict(node["Input"]), products),
         resource_dict(Dict(node["Output"]), products),
-        create_extra_data_stor(node, nodetype, modeltype, T),
+        create_extra_data(node, nodetype, modeltype, T),
     )
 
     return tmp
@@ -182,10 +148,10 @@ function create_single_node(
 )
     tmp = RefStorageEmissions(
         i,
-        timeprofile(input_shape(node["Rate_cap"]), T),
-        timeprofile(input_shape(node["Stor_cap"]), T),
-        timeprofile(input_shape(node["Opex_var"]), T),
-        timeprofile(input_shape(node["Opex_fixed"]), T),
+        time_profile(node["Rate_cap"], T),
+        time_profile(node["Stor_cap"], T),
+        time_profile(node["Opex_var"], T),
+        time_profile(node["Opex_fixed"], T),
         ResourceEmit(k, v["CO2Int"]),
         resource_dict(Dict(node["Input"]), products),
         resource_dict(Dict(node["Output"]), products),
@@ -207,10 +173,10 @@ function create_single_node(
 )
     tmp = RefSink(
         i,
-        timeprofile(input_shape(node["Cap"]), T),
-        Dict(Symbol(k)=>timeprofile(input_shape(v),T) for (k,v) ∈ node["Penalty"]),
+        time_profile(node["Capacity"], T),
+        Dict(Symbol(k)=>time_profile(v,T) for (k,v) ∈ node["Penalty"]),
         resource_dict(Dict(node["Input"]), products),
-        resource_dict(Dict(node["Emissions"]), products),
+        create_extra_data(node, nodetype, modeltype, T),
     )
 
     return tmp
@@ -220,7 +186,7 @@ end
     read_resources(folder, storyline::StorylineType)
 
 This function read the products to be used in the case from the file Resources.yml
-contained in a subfolder of the given folder. It first checks for a subfoler of the
+contained in a subfolder of the given folder. It first checks for a subfolder of the
 same name as the storyline, then checks in the default subfolder.
 """
 function read_resources(folder, storyline::StorylineType)
@@ -311,11 +277,11 @@ function read_globaldata(folder, products, T, storyline::StorylineType)
         if typeof(dv)<:Number
             all_dicts[dk]=dv
         elseif isa(dv,Dict)
-            all_dicts[dk] = Dict()
+            all_dicts[dk] = Dict{ResourceEmit, TimeProfile}()
             for emit ∈ EnergyModelsBase.res_sub(products, ResourceEmit)
                 for (k,v) ∈ pairs(dv)
                     if k == emit.id
-                        all_dicts[dk][emit] = timeprofile(input_shape(v), T)
+                        all_dicts[dk][emit] = time_profile(v, T)
                     end
                 end
             end
@@ -333,7 +299,7 @@ the nodes specified in the case description. It uses the data from the storyline
 if it exists and, if not, uses the default data.
 """
 function create_nodes(folder, casedata, modeltype::EnergyModel, products)
-    nodes = Array{EMB.Node}([GenAvailability(1, Dict(k  => 0 for k ∈ products), Dict(k  => 0 for k ∈ products))])
+    nodes = Array{EMB.Node}([GenAvailability(1,  products, products)])
 
     data = YAML.load_file(joinpath(folder, "Technologies.yml"))
 
@@ -428,4 +394,9 @@ function create_casedata(folder, storyline::StorylineType, case_desc_file, case,
     merge_inputs(folder, storyline, case, "Technologies.yml")
 
     return casedata, merge_folder
+end
+
+function create_casedata_geo()
+    print("Warning: The package EnergyModelsGeogrpahy is not loaded!")
+    return
 end

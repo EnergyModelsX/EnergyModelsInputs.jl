@@ -1,5 +1,5 @@
-function run_model(model, optimizer, folder, casedata)
-    case = create_case(model, folder, casedata)
+function CEM.run_model(model, optimizer, folder, casedata::CaseDataGeo)
+    case = CEM.create_case(model, folder, casedata)
         
     m = EnergyModelsGeography.create_model(case, model)
     
@@ -8,7 +8,7 @@ function run_model(model, optimizer, folder, casedata)
     return m,case
 end
 
-function create_case(modeltype, folder, casedata)
+function CEM.create_case(modeltype, folder, casedata::CaseDataGeo)
 
     # Define the different resources
     products = read_resources(folder, casedata.Storyline)
@@ -84,18 +84,18 @@ function create_single_tm(
     tm,
     T::TimeStructure,
     products,
-    storyline::StorylineType,
+    storyline::CEM.StorylineType,
     case
 )
     tmp = EnergyModelsGeography.RefStatic(
         tmname,
         product_tm(tm["Resource"], products),
-        timeprofile(input_shape(tm["Trans_cap"]), T),
-        timeprofile(input_shape(tm["Trans_loss"]), T),
-        timeprofile(input_shape(tm["Opex_var"]), T),
-        timeprofile(input_shape(tm["Opex_fixed"]), T),
+        CEM.time_profile(tm["Trans_cap"], T),
+        CEM.time_profile(tm["Trans_loss"], T),
+        CEM.time_profile(tm["Opex_var"], T),
+        CEM.time_profile(tm["Opex_fixed"], T),
         tm["Directions"],
-        create_extra_data_trans(tm,tmtype,modeltype,T)
+        CEM.create_extra_data(tm,tmtype,modeltype,T)
     )
     
     return tmp
@@ -108,18 +108,18 @@ function create_single_tm(
     tm,
     T::TimeStructure,
     products,
-    storyline::StorylineType,
+    storyline::CEM.StorylineType,
     case
 )
     tmp = EnergyModelsGeography.RefDynamic(
         tmname,
         product_tm(tm["Resource"], products),
-        timeprofile(input_shape(tm["Trans_cap"]), T),
-        timeprofile(input_shape(tm["Trans_loss"]), T),
-        timeprofile(input_shape(tm["Opex_var"]), T),
-        timeprofile(input_shape(tm["Opex_fixed"]), T),
+        CEM.time_profile(tm["Trans_cap"], T),
+        CEM.time_profile(tm["Trans_loss"], T),
+        CEM.time_profile(tm["Opex_var"], T),
+        CEM.time_profile(tm["Opex_fixed"], T),
         tm["Directions"],
-        create_extra_data_trans(tm,tmtype,modeltype,T)
+        CEM.create_extra_data(tm,tmtype,modeltype,T)
     )
     
     return tmp
@@ -132,7 +132,7 @@ function create_single_tm(
     tm,
     T::TimeStructure,
     products,
-    storyline::StorylineType,
+    storyline::CEM.StorylineType,
     case,
 )
     tmp = EnergyModelsGeography.PipeSimple(
@@ -140,13 +140,13 @@ function create_single_tm(
         product_tm(tm["Inlet"], products),
         product_tm(tm["Outlet"], products),
         product_tm(tm["Consuming"], products),
-        timeprofile(input_shape(tm["Consumption_rate"]), T),
-        timeprofile(input_shape(tm["Trans_cap"]), T),
-        timeprofile(input_shape(tm["Trans_loss"]), T),
-        timeprofile(input_shape(tm["Opex_var"]), T),
-        timeprofile(input_shape(tm["Opex_fixed"]), T),
+        CEM.time_profile(tm["Consumption_rate"], T),
+        CEM.time_profile(tm["Trans_cap"], T),
+        CEM.time_profile(tm["Trans_loss"], T),
+        CEM.time_profile(tm["Opex_var"], T),
+        CEM.time_profile(tm["Opex_fixed"], T),
         init_dir(tm["Directions"]),
-        create_extra_data_trans(tm,tmtype,modeltype,T)
+        CEM.create_extra_data(tm,tmtype,modeltype,T)
     )
     
     return tmp
@@ -159,7 +159,7 @@ function create_single_tm(
     tm,
     T::TimeStructure,
     products,
-    storyline::StorylineType,
+    storyline::CEM.StorylineType,
     case,
 )
     tmp = EnergyModelsGeography.PipeLinepackSimple(
@@ -167,14 +167,14 @@ function create_single_tm(
         product_tm(tm["Inlet"], products),
         product_tm(tm["Outlet"], products),
         product_tm(tm["Consuming"], products),
-        timeprofile(input_shape(tm["Consumption_rate"]), T),
-        timeprofile(input_shape(tm["Trans_cap"]), T),
-        timeprofile(input_shape(tm["Trans_loss"]), T),
-        timeprofile(input_shape(tm["Opex_var"]), T),
-        timeprofile(input_shape(tm["Opex_fixed"]), T),
+        CEM.time_profile(tm["Consumption_rate"], T),
+        CEM.time_profile(tm["Trans_cap"], T),
+        CEM.time_profile(tm["Trans_loss"], T),
+        CEM.time_profile(tm["Opex_var"], T),
+        CEM.time_profile(tm["Opex_fixed"], T),
         tm["Linepack_energy_share"],
         init_dir(tm["Directions"]),
-        create_extra_data_trans(tm,tmtype,modeltype,T)
+        CEM.create_extra_data(tm,tmtype,modeltype,T)
     )
     
     return tmp
@@ -195,8 +195,8 @@ function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, prod
     area_names = [x for x ∈ keys(casedata.Case_desc.Areas)]
 
     for i ∈ 1:length(casedata.Case_desc.Areas)
-        sub_nodes = create_nodes(i, casedata, data, modeltype, products)
-        sub_links = create_links(sub_nodes)
+        sub_nodes = CEM.create_nodes(i, casedata, data, modeltype, products)
+        sub_links = CEM.create_links(sub_nodes)
         area = area_names[i]
         push!(
             areas,
@@ -216,7 +216,7 @@ function create_single_area(areatype::Type{EnergyModelsGeography.RefArea},
     T::TimeStructure,
     products,
     i,
-    storyline::StorylineType,
+    storyline::CEM.StorylineType,
     case,
     casedata,
     an)
@@ -234,7 +234,7 @@ function create_single_area(areatype::Type{EnergyModelsGeography.LimitedExchange
     T::TimeStructure,
     products,
     i,
-    storyline::StorylineType,
+    storyline::CEM.StorylineType,
     case,
     casedata,
     an)
@@ -244,7 +244,7 @@ function create_single_area(areatype::Type{EnergyModelsGeography.LimitedExchange
         casedata.Case_desc.Areas[area]["Lon"],
         casedata.Case_desc.Areas[area]["Lat"],
         an,
-        resource_dict(Dict(k => timeprofile(input_shape(v),T)  for (k,v) ∈ pairs(casedata.Case_desc.Areas[area]["Exchange_limit"])), products))
+        resource_dict(Dict(k => CEM.time_profile(v,T)  for (k,v) ∈ pairs(casedata.Case_desc.Areas[area]["Exchange_limit"])), products))
 end
 
 """
@@ -252,9 +252,9 @@ end
 
 The function handles the creation of the nodes for a given area i based on the input data given. 
 """
-function create_nodes(i, casedata, data, modeltype::EnergyModel, products)
+function CEM.create_nodes(i, casedata, data, modeltype::EnergyModel, products)
     nodes = Array{EnergyModelsBase.Node}([
-        GenAvailability(parse(Int,"$i"*"1"), Dict(k  => 0 for k ∈ products), Dict(k  => 0 for k ∈ products))
+        GenAvailability(parse(Int,"$i"*"1"), products, products)
     ])
 
     j = 2
@@ -262,8 +262,8 @@ function create_nodes(i, casedata, data, modeltype::EnergyModel, products)
         if haskey(data, tech) 
             push!(
                 nodes,
-                create_single_node(
-                    Types[data[tech]["Type"]],
+                CEM.create_single_node(
+                    CEM.Types[data[tech]["Type"]],
                     modeltype,
                     data[tech],
                     casedata.T,
@@ -303,45 +303,37 @@ function create_transmissions(casedata, areas, transmissionmodes, modeltype::Ene
     return transmissions
 end
 
-"""
-    create_extra_data_trans(transmission, transmissionmodes, modeltype::EnergyModel,T::TimeStructure)
 
-The function is used to create the extra data of a transmission line when using additional packages.
-"""
-function create_extra_data_trans(transmission,transmissionmodes,modeltype::EnergyModel,T::TimeStructure)
-    return [EnergyModelsBase.EmptyData()]
-end
-
-function read_CaseDesc(folder, name, storyline::StorylineType) 
+function read_CaseDescGeo(folder, name, storyline::CEM.StorylineType) 
     data = YAML.load_file(joinpath(folder, "$(name).yml"))
 
     return GeoCaseDesc(copy(data["Areas"]), copy(data["Techs"]), copy(data["Transmissions"]))
 end
 
-function create_casedata(folder, storyline::StorylineType, case_desc_file, case, T)
+function CEM.create_casedata_geo(folder, storyline::CEM.StorylineType, case_desc_file, case, T)
 
     merge_folder=joinpath(folder,"Merged","$(String(nameof(typeof(case))))_$(storyline.Name)")
     if !isdir(merge_folder)
         mkpath(merge_folder)
     end
 
-    merge_inputs(folder, storyline, case, "Resources.yml")
+    CEM.merge_inputs(folder, storyline, case, "Resources.yml")
     products = read_resources(merge_folder, storyline)
 
-    merge_inputs(folder, storyline, case, "Global_Data.yml")
-    merge_inputs(folder, storyline, case, "$(case_desc_file).yml")
-    casedata = CaseData(
+    CEM.merge_inputs(folder, storyline, case, "Global_Data.yml")
+    CEM.merge_inputs(folder, storyline, case, "$(case_desc_file).yml")
+    casedata = CaseDataGeo(
         case,
         storyline,
-        read_CaseDesc(merge_folder, "$(case_desc_file)", storyline),
+        read_CaseDescGeo(merge_folder, "$(case_desc_file)", storyline),
         T,
         products,
-        read_globaldata(merge_folder, products, T, storyline),
-        Dict("" => EmptyExtraCaseData()),
+        CEM.read_globaldata(merge_folder, products, T, storyline),
+        Dict("" => CEM.EmptyExtraCaseData()),
     )
 
-    merge_inputs(folder, storyline, case, "Technologies.yml")
-    merge_inputs(folder, storyline, case, "TransmissionModes.yml")
+    CEM.merge_inputs(folder, storyline, case, "Technologies.yml")
+    CEM.merge_inputs(folder, storyline, case, "TransmissionModes.yml")
 
 
     return casedata, merge_folder

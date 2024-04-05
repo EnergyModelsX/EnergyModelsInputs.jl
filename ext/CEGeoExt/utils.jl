@@ -22,7 +22,7 @@ end
 Find and return the first instance of an `Area` with a given name in a list of `Area`s. 
 """
 function to_area(area, areas)
-    return areas[findfirst(x-> String(x.Name) == area, areas)]
+    return areas[findfirst(x-> String(x.name) == area, areas)]
 end
 
 """
@@ -31,7 +31,7 @@ end
 Find and return the first instance of a `TransmissionMode` with a given name in a list of `TransmissionMode`s.
 """
 function to_modes(mode, transmissionmodes)
-    return transmissionmodes[findfirst(x-> String(x.Name) == mode, transmissionmodes)]
+    return transmissionmodes[findfirst(x-> String(x.id) == mode, transmissionmodes)]
 end
 
 """

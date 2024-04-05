@@ -5,11 +5,11 @@
 The function handles the initialization of the starting capacity, specifically in the case
 where an unwanted format or null is given.
 """
-function init_capstart(x)
+function CEM.init_capstart(x)
     return nothing
 end
 
-function init_capstart(x::Real)
+function CEM.init_capstart(x::Real)
     return x
 end
 
@@ -20,15 +20,15 @@ The function handles the initialization of the capacity increment, specifically 
 where an unwanted format or null is given.
 """
 
-function init_capincrement(x)
+function CEM.init_capincrement(x)
     return 0
 end
 
-function init_capincrement(x::Real)
+function CEM.init_capincrement(x::Real)
     return x
 end
 
-function init_capincrement(x::Array)
+function CEM.init_capincrement(x::Array)
     return x
 end
 
@@ -37,7 +37,7 @@ end
 
 The function maps the investment type string given to the julia investment type
 """
-function inv_type(inv::String)
+function CEM.inv_type(inv::String)
     if inv == "BinaryInvestment"
         return EnergyModelsInvestments.BinaryInvestment()
     elseif inv == "DiscreteInvestment"
@@ -45,7 +45,7 @@ function inv_type(inv::String)
     elseif inv == "ContinuousInvestment"
         return EnergyModelsInvestments.ContinuousInvestment()
     elseif inv == "SemiContiInvestment"
-        return EnergyModelsInvestments.SemiContiInvestment()
+        return EnergyModelsInvestments.SemiContinuousInvestment()
     elseif inv == "FixedInvestment"
         return EnergyModelsInvestments.FixedInvestment()
     elseif inv == "SemiContinuousOffsetInvestment"
@@ -55,7 +55,7 @@ function inv_type(inv::String)
     end
 end
 
-function inv_type(inv::Nothing)
+function CEM.inv_type(inv::Nothing)
     return EnergyModelsInvestments.ContinuousInvestment()
 end
 
@@ -64,7 +64,7 @@ end
 
 The function maps the lifetime mode string given to the julia lifetime mode.
 """
-function lifemode(mode::String)
+function CEM.lifemode(mode::String)
     if mode == "UnlimitedLife"
         return EnergyModelsInvestments.UnlimitedLife()
     elseif mode == "StudyLife"
@@ -78,6 +78,6 @@ function lifemode(mode::String)
     end
 end
 
-function lifemode(mode::Nothing)
+function CEM.lifemode(mode::Nothing)
     return EnergyModelsInvestments.UnlimitedLife()
 end
