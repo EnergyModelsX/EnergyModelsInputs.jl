@@ -39,24 +39,24 @@ The function maps the investment type string given to the julia investment type
 """
 function CEM.inv_type(inv::String)
     if inv == "BinaryInvestment"
-        return EnergyModelsInvestments.BinaryInvestment()
+        return BinaryInvestment()
     elseif inv == "DiscreteInvestment"
-        return EnergyModelsInvestments.DiscreteInvestment()
+        return DiscreteInvestment()
     elseif inv == "ContinuousInvestment"
-        return EnergyModelsInvestments.ContinuousInvestment()
+        return ContinuousInvestment()
     elseif inv == "SemiContiInvestment"
-        return EnergyModelsInvestments.SemiContinuousInvestment()
+        return SemiContinuousInvestment()
     elseif inv == "FixedInvestment"
-        return EnergyModelsInvestments.FixedInvestment()
+        return FixedInvestment()
     elseif inv == "SemiContinuousOffsetInvestment"
-        return EnergyModelsInvestments.SemiContinuousOffsetInvestment()
+        return SemiContinuousOffsetInvestment()
     else
-        return EnergyModelsInvestments.ContinuousInvestment() 
+        return ContinuousInvestment()
     end
 end
 
 function CEM.inv_type(inv::Nothing)
-    return EnergyModelsInvestments.ContinuousInvestment()
+    return ContinuousInvestment()
 end
 
 """
@@ -66,18 +66,18 @@ The function maps the lifetime mode string given to the julia lifetime mode.
 """
 function CEM.lifemode(mode::String)
     if mode == "UnlimitedLife"
-        return EnergyModelsInvestments.UnlimitedLife()
+        return UnlimitedLife()
     elseif mode == "StudyLife"
-        return EnergyModelsInvestments.StudyLife()
+        return StudyLife()
     elseif mode == "PeriodLife"
-        return EnergyModelsInvestments.PeriodLife()
+        return PeriodLife()
     elseif mode == "RollingLife"
-        return EnergyModelsInvestments.RollingLife()
+        return RollingLife()
     else
-        return EnergyModelsInvestments.UnlimitedLife()
+        return UnlimitedLife()
     end
 end
 
 function CEM.lifemode(mode::Nothing)
-    return EnergyModelsInvestments.UnlimitedLife()
+    return UnlimitedLife()
 end

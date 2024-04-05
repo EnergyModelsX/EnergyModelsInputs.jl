@@ -10,7 +10,6 @@ module CleanExport
 
 using EnergyModelsBase
 using JuMP
-using Requires
 using TimeStruct
 using YAML
 using CSV

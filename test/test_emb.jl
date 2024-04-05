@@ -2,7 +2,11 @@ sl = CEM.Storyline("Storyline_Test")
 
 casedata, merge_folder = CEM.create_casedata(datafolder,sl, "CaseDesc", CEM.case, CEM.T)
 
-modeltype = EMB.OperationalModel(casedata.GlobalData["Emission_Limit"],casedata.GlobalData["Emission_Price"],casedata.Products[4])
+modeltype = OperationalModel(
+    casedata.GlobalData["Emission_Limit"],
+    casedata.GlobalData["Emission_Price"],
+    casedata.Products[4],
+)
 
 m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
 
@@ -11,10 +15,10 @@ m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
 
 @testset "Reading Data" begin
     # General tests of proper type attribution
-    @test typeof(case[:nodes][2]) == EMB.RefSource
-    @test typeof(case[:nodes][3]) == EMB.RefNetworkNode
-    @test typeof(case[:nodes][4]) == EMB.RefNetworkNode
-    @test typeof(case[:nodes][5]) == EMB.RefSink
+    @test typeof(case[:nodes][2]) == RefSource
+    @test typeof(case[:nodes][3]) == RefNetworkNode
+    @test typeof(case[:nodes][4]) == RefNetworkNode
+    @test typeof(case[:nodes][5]) == RefSink
 
     # Tests for correct data transformation
     @test case[:nodes][2].cap == FixedProfile(Float64(1e12))

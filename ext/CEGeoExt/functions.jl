@@ -1,8 +1,8 @@
 function CEM.run_model(model, optimizer, folder, casedata::CaseDataGeo)
     case = CEM.create_case(model, folder, casedata)
-        
-    m = EnergyModelsGeography.create_model(case, model)
-    
+
+    m = create_model(case, model)
+
     set_optimizer(m, optimizer)
     optimize!(m)
     return m,case
@@ -41,12 +41,12 @@ end
     read_TransmissionModes(folder, casedata, modeltype::EnergyModel, products)
 
 The function reads the transmisison modes from TransmissionModes.yml in the given folder
-and subfolder and creates the julia object from `EnergyModelsGeography.jl`.
+and subfolder and creates the julia object from `jl`.
 """
 function read_TransmissionModes(folder, casedata, modeltype::EnergyModel, products)
     data = YAML.load_file(joinpath(folder, "TransmissionModes.yml"))
 
-    transmissionmodes = EnergyModelsGeography.TransmissionMode[]
+    transmissionmodes = TransmissionMode[]
     i = 1
     for tm ∈ unique([t for ts ∈ casedata.Case_desc.Transmissions for t ∈ ts["Modes"]])
         if haskey(data, tm) # also possible to remove data_def and use @isdefined(data), must check performance
@@ -63,7 +63,7 @@ function read_TransmissionModes(folder, casedata, modeltype::EnergyModel, produc
                     casedata.Case
                 )
             )
-        else 
+        else
             error("$(tm) not found in input data files.")
         end
         i += 1
@@ -75,10 +75,10 @@ end
 """
     create_single_tm(tmtype, modeltype::EnergyModel, tmname, tm, T::TimeStructure, products, storyline::StorylineType, case)
 
-The function create an instance of a single `TransmissionMode`. 
+The function create an instance of a single `TransmissionMode`.
 """
 function create_single_tm(
-    tmtype::Type{EnergyModelsGeography.RefStatic},
+    tmtype::Type{RefStatic},
     modeltype::EnergyModel,
     tmname,
     tm,
@@ -87,7 +87,7 @@ function create_single_tm(
     storyline::CEM.StorylineType,
     case
 )
-    tmp = EnergyModelsGeography.RefStatic(
+    tmp = RefStatic(
         tmname,
         product_tm(tm["Resource"], products),
         CEM.time_profile(tm["Trans_cap"], T),
@@ -97,12 +97,12 @@ function create_single_tm(
         tm["Directions"],
         CEM.create_extra_data(tm,tmtype,modeltype,T)
     )
-    
+
     return tmp
 end
 
 function create_single_tm(
-    tmtype::Type{EnergyModelsGeography.RefDynamic},
+    tmtype::Type{RefDynamic},
     modeltype::EnergyModel,
     tmname,
     tm,
@@ -111,7 +111,7 @@ function create_single_tm(
     storyline::CEM.StorylineType,
     case
 )
-    tmp = EnergyModelsGeography.RefDynamic(
+    tmp = RefDynamic(
         tmname,
         product_tm(tm["Resource"], products),
         CEM.time_profile(tm["Trans_cap"], T),
@@ -121,12 +121,12 @@ function create_single_tm(
         tm["Directions"],
         CEM.create_extra_data(tm,tmtype,modeltype,T)
     )
-    
+
     return tmp
 end
 
 function create_single_tm(
-    tmtype::Type{EnergyModelsGeography.PipeSimple},
+    tmtype::Type{PipeSimple},
     modeltype::EnergyModel,
     tmname,
     tm,
@@ -135,7 +135,7 @@ function create_single_tm(
     storyline::CEM.StorylineType,
     case,
 )
-    tmp = EnergyModelsGeography.PipeSimple(
+    tmp = PipeSimple(
         tmname,
         product_tm(tm["Inlet"], products),
         product_tm(tm["Outlet"], products),
@@ -148,12 +148,12 @@ function create_single_tm(
         init_dir(tm["Directions"]),
         CEM.create_extra_data(tm,tmtype,modeltype,T)
     )
-    
+
     return tmp
 end
 
 function create_single_tm(
-    tmtype::Type{EnergyModelsGeography.PipeLinepackSimple},
+    tmtype::Type{PipeLinepackSimple},
     modeltype::EnergyModel,
     tmname,
     tm,
@@ -162,7 +162,7 @@ function create_single_tm(
     storyline::CEM.StorylineType,
     case,
 )
-    tmp = EnergyModelsGeography.PipeLinepackSimple(
+    tmp = PipeLinepackSimple(
         tmname,
         product_tm(tm["Inlet"], products),
         product_tm(tm["Outlet"], products),
@@ -176,7 +176,7 @@ function create_single_tm(
         init_dir(tm["Directions"]),
         CEM.create_extra_data(tm,tmtype,modeltype,T)
     )
-    
+
     return tmp
 end
 
@@ -184,14 +184,14 @@ end
     create_areas_nodes_links(folder,casedata,modeltype::EnergyModel,products)
 
 The function creates all the area, nodes and links as described in the `GeoCaseDesc`.
-It reads the technology data from Technology.yml in the given folder and subfolders. 
+It reads the technology data from Technology.yml in the given folder and subfolders.
 """
 function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, products)
     data = YAML.load_file(joinpath(folder, "Technologies.yml"))
 
     nodes = EMB.Node[]
     links = EMB.Link[]
-    areas = EnergyModelsGeography.Area[]
+    areas = Area[]
     area_names = [x for x ∈ keys(casedata.Case_desc.Areas)]
 
     for i ∈ 1:length(casedata.Case_desc.Areas)
@@ -210,7 +210,7 @@ function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, prod
     return areas, nodes, links
 end
 
-function create_single_area(areatype::Type{EnergyModelsGeography.RefArea},
+function create_single_area(areatype::Type{RefArea},
     modeltype::EnergyModel,
     area,
     T::TimeStructure,
@@ -220,7 +220,7 @@ function create_single_area(areatype::Type{EnergyModelsGeography.RefArea},
     case,
     casedata,
     an)
-    return EnergyModelsGeography.RefArea(
+    return RefArea(
         i,
         area,
         casedata.Case_desc.Areas[area]["Lon"],
@@ -228,7 +228,7 @@ function create_single_area(areatype::Type{EnergyModelsGeography.RefArea},
         an)
 end
 
-function create_single_area(areatype::Type{EnergyModelsGeography.LimitedExchangeArea},
+function create_single_area(areatype::Type{LimitedExchangeArea},
     modeltype::EnergyModel,
     area,
     T::TimeStructure,
@@ -238,7 +238,7 @@ function create_single_area(areatype::Type{EnergyModelsGeography.LimitedExchange
     case,
     casedata,
     an)
-    return EnergyModelsGeography.LimitedExchangeArea(
+    return LimitedExchangeArea(
         i,
         area,
         casedata.Case_desc.Areas[area]["Lon"],
@@ -250,7 +250,7 @@ end
 """
     create_nodes(i, casedata, data_def, data, default_data, modeltype::EnergyModel, products)
 
-The function handles the creation of the nodes for a given area i based on the input data given. 
+The function handles the creation of the nodes for a given area i based on the input data given.
 """
 function CEM.create_nodes(i, casedata, data, modeltype::EnergyModel, products)
     nodes = Array{EnergyModelsBase.Node}([
@@ -259,7 +259,7 @@ function CEM.create_nodes(i, casedata, data, modeltype::EnergyModel, products)
 
     j = 2
     for tech ∈ casedata.Case_desc.Techs[[x for x ∈ keys(casedata.Case_desc.Areas)][i]]
-        if haskey(data, tech) 
+        if haskey(data, tech)
             push!(
                 nodes,
                 CEM.create_single_node(
@@ -273,7 +273,7 @@ function CEM.create_nodes(i, casedata, data, modeltype::EnergyModel, products)
                     casedata.Case,
                 )
             )
-        else 
+        else
             error("$(tech) not found in input data files.")
         end
         j += 1
@@ -288,11 +288,11 @@ end
 The function handles the creation of the transmission based on the case description and transmission modes.
 """
 function create_transmissions(casedata, areas, transmissionmodes, modeltype::EnergyModel)
-    transmissions = EnergyModelsGeography.Transmission[]
+    transmissions = Transmission[]
     for t ∈ casedata.Case_desc.Transmissions
         push!(
             transmissions,
-            EnergyModelsGeography.Transmission(
+            Transmission(
                 to_area(t["From"], areas),
                 to_area(t["To"], areas),
                 [to_modes(x, transmissionmodes) for x ∈ t["Modes"]],
@@ -304,7 +304,7 @@ function create_transmissions(casedata, areas, transmissionmodes, modeltype::Ene
 end
 
 
-function read_CaseDescGeo(folder, name, storyline::CEM.StorylineType) 
+function read_CaseDescGeo(folder, name, storyline::CEM.StorylineType)
     data = YAML.load_file(joinpath(folder, "$(name).yml"))
 
     return GeoCaseDesc(copy(data["Areas"]), copy(data["Techs"]), copy(data["Transmissions"]))

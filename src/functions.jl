@@ -397,6 +397,6 @@ function create_casedata(folder, storyline::StorylineType, case_desc_file, case,
 end
 
 function create_casedata_geo()
-    print("Warning: The package EnergyModelsGeogrpahy is not loaded!")
+    print("Warning: The package EnergyModelsGeography is not loaded!")
     return
 end

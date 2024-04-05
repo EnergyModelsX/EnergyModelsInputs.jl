@@ -1,3 +1,3 @@
-CEM.DataTypes["InvestmentData"] = EMI.InvData
-CEM.DataTypes["InvestmentDataStorage"] = EMI.InvDataStorage
-CEM.DataTypes["InvestmentDataTransmission"] = EMI.TransInvData
+CEM.DataTypes["InvestmentData"] = InvData
+CEM.DataTypes["InvestmentDataStorage"] = InvDataStorage
+CEM.DataTypes["InvestmentDataTransmission"] = TransInvData

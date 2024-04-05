@@ -1,12 +1,12 @@
 """
-    create_extra_data(node, nodetype, modeltype::InvestmentModels.InvestmentModel, T::TimeStructure)
+    create_extra_data(node, nodetype, modeltype::InvestmentModel, T::TimeStructure)
 
-The function is used to create the extra data of a node when using the InvestmentModels package.
+The function is used to create the extra data of a node when using the EnergyModelsInvestments package.
 """
-function CEM.create_extra_data(node, nodetype, modeltype::EnergyModelsInvestments.InvestmentModel, T::TimeStructure)
+function CEM.create_extra_data(node, nodetype, modeltype::InvestmentModel, T::TimeStructure)
     if "Data" ∈ keys(node) && !isnothing(node["Data"]) && "InvestmentData" ∈ keys(node["Data"])
         nodedata_inv = node["Data"]["InvestmentData"]
-        extra_data = [EnergyModelsInvestments.InvData(
+        extra_data = [InvData(
                 capex_cap = CEM.time_profile(nodedata_inv["CAPEX"], T),
                 cap_max_inst = CEM.time_profile(nodedata_inv["Maximum Installed Capacity"], T),
                 cap_max_add = CEM.time_profile(nodedata_inv["Maximum Capacity Addition"], T),
@@ -19,21 +19,21 @@ function CEM.create_extra_data(node, nodetype, modeltype::EnergyModelsInvestment
             )
         ]
     else
-        extra_data = [EnergyModelsBase.EmptyData()]
+        extra_data = Data[]
     end
-    
+
     return extra_data
 end
 
 """
-    create_extra_data(node, nodetype::Type{RefStorage}, modeltype::InvestmentModels.InvestmentModel, T::TimeStructure)
+    create_extra_data(node, nodetype::Type{RefStorage}, modeltype::InvestmentModel, T::TimeStructure)
 
-The function is used to create the extra data of a storage node when using the InvestmentModels package.
+The function is used to create the extra data of a storage node when using the EnergyModelsInvestments package.
 """
-function CEM.create_extra_data(node, nodetype::Type{RefStorage}, modeltype::EnergyModelsInvestments.InvestmentModel, T::TimeStructure)
+function CEM.create_extra_data(node, nodetype::Type{RefStorage}, modeltype::InvestmentModel, T::TimeStructure)
     if "Data" ∈ keys(node) && !isnothing(node["Data"]) && "InvestmentDataStorage" ∈ keys(node["Data"])
         nodedata_inv = node["Data"]["InvestmentDataStorage"]
-        extra_data = [EnergyModelsInvestments.InvDataStorage(
+        extra_data = [InvDataStorage(
                 capex_rate = CEM.time_profile(nodedata_inv["CAPEX for Storage Rate"], T),
                 rate_max_inst = CEM.time_profile(nodedata_inv["Maximum Installed Storage Rate"], T),
                 rate_max_add = CEM.time_profile(nodedata_inv["Maximum Added Storage Rate"], T),
@@ -52,9 +52,8 @@ function CEM.create_extra_data(node, nodetype::Type{RefStorage}, modeltype::Ener
         )
         ]
     else
-        extra_data = [EnergyModelsBase.EmptyData()]
+        extra_data = Data[]
     end
 
     return extra_data
 end
-
