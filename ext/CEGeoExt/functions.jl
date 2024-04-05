@@ -12,14 +12,7 @@ function CEM.create_case(modeltype, folder, casedata::CaseDataGeo)
 
     # Define the different resources
     products = read_resources(folder, casedata.Storyline)
-
-    # Creation of a dictionary with entries of 0. for all resources
-    𝒫₀ = Dict(k  => 0 for k ∈ products)
-    # Creation of a dictionary with entries of 0. for all emission resources
-    𝒫ᵉᵐ₀ = Dict(k  => 0. for k ∈ products if typeof(k) == ResourceEmit{Float64})
-
     transmission_modes = read_TransmissionModes(folder, casedata, modeltype, products)
-
     areas, nodes, links = create_areas_nodes_links(folder, casedata, modeltype, products)
     transmission = create_transmissions(casedata, areas, transmission_modes, modeltype)
     global_data = casedata.GlobalData

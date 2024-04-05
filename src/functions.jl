@@ -27,12 +27,6 @@ The case returned contains the nodes, links products, timestructure and global d
 function create_case(modeltype, folder, casedata)
 # Define the different resources
     products = read_resources(folder, casedata.Storyline)
-
-    # Creation of a dictionary with entries of 0. for all resources
-    𝒫₀ = Dict(k => 0 for k ∈ products)
-    # Creation of a dictionary with entries of 0. for all emission resources
-    𝒫ᵉᵐ₀ = Dict(k => 0. for k ∈ products if typeof(k) == ResourceEmit{Float64})
-
     nodes = create_nodes(folder, casedata, modeltype, products)
     links = create_links(nodes)
     global_data = casedata.GlobalData
