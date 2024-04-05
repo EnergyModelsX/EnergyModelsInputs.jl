@@ -1,7 +1,7 @@
 function CEM.run_model(model, optimizer, folder, casedata::CaseDataGeo)
     case = CEM.create_case(model, folder, casedata)
 
-    m = create_model(case, model)
+    m = EMG.create_model(case, model)
 
     set_optimizer(m, optimizer)
     optimize!(m)
