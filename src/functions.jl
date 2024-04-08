@@ -121,7 +121,7 @@ function create_single_node(
         time_profile(node["Stor_cap"], T),
         time_profile(node["Opex_var"], T),
         time_profile(node["Opex_fixed"], T),
-        ResourceCarrier(node[""], node["CO2Int"]),
+        resource_match(node["Stor_res"], products),
         resource_dict(Dict(node["Input"]), products),
         resource_dict(Dict(node["Output"]), products),
         create_extra_data(node, nodetype, modeltype, T),
@@ -130,30 +130,6 @@ function create_single_node(
     return tmp
 end
 
-function create_single_node(
-    nodetype::Type{RefStorageEmissions},
-    modeltype::EnergyModel,
-    node,
-    T::TimeStructure,
-    products,
-    i,
-    storyline::StorylineType,
-    case,
-)
-    tmp = RefStorageEmissions(
-        i,
-        time_profile(node["Rate_cap"], T),
-        time_profile(node["Stor_cap"], T),
-        time_profile(node["Opex_var"], T),
-        time_profile(node["Opex_fixed"], T),
-        ResourceEmit(k, v["CO2Int"]),
-        resource_dict(Dict(node["Input"]), products),
-        resource_dict(Dict(node["Output"]), products),
-        create_extra_data_stor(node, nodetype, modeltype, T),
-    )
-
-    return tmp
-end
 
 function create_single_node(
     nodetype::Type{RefSink},

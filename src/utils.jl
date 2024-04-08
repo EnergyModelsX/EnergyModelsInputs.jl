@@ -70,6 +70,21 @@ function resource_dict(dic::Dict{String, StrategicProfile{Int64}}, products::Arr
     return new_dic
 end
 
+"""
+    resource_match(string,products)
+
+Match the strings or symbols to elements of type `Resource`
+from the package EnergyModelsBase.
+"""
+function resource_match(string::Any, products::Array{EnergyModelsBase.Resource})
+    for resource ∈ products
+        if string == resource.id
+            return resource
+        end
+    end
+    return
+end
+
 function inv_type()
     return
 end
