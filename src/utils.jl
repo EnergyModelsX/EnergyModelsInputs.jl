@@ -76,9 +76,9 @@ end
 Match the strings or symbols to elements of type `Resource`
 from the package EnergyModelsBase.
 """
-function resource_match(string::Any, products::Array{EnergyModelsBase.Resource})
+function resource_match(res_str::AbstractString, products::Array{EnergyModelsBase.Resource})
     for resource ∈ products
-        if string == resource.id
+        if res_str == resource.id
             return resource
         end
     end
