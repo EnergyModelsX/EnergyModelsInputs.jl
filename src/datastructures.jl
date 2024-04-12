@@ -7,7 +7,7 @@ abstract type StorylineType end
 abstract type CaseDataType end
 """ An abstract case description type
 """
-abstract type CaseDescType end 
+abstract type CaseDescType end
 """ An abstract case type
 """
 abstract type CaseType end
@@ -20,7 +20,7 @@ abstract type ExtraCaseDataType end
 The storylines are used to explore specific uncertain future pathways by changing assumptions about,
 for instance, technology data, by reading different input data or using multiple dispatch.
 
-# Fields 
+# Fields
 **`Name::String`** Name of the storyline and of the subfolder containing specific storyline data.
 """
 struct Storyline <: StorylineType
@@ -47,7 +47,7 @@ end
 
 Description of the energy system in the case, i.e. list of technologies technologies used.
 
-# Fields 
+# Fields
 **`Techs::Array`** Array of technologies present in the case study.
 """
 struct CaseDesc <: CaseDescType
@@ -58,7 +58,7 @@ end
 
 Definition of the case used. Other case can be defined to run sensitivities while taking advantage of multiple dispatch.
 """
-struct BaseCase <: CaseType end 
+struct BaseCase <: CaseType end
 
 """ EmptyExtraCaseData
 
@@ -70,7 +70,7 @@ struct EmptyExtraCaseData <: ExtraCaseDataType end
 
 Defines all the necessary data for running the case.
 
-# Fields 
+# Fields
 **`Case::CaseType`** Case to be used.
 **`Storyline::StorylineType`** Storyline to be used.
 **`Case_desc::CaseDescType`** Description of the case, incl. technologies and if necessary areas.

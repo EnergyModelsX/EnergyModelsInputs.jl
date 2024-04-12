@@ -1,55 +1,11 @@
 """
-    timeprofile(x,T::TimeStructure)
-
-Transform a given input x into a Timeprofile as defines in the Timestructures package.
-The type of timeprofile returned depends on the form of x
-
-- Real                      -> FixedProfile
-- Array{<:Real,1}           -> StrategicProfile or OperationalProfile; based on length of array
-- Array{<:Real,2}           -> DynamicProfile
-- AbstractArray{<:Real,2}   -> DynamicProfile
-- AbstractMatrix            -> DynamicProfile
-- Nothing                   -> FixedProfile(0)
-
-"""
-
-function timeprofile(x::Nothing, T::TimeStructure)
-    return FixedProfile(0)
-end
-
-function timeprofile(x::Real, T::TimeStructure)
-    return FixedProfile(x)
-end
-
-function timeprofile(x::Array{<:Real,1}, T::TimeStructure)
-    if length(x) == T.len
-        return StrategicProfile(x)
-    else
-        return OperationalProfile(x)
-    end
-end
-
-function timeprofile(x::AbstractMatrix, T::TimeStructure)
-    r,c=size(x)
-    if c == T.len
-        return StrategicProfile([OperationalProfile(x[:,i]) for i in 1:c])
-    elseif r == T.len
-        return StrategicProfile([OperationalProfile(x[i,:]) for i in 1:r])
-    end
-end
-
-function timeprofile(x::String, T::TimeStructure)
-    return timeprofile(input_shape(profile_from_csv(x)))
-end
-
-"""
     resource_dict(dic::Dict{String, Any},products)
 
 Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
 from the package EnergyModelsBase.
 """
 function resource_dict(dic::Dict{Any, Any}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict()
+    new_dic = Dict{Resource, Real}()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)
             if k == resource.id
@@ -63,7 +19,7 @@ end
 
 
 function resource_dict(dic::Dict{String, Any}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict()
+    new_dic = Dict{Resource, Real}()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)
             if k == resource.id
@@ -76,7 +32,7 @@ function resource_dict(dic::Dict{String, Any}, products::Array{EnergyModelsBase.
 end
 
 function resource_dict(dic::Dict{Symbol, Any}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict()
+    new_dic = Dict{Resource, Real}()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)
             if k == resource.id
@@ -89,7 +45,7 @@ function resource_dict(dic::Dict{Symbol, Any}, products::Array{EnergyModelsBase.
 end
 
 function resource_dict(dic::Dict{Symbol, StrategicProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict()
+    new_dic = Dict{Resource, StrategicProfile{Int64}}()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)
             if k == resource.id
@@ -102,7 +58,7 @@ function resource_dict(dic::Dict{Symbol, StrategicProfile{Int64}}, products::Arr
 end
 
 function resource_dict(dic::Dict{String, StrategicProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict()
+    new_dic = Dict{Resource, StrategicProfile{Int64}}()
     for resource ∈ products
         for (k,v) ∈ pairs(dic)
             if k == resource.id
@@ -115,46 +71,124 @@ function resource_dict(dic::Dict{String, StrategicProfile{Int64}}, products::Arr
 end
 
 """
-input_shape(inp)
+    resource_match(string,products)
 
-Transform the input into a Real or an Array of Real depending on the type of the input
+Match the strings or symbols to elements of type `Resource`
+from the package EnergyModelsBase.
 """
-function input_shape(inp::Real)
-    return inp
+function resource_match(res_str::AbstractString, products::Array{EnergyModelsBase.Resource})
+    for resource ∈ products
+        if res_str == resource.id
+            return resource
+        end
+    end
+    return
 end
 
-function input_shape(inp::Array{<:Real,1})
-    return inp
+function inv_type()
+    return
 end
 
-function input_shape(inp::Vector{Vector{Int64}})
-    return copy(reduce(hcat, inp)') # ' makes the transposition, copy changes the type from an adjoint to a matrix
+function init_capstart()
+    return
 end
 
-
-function input_shape(x::Nothing)
-    return nothing
+function init_capincrement()
+    return
 end
 
-function input_shape(x::DataFrames.DataFrame)
-    if size(x)[1] > 1 && size(x)[2] > 1
-        return copy(Matrix(x)')
+function lifemode()
+    return
+end
+
+"""
+    function time_profile(string::String, ts::TimeStructure)
+
+Creates a timeprofile for a given input `String` string corresponding to the directory of
+the CSV file and `TimeStructure` ts.
+
+The function automatically creates the minimum viable `TimeProfile` of the input data for
+the given `TimeStructure`. The type of the `TimeProfile` is automatically deduced from the
+headers of the column.
+
+It is possible to include only, *e.g.*, only operational variations, even if the
+`TimeStructure` has also representative periods. This approach is discouraged and it is
+beneficial to not skip variations.
+
+If the input is a `Real` or `Vector{<:Real}`, it will create a `FixedProfile` or a simple
+`StrategicProfile`. This simplifies as well the usage of the input data.
+
+The required headers are:
+- **`val`**: The value of the `TimeProfile` at the corresponding periods.\n
+
+The conditional headers are:
+- **`sp`**: The `TimeProfile` has variations in strategic periods.\n
+- **`rp`**: The `TimeProfile` has variations in representative periods.\n
+- **`scp`**: The `TimeProfile` has variations in operational scenarios.\n
+- **`op`**: The `TimeProfile` has variations in operational periods.\n
+"""
+function time_profile(string::String, ts::TwoLevel)
+
+    df = CSV.read(eval(Meta.parse(string)), DataFrame, comment = "#");
+    return _time_profile(df, ts)
+end
+function _time_profile(df::DataFrame, ts::TwoLevel)
+
+    profile = []
+    𝒯ᴵⁿᵛ = strategic_periods(ts)
+    sort!(df)
+    if any("sp" .== names(df))
+        for t_inv ∈ 𝒯ᴵⁿᵛ
+            df_sp = select!(df[in.(df.sp, t_inv.sp), :], Not(:sp))
+            push!(profile, _time_profile(df_sp, t_inv.operational))
+        end
+        profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
+        return StrategicProfile(profile)
     else
-        return vec(Matrix(x))
+        return _time_profile(df, ts.operational[1])
+    end
+end
+function _time_profile(df::DataFrame, ts::RepresentativePeriods)
+
+    𝒯ʳᵖ = repr_periods(ts)
+    if any("rp" .== names(df))
+        profile = []
+        for t_rp ∈ 𝒯ʳᵖ
+            df_rp = select(df[in.(df.rp, t_rp.rper), :], Not(:rp))
+            push!(profile, _time_profile(df_rp, t_rp.operational))
+        end
+        profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
+        return RepresentativeProfile(profile)
+    else
+        return _time_profile(df, ts.rep_periods[1])
+    end
+end
+function _time_profile(df::DataFrame, ts::OperationalScenarios)
+
+    𝒯ˢᶜ = opscenarios(ts)
+    if any("scp" .== names(df))
+        profile = []
+        for t_scp ∈ 𝒯ˢᶜ
+            println(t_scp)
+            df_scp = select(df[in.(df.scp, t_scp.scen), :], Not(:scp))
+            push!(profile, _time_profile(df_scp, t_scp.operational))
+        end
+        profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
+        return ScenarioProfile(profile)
+    else
+        return _time_profile(df, ts.scenarios[1])
+    end
+end
+function _time_profile(df::DataFrame, ts::SimpleTimes)
+
+    vals = df[!, :val]
+    if any("op" .== names(df))
+        return OperationalProfile(vals)
+    else
+        return FixedProfile(vals[1])
     end
 end
 
-function input_shape(inp::String)
-    x=profile_from_csv(inp)
-    return input_shape(x)
-end
-
-"""
-profile_from_csv(file; header=false)
-
-read a CSV file at the path defined in file. Headers are ignored by default. The rows starting with a # will be ignored.
-The metadata of the file can bedefined using the #
-"""
-function profile_from_csv(file; header=false)
-    return CSV.read(eval(Meta.parse(file)), DataFrame; header, comment ="#")
-end
+time_profile(x::Real, ts::TimeStructure) = FixedProfile(x)
+time_profile(x::Vector{<:Real}, ts::TimeStructure) =  StrategicProfile(x)
+time_profile(x::Nothing, ts::TimeStructure) = FixedProfile(0)

@@ -9,14 +9,14 @@ OverheadLine_50MW_Oslo_Bergen:
     Directions: 2
     Data: 
         InvestmentData:
-            Capex_trans: 500
-            Trans_max_inst: 1000
-            Trans_max_add: 1000
-            Trans_min_add: 0
-            Inv_mode: null 
-            Trans_start: null
-            Trans_increment: null
-            Capex_trans_offset: 0
+            CAPEX: 500
+            Maximum Installed Transmission Capacity: 1000
+            Maximum Transmission Capacity Addition: 1000
+            Minimum Transmission Capacity Addition: 0
+            Investment Mode: null 
+            Start Transmission Capacity: null
+            Transmission Capacity Increment: null
+            Transmission Capacity CAPEX Offset: 0
 
 OverheadLine_50MW_Bergen_Trondheim: 
     Type: RefStatic 
@@ -29,14 +29,14 @@ OverheadLine_50MW_Bergen_Trondheim:
     Directions: 2
     Data: 
         InvestmentData:
-            Capex_trans: 500
-            Trans_max_inst: 1000
-            Trans_max_add: 1000
-            Trans_min_add: 0
-            Inv_mode: null 
-            Trans_start: null
-            Trans_increment: null
-            Capex_trans_offset: 0
+            CAPEX: 500
+            Maximum Installed Transmission Capacity: 1000
+            Maximum Transmission Capacity Addition: 1000
+            Minimum Transmission Capacity Addition: 0
+            Investment Mode: null 
+            Start Transmission Capacity: null
+            Transmission Capacity Increment: null
+            Transmission Capacity CAPEX Offset: 0
 
 LNG_Ship_100MW_Oslo_Bergen: 
     Type: RefDynamic 
@@ -49,14 +49,14 @@ LNG_Ship_100MW_Oslo_Bergen:
     Directions: 1
     Data: 
         InvestmentData:
-            Capex_trans: 200
-            Trans_max_inst: 500
-            Trans_max_add: 100
-            Trans_min_add: 20
-            Inv_mode: DiscreteInvestment
-            Trans_start: 0
-            Trans_increment: 20
-            Capex_trans_offset: 0
+            CAPEX: 200
+            Maximum Installed Transmission Capacity: 500
+            Maximum Transmission Capacity Addition: 100
+            Minimum Transmission Capacity Addition: 20
+            Investment Mode: DiscreteInvestment
+            Start Transmission Capacity: 0
+            Transmission Capacity Increment: 20
+            Transmission Capacity CAPEX Offset: 0
 
 LNG_Ship_100MW_Bergen_Trondheim: 
     Type: RefDynamic 
@@ -69,14 +69,14 @@ LNG_Ship_100MW_Bergen_Trondheim:
     Directions: 1
     Data: 
         InvestmentData:
-            Capex_trans: 200
-            Trans_max_inst: 500
-            Trans_max_add: 100
-            Trans_min_add: 20
-            Inv_mode: DiscreteInvestment
-            Trans_start: 0
-            Trans_increment: 20
-            Capex_trans_offset: 0
+            CAPEX: 200
+            Maximum Installed Transmission Capacity: 500
+            Maximum Transmission Capacity Addition: 100
+            Minimum Transmission Capacity Addition: 20
+            Investment Mode: DiscreteInvestment
+            Start Transmission Capacity: 0
+            Transmission Capacity Increment: 20
+            Transmission Capacity CAPEX Offset: 0
 
 NG_Pipeline_35MW_Oslo_Trondheim: 
     Type: PipeMode 
@@ -92,11 +92,11 @@ NG_Pipeline_35MW_Oslo_Trondheim:
     Directions: null
     Data: 
         InvestmentData:
-            Capex_trans: 200
-            Trans_max_inst: 500
-            Trans_max_add: 100
-            Trans_min_add: 20
-            Inv_mode: DiscreteInvestment
-            Trans_start: 0
-            Trans_increment: 20
-            Capex_trans_offset: 0
+            CAPEX: 200
+            Maximum Installed Transmission Capacity: 500
+            Maximum Transmission Capacity Addition: 100
+            Minimum Transmission Capacity Addition: 20
+            Investment Mode: DiscreteInvestment
+            Start Transmission Capacity: 0
+            Transmission Capacity Increment: 20
+            Transmission Capacity CAPEX Offset: 0

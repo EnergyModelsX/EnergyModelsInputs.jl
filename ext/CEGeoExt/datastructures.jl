@@ -12,8 +12,29 @@ lines. The dictionaries contains the information about start and end areas, the 
 modes and if necessary, the extra data.\n
 
 """
-struct GeoCaseDesc <: CaseDescType
+struct GeoCaseDesc <: CEM.CaseDescType
     Areas::Dict{Union{AbstractString,Symbol}, Dict}
     Techs::Dict{Union{AbstractString,Symbol}, Array}
     Transmissions::Array{Dict}
+end
+
+""" Case Data Geo
+
+Defines all the necessary data for running the case.
+
+# Fields 
+**`Case::CaseType`** Case to be used.
+**`Storyline::StorylineType`** Storyline to be used.
+**`Case_desc::CaseDescType`** Description of the case, incl. technologies and if necessary areas.
+**`T::TimeStructure`** Timestructrue to be used.
+**`Extra_case_data::Dict{String,ExtraCaseDataType}`** Can be used to define extra case data needed in other packages.
+"""
+struct CaseDataGeo <: CEM.CaseDataType
+    Case::CEM.CaseType
+    Storyline::CEM.StorylineType
+    Case_desc::CEM.CaseDescType
+    T::TimeStructure
+    Products::Array{Resource}
+    GlobalData::Dict{Union{Symbol,String}, Union{Number,Dict}}
+    Extra_case_data::Dict{String, CEM.ExtraCaseDataType}
 end

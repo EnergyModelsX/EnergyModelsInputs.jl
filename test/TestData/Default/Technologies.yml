@@ -1,28 +1,25 @@
 Source1: 
     Type: RefSource
-    Cap: 1e12
+    Capacity: 1e12
     Opex_var: 30
     Opex_fixed: 0
     Output: 
         NG: 1
-    Emissions: 
-        CO2: 0
-        NG: 0
     Data:
         InvestmentData:
-            Capex_cap: 600
-            Cap_max_inst: 1e12
-            Cap_max_add: 200
-            Cap_min_add: 10
-            Inv_mode: Continuous
-            Cap_start: 20
-            Cap_increment: 5
-            Life_mode: RollingLife
+            CAPEX: 600
+            Maximum Installed Capacity: 1e12
+            Maximum Capacity Addition: 200
+            Minimum Capacity Addition: 10
+            Investment Mode: Continuous
+            Start Capacity: 20
+            Capacity Increment: 5
+            Lifetime Mode: RollingLife
             Lifetime: 15
 
 Test1: 
-    Type: RefNetworkEmissions
-    Cap: 25
+    Type: RefNetworkNode
+    Capacity: 25
     Opex_var: 5.5
     Opex_fixed: 0
     Input:
@@ -30,25 +27,21 @@ Test1:
     Output:
         Power: 1
         CO2: 1
-    Emissions:
-        CO2: 0
-        NG: 0
-    CO2_capture: 0.9
     Data:
         InvestmentData:
-            Capex_cap: 400
-            Cap_max_inst: 50
-            Cap_max_add: 10
-            Cap_min_add: 0
-            Inv_mode: Continuous
-            Cap_start: 20
-            Cap_increment: null
-            Life_mode: null
+            CAPEX: 400
+            Maximum Installed Capacity: 50
+            Maximum Capacity Addition: 10
+            Minimum Capacity Addition: 0
+            Investment Mode: Continuous
+            Start Capacity: 20
+            Capacity Increment: null
+            Lifetime Mode: null
             Lifetime: null
 
 Test2: 
-    Type: RefNetwork
-    Cap: 25
+    Type: RefNetworkNode
+    Capacity: 25
     Opex_var: 6
     Opex_fixed: 0
     Input:
@@ -56,50 +49,42 @@ Test2:
     Output:
         Power: 1
         CO2: 1
-    Emissions:
-        CO2: 0
-        NG: 0
-    CO2_capture: 0
     Data:
     InvestmentData:
-            Capex_cap: 300
-            Cap_max_inst: 150
-            Cap_max_add: 65
-            Cap_min_add: 0
-            Inv_mode: null
-            Cap_start: null
-            Cap_increment: null
-            Life_mode: null
+            CAPEX: 300
+            Maximum Installed Capacity: 150
+            Maximum Capacity Addition: 65
+            Minimum Capacity Addition: 0
+            Investment Mode: null
+            Start Capacity: null
+            Capacity Increment: null
+            Lifetime Mode: null
             Lifetime: null
 
 Test3: 
-    Type: RefNetwork
-    Cap: 40
+    Type: RefNetworkNode
+    Capacity: 40
     Opex_var: 5.5
     Opex_fixed: 0
     Input:NG: 1.5
     Output:
         Power: 1
         CO2: 1
-    Emissions: 
-        CO2: 0
-        NG: 0
-    CO2_capture: 0
     Data:
         InvestmentData:
-            Capex_cap: 450
-            Cap_max_inst: 35
-            Cap_max_add: 200
-            Cap_min_add: 0
-            Inv_mode: null
-            Cap_start: null
-            Cap_increment: null
-            Life_mode: null
+            CAPEX: 450
+            Maximum Installed Capacity: 35
+            Maximum Capacity Addition: 200
+            Minimum Capacity Addition: 0
+            Investment Mode: null
+            Start Capacity: null
+            Capacity Increment: null
+            Lifetime Mode: null
             Lifetime: null
 
 Test4: 
-    Type: RefNetwork
-    Cap: [10,15,20,30]
+    Type: RefNetworkNode
+    Capacity: [10,15,20,30]
     Opex_var: 5.5
     Opex_fixed: 0
     Input:
@@ -107,45 +92,37 @@ Test4:
     Output:
         Power: 1
         CO2: 1
-    Emissions:
-        CO2: 0
-        NG: 0
-    CO2_capture: 0
     Data:
         InvestmentData:
-            Capex_cap: 600
-            Cap_max_inst: 200
-            Cap_max_add: 200
-            Cap_min_add: 10
-            Inv_mode: null
-            Cap_start: null
-            Cap_increment: null
-            Life_mode: null
+            CAPEX: 600
+            Maximum Installed Capacity: 200
+            Maximum Capacity Addition: 200
+            Minimum Capacity Addition: 10
+            Investment Mode: null
+            Start Capacity: null
+            Capacity Increment: null
+            Lifetime Mode: null
             Lifetime: null
 
 Sink1:
     Type: RefSink
-    Cap: [[20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+    Capacity: [[20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
             [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
             [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
             [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20]]
     Penalty:
-        Surplus: 0
-        Deficit: 1e6
+        surplus: 0
+        deficit: 1e6
     Input:
         Power: 1
-    Emissions:
-        CO2: 0
-        NG: 0
+    Data:
 
 Default_EL_Sink: &Default_EL_Sink
     Type: RefSink
-    Cap: 100
+    Capacity: 100
     Penalty:
-        Surplus: 0
-        Deficit: 1e6
+        surplus: 0
+        deficit: 1e6
     Input:
         Power: 1
-    Emissions:
-        CO2: 0
-        NG: 0
+    Data:

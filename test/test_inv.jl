@@ -1,20 +1,13 @@
-import ..EMB
-import ..CEM
-import ..MOI
-import ..FixedProfile
-import ..termination_status
-import ..datafolder
-import ..optimizer
-
-using EnergyModelsInvestments
-const IM = EnergyModelsInvestments
-
 sl = CEM.Storyline("Storyline_Test")
 
 casedata, merge_folder = CEM.create_casedata(datafolder,sl, "CaseDesc", CEM.case, CEM.T)
 
-modeltype = IM.InvestmentModel(casedata.GlobalData["Emission_Limit"],casedata.GlobalData["Emission_Price"],
-    casedata.Products[4],casedata.GlobalData["Discount_Rate"])
+modeltype = InvestmentModel(
+    casedata.GlobalData["Emission_Limit"],
+    casedata.GlobalData["Emission_Price"],
+    casedata.Products[4],
+    casedata.GlobalData["Discount_Rate"],
+)
 
 m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
 
@@ -23,10 +16,9 @@ m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
 
 @testset "Investment Data" begin
     for i in 2:4
-        @test !isempty(filter(x -> isa(x,IM.InvData), case[:nodes][i].Data))
+        @test !isempty(filter(x -> isa(x, InvData), case[:nodes][i].data))
     end
-    @test filter(x -> isa(x,IM.InvData), case[:nodes][2].Data)[1].Capex_cap == FixedProfile(600)
-    @test filter(x -> isa(x,IM.InvData), case[:nodes][3].Data)[1].Inv_mode == IM.ContinuousInvestment()
-    @test filter(x -> isa(x,IM.InvData), case[:nodes][4].Data)[1].Life_mode == IM.UnlimitedLife()
+    @test filter(x -> isa(x, InvData), case[:nodes][2].data)[1].capex_cap == FixedProfile(600)
+    @test filter(x -> isa(x, InvData), case[:nodes][3].data)[1].inv_mode == ContinuousInvestment()
+    @test filter(x -> isa(x, InvData), case[:nodes][4].data)[1].life_mode == UnlimitedLife()
 end;
-
