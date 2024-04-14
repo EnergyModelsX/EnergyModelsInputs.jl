@@ -8,7 +8,7 @@ OverheadLine_50MW_Oslo_Bergen:
     Opex_fixed: 0
     Directions: 2
     Data: 
-        InvestmentData:
+        InvestmentDataTransmission:
             CAPEX: 500
             Maximum Installed Transmission Capacity: 1000
             Maximum Transmission Capacity Addition: 1000
@@ -28,7 +28,7 @@ OverheadLine_50MW_Bergen_Trondheim:
     Opex_fixed: 0
     Directions: 2
     Data: 
-        InvestmentData:
+        InvestmentDataTransmission:
             CAPEX: 500
             Maximum Installed Transmission Capacity: 1000
             Maximum Transmission Capacity Addition: 1000
@@ -48,7 +48,7 @@ LNG_Ship_100MW_Oslo_Bergen:
     Opex_fixed: 0
     Directions: 1
     Data: 
-        InvestmentData:
+        InvestmentDataTransmission:
             CAPEX: 200
             Maximum Installed Transmission Capacity: 500
             Maximum Transmission Capacity Addition: 100
@@ -68,7 +68,7 @@ LNG_Ship_100MW_Bergen_Trondheim:
     Opex_fixed: 0
     Directions: 1
     Data: 
-        InvestmentData:
+        InvestmentDataTransmission:
             CAPEX: 200
             Maximum Installed Transmission Capacity: 500
             Maximum Transmission Capacity Addition: 100
@@ -91,7 +91,7 @@ NG_Pipeline_35MW_Oslo_Trondheim:
     Opex_fixed: 0
     Directions: null
     Data: 
-        InvestmentData:
+        InvestmentDataTransmission:
             CAPEX: 200
             Maximum Installed Transmission Capacity: 500
             Maximum Transmission Capacity Addition: 100

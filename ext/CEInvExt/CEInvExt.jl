@@ -10,8 +10,13 @@ const EMI = EnergyModelsInvestments
 const CEM = CleanExport
 
 include("datastructures.jl")
-include("typemap.jl")
 include("functions.jl")
 include("utils.jl")
+
+function __init__()
+    CEM.EXTRADATA_MAP["InvestmentData"] = InvData
+    CEM.EXTRADATA_MAP["InvestmentDataStorage"] = InvDataStorage
+    CEM.EXTRADATA_MAP["InvestmentDataTransmission"] = TransInvData
+end
 
 end
