@@ -5,11 +5,11 @@
 The function handles the initialization of the starting capacity, specifically in the case
 where an unwanted format or null is given.
 """
-function CEM.init_capstart(x)
+function init_capstart(x)
     return nothing
 end
 
-function CEM.init_capstart(x::Real)
+function init_capstart(x::Real)
     return x
 end
 
@@ -20,15 +20,15 @@ The function handles the initialization of the capacity increment, specifically 
 where an unwanted format or null is given.
 """
 
-function CEM.init_capincrement(x)
+function init_capincrement(x)
     return 0
 end
 
-function CEM.init_capincrement(x::Real)
+function init_capincrement(x::Real)
     return x
 end
 
-function CEM.init_capincrement(x::Array)
+function init_capincrement(x::Array)
     return x
 end
 
@@ -37,7 +37,7 @@ end
 
 The function maps the investment type string given to the julia investment type
 """
-function CEM.inv_type(inv::String)
+function inv_type(inv::String)
     if inv == "BinaryInvestment"
         return BinaryInvestment()
     elseif inv == "DiscreteInvestment"
@@ -55,7 +55,7 @@ function CEM.inv_type(inv::String)
     end
 end
 
-function CEM.inv_type(inv::Nothing)
+function inv_type(inv::Nothing)
     return ContinuousInvestment()
 end
 
@@ -64,7 +64,7 @@ end
 
 The function maps the lifetime mode string given to the julia lifetime mode.
 """
-function CEM.lifemode(mode::String)
+function lifemode(mode::String)
     if mode == "UnlimitedLife"
         return UnlimitedLife()
     elseif mode == "StudyLife"
@@ -78,6 +78,6 @@ function CEM.lifemode(mode::String)
     end
 end
 
-function CEM.lifemode(mode::Nothing)
+function lifemode(mode::Nothing)
     return UnlimitedLife()
 end

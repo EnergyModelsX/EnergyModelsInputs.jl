@@ -90,21 +90,21 @@ function resource_match(res_str::AbstractString, 𝒫::Array{EnergyModelsBase.Re
     return
 end
 
-function inv_type()
-    return
-end
+# function inv_type()
+#     return
+# end
 
-function init_capstart()
-    return
-end
+# function init_capstart()
+#     return
+# end
 
-function init_capincrement()
-    return
-end
+# function init_capincrement()
+#     return
+# end
 
-function lifemode()
-    return
-end
+# function lifemode()
+#     return
+# end
 
 """
     function time_profile(string::String, 𝒯::TimeStructure)

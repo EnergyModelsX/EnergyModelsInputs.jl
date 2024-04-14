@@ -28,14 +28,14 @@ function CEM.add_extra_data(
                 transdata_inv["Minimum Transmission Capacity Addition"],
                 T,
             ),
-            inv_mode = CEM.inv_type(transdata_inv["Investment Mode"]),
-            trans_start = CEM.init_capstart(transdata_inv["Start Transmission Capacity"]),
+            inv_mode = CEI.inv_type(transdata_inv["Investment Mode"]),
+            trans_start = CEI.init_capstart(transdata_inv["Start Transmission Capacity"]),
             trans_increment = CEM.time_profile(
-                CEM.init_capincrement(transdata_inv["Transmission Capacity Increment"]),
+                CEI.init_capincrement(transdata_inv["Transmission Capacity Increment"]),
                 T,
             ),
             capex_trans_offset = CEM.time_profile(
-                CEM.init_capincrement(transdata_inv["Transmission Capacity CAPEX Offset"]),
+                CEI.init_capincrement(transdata_inv["Transmission Capacity CAPEX Offset"]),
                 T,
             ),
         ),

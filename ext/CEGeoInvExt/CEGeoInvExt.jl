@@ -10,6 +10,7 @@ const EMB = EnergyModelsBase
 const EMI = EnergyModelsInvestments
 const EMG = EnergyModelsGeography
 const CEM = CleanExport
+const CEI = Base.get_extension(CleanExport, :CEInvExt)
 
 include("functions.jl")
 
