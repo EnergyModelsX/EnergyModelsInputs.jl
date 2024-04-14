@@ -4,7 +4,7 @@
 Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
 from the package EnergyModelsBase.
 """
-function resource_dict(dic::Dict{Any,Any}, 𝒫::Array{EnergyModelsBase.Resource})
+function resource_dict(dic::Dict{Any,Any}, 𝒫::Array{Resource})
     new_dic = Dict{Resource,Real}()
     for resource ∈ 𝒫
         for (k, v) ∈ pairs(dic)
@@ -17,7 +17,7 @@ function resource_dict(dic::Dict{Any,Any}, 𝒫::Array{EnergyModelsBase.Resource
     return new_dic
 end
 
-function resource_dict(dic::Dict{String,Any}, 𝒫::Array{EnergyModelsBase.Resource})
+function resource_dict(dic::Dict{String,Any}, 𝒫::Array{Resource})
     new_dic = Dict{Resource,Real}()
     for resource ∈ 𝒫
         for (k, v) ∈ pairs(dic)
@@ -30,7 +30,7 @@ function resource_dict(dic::Dict{String,Any}, 𝒫::Array{EnergyModelsBase.Resou
     return new_dic
 end
 
-function resource_dict(dic::Dict{Symbol,Any}, 𝒫::Array{EnergyModelsBase.Resource})
+function resource_dict(dic::Dict{Symbol,Any}, 𝒫::Array{Resource})
     new_dic = Dict{Resource,Real}()
     for resource ∈ 𝒫
         for (k, v) ∈ pairs(dic)
@@ -45,7 +45,7 @@ end
 
 function resource_dict(
     dic::Dict{Symbol,StrategicProfile{Int64}},
-    𝒫::Array{EnergyModelsBase.Resource},
+    𝒫::Array{Resource},
 )
     new_dic = Dict{Resource,StrategicProfile{Int64}}()
     for resource ∈ 𝒫
@@ -61,7 +61,7 @@ end
 
 function resource_dict(
     dic::Dict{String,StrategicProfile{Int64}},
-    𝒫::Array{EnergyModelsBase.Resource},
+    𝒫::Array{Resource},
 )
     new_dic = Dict{Resource,StrategicProfile{Int64}}()
     for resource ∈ 𝒫
@@ -81,7 +81,7 @@ end
 Match the strings or symbols to elements of type `Resource`
 from the package EnergyModelsBase.
 """
-function resource_match(res_str::AbstractString, 𝒫::Array{EnergyModelsBase.Resource})
+function resource_match(res_str::AbstractString, 𝒫::Array{Resource})
     for resource ∈ 𝒫
         if res_str == resource.id
             return resource
@@ -89,22 +89,6 @@ function resource_match(res_str::AbstractString, 𝒫::Array{EnergyModelsBase.Re
     end
     return
 end
-
-# function inv_type()
-#     return
-# end
-
-# function init_capstart()
-#     return
-# end
-
-# function init_capincrement()
-#     return
-# end
-
-# function lifemode()
-#     return
-# end
 
 """
     function time_profile(string::String, 𝒯::TimeStructure)

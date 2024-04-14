@@ -22,7 +22,7 @@ end
 The function is used to create an instance of the case to be run using the given modeltype,
 casedata and name of the folder containing the input data.
 The case returned contains the nodes, links products, timestructure and global data
-(and can contain more depending on the package used (e.g.: Areas with Geography.jl))
+(and can contain more depending on the package used (e.g.: Areas with EnergyModelsGeography))
 """
 function create_case(modeltype, folder, casedata)
     # Define the different resources
