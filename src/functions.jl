@@ -26,17 +26,17 @@ The case returned contains the nodes, links products, timestructure and global d
 """
 function create_case(modeltype, folder, casedata)
     # Define the different resources
-    products = read_resources(folder, casedata.Storyline)
-    nodes = create_nodes(folder, casedata, modeltype, products)
-    links = create_links(nodes)
-    global_data = casedata.GlobalData
+    𝒫 = read_resources(folder, storyline(casedata))
+    𝒩 = create_nodes(folder, casedata, modeltype, 𝒫)
+    ℒ = create_links(𝒩)
+    model_data = global_data(casedata)
 
     case = Dict(
-        :nodes => nodes,
-        :links => links,
-        :products => products,
-        :T => casedata.T,
-        :global_data => global_data,
+        :nodes => 𝒩,
+        :links => ℒ,
+        :products => 𝒫,
+        :T => time_structure(casedata),
+        :global_data => model_data,
     )
 
     return case
@@ -83,7 +83,15 @@ function add_extra_data(extra_data, nodedata, nodetype, modeltype::EnergyModel, 
 end
 
 """
-    create_single_node(nodetype, modeltype::EnergyModel, node, T::TimeStructure, products, i, storyline::StorylineType, case)
+    create_single_node(
+        nodetype,
+        modeltype::EnergyModel,
+        node, T::TimeStructure,
+        𝒫,
+        i,
+        storyline::AbstractStoryline,
+        case
+    )
 
 Creates a single node of the given type with the data provided in node. The function can
 be redispatched for specific storylines or cases.
@@ -93,9 +101,9 @@ function create_single_node(
     modeltype::EnergyModel,
     node,
     T::TimeStructure,
-    products,
+    𝒫,
     i,
-    storyline::StorylineType,
+    storyline::AbstractStoryline,
     case,
 )
     tmp = RefSource(
@@ -103,7 +111,7 @@ function create_single_node(
         time_profile(node["Capacity"], T),
         time_profile(node["Opex_var"], T),
         time_profile(node["Opex_fixed"], T),
-        resource_dict(Dict(node["Output"]), products),
+        resource_dict(Dict(node["Output"]), 𝒫),
         create_extra_data(node, nodetype, modeltype, T),
     )
 
@@ -115,9 +123,9 @@ function create_single_node(
     modeltype::EnergyModel,
     node,
     T::TimeStructure,
-    products,
+    𝒫,
     i,
-    storyline::StorylineType,
+    storyline::AbstractStoryline,
     case,
 )
     tmp = RefNetworkNode(
@@ -125,8 +133,8 @@ function create_single_node(
         time_profile(node["Capacity"], T),
         time_profile(node["Opex_var"], T),
         time_profile(node["Opex_fixed"], T),
-        resource_dict(Dict(node["Input"]), products),
-        resource_dict(Dict(node["Output"]), products),
+        resource_dict(Dict(node["Input"]), 𝒫),
+        resource_dict(Dict(node["Output"]), 𝒫),
         create_extra_data(node, nodetype, modeltype, T),
     )
 
@@ -138,9 +146,9 @@ function create_single_node(
     modeltype::EnergyModel,
     node,
     T::TimeStructure,
-    products,
+    𝒫,
     i,
-    storyline::StorylineType,
+    storyline::AbstractStoryline,
     case,
 )
     tmp = RefStorage(
@@ -149,9 +157,9 @@ function create_single_node(
         time_profile(node["Stor_cap"], T),
         time_profile(node["Opex_var"], T),
         time_profile(node["Opex_fixed"], T),
-        resource_match(node["Stor_res"], products),
-        resource_dict(Dict(node["Input"]), products),
-        resource_dict(Dict(node["Output"]), products),
+        resource_match(node["Stor_res"], 𝒫),
+        resource_dict(Dict(node["Input"]), 𝒫),
+        resource_dict(Dict(node["Output"]), 𝒫),
         create_extra_data(node, nodetype, modeltype, T),
     )
 
@@ -163,7 +171,7 @@ function create_single_node(
     modeltype::EnergyModel,
     node,
     T::TimeStructure,
-    products,
+    𝒫,
     i,
     storyline,
     case,
@@ -172,7 +180,7 @@ function create_single_node(
         i,
         time_profile(node["Capacity"], T),
         Dict(Symbol(k) => time_profile(v, T) for (k, v) ∈ node["Penalty"]),
-        resource_dict(Dict(node["Input"]), products),
+        resource_dict(Dict(node["Input"]), 𝒫),
         create_extra_data(node, nodetype, modeltype, T),
     )
 
@@ -180,25 +188,25 @@ function create_single_node(
 end
 
 """
-    read_resources(folder, storyline::StorylineType)
+    read_resources(folder, storyline::AbstractStoryline)
 
-This function read the products to be used in the case from the file Resources.yml
+This function read the products to be used in the case from the file `Resources.yml`
 contained in a subfolder of the given folder. It first checks for a subfolder of the
 same name as the storyline, then checks in the default subfolder.
 """
-function read_resources(folder, storyline::StorylineType)
+function read_resources(folder, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "Resources.yml"))
 
-    products = Resource[]
+    𝒫 = Resource[]
     for (k, v) ∈ pairs(data)
         if v["type"] == "ResourceEmit"
-            push!(products, ResourceEmit(k, v["CO2Int"]))
+            push!(𝒫, ResourceEmit(k, v["CO2Int"]))
         elseif v["type"] == "ResourceCarrier"
-            push!(products, ResourceCarrier(k, v["CO2Int"]))
+            push!(𝒫, ResourceCarrier(k, v["CO2Int"]))
         end
     end
 
-    return products
+    return 𝒫
 end
 
 """
@@ -242,7 +250,7 @@ function create_single_link(node::RefSink, nodes::Array{EMB.Node})
     return tmp
 end
 
-function read_globaldata(folder, products, T, storyline::StorylineType)
+function read_globaldata(folder, 𝒫, T, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "Global_Data.yml"))
 
     all_dicts = Dict()
@@ -251,7 +259,7 @@ function read_globaldata(folder, products, T, storyline::StorylineType)
             all_dicts[dk] = dv
         elseif isa(dv, Dict)
             all_dicts[dk] = Dict{ResourceEmit,TimeProfile}()
-            for emit ∈ EnergyModelsBase.res_sub(products, ResourceEmit)
+            for emit ∈ EnergyModelsBase.res_sub(𝒫, ResourceEmit)
                 for (k, v) ∈ pairs(dv)
                     if k == emit.id
                         all_dicts[dk][emit] = time_profile(v, T)
@@ -265,19 +273,19 @@ function read_globaldata(folder, products, T, storyline::StorylineType)
 end
 
 """
-    create_nodes(folder, casedata, modeltype::EnergyModel, products)
+    create_nodes(folder, casedata, modeltype::EnergyModel, 𝒫)
 
-This function read the files Technology.yml in the given folder subfolders to create
+This function read the files `Technology.yml` in the given folder subfolders to create
 the nodes specified in the case description. It uses the data from the storyline subfolder
 if it exists and, if not, uses the default data.
 """
-function create_nodes(folder, casedata, modeltype::EnergyModel, products)
-    nodes = Array{EMB.Node}([GenAvailability(1, products, products)])
+function create_nodes(folder, casedata, modeltype::EnergyModel, 𝒫)
+    nodes = Array{EMB.Node}([GenAvailability(1, 𝒫, 𝒫)])
 
     data = YAML.load_file(joinpath(folder, "Technologies.yml"))
 
     i = 2
-    for tech ∈ casedata.Case_desc.Techs
+    for tech ∈ techs(casedata)
         if haskey(data, tech)
             push!(
                 nodes,
@@ -285,11 +293,11 @@ function create_nodes(folder, casedata, modeltype::EnergyModel, products)
                     NODE_MAP[data[tech]["Type"]],
                     modeltype,
                     data[tech],
-                    casedata.T,
-                    products,
+                    time_structure(casedata),
+                    𝒫,
                     i,
-                    casedata.Storyline,
-                    casedata.Case,
+                    storyline(casedata),
+                    case(casedata),
                 ),
             )
         else
@@ -302,11 +310,11 @@ function create_nodes(folder, casedata, modeltype::EnergyModel, products)
 end
 
 """
-    read_CaseDesc(folder, name, storyline::StorylineType)
+    read_case_desc(folder, name, storyline::AbstractStoryline)
 
 This function read the files of the given name in the given folder subfolders to create the case description.
 """
-function read_CaseDesc(folder, name, storyline::StorylineType)
+function read_case_desc(folder, name, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "$(name).yml"))
     return CaseDesc(copy(data["Techs"]))
 end
@@ -320,14 +328,14 @@ It produces merged files that can be read to run the case in a merged folder nam
 """
 function merge_inputs(folder, storyline, case, filename)
     merge_dir =
-        joinpath(folder, "Merged", "$(String(nameof(typeof(case))))_$(storyline.Name)")
+        joinpath(folder, "Merged", "$(String(nameof(typeof(case))))_$(name(storyline))")
 
     #read both files as txt, then merge them to a single file
     open(joinpath(merge_dir, filename), "w") do file
         write(file, read(joinpath(folder, "Default", filename), String))
         write(file, "\n")
-        if isfile(joinpath(folder, storyline.Name, filename))
-            write(file, read(joinpath(folder, storyline.Name, filename), String))
+        if isfile(joinpath(folder, name(storyline), filename))
+            write(file, read(joinpath(folder, name(storyline), filename), String))
         end
     end
     # Load the merged file using YAML, this removes duplicate, keeping the data coming last
@@ -338,30 +346,30 @@ function merge_inputs(folder, storyline, case, filename)
 end
 
 """
-    create_casedata(folder, storyline::StorylineType, case_desc_file, case, T)
+    create_casedata(folder, storyline::AbstractStoryline, case_desc_file, case, T)
 
 This function runs the merging of the input files contained in the root data folder then creates the casedata by reading the merged files.
 It produces merged files that can be read to run the case in a merged folder named based on the case and storyline.
 """
-function create_casedata(folder, storyline::StorylineType, case_desc_file, case, T)
+function create_casedata(folder, storyline::AbstractStoryline, case_desc_file, case, T)
     merge_folder =
-        joinpath(folder, "Merged", "$(String(nameof(typeof(case))))_$(storyline.Name)")
+        joinpath(folder, "Merged", "$(String(nameof(typeof(case))))_$(name(storyline))")
     if !isdir(merge_folder)
         mkpath(merge_folder)
     end
 
     merge_inputs(folder, storyline, case, "Resources.yml")
-    products = read_resources(merge_folder, storyline)
+    𝒫 = read_resources(merge_folder, storyline)
 
     merge_inputs(folder, storyline, case, "Global_Data.yml")
     merge_inputs(folder, storyline, case, "$(case_desc_file).yml")
     casedata = CaseData(
         case,
         storyline,
-        read_CaseDesc(merge_folder, "$(case_desc_file)", storyline),
+        read_case_desc(merge_folder, "$(case_desc_file)", storyline),
         T,
-        products,
-        read_globaldata(merge_folder, products, T, storyline),
+        𝒫,
+        read_globaldata(merge_folder, 𝒫, T, storyline),
         Dict("" => EmptyExtraCaseData()),
     )
 

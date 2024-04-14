@@ -20,7 +20,6 @@ const EMB = EnergyModelsBase
 include("datastructures.jl")
 include("functions.jl")
 include("utils.jl")
-include("casedata.jl")
 
 NODE_MAP = Dict{String,Any}()
 EXTRADATA_MAP = Dict{String,Any}()

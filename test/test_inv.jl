@@ -1,12 +1,13 @@
-sl = CEM.Storyline("Storyline_Test")
-
-casedata, merge_folder = CEM.create_casedata(datafolder, sl, "CaseDesc", CEM.case, CEM.T)
+storyline = CEM.RefStoryline("Storyline_Test")
+T = TwoLevel(4, 1, SimpleTimes(24, 1))
+case = CEM.BaseCase()
+casedata, merge_folder = CEM.create_casedata(datafolder, storyline, "CaseDesc", case, T)
 
 modeltype = InvestmentModel(
-    casedata.GlobalData["Emission_Limit"],
-    casedata.GlobalData["Emission_Price"],
-    casedata.Products[4],
-    casedata.GlobalData["Discount_Rate"],
+    CEM.global_data(casedata)["Emission_Limit"],
+    CEM.global_data(casedata)["Emission_Price"],
+    CEM.products(casedata)[4],
+    CEM.global_data(casedata)["Discount_Rate"],
 )
 
 m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)

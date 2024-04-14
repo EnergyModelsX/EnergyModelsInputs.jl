@@ -1,12 +1,13 @@
-sl = CEM.Storyline("Storyline_Test")
-
+storyline = CEM.RefStoryline("Storyline_Test")
+T = TwoLevel(4, 1, SimpleTimes(24, 1))
+case = CEM.BaseCase()
 casedata, merge_folder =
-    CEM.create_casedata_geo(datafolder, sl, "GeoCaseDesc", CEM.case, CEM.T)
+    CEM.create_casedata_geo(datafolder, storyline, "GeoCaseDesc", case, T)
 
 modeltype = OperationalModel(
-    casedata.GlobalData["Emission_Limit"],
-    casedata.GlobalData["Emission_Price"],
-    casedata.Products[4],
+    CEM.global_data(casedata)["Emission_Limit"],
+    CEM.global_data(casedata)["Emission_Price"],
+    CEM.products(casedata)[4],
 )
 
 m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)

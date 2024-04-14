@@ -1,88 +1,145 @@
 
 """ An abstract stroyline type
 """
-abstract type StorylineType end
+abstract type AbstractStoryline end
 """ An abstract case data type
 """
-abstract type CaseDataType end
+abstract type AbstractCaseData end
 """ An abstract case description type
 """
-abstract type CaseDescType end
+abstract type AbstractCaseDesc end
 """ An abstract case type
 """
-abstract type CaseType end
+abstract type AbstractCase end
 """ An abstract type for additional case data
 """
-abstract type ExtraCaseDataType end
+abstract type AbstractExtraCaseData end
 
-""" Base storyline
+"""
+    RefStoryline <: AbstractStoryline
 
-The storylines are used to explore specific uncertain future pathways by changing assumptions about,
-for instance, technology data, by reading different input data or using multiple dispatch.
+The storylines are used to explore specific uncertain future pathways by changing
+assumptions about, for instance, technology data, by reading different input data or using
+multiple dispatch.
 
 # Fields
-**`Name::String`** Name of the storyline and of the subfolder containing specific storyline data.
+- **`name::String`** Name of the storyline and of the subfolder containing specific
+  storyline data.
 """
-struct Storyline <: StorylineType
-    Name::String
+struct RefStoryline <: AbstractStoryline
+    name::String
 end
 
-struct Storyline1 <: StorylineType
-    Name::String
-end
+"""
+    name(sl::AbstractStoryline)
 
-struct Storyline2 <: StorylineType
-    Name::String
-end
+Returns the name of the storyline.
+"""
+name(sl::AbstractStoryline) = sl.name
 
-struct Storyline3 <: StorylineType
-    Name::String
-end
-
-struct Storyline4 <: StorylineType
-    Name::String
-end
-
-""" Case Description
+"""
+    CaseDesc
 
 Description of the energy system in the case, i.e. list of technologies technologies used.
 
 # Fields
-**`Techs::Array`** Array of technologies present in the case study.
+- **`techs::Array`** Array of technologies present in the case study.
 """
-struct CaseDesc <: CaseDescType
-    Techs::Array
+struct CaseDesc <: AbstractCaseDesc
+    techs::Array
 end
 
-""" Base Case
-
-Definition of the case used. Other case can be defined to run sensitivities while taking advantage of multiple dispatch.
 """
-struct BaseCase <: CaseType end
+    techs(case_desc::AbstractCaseDesc)
 
-""" EmptyExtraCaseData
+Returns the technologies of the case description.
+"""
+techs(case_desc::AbstractCaseDesc) = case_desc.techs
+
+"""
+    BaseCase <: AbstractCase
+
+Definition of the case used. Other case can be defined to run sensitivities while taking
+advantage of multiple dispatch.
+"""
+struct BaseCase <: AbstractCase end
+
+"""
+    EmptyExtraCaseData
 
 Empty extra case data.
 """
-struct EmptyExtraCaseData <: ExtraCaseDataType end
+struct EmptyExtraCaseData <: AbstractExtraCaseData end
 
-""" Case Data
+"""
+    CaseData <: AbstractCaseData
 
 Defines all the necessary data for running the case.
 
 # Fields
-**`Case::CaseType`** Case to be used.
-**`Storyline::StorylineType`** Storyline to be used.
-**`Case_desc::CaseDescType`** Description of the case, incl. technologies and if necessary areas.
-**`T::TimeStructure`** Timestructrue to be used.
-**`Extra_case_data::Dict{String,ExtraCaseDataType}`** Can be used to define extra case data needed in other packages.
+- **`case::AbstractCase`** is the used case.
+- **`storyline::AbstractStoryline`** is the used `Storyline`.
+- **`case_desc::GeoCaseDesc`** is the description of the case, incl. technologies.
+- **`time_structure::TimeStructure`** is the used `Timestructure`.
+- **`global_data::Dict{Union{Symbol,String}`,Union{Number,Dict}}**
+- **`extra_case_data::Dict{String,AbstractExtraCaseData}`** can be used to define extra case
+  data needed in other packages.
 """
-struct CaseData <: CaseDataType
-    Case::CaseType
-    Storyline::StorylineType
-    Case_desc::CaseDescType
-    T::TimeStructure
-    Products::Array{Resource}
-    GlobalData::Dict{Union{Symbol,String},Union{Number,Dict}}
-    Extra_case_data::Dict{String,ExtraCaseDataType}
+struct CaseData <: AbstractCaseData
+    case::AbstractCase
+    storyline::AbstractStoryline
+    case_desc::AbstractCaseDesc
+    time_structure::TimeStructure
+    products::Array{Resource}
+    global_data::Dict{Union{Symbol,String},Union{Number,Dict}}
+    extra_case_data::Dict{String,AbstractExtraCaseData}
 end
+
+"""
+    case(casedata::AbstractCaseData)
+
+Returns the case of the case data.
+"""
+case(casedata::AbstractCaseData) = casedata.case
+
+"""
+    storyline(casedata::AbstractCaseData)
+
+Returns the storyline of the case data.
+"""
+storyline(casedata::AbstractCaseData) = casedata.storyline
+
+"""
+    case_desc(casedata::AbstractCaseData)
+
+Returns the case description of the case data.
+"""
+case_desc(casedata::AbstractCaseData) = casedata.case_desc
+
+"""
+    case_desc(casedata::AbstractCaseData)
+
+Returns the technologies of the case case description of the case data.
+"""
+techs(casedata::AbstractCaseData) = techs(case_desc(casedata))
+
+"""
+    time_structure(casedata::AbstractCaseData)
+
+Returns the global data of the case data.
+"""
+time_structure(casedata::AbstractCaseData) = casedata.time_structure
+
+"""
+    products(casedata::AbstractCaseData)
+
+Returns the productes of the case data.
+"""
+products(casedata::AbstractCaseData) = casedata.products
+
+"""
+    global_data(casedata::AbstractCaseData)
+
+Returns the global data of the case data.
+"""
+global_data(casedata::AbstractCaseData) = casedata.global_data
