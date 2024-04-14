@@ -45,12 +45,32 @@ end
 """
     create_extra_data(node, nodetype, modeltype::EnergyModel, T)
 
-The function is used to create the extra data of a node when using additional packages.
+The function is used to create the empty extra data array of a node and filling it with the
+correct data when using additional packages.
+"""
+function create_extra_data(node, nodetype, modeltype::EnergyModel, T)
+    extra_data = Data[]
+    if "Data" ∈ keys(node) && !isnothing(node["Data"])
+        for (key,val) ∈ pairs(node["Data"])
+            if key ∈ keys(EXTRADATA_MAP)
+                extra_data = add_extra_data(extra_data, val, nodetype, modeltype, T, EXTRADATA_MAP[key])
+            else
+                print("Warning, the datatype for $(key) is missing from the DataTypes mapping")
+            end
+        end
+    end
+    return extra_data
+end
+
+"""
+    add_extra_data(extra_data, node, nodetype, modeltype::EnergyModel, T)
+
+The function is used to add the extra data of a node when using additional packages.
 An example is ExtraInvData when using InvesmtneModels.jl. The function is redipatched
 over for use with specific packages.
 """
-function create_extra_data(node, nodetype, modeltype::EnergyModel, T)
-    extra_data = [EmptyData()]
+function add_extra_data(extra_data,nodedata, nodetype, modeltype::EnergyModel, T, datatype)
+    return extra_data
 end
 
 """
@@ -279,7 +299,7 @@ function create_nodes(folder, casedata, modeltype::EnergyModel, products)
             push!(
                 nodes,
                 create_single_node(
-                    Types[data[tech]["Type"]],
+                    NODE_MAP[data[tech]["Type"]],
                     modeltype,
                     data[tech],
                     casedata.T,

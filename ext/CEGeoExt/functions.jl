@@ -46,7 +46,7 @@ function read_TransmissionModes(folder, casedata, modeltype::EnergyModel, produc
             push!(
                 transmissionmodes,
                 create_single_tm(
-                    TMTypes[data[tm]["Type"]],
+                    TRANSMODE_MAP[data[tm]["Type"]],
                     modeltype,
                     tm,
                     data[tm],
@@ -193,7 +193,7 @@ function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, prod
         area = area_names[i]
         push!(
             areas,
-            create_single_area(AreaTypes[casedata.Case_desc.Areas[area]["Type"]],modeltype, area, casedata.T,
+            create_single_area(AREA_MAP[casedata.Case_desc.Areas[area]["Type"]],modeltype, area, casedata.T,
             products, i, casedata.Storyline, casedata.Case, casedata,sub_nodes[1])
         )
         append!(nodes, sub_nodes)
@@ -256,7 +256,7 @@ function CEM.create_nodes(i, casedata, data, modeltype::EnergyModel, products)
             push!(
                 nodes,
                 CEM.create_single_node(
-                    CEM.Types[data[tech]["Type"]],
+                    CEM.NODE_MAP[data[tech]["Type"]],
                     modeltype,
                     data[tech],
                     casedata.T,
