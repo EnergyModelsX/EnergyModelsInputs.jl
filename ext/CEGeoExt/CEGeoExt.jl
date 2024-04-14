@@ -22,7 +22,7 @@ function __init__()
     TRANSMODE_MAP["RefDynamic"] = RefDynamic
     TRANSMODE_MAP["PipeMode"] = PipeSimple
     AREA_MAP["RefArea"] = RefArea
-    AREA_MAP["LimitedExchangeArea"] = LimitedExchangeArea
+    return AREA_MAP["LimitedExchangeArea"] = LimitedExchangeArea
 end
 
 end

@@ -13,8 +13,8 @@ modes and if necessary, the extra data.\n
 
 """
 struct GeoCaseDesc <: CEM.CaseDescType
-    Areas::Dict{Union{AbstractString,Symbol}, Dict}
-    Techs::Dict{Union{AbstractString,Symbol}, Array}
+    Areas::Dict{Union{AbstractString,Symbol},Dict}
+    Techs::Dict{Union{AbstractString,Symbol},Array}
     Transmissions::Array{Dict}
 end
 
@@ -35,6 +35,6 @@ struct CaseDataGeo <: CEM.CaseDataType
     Case_desc::CEM.CaseDescType
     T::TimeStructure
     Products::Array{Resource}
-    GlobalData::Dict{Union{Symbol,String}, Union{Number,Dict}}
-    Extra_case_data::Dict{String, CEM.ExtraCaseDataType}
+    GlobalData::Dict{Union{Symbol,String},Union{Number,Dict}}
+    Extra_case_data::Dict{String,CEM.ExtraCaseDataType}
 end

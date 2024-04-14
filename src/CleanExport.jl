@@ -22,14 +22,14 @@ include("functions.jl")
 include("utils.jl")
 include("casedata.jl")
 
-NODE_MAP = Dict{String, Any}()
-EXTRADATA_MAP = Dict{String, Any}()
+NODE_MAP = Dict{String,Any}()
+EXTRADATA_MAP = Dict{String,Any}()
 function __init__()
     NODE_MAP["RefSource"] = RefSource
     NODE_MAP["RefNetworkNode"] = RefNetworkNode
     NODE_MAP["RefStorage"] = RefStorage
     NODE_MAP["RefStorageEmissions"] = RefStorageEmissions
-    NODE_MAP["RefSink"] = RefSink
+    return NODE_MAP["RefSink"] = RefSink
 end
 
 export read_resources, input_shape, timeprofile, resource_dict
