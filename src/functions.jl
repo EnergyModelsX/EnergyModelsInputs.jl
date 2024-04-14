@@ -25,18 +25,18 @@ The case returned contains the nodes, links products, timestructure and global d
 (and can contain more depending on the package used (e.g.: Areas with Geography.jl))
 """
 function create_case(modeltype, folder, casedata)
-# Define the different resources
+    # Define the different resources
     products = read_resources(folder, casedata.Storyline)
     nodes = create_nodes(folder, casedata, modeltype, products)
     links = create_links(nodes)
     global_data = casedata.GlobalData
 
     case = Dict(
-        :nodes          => nodes,
-        :links          => links,
-        :products       => products,
-        :T              => casedata.T,
-        :global_data    => global_data,
+        :nodes => nodes,
+        :links => links,
+        :products => products,
+        :T => casedata.T,
+        :global_data => global_data,
     )
 
     return case
@@ -51,11 +51,20 @@ correct data when using additional packages.
 function create_extra_data(node, nodetype, modeltype::EnergyModel, T)
     extra_data = Data[]
     if "Data" ∈ keys(node) && !isnothing(node["Data"])
-        for (key,val) ∈ pairs(node["Data"])
+        for (key, val) ∈ pairs(node["Data"])
             if key ∈ keys(EXTRADATA_MAP)
-                extra_data = add_extra_data(extra_data, val, nodetype, modeltype, T, EXTRADATA_MAP[key])
+                extra_data = add_extra_data(
+                    extra_data,
+                    val,
+                    nodetype,
+                    modeltype,
+                    T,
+                    EXTRADATA_MAP[key],
+                )
             else
-                print("Warning, the datatype for $(key) is missing from the DataTypes mapping")
+                print(
+                    "Warning, the datatype for $(key) is missing from the DataTypes mapping",
+                )
             end
         end
     end
@@ -69,7 +78,7 @@ The function is used to add the extra data of a node when using additional packa
 An example is ExtraInvData when using InvesmtneModels.jl. The function is redipatched
 over for use with specific packages.
 """
-function add_extra_data(extra_data,nodedata, nodetype, modeltype::EnergyModel, T, datatype)
+function add_extra_data(extra_data, nodedata, nodetype, modeltype::EnergyModel, T, datatype)
     return extra_data
 end
 
@@ -109,7 +118,7 @@ function create_single_node(
     products,
     i,
     storyline::StorylineType,
-    case
+    case,
 )
     tmp = RefNetworkNode(
         i,
@@ -123,7 +132,6 @@ function create_single_node(
 
     return tmp
 end
-
 
 function create_single_node(
     nodetype::Type{RefStorage},
@@ -150,7 +158,6 @@ function create_single_node(
     return tmp
 end
 
-
 function create_single_node(
     nodetype::Type{RefSink},
     modeltype::EnergyModel,
@@ -164,7 +171,7 @@ function create_single_node(
     tmp = RefSink(
         i,
         time_profile(node["Capacity"], T),
-        Dict(Symbol(k)=>time_profile(v,T) for (k,v) ∈ node["Penalty"]),
+        Dict(Symbol(k) => time_profile(v, T) for (k, v) ∈ node["Penalty"]),
         resource_dict(Dict(node["Input"]), products),
         create_extra_data(node, nodetype, modeltype, T),
     )
@@ -183,7 +190,7 @@ function read_resources(folder, storyline::StorylineType)
     data = YAML.load_file(joinpath(folder, "Resources.yml"))
 
     products = Resource[]
-    for (k,v) ∈ pairs(data)
+    for (k, v) ∈ pairs(data)
         if v["type"] == "ResourceEmit"
             push!(products, ResourceEmit(k, v["CO2Int"]))
         elseif v["type"] == "ResourceCarrier"
@@ -216,45 +223,21 @@ base on the type of the given node.
 """
 function create_single_link(node, nodes::Array{EMB.Node})
     tmp = [
-            Direct(
-                parse(Int64, string(nodes[1].id, node.id)),
-                nodes[1],
-                node,
-                Linear(),
-            ),
-            Direct(
-                parse(Int64, string(node.id, nodes[1].id)),
-                node,
-                nodes[1],
-                Linear(),
-            ),
+        Direct(parse(Int64, string(nodes[1].id, node.id)), nodes[1], node, Linear()),
+        Direct(parse(Int64, string(node.id, nodes[1].id)), node, nodes[1], Linear()),
     ]
 
     return tmp
 end
 
 function create_single_link(node::RefSource, nodes::Array{EMB.Node})
-    tmp = [
-            Direct(
-                parse(Int64, string(node.id, nodes[1].id)),
-                node,
-                nodes[1],
-                Linear(),
-            ),
-    ]
+    tmp = [Direct(parse(Int64, string(node.id, nodes[1].id)), node, nodes[1], Linear())]
 
     return tmp
 end
 
 function create_single_link(node::RefSink, nodes::Array{EMB.Node})
-    tmp = [
-            Direct(
-                parse(Int64, string(nodes[1].id, node.id)),
-                nodes[1],
-                node,
-                Linear(),
-            ),
-    ]
+    tmp = [Direct(parse(Int64, string(nodes[1].id, node.id)), nodes[1], node, Linear())]
 
     return tmp
 end
@@ -264,12 +247,12 @@ function read_globaldata(folder, products, T, storyline::StorylineType)
 
     all_dicts = Dict()
     for (dk, dv) ∈ data
-        if typeof(dv)<:Number
-            all_dicts[dk]=dv
-        elseif isa(dv,Dict)
-            all_dicts[dk] = Dict{ResourceEmit, TimeProfile}()
+        if typeof(dv) <: Number
+            all_dicts[dk] = dv
+        elseif isa(dv, Dict)
+            all_dicts[dk] = Dict{ResourceEmit,TimeProfile}()
             for emit ∈ EnergyModelsBase.res_sub(products, ResourceEmit)
-                for (k,v) ∈ pairs(dv)
+                for (k, v) ∈ pairs(dv)
                     if k == emit.id
                         all_dicts[dk][emit] = time_profile(v, T)
                     end
@@ -289,7 +272,7 @@ the nodes specified in the case description. It uses the data from the storyline
 if it exists and, if not, uses the default data.
 """
 function create_nodes(folder, casedata, modeltype::EnergyModel, products)
-    nodes = Array{EMB.Node}([GenAvailability(1,  products, products)])
+    nodes = Array{EMB.Node}([GenAvailability(1, products, products)])
 
     data = YAML.load_file(joinpath(folder, "Technologies.yml"))
 
@@ -306,8 +289,8 @@ function create_nodes(folder, casedata, modeltype::EnergyModel, products)
                     products,
                     i,
                     casedata.Storyline,
-                    casedata.Case
-                )
+                    casedata.Case,
+                ),
             )
         else
             error("$(tech) not found in input data files.")
@@ -335,21 +318,22 @@ This function merges the input files of a given filename from the given storylin
 The folder input is the root folder containing the data.
 It produces merged files that can be read to run the case in a merged folder named based on the case and storyline.
 """
-function merge_inputs(folder,storyline, case, filename)
-    merge_dir = joinpath(folder,"Merged","$(String(nameof(typeof(case))))_$(storyline.Name)")
+function merge_inputs(folder, storyline, case, filename)
+    merge_dir =
+        joinpath(folder, "Merged", "$(String(nameof(typeof(case))))_$(storyline.Name)")
 
     #read both files as txt, then merge them to a single file
     open(joinpath(merge_dir, filename), "w") do file
-        write(file,read(joinpath(folder, "Default", filename), String))
-        write(file,"\n")
+        write(file, read(joinpath(folder, "Default", filename), String))
+        write(file, "\n")
         if isfile(joinpath(folder, storyline.Name, filename))
-            write(file,read(joinpath(folder, storyline.Name, filename), String))
+            write(file, read(joinpath(folder, storyline.Name, filename), String))
         end
     end
     # Load the merged file using YAML, this removes duplicate, keeping the data coming last
     merged_data = YAML.load_file(joinpath(merge_dir, filename))
     # save this cleaned data as a yml file
-    YAML.write_file(joinpath(merge_dir, filename),merged_data)
+    YAML.write_file(joinpath(merge_dir, filename), merged_data)
     return
 end
 
@@ -360,8 +344,8 @@ This function runs the merging of the input files contained in the root data fol
 It produces merged files that can be read to run the case in a merged folder named based on the case and storyline.
 """
 function create_casedata(folder, storyline::StorylineType, case_desc_file, case, T)
-
-    merge_folder=joinpath(folder,"Merged","$(String(nameof(typeof(case))))_$(storyline.Name)")
+    merge_folder =
+        joinpath(folder, "Merged", "$(String(nameof(typeof(case))))_$(storyline.Name)")
     if !isdir(merge_folder)
         mkpath(merge_folder)
     end

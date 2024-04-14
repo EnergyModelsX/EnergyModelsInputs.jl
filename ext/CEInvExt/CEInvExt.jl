@@ -16,7 +16,7 @@ include("utils.jl")
 function __init__()
     CEM.EXTRADATA_MAP["InvestmentData"] = InvData
     CEM.EXTRADATA_MAP["InvestmentDataStorage"] = InvDataStorage
-    CEM.EXTRADATA_MAP["InvestmentDataTransmission"] = TransInvData
+    return CEM.EXTRADATA_MAP["InvestmentDataTransmission"] = TransInvData
 end
 
 end

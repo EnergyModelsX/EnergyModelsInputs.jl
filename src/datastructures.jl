@@ -83,6 +83,6 @@ struct CaseData <: CaseDataType
     Case_desc::CaseDescType
     T::TimeStructure
     Products::Array{Resource}
-    GlobalData::Dict{Union{Symbol,String}, Union{Number,Dict}}
-    Extra_case_data::Dict{String, ExtraCaseDataType}
+    GlobalData::Dict{Union{Symbol,String},Union{Number,Dict}}
+    Extra_case_data::Dict{String,ExtraCaseDataType}
 end

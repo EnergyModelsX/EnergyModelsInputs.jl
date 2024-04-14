@@ -9,4 +9,3 @@ storyline = Storyline("Base")
 T = TwoLevel(4, 1, SimpleTimes(24, 1))
 case = BaseCase()
 Extra_case_data = Dict("" => EmptyExtraCaseData())
-                                  

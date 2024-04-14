@@ -4,10 +4,10 @@
 Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
 from the package EnergyModelsBase.
 """
-function resource_dict(dic::Dict{Any, Any}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict{Resource, Real}()
+function resource_dict(dic::Dict{Any,Any}, products::Array{EnergyModelsBase.Resource})
+    new_dic = Dict{Resource,Real}()
     for resource ∈ products
-        for (k,v) ∈ pairs(dic)
+        for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
             end
@@ -17,11 +17,10 @@ function resource_dict(dic::Dict{Any, Any}, products::Array{EnergyModelsBase.Res
     return new_dic
 end
 
-
-function resource_dict(dic::Dict{String, Any}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict{Resource, Real}()
+function resource_dict(dic::Dict{String,Any}, products::Array{EnergyModelsBase.Resource})
+    new_dic = Dict{Resource,Real}()
     for resource ∈ products
-        for (k,v) ∈ pairs(dic)
+        for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
             end
@@ -31,10 +30,10 @@ function resource_dict(dic::Dict{String, Any}, products::Array{EnergyModelsBase.
     return new_dic
 end
 
-function resource_dict(dic::Dict{Symbol, Any}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict{Resource, Real}()
+function resource_dict(dic::Dict{Symbol,Any}, products::Array{EnergyModelsBase.Resource})
+    new_dic = Dict{Resource,Real}()
     for resource ∈ products
-        for (k,v) ∈ pairs(dic)
+        for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
             end
@@ -44,10 +43,13 @@ function resource_dict(dic::Dict{Symbol, Any}, products::Array{EnergyModelsBase.
     return new_dic
 end
 
-function resource_dict(dic::Dict{Symbol, StrategicProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict{Resource, StrategicProfile{Int64}}()
+function resource_dict(
+    dic::Dict{Symbol,StrategicProfile{Int64}},
+    products::Array{EnergyModelsBase.Resource},
+)
+    new_dic = Dict{Resource,StrategicProfile{Int64}}()
     for resource ∈ products
-        for (k,v) ∈ pairs(dic)
+        for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
             end
@@ -57,10 +59,13 @@ function resource_dict(dic::Dict{Symbol, StrategicProfile{Int64}}, products::Arr
     return new_dic
 end
 
-function resource_dict(dic::Dict{String, StrategicProfile{Int64}}, products::Array{EnergyModelsBase.Resource})
-    new_dic = Dict{Resource, StrategicProfile{Int64}}()
+function resource_dict(
+    dic::Dict{String,StrategicProfile{Int64}},
+    products::Array{EnergyModelsBase.Resource},
+)
+    new_dic = Dict{Resource,StrategicProfile{Int64}}()
     for resource ∈ products
-        for (k,v) ∈ pairs(dic)
+        for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
             end
@@ -128,12 +133,10 @@ The conditional headers are:
 - **`op`**: The `TimeProfile` has variations in operational periods.\n
 """
 function time_profile(string::String, ts::TwoLevel)
-
-    df = CSV.read(eval(Meta.parse(string)), DataFrame, comment = "#");
+    df = CSV.read(eval(Meta.parse(string)), DataFrame, comment = "#")
     return _time_profile(df, ts)
 end
 function _time_profile(df::DataFrame, ts::TwoLevel)
-
     profile = []
     𝒯ᴵⁿᵛ = strategic_periods(ts)
     sort!(df)
@@ -149,7 +152,6 @@ function _time_profile(df::DataFrame, ts::TwoLevel)
     end
 end
 function _time_profile(df::DataFrame, ts::RepresentativePeriods)
-
     𝒯ʳᵖ = repr_periods(ts)
     if any("rp" .== names(df))
         profile = []
@@ -164,7 +166,6 @@ function _time_profile(df::DataFrame, ts::RepresentativePeriods)
     end
 end
 function _time_profile(df::DataFrame, ts::OperationalScenarios)
-
     𝒯ˢᶜ = opscenarios(ts)
     if any("scp" .== names(df))
         profile = []
@@ -180,7 +181,6 @@ function _time_profile(df::DataFrame, ts::OperationalScenarios)
     end
 end
 function _time_profile(df::DataFrame, ts::SimpleTimes)
-
     vals = df[!, :val]
     if any("op" .== names(df))
         return OperationalProfile(vals)
@@ -190,5 +190,5 @@ function _time_profile(df::DataFrame, ts::SimpleTimes)
 end
 
 time_profile(x::Real, ts::TimeStructure) = FixedProfile(x)
-time_profile(x::Vector{<:Real}, ts::TimeStructure) =  StrategicProfile(x)
+time_profile(x::Vector{<:Real}, ts::TimeStructure) = StrategicProfile(x)
 time_profile(x::Nothing, ts::TimeStructure) = FixedProfile(0)
