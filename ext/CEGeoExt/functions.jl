@@ -83,10 +83,10 @@ function create_single_tm(
     tmp = RefStatic(
         tmname,
         product_tm(tm["Resource"], 𝒫),
-        CEM.time_profile(tm["Trans_cap"], T),
-        CEM.time_profile(tm["Trans_loss"], T),
-        CEM.time_profile(tm["Opex_var"], T),
-        CEM.time_profile(tm["Opex_fixed"], T),
+        time_profile(tm["Trans_cap"], T),
+        time_profile(tm["Trans_loss"], T),
+        time_profile(tm["Opex_var"], T),
+        time_profile(tm["Opex_fixed"], T),
         tm["Directions"],
         CEM.create_extra_data(tm, tmtype, modeltype, T),
     )
@@ -107,10 +107,10 @@ function create_single_tm(
     tmp = RefDynamic(
         tmname,
         product_tm(tm["Resource"], 𝒫),
-        CEM.time_profile(tm["Trans_cap"], T),
-        CEM.time_profile(tm["Trans_loss"], T),
-        CEM.time_profile(tm["Opex_var"], T),
-        CEM.time_profile(tm["Opex_fixed"], T),
+        time_profile(tm["Trans_cap"], T),
+        time_profile(tm["Trans_loss"], T),
+        time_profile(tm["Opex_var"], T),
+        time_profile(tm["Opex_fixed"], T),
         tm["Directions"],
         CEM.create_extra_data(tm, tmtype, modeltype, T),
     )
@@ -133,11 +133,11 @@ function create_single_tm(
         product_tm(tm["Inlet"], 𝒫),
         product_tm(tm["Outlet"], 𝒫),
         product_tm(tm["Consuming"], 𝒫),
-        CEM.time_profile(tm["Consumption_rate"], T),
-        CEM.time_profile(tm["Trans_cap"], T),
-        CEM.time_profile(tm["Trans_loss"], T),
-        CEM.time_profile(tm["Opex_var"], T),
-        CEM.time_profile(tm["Opex_fixed"], T),
+        time_profile(tm["Consumption_rate"], T),
+        time_profile(tm["Trans_cap"], T),
+        time_profile(tm["Trans_loss"], T),
+        time_profile(tm["Opex_var"], T),
+        time_profile(tm["Opex_fixed"], T),
         init_dir(tm["Directions"]),
         CEM.create_extra_data(tm, tmtype, modeltype, T),
     )
@@ -160,11 +160,11 @@ function create_single_tm(
         product_tm(tm["Inlet"], 𝒫),
         product_tm(tm["Outlet"], 𝒫),
         product_tm(tm["Consuming"], 𝒫),
-        CEM.time_profile(tm["Consumption_rate"], T),
-        CEM.time_profile(tm["Trans_cap"], T),
-        CEM.time_profile(tm["Trans_loss"], T),
-        CEM.time_profile(tm["Opex_var"], T),
-        CEM.time_profile(tm["Opex_fixed"], T),
+        time_profile(tm["Consumption_rate"], T),
+        time_profile(tm["Trans_cap"], T),
+        time_profile(tm["Trans_loss"], T),
+        time_profile(tm["Opex_var"], T),
+        time_profile(tm["Opex_fixed"], T),
         tm["Linepack_energy_share"],
         init_dir(tm["Directions"]),
         CEM.create_extra_data(tm, tmtype, modeltype, T),
@@ -254,7 +254,7 @@ function create_single_area(
         an,
         resource_dict(
             Dict(
-                k => CEM.time_profile(v, T) for
+                k => time_profile(v, T) for
                 (k, v) ∈ pairs(areas(casedata)[area]["Exchange_limit"])
             ),
             𝒫,

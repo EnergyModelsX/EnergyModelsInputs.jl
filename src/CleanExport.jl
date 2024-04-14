@@ -31,5 +31,5 @@ function __init__()
     return NODE_MAP["RefSink"] = RefSink
 end
 
-export read_resources, input_shape, timeprofile, resource_dict
+export read_resources, input_shape, time_profile, resource_dict
 end # module
