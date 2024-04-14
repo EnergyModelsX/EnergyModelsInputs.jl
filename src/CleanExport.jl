@@ -18,6 +18,9 @@ using DataFrames
 const EMB = EnergyModelsBase
 
 include("datastructures.jl")
+include(joinpath("add_functions", "data.jl"))
+include(joinpath("add_functions", "link.jl"))
+include(joinpath("add_functions", "node.jl"))
 include("functions.jl")
 include("utils.jl")
 
