@@ -12,6 +12,8 @@ const EMG = EnergyModelsGeography
 const CEM = CleanExport
 
 include("datastructures.jl")
+include(joinpath("add_functions", "area.jl"))
+include(joinpath("add_functions", "mode.jl"))
 include("functions.jl")
 include("utils.jl")
 

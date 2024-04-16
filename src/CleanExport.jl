@@ -18,9 +18,11 @@ using DataFrames
 const EMB = EnergyModelsBase
 
 include("datastructures.jl")
+include(joinpath("add_functions", "data.jl"))
+include(joinpath("add_functions", "link.jl"))
+include(joinpath("add_functions", "node.jl"))
 include("functions.jl")
 include("utils.jl")
-include("casedata.jl")
 
 NODE_MAP = Dict{String,Any}()
 EXTRADATA_MAP = Dict{String,Any}()
@@ -32,5 +34,5 @@ function __init__()
     return NODE_MAP["RefSink"] = RefSink
 end
 
-export read_resources, input_shape, timeprofile, resource_dict
+export read_resources, input_shape, time_profile, resource_dict
 end # module

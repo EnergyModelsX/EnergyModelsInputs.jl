@@ -1,12 +1,12 @@
 """
-    resource_dict(dic::Dict{String, Any},products)
+    resource_dict(dic::Dict{String, Any}, 𝒫)
 
 Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
 from the package EnergyModelsBase.
 """
-function resource_dict(dic::Dict{Any,Any}, products::Array{EnergyModelsBase.Resource})
+function resource_dict(dic::Dict{Any,Any}, 𝒫::Array{Resource})
     new_dic = Dict{Resource,Real}()
-    for resource ∈ products
+    for resource ∈ 𝒫
         for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
@@ -17,9 +17,9 @@ function resource_dict(dic::Dict{Any,Any}, products::Array{EnergyModelsBase.Reso
     return new_dic
 end
 
-function resource_dict(dic::Dict{String,Any}, products::Array{EnergyModelsBase.Resource})
+function resource_dict(dic::Dict{String,Any}, 𝒫::Array{Resource})
     new_dic = Dict{Resource,Real}()
-    for resource ∈ products
+    for resource ∈ 𝒫
         for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
@@ -30,9 +30,9 @@ function resource_dict(dic::Dict{String,Any}, products::Array{EnergyModelsBase.R
     return new_dic
 end
 
-function resource_dict(dic::Dict{Symbol,Any}, products::Array{EnergyModelsBase.Resource})
+function resource_dict(dic::Dict{Symbol,Any}, 𝒫::Array{Resource})
     new_dic = Dict{Resource,Real}()
-    for resource ∈ products
+    for resource ∈ 𝒫
         for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
@@ -45,10 +45,10 @@ end
 
 function resource_dict(
     dic::Dict{Symbol,StrategicProfile{Int64}},
-    products::Array{EnergyModelsBase.Resource},
+    𝒫::Array{Resource},
 )
     new_dic = Dict{Resource,StrategicProfile{Int64}}()
-    for resource ∈ products
+    for resource ∈ 𝒫
         for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
@@ -61,10 +61,10 @@ end
 
 function resource_dict(
     dic::Dict{String,StrategicProfile{Int64}},
-    products::Array{EnergyModelsBase.Resource},
+    𝒫::Array{Resource},
 )
     new_dic = Dict{Resource,StrategicProfile{Int64}}()
-    for resource ∈ products
+    for resource ∈ 𝒫
         for (k, v) ∈ pairs(dic)
             if k == resource.id
                 new_dic[resource] = v
@@ -76,13 +76,13 @@ function resource_dict(
 end
 
 """
-    resource_match(string,products)
+    resource_match(string,𝒫)
 
 Match the strings or symbols to elements of type `Resource`
 from the package EnergyModelsBase.
 """
-function resource_match(res_str::AbstractString, products::Array{EnergyModelsBase.Resource})
-    for resource ∈ products
+function resource_match(res_str::AbstractString, 𝒫::Array{Resource})
+    for resource ∈ 𝒫
         if res_str == resource.id
             return resource
         end
@@ -90,27 +90,11 @@ function resource_match(res_str::AbstractString, products::Array{EnergyModelsBas
     return
 end
 
-function inv_type()
-    return
-end
-
-function init_capstart()
-    return
-end
-
-function init_capincrement()
-    return
-end
-
-function lifemode()
-    return
-end
-
 """
-    function time_profile(string::String, ts::TimeStructure)
+    function time_profile(string::String, 𝒯::TimeStructure)
 
 Creates a timeprofile for a given input `String` string corresponding to the directory of
-the CSV file and `TimeStructure` ts.
+the CSV file and `TimeStructure` 𝒯.
 
 The function automatically creates the minimum viable `TimeProfile` of the input data for
 the given `TimeStructure`. The type of the `TimeProfile` is automatically deduced from the

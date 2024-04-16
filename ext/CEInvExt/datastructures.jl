@@ -1,8 +1,11 @@
-""" Extra Case Data when using InvestmentModels
+"""
+    InvCaseData <: CEM.AbstractExtraCaseData
+
+Extra case data when using `EnergyModelsInvestments`
 
 # Fields
-**'r::Real'** Discount rate to use in the investment analysis.\n
+- **'r::Real'** Discount rate to use in the investment analysis.
 """
-struct InvCaseData <: CEM.ExtraCaseDataType
+struct InvCaseData <: CEM.AbstractExtraCaseData
     r::Real
 end
