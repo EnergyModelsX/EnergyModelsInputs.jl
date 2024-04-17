@@ -111,7 +111,7 @@ end
 
 The function handles the creation of the nodes for a given area i based on the input data given.
 """
-function CEM.create_nodes(i, casedata, data, modeltype::EnergyModel, 𝒫)
+function CEM.create_nodes(i, casedata::CaseDataGeo, data, modeltype::EnergyModel, 𝒫)
     𝒩 = Array{EMB.Node}([
         GeoAvailability(parse(Int, "$i" * "1"), 𝒫, 𝒫),
     ])
