@@ -11,7 +11,7 @@ Source1:
             Maximum Installed Capacity: 1e12
             Maximum Capacity Addition: 200
             Minimum Capacity Addition: 10
-            Investment Mode: Continuous
+            Investment Mode: ContinuousInvestment
             Start Capacity: 20
             Capacity Increment: 5
             Lifetime Mode: RollingLife
@@ -33,7 +33,7 @@ Test1:
             Maximum Installed Capacity: 50
             Maximum Capacity Addition: 10
             Minimum Capacity Addition: 0
-            Investment Mode: Continuous
+            Investment Mode: ContinuousInvestment
             Start Capacity: 20
             Capacity Increment: null
             Lifetime Mode: null

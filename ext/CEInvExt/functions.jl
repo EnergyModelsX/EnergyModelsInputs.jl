@@ -18,13 +18,13 @@ function CEM.add_extra_data(
             cap_max_inst = time_profile(nodedata_inv["Maximum Installed Capacity"], T),
             cap_max_add = time_profile(nodedata_inv["Maximum Capacity Addition"], T),
             cap_min_add = time_profile(nodedata_inv["Minimum Capacity Addition"], T),
-            inv_mode = inv_type(nodedata_inv["Investment Mode"]),
+            inv_mode = INVTYPE_MAP[nodedata_inv["Investment Mode"]](),
             cap_start = init_capstart(nodedata_inv["Start Capacity"]),
             cap_increment = time_profile(
                 init_capincrement(nodedata_inv["Capacity Increment"]),
                 T,
             ),
-            life_mode = lifemode(nodedata_inv["Lifetime Mode"]),
+            life_mode = LIFEMODE_MAP[nodedata_inv["Lifetime Mode"]](),
             lifetime = time_profile(nodedata_inv["Lifetime"], T),
         ),
     )
@@ -68,7 +68,7 @@ function CEM.add_extra_data(
                 nodedata_inv["Minimum Added Storage Volume"],
                 T,
             ),
-            inv_mode = inv_type(nodedata_inv["Investment Mode"]),
+            inv_mode = INVTYPE_MAP[nodedata_inv["Investment Mode"]](),
             rate_start = init_capstart(nodedata_inv["Start Storage Rate"]),
             stor_start = init_capstart(nodedata_inv["Start Storage Volume"]),
             rate_increment = time_profile(
@@ -79,7 +79,7 @@ function CEM.add_extra_data(
                 init_capincrement(nodedata_inv["Storage Volume Increment"]),
                 T,
             ),
-            life_mode = lifemode(nodedata_inv["Lifetime Mode"]),
+            life_mode = LIFEMODE_MAP[nodedata_inv["Lifetime Mode"]](),
             lifetime = time_profile(nodedata_inv["Lifetime"], T),
         ),
     )

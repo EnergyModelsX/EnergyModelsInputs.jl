@@ -28,7 +28,7 @@ function CEM.add_extra_data(
                 transdata_inv["Minimum Transmission Capacity Addition"],
                 T,
             ),
-            inv_mode = CEI.inv_type(transdata_inv["Investment Mode"]),
+            inv_mode = CEI.INVTYPE_MAP[transdata_inv["Investment Mode"]](),
             trans_start = CEI.init_capstart(transdata_inv["Start Transmission Capacity"]),
             trans_increment = time_profile(
                 CEI.init_capincrement(transdata_inv["Transmission Capacity Increment"]),
