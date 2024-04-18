@@ -28,6 +28,9 @@ Test1:
         Power: 1
         CO2: 1
     Data:
+        EmissionsData:
+            Type: CaptureEnergyEmissions
+            CO2 capture: 0.9
         InvestmentData:
             CAPEX: 400
             Maximum Installed Capacity: 50
@@ -93,6 +96,8 @@ Test4:
         Power: 1
         CO2: 1
     Data:
+        EmissionsData:
+            Type: EmissionsEnergy
         InvestmentData:
             CAPEX: 600
             Maximum Installed Capacity: 200

@@ -22,7 +22,7 @@ function create_single_tm(
         time_profile(tm["Opex_var"], T),
         time_profile(tm["Opex_fixed"], T),
         tm["Directions"],
-        CEM.create_extra_data(tm, tmtype, modeltype, T),
+        CEM.create_extra_data(tm, tmtype, modeltype, T, 𝒫),
     )
 
     return tmp
@@ -46,7 +46,7 @@ function create_single_tm(
         time_profile(tm["Opex_var"], T),
         time_profile(tm["Opex_fixed"], T),
         tm["Directions"],
-        CEM.create_extra_data(tm, tmtype, modeltype, T),
+        CEM.create_extra_data(tm, tmtype, modeltype, T, 𝒫),
     )
 
     return tmp
@@ -73,7 +73,7 @@ function create_single_tm(
         time_profile(tm["Opex_var"], T),
         time_profile(tm["Opex_fixed"], T),
         init_dir(tm["Directions"]),
-        CEM.create_extra_data(tm, tmtype, modeltype, T),
+        CEM.create_extra_data(tm, tmtype, modeltype, T, 𝒫),
     )
 
     return tmp
@@ -101,7 +101,7 @@ function create_single_tm(
         time_profile(tm["Opex_fixed"], T),
         tm["Linepack_energy_share"],
         init_dir(tm["Directions"]),
-        CEM.create_extra_data(tm, tmtype, modeltype, T),
+        CEM.create_extra_data(tm, tmtype, modeltype, T, 𝒫),
     )
 
     return tmp

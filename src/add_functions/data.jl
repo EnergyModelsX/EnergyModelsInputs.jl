@@ -1,11 +1,114 @@
 
 """
-    add_extra_data(extra_data, node, nodetype, modeltype::EnergyModel, T)
+    add_extra_data(extra_data, node, nodetype, modeltype::EnergyModel, T, 𝒫, datatype)
 
 The function is used to add the extra data of a node when using additional packages.
 An example is ExtraInvData when using InvesmtneModels.jl. The function is redipatched
 over for use with specific packages.
 """
-function add_extra_data(extra_data, nodedata, nodetype, modeltype::EnergyModel, T, datatype)
+function add_extra_data(extra_data, nodedata, nodetype, modeltype::EnergyModel, T, 𝒫, datatype)
     return extra_data
+end
+
+"""
+    add_extra_data(extra_data, node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureProcessEnergyEmissions)
+
+The function is used to add the extra data related to emissions and capture of process and energy-related emissions of a node.
+"""
+function add_extra_data(
+    extra_data,
+    nodedata,
+    nodetype,
+    modeltype::EnergyModel,
+    T::TimeStructure,
+    𝒫,
+    datatype::Type{EmissionsData},
+)
+    emdata_type = EMISSIONSDATA_MAP[nodedata["Type"]]
+    emission_data = create_emission_data(nodedata, nodetype, modeltype, T, 𝒫, emdata_type)
+
+    push!(
+        extra_data,
+        emission_data)
+
+    return extra_data
+end
+
+"""
+    create_emission_data(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureProcessEnergyEmissions)
+
+The function is used to add the extra data related to capture of process and energy-related emissions of a node.
+"""
+function create_emission_data(
+    nodedata,
+    nodetype,
+    modeltype::EnergyModel,
+    T::TimeStructure,
+    𝒫,
+    datatype::Type{<:CaptureData},
+)
+
+    return datatype(
+            resource_dict(Dict(nodedata["Emissions"]), 𝒫),
+            nodedata["CO2 capture"]
+        )
+end
+
+"""
+    create_emission_data(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureEnergyEmissions)
+
+The function is used to add the extra data related to capture of energy-related emissions of a node.
+"""
+function create_emission_data(
+    nodedata,
+    nodetype,
+    modeltype::EnergyModel,
+    T::TimeStructure,
+    𝒫,
+    datatype::Type{CaptureEnergyEmissions},
+)
+    if "Emissions" in keys(nodedata)
+        return CaptureEnergyEmissions(
+            resource_dict(Dict(nodedata["Emissions"]), 𝒫),
+            nodedata["CO2 capture"])
+    else
+        return CaptureEnergyEmissions(
+            nodedata["CO2 capture"])
+    end
+end
+
+"""
+    create_emission_data(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::EmissionsProcess)
+
+The function is used to add the extra data related to process emissions of a node without capture.
+"""
+function create_emission_data(
+    nodedata,
+    nodetype,
+    modeltype::EnergyModel,
+    T::TimeStructure,
+    𝒫,
+    datatype::Type{EmissionsProcess},
+)
+
+    return EmissionsProcess(
+            resource_dict(Dict(nodedata["Emissions"]), 𝒫)
+        )
+end
+
+"""
+create_emission_data(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::EmissionsEnergy)
+
+The function is used to add the extra data related to energy-related emissions of a node without capture.
+"""
+function create_emission_data(
+    nodedata,
+    nodetype,
+    modeltype::EnergyModel,
+    T::TimeStructure,
+    𝒫,
+    datatype::Type{EmissionsEnergy},
+)
+
+    return EmissionsEnergy()
 end
