@@ -39,10 +39,10 @@ function create_single_area(
         an,
         resource_dict(
             Dict(
-                k => time_profile(v, T) for
-                (k, v) ∈ pairs(areas(casedata)[area]["Exchange_limit"])
+                areas(casedata)[area]["Exchange_limit"]
             ),
             𝒫,
+            T
         ),
     )
 end

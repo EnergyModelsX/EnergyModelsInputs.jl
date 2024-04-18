@@ -1,93 +1,34 @@
 """
-    resource_dict(dic::Dict{String, Any}, 𝒫)
+    resource_dict(dict::Dict, 𝒫::Array{<:Resource})
 
 Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
-from the package EnergyModelsBase.
+from the package `EnergyModelsBase`.
 """
-function resource_dict(dic::Dict{Any,Any}, 𝒫::Array{Resource})
-    new_dic = Dict{Resource,Real}()
-    for resource ∈ 𝒫
-        for (k, v) ∈ pairs(dic)
-            if k == resource.id
-                new_dic[resource] = v
-            end
-        end
+function resource_dict(dict::Dict, 𝒫::Array{<:Resource})
+    new_dict = Dict{Resource,Real}()
+    for (p_string, val) ∈ dict
+        p = first(filter(x -> p_string == x.id, 𝒫))
+        new_dict[p] = val
     end
-
-    return new_dic
+    return new_dict
 end
-
-function resource_dict(dic::Dict{String,Any}, 𝒫::Array{Resource})
-    new_dic = Dict{Resource,Real}()
-    for resource ∈ 𝒫
-        for (k, v) ∈ pairs(dic)
-            if k == resource.id
-                new_dic[resource] = v
-            end
-        end
+function resource_dict(dict::Dict, 𝒫::Array{<:Resource}, ts::TimeStructure)
+    new_dict = Dict{Resource,TimeProfile}()
+    for (p_string, val) ∈ dict
+        p = first(filter(x -> p_string == x.id, 𝒫))
+        new_dict[p] = time_profile(val, ts)
     end
-
-    return new_dic
-end
-
-function resource_dict(dic::Dict{Symbol,Any}, 𝒫::Array{Resource})
-    new_dic = Dict{Resource,Real}()
-    for resource ∈ 𝒫
-        for (k, v) ∈ pairs(dic)
-            if k == resource.id
-                new_dic[resource] = v
-            end
-        end
-    end
-
-    return new_dic
-end
-
-function resource_dict(
-    dic::Dict{Symbol,StrategicProfile{Int64}},
-    𝒫::Array{Resource},
-)
-    new_dic = Dict{Resource,StrategicProfile{Int64}}()
-    for resource ∈ 𝒫
-        for (k, v) ∈ pairs(dic)
-            if k == resource.id
-                new_dic[resource] = v
-            end
-        end
-    end
-
-    return new_dic
-end
-
-function resource_dict(
-    dic::Dict{String,StrategicProfile{Int64}},
-    𝒫::Array{Resource},
-)
-    new_dic = Dict{Resource,StrategicProfile{Int64}}()
-    for resource ∈ 𝒫
-        for (k, v) ∈ pairs(dic)
-            if k == resource.id
-                new_dic[resource] = v
-            end
-        end
-    end
-
-    return new_dic
+    return new_dict
 end
 
 """
     resource_match(string,𝒫)
 
 Match the strings or symbols to elements of type `Resource`
-from the package EnergyModelsBase.
+from the package `EnergyModelsBase`.
 """
 function resource_match(res_str::AbstractString, 𝒫::Array{Resource})
-    for resource ∈ 𝒫
-        if res_str == resource.id
-            return resource
-        end
-    end
-    return
+    return first(filter(x -> res_str == x.id, 𝒫))
 end
 
 """
