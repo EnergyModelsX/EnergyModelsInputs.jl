@@ -26,12 +26,20 @@ include("utils.jl")
 
 NODE_MAP = Dict{String,Any}()
 EXTRADATA_MAP = Dict{String,Any}()
+EMISSIONSDATA_MAP = Dict{String,Any}()
 function __init__()
     NODE_MAP["RefSource"] = RefSource
     NODE_MAP["RefNetworkNode"] = RefNetworkNode
     NODE_MAP["RefStorage"] = RefStorage
     NODE_MAP["RefStorageEmissions"] = RefStorageEmissions
-    return NODE_MAP["RefSink"] = RefSink
+    NODE_MAP["RefSink"] = RefSink
+    EXTRADATA_MAP["EmissionsData"] = EmissionsData
+    EMISSIONSDATA_MAP["CaptureProcessEnergyEmissions"] = CaptureProcessEnergyEmissions
+    EMISSIONSDATA_MAP["CaptureProcessEmissions"] = CaptureProcessEmissions
+    EMISSIONSDATA_MAP["CaptureEnergyEmissions"] = CaptureEnergyEmissions
+    EMISSIONSDATA_MAP["EmissionsProcess"] = EmissionsProcess
+    EMISSIONSDATA_MAP["EmissionsEnergy"] = EmissionsEnergy
+    return 
 end
 
 export read_resources, input_shape, time_profile, resource_dict

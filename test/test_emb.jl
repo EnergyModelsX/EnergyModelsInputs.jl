@@ -35,4 +35,11 @@ m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
     @test [
         x.val for x ∈ case[:global_data]["Emission_Limit"][CEM.products(casedata)[4]].vals
     ] == [450, 400, 350, 300]
+
+    for i ∈ 3:4
+        @test !isempty(filter(x -> isa(x, EmissionsData), case[:nodes][i].data))
+    end
+    @test filter(x -> isa(x, EmissionsData), case[:nodes][3].data)[1].co2_capture == 0.9
+    @test isa((filter(x -> isa(x, EmissionsData), case[:nodes][3].data)[1]), CaptureEnergyEmissions)
+    @test isa((filter(x -> isa(x, EmissionsData), case[:nodes][4].data)[1]), EmissionsEnergy)
 end;

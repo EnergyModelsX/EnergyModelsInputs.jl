@@ -1,5 +1,5 @@
 """
-    add_extra_data_trans(extra_data, transmission, transmissionmodes, modeltype::InvestmentModel,T::TimeStructure)
+    add_extra_data_trans(extra_data, transmission, transmissionmodes, modeltype::InvestmentModel,T::TimeStructure, 𝒫, datatype::Type{TransInvData})
 
 The function is used to add the extra data of a transmission line when using the
 `EnergyModelsInvestments.jl` with `EnergyModelsGeography.jl`.
@@ -10,6 +10,7 @@ function CEM.add_extra_data(
     transmissiontype::Type{<:TransmissionMode},
     modeltype::InvestmentModel,
     T::TimeStructure,
+    𝒫,
     datatype::Type{TransInvData},
 )
     push!(

@@ -48,7 +48,7 @@ end
 The function is used to create the empty extra data array of a node and filling it with the
 correct data when using additional packages.
 """
-function create_extra_data(node, nodetype, modeltype::EnergyModel, T)
+function create_extra_data(node, nodetype, modeltype::EnergyModel, T, 𝒫)
     extra_data = Data[]
     if "Data" ∈ keys(node) && !isnothing(node["Data"])
         for (key, val) ∈ pairs(node["Data"])
@@ -59,6 +59,7 @@ function create_extra_data(node, nodetype, modeltype::EnergyModel, T)
                     nodetype,
                     modeltype,
                     T,
+                    𝒫,
                     EXTRADATA_MAP[key],
                 )
             else
