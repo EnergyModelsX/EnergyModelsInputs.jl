@@ -49,7 +49,7 @@ function create_emission_data(
 )
 
     return datatype(
-            resource_dict(Dict(nodedata["Emissions"]), 𝒫),
+            resource_dict(Dict(nodedata["Emissions"]), 𝒫, T),
             nodedata["CO2 capture"]
         )
 end
@@ -69,7 +69,7 @@ function create_emission_data(
 )
     if "Emissions" in keys(nodedata)
         return CaptureEnergyEmissions(
-            resource_dict(Dict(nodedata["Emissions"]), 𝒫),
+            resource_dict(Dict(nodedata["Emissions"]), 𝒫, T),
             nodedata["CO2 capture"])
     else
         return CaptureEnergyEmissions(
@@ -92,7 +92,7 @@ function create_emission_data(
 )
 
     return EmissionsProcess(
-            resource_dict(Dict(nodedata["Emissions"]), 𝒫)
+            resource_dict(Dict(nodedata["Emissions"]), 𝒫, T)
         )
 end
 
