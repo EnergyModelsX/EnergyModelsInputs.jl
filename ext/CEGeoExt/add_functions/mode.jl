@@ -1,10 +1,10 @@
 
 """
-    create_single_tm(tmtype, modeltype::EnergyModel, tmname, tm, T::TimeStructure, 𝒫, storyline::AbstractStoryline, case)
+    create_single_transmission_mode(tmtype, modeltype::EnergyModel, tmname, tm, T::TimeStructure, 𝒫, storyline::AbstractStoryline, case)
 
 The function create an instance of a single `TransmissionMode`.
 """
-function create_single_tm(
+function create_single_transmission_mode(
     tmtype::Type{RefStatic},
     modeltype::EnergyModel,
     tmname,
@@ -22,13 +22,13 @@ function create_single_tm(
         time_profile(tm["Opex_var"], T),
         time_profile(tm["Opex_fixed"], T),
         tm["Directions"],
-        CEM.create_extra_data(tm, tmtype, modeltype, T, 𝒫),
+        CEM.create_extradatas(tm, tmtype, modeltype, T, 𝒫),
     )
 
     return tmp
 end
 
-function create_single_tm(
+function create_single_transmission_mode(
     tmtype::Type{RefDynamic},
     modeltype::EnergyModel,
     tmname,
@@ -46,13 +46,13 @@ function create_single_tm(
         time_profile(tm["Opex_var"], T),
         time_profile(tm["Opex_fixed"], T),
         tm["Directions"],
-        CEM.create_extra_data(tm, tmtype, modeltype, T, 𝒫),
+        CEM.create_extradatas(tm, tmtype, modeltype, T, 𝒫),
     )
 
     return tmp
 end
 
-function create_single_tm(
+function create_single_transmission_mode(
     tmtype::Type{PipeSimple},
     modeltype::EnergyModel,
     tmname,
@@ -73,13 +73,13 @@ function create_single_tm(
         time_profile(tm["Opex_var"], T),
         time_profile(tm["Opex_fixed"], T),
         init_dir(tm["Directions"]),
-        CEM.create_extra_data(tm, tmtype, modeltype, T, 𝒫),
+        CEM.create_extradatas(tm, tmtype, modeltype, T, 𝒫),
     )
 
     return tmp
 end
 
-function create_single_tm(
+function create_single_transmission_mode(
     tmtype::Type{PipeLinepackSimple},
     modeltype::EnergyModel,
     tmname,
@@ -101,7 +101,7 @@ function create_single_tm(
         time_profile(tm["Opex_fixed"], T),
         tm["Linepack_energy_share"],
         init_dir(tm["Directions"]),
-        CEM.create_extra_data(tm, tmtype, modeltype, T, 𝒫),
+        CEM.create_extradatas(tm, tmtype, modeltype, T, 𝒫),
     )
 
     return tmp

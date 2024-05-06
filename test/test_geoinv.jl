@@ -2,7 +2,7 @@ storyline = CEM.RefStoryline("Storyline_Test")
 T = TwoLevel(4, 1, SimpleTimes(24, 1))
 case = CEM.BaseCase()
 casedata, merge_folder =
-    CEM.create_casedata_geo(datafolder, storyline, "GeoCaseDesc", case, T)
+    CEM.create_casedatageo(datafolder, storyline, "GeoCaseDesc", case, T)
 
 modeltype = InvestmentModel(
     CEM.global_data(casedata)["Emission_Limit"],

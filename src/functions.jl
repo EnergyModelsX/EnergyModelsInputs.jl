@@ -26,7 +26,7 @@ The case returned contains the nodes, links products, timestructure and global d
 """
 function create_case(modeltype, folder, casedata)
     # Define the different resources
-    𝒫 = read_resources(folder, storyline(casedata))
+    𝒫 = create_resources(folder, storyline(casedata))
     𝒩 = create_nodes(folder, casedata, modeltype, 𝒫)
     ℒ = create_links(𝒩)
     model_data = global_data(casedata)
@@ -43,17 +43,17 @@ function create_case(modeltype, folder, casedata)
 end
 
 """
-    create_extra_data(node, nodetype, modeltype::EnergyModel, T)
+    create_extradatas(node, nodetype, modeltype::EnergyModel, T)
 
 The function is used to create the empty extra data array of a node and filling it with the
 correct data when using additional packages.
 """
-function create_extra_data(node, nodetype, modeltype::EnergyModel, T, 𝒫)
+function create_extradatas(node, nodetype, modeltype::EnergyModel, T, 𝒫)
     extra_data = Data[]
     if "Data" ∈ keys(node) && !isnothing(node["Data"])
         for (key, val) ∈ pairs(node["Data"])
             if key ∈ keys(EXTRADATA_MAP)
-                extra_data = add_extra_data(
+                extra_data = create_single_extradata(
                     extra_data,
                     val,
                     nodetype,
@@ -73,13 +73,13 @@ function create_extra_data(node, nodetype, modeltype::EnergyModel, T, 𝒫)
 end
 
 """
-    read_resources(folder, storyline::AbstractStoryline)
+    create_resources(folder, storyline::AbstractStoryline)
 
 This function read the products to be used in the case from the file `Resources.yml`
 contained in a subfolder of the given folder. It first checks for a subfolder of the
 same name as the storyline, then checks in the default subfolder.
 """
-function read_resources(folder, storyline::AbstractStoryline)
+function create_resources(folder, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "Resources.yml"))
 
     𝒫 = Resource[]
@@ -109,7 +109,7 @@ function create_links(nodes)
 end
 
 
-function read_globaldata(folder, 𝒫, T, storyline::AbstractStoryline)
+function create_globaldata(folder, 𝒫, T, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "Global_Data.yml"))
 
     all_dicts = Dict()
@@ -169,11 +169,11 @@ function create_nodes(folder, casedata, modeltype::EnergyModel, 𝒫)
 end
 
 """
-    read_case_desc(folder, name, storyline::AbstractStoryline)
+    create_casedesc(folder, name, storyline::AbstractStoryline)
 
 This function read the files of the given name in the given folder subfolders to create the case description.
 """
-function read_case_desc(folder, name, storyline::AbstractStoryline)
+function create_casedesc(folder, name, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "$(name).yml"))
     return CaseDesc(copy(data["Techs"]))
 end
@@ -218,17 +218,17 @@ function create_casedata(folder, storyline::AbstractStoryline, case_desc_file, c
     end
 
     merge_inputs(folder, storyline, case, "Resources.yml")
-    𝒫 = read_resources(merge_folder, storyline)
+    𝒫 = create_resources(merge_folder, storyline)
 
     merge_inputs(folder, storyline, case, "Global_Data.yml")
     merge_inputs(folder, storyline, case, "$(case_desc_file).yml")
     casedata = CaseData(
         case,
         storyline,
-        read_case_desc(merge_folder, "$(case_desc_file)", storyline),
+        create_casedesc(merge_folder, "$(case_desc_file)", storyline),
         T,
         𝒫,
-        read_globaldata(merge_folder, 𝒫, T, storyline),
+        create_globaldata(merge_folder, 𝒫, T, storyline),
         Dict("" => EmptyExtraCaseData()),
     )
 
@@ -237,7 +237,7 @@ function create_casedata(folder, storyline::AbstractStoryline, case_desc_file, c
     return casedata, merge_folder
 end
 
-function create_casedata_geo()
+function create_casedatageo()
     print("Warning: The package EnergyModelsGeography is not loaded!")
     return
 end

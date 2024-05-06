@@ -1,9 +1,9 @@
 """
-    add_extra_data(extra_data, node, nodetype, modeltype::InvestmentModels.InvestmentModel, T::TimeStructure, 𝒫, datatype::Type{InvData})
+    create_single_extradata(extra_data, node, nodetype, modeltype::InvestmentModels.InvestmentModel, T::TimeStructure, 𝒫, datatype::Type{InvData})
 
 The function is used to add the extra data of a node when using the InvestmentModels package.
 """
-function CEM.add_extra_data(
+function CEM.create_single_extradata(
     extra_data,
     nodedata_inv,
     nodetype,
@@ -34,11 +34,11 @@ function CEM.add_extra_data(
 end
 
 """
-    add_extra_data(extra_data, node, nodetype::Type{RefStorage}, modeltype::InvestmentModels.InvestmentModel, T::TimeStructure, 𝒫, datatype::Type{InvDataStorage})
+    create_single_extradata(extra_data, node, nodetype::Type{RefStorage}, modeltype::InvestmentModels.InvestmentModel, T::TimeStructure, 𝒫, datatype::Type{InvDataStorage})
 
 The function is used to create the extra data of a storage node when using the EnergyModelsInvestments package.
 """
-function CEM.add_extra_data(
+function CEM.create_single_extradata(
     extra_data,
     nodedata_inv,
     nodetype::Type{RefStorage},

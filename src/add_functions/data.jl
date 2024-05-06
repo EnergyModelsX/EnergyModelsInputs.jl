@@ -1,21 +1,21 @@
 
 """
-    add_extra_data(extra_data, node, nodetype, modeltype::EnergyModel, T, 𝒫, datatype)
+    create_single_extradata(extra_data, node, nodetype, modeltype::EnergyModel, T, 𝒫, datatype)
 
 The function is used to add the extra data of a node when using additional packages.
 An example is ExtraInvData when using InvesmtneModels.jl. The function is redipatched
 over for use with specific packages.
 """
-function add_extra_data(extra_data, nodedata, nodetype, modeltype::EnergyModel, T, 𝒫, datatype)
+function create_single_extradata(extra_data, nodedata, nodetype, modeltype::EnergyModel, T, 𝒫, datatype)
     return extra_data
 end
 
 """
-    add_extra_data(extra_data, node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureProcessEnergyEmissions)
+    create_single_extradata(extra_data, node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureProcessEnergyEmissions)
 
 The function is used to add the extra data related to emissions and capture of process and energy-related emissions of a node.
 """
-function add_extra_data(
+function create_single_extradata(
     extra_data,
     nodedata,
     nodetype,
@@ -25,7 +25,7 @@ function add_extra_data(
     datatype::Type{EmissionsData},
 )
     emdata_type = EMISSIONSDATA_MAP[nodedata["Type"]]
-    emission_data = create_emission_data(nodedata, nodetype, modeltype, T, 𝒫, emdata_type)
+    emission_data = create_single_emissionsdata(nodedata, nodetype, modeltype, T, 𝒫, emdata_type)
 
     push!(
         extra_data,
@@ -35,11 +35,11 @@ function add_extra_data(
 end
 
 """
-    create_emission_data(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureProcessEnergyEmissions)
+    create_single_emissionsdata(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureProcessEnergyEmissions)
 
 The function is used to add the extra data related to capture of process and energy-related emissions of a node.
 """
-function create_emission_data(
+function create_single_emissionsdata(
     nodedata,
     nodetype,
     modeltype::EnergyModel,
@@ -55,11 +55,11 @@ function create_emission_data(
 end
 
 """
-    create_emission_data(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureEnergyEmissions)
+    create_single_emissionsdata(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureEnergyEmissions)
 
 The function is used to add the extra data related to capture of energy-related emissions of a node.
 """
-function create_emission_data(
+function create_single_emissionsdata(
     nodedata,
     nodetype,
     modeltype::EnergyModel,
@@ -78,11 +78,11 @@ function create_emission_data(
 end
 
 """
-    create_emission_data(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::EmissionsProcess)
+    create_single_emissionsdata(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::EmissionsProcess)
 
 The function is used to add the extra data related to process emissions of a node without capture.
 """
-function create_emission_data(
+function create_single_emissionsdata(
     nodedata,
     nodetype,
     modeltype::EnergyModel,
@@ -97,11 +97,11 @@ function create_emission_data(
 end
 
 """
-create_emission_data(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::EmissionsEnergy)
+create_single_emissionsdata(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::EmissionsEnergy)
 
 The function is used to add the extra data related to energy-related emissions of a node without capture.
 """
-function create_emission_data(
+function create_single_emissionsdata(
     nodedata,
     nodetype,
     modeltype::EnergyModel,

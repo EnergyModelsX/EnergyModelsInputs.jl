@@ -29,7 +29,7 @@ function create_single_node(
         time_profile(node["Opex_var"], T),
         time_profile(node["Opex_fixed"], T),
         resource_dict(Dict(node["Output"]), 𝒫),
-        create_extra_data(node, nodetype, modeltype, T, 𝒫),
+        create_extradatas(node, nodetype, modeltype, T, 𝒫),
     )
 
     return tmp
@@ -52,7 +52,7 @@ function create_single_node(
         time_profile(node["Opex_fixed"], T),
         resource_dict(Dict(node["Input"]), 𝒫),
         resource_dict(Dict(node["Output"]), 𝒫),
-        create_extra_data(node, nodetype, modeltype, T, 𝒫),
+        create_extradatas(node, nodetype, modeltype, T, 𝒫),
     )
 
     return tmp
@@ -77,7 +77,7 @@ function create_single_node(
         resource_match(node["Stor_res"], 𝒫),
         resource_dict(Dict(node["Input"]), 𝒫),
         resource_dict(Dict(node["Output"]), 𝒫),
-        create_extra_data(node, nodetype, modeltype, T, 𝒫),
+        create_extradatas(node, nodetype, modeltype, T, 𝒫),
     )
 
     return tmp
@@ -98,7 +98,7 @@ function create_single_node(
         time_profile(node["Capacity"], T),
         Dict(Symbol(k) => time_profile(v, T) for (k, v) ∈ node["Penalty"]),
         resource_dict(Dict(node["Input"]), 𝒫),
-        create_extra_data(node, nodetype, modeltype, T, 𝒫),
+        create_extradatas(node, nodetype, modeltype, T, 𝒫),
     )
 
     return tmp
