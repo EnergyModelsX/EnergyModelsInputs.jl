@@ -22,7 +22,7 @@ AREA_MAP = Dict{String,Any}()
 function __init__()
     TRANSMODE_MAP["RefStatic"] = RefStatic
     TRANSMODE_MAP["RefDynamic"] = RefDynamic
-    TRANSMODE_MAP["PipeMode"] = PipeSimple
+    TRANSMODE_MAP["PipeSimple"] = PipeSimple
     AREA_MAP["RefArea"] = RefArea
     return AREA_MAP["LimitedExchangeArea"] = LimitedExchangeArea
 end

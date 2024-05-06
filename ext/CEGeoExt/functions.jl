@@ -11,8 +11,8 @@ end
 function CEM.create_case(modeltype, folder, casedata::CaseDataGeo)
 
     # Define the different resources
-    𝒫 = read_resources(folder, CEM.storyline(casedata))
-    ℳ = read_transmission_modes(folder, casedata, modeltype, 𝒫)
+    𝒫 = create_resources(folder, CEM.storyline(casedata))
+    ℳ = create_transmission_modes(folder, casedata, modeltype, 𝒫)
     𝒜, 𝒩, ℒ = create_areas_nodes_links(folder, casedata, modeltype, 𝒫)
     transmission = create_transmissions(casedata, 𝒜, ℳ, modeltype)
     model_data = CEM.global_data(casedata)
@@ -31,12 +31,12 @@ function CEM.create_case(modeltype, folder, casedata::CaseDataGeo)
 end
 
 """
-    read_transmission_modes(folder, casedata, modeltype::EnergyModel, 𝒫)
+    create_transmission_modes(folder, casedata, modeltype::EnergyModel, 𝒫)
 
 The function reads the transmisison modes from TransmissionModes.yml in the given folder
 and subfolder and creates the julia object from `jl`.
 """
-function read_transmission_modes(folder, casedata, modeltype::EnergyModel, 𝒫)
+function create_transmission_modes(folder, casedata, modeltype::EnergyModel, 𝒫)
     data = YAML.load_file(joinpath(folder, "TransmissionModes.yml"))
 
     transmission_modes = TransmissionMode[]
@@ -45,7 +45,7 @@ function read_transmission_modes(folder, casedata, modeltype::EnergyModel, 𝒫)
         if haskey(data, tm) # also possible to remove data_def and use @isdefined(data), must check performance
             push!(
                 transmission_modes,
-                create_single_tm(
+                create_single_transmission_mode(
                     TRANSMODE_MAP[data[tm]["Type"]],
                     modeltype,
                     tm,
@@ -162,7 +162,7 @@ function create_transmissions(casedata, areas, transmission_modes, modeltype::En
     return ℒᵗʳᵃⁿˢ
 end
 
-function read_CaseDescGeo(folder, name, storyline::CEM.AbstractStoryline)
+function create_geocasedesc(folder, name, storyline::CEM.AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "$(name).yml"))
 
     return GeoCaseDesc(
@@ -172,7 +172,7 @@ function read_CaseDescGeo(folder, name, storyline::CEM.AbstractStoryline)
     )
 end
 
-function CEM.create_casedata_geo(
+function CEM.create_casedatageo(
     folder,
     storyline::CEM.AbstractStoryline,
     case_desc_file,
@@ -186,17 +186,17 @@ function CEM.create_casedata_geo(
     end
 
     CEM.merge_inputs(folder, storyline, case, "Resources.yml")
-    𝒫 = read_resources(merge_folder, storyline)
+    𝒫 = create_resources(merge_folder, storyline)
 
     CEM.merge_inputs(folder, storyline, case, "Global_Data.yml")
     CEM.merge_inputs(folder, storyline, case, "$(case_desc_file).yml")
     casedata = CaseDataGeo(
         case,
         storyline,
-        read_CaseDescGeo(merge_folder, "$(case_desc_file)", storyline),
+        create_geocasedesc(merge_folder, "$(case_desc_file)", storyline),
         T,
         𝒫,
-        CEM.read_globaldata(merge_folder, 𝒫, T, storyline),
+        CEM.create_globaldata(merge_folder, 𝒫, T, storyline),
         Dict("" => CEM.EmptyExtraCaseData()),
     )
 

@@ -42,5 +42,5 @@ function __init__()
     return 
 end
 
-export read_resources, input_shape, time_profile, resource_dict
+export create_resources, input_shape, time_profile, resource_dict
 end # module

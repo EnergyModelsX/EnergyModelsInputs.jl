@@ -79,7 +79,7 @@ LNG_Ship_100MW_Bergen_Trondheim:
             Transmission Capacity CAPEX Offset: 0
 
 NG_Pipeline_35MW_Oslo_Trondheim: 
-    Type: PipeMode 
+    Type: PipeSimple 
     Name: NG_Pipeline_35MW
     Inlet: NG
     Outlet: NG
