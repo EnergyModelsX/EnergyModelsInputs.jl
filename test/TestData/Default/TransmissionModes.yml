@@ -92,11 +92,35 @@ NG_Pipeline_35MW_Oslo_Trondheim:
     Directions: null
     Data: 
         InvestmentDataTransmission:
-            CAPEX: 200
-            Maximum Installed Transmission Capacity: 500
-            Maximum Transmission Capacity Addition: 100
-            Minimum Transmission Capacity Addition: 20
-            Investment Mode: DiscreteInvestment
-            Start Transmission Capacity: 0
-            Transmission Capacity Increment: 20
-            Transmission Capacity CAPEX Offset: 0
+            CAPEX: 250
+            Maximum Installed Transmission Capacity: 550
+            Maximum Transmission Capacity Addition: 150
+            Minimum Transmission Capacity Addition: 25
+            Investment Mode: SemiContinuousInvestment
+            Start Transmission Capacity: 25
+            Transmission Capacity Increment: null
+            Transmission Capacity CAPEX Offset: null
+
+NG_Pipeline_Linepack_35MW_Oslo_Trondheim: 
+    Type: PipeLinepackSimple 
+    Name: NG_Pipeline_Linepack_35MW
+    Inlet: NG
+    Outlet: NG
+    Consuming: NG
+    Consumption_rate: 0.01
+    Trans_cap: 0
+    Trans_loss: 0.01
+    Opex_var: 0
+    Opex_fixed: 0
+    Energy_share: 0.05
+    Directions: null
+    Data: 
+        InvestmentDataTransmission:
+            CAPEX: 250
+            Maximum Installed Transmission Capacity: 550
+            Maximum Transmission Capacity Addition: 150
+            Minimum Transmission Capacity Addition: 25
+            Investment Mode: SemiContinuousOffsetInvestment
+            Start Transmission Capacity: 25
+            Transmission Capacity Increment: null
+            Transmission Capacity CAPEX Offset: 50

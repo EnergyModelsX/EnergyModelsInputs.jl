@@ -11,17 +11,17 @@ Source1:
             Maximum Installed Capacity: 1e12
             Maximum Capacity Addition: 200
             Minimum Capacity Addition: 10
-            Investment Mode: ContinuousInvestment
+            Investment Mode: DiscreteInvestment
             Start Capacity: 20
             Capacity Increment: 5
             Lifetime Mode: RollingLife
             Lifetime: 15
 
-Test1: 
+Default_NG_PowerPlant: &Default_NG_PowerPlant
     Type: RefNetworkNode
     Capacity: 25
     Opex_var: 5.5
-    Opex_fixed: 0
+    Opex_fixed: 0.5
     Input:
         NG: 2
     Output:
@@ -42,59 +42,53 @@ Test1:
             Lifetime Mode: null
             Lifetime: null
 
+Test1: 
+    <<: *Default_NG_PowerPlant
+
 Test2: 
-    Type: RefNetworkNode
-    Capacity: 25
-    Opex_var: 6
-    Opex_fixed: 0
-    Input:
-        NG: 1.5
-    Output:
-        Power: 1
-        CO2: 1
+    <<: *Default_NG_PowerPlant
     Data:
-    InvestmentData:
+        EmissionsData:
+            Type: CaptureProcessEnergyEmissions
+            Emissions:
+                CO2: 1
+            CO2 capture: 0.9
+        InvestmentData:
             CAPEX: 300
             Maximum Installed Capacity: 150
-            Maximum Capacity Addition: 65
+            Maximum Capacity Addition: 25
             Minimum Capacity Addition: 0
-            Investment Mode: null
-            Start Capacity: null
+            Investment Mode: BinaryInvestment
+            Start Capacity: 25
             Capacity Increment: null
-            Lifetime Mode: null
-            Lifetime: null
+            Lifetime Mode: PeriodLife
+            Lifetime: 15
 
 Test3: 
-    Type: RefNetworkNode
-    Capacity: 40
-    Opex_var: 5.5
-    Opex_fixed: 0
-    Input:NG: 1.5
-    Output:
-        Power: 1
-        CO2: 1
+    <<: *Default_NG_PowerPlant
     Data:
+        EmissionsData:
+            Type: CaptureProcessEmissions
+            Emissions:
+                CO2: 0.5
+            CO2 capture: 0.9
         InvestmentData:
             CAPEX: 450
             Maximum Installed Capacity: 35
             Maximum Capacity Addition: 200
             Minimum Capacity Addition: 0
-            Investment Mode: null
+            Investment Mode: FixedInvestment
             Start Capacity: null
             Capacity Increment: null
-            Lifetime Mode: null
-            Lifetime: null
+            Lifetime Mode: StudyLife
+            Lifetime: 15
 
 Test4: 
-    Type: RefNetworkNode
+    <<: *Default_NG_PowerPlant
     Capacity: [10,15,20,30]
-    Opex_var: 5.5
     Opex_fixed: 0
     Input:
         NG: 1.5
-    Output:
-        Power: 1
-        CO2: 1
     Data:
         EmissionsData:
             Type: EmissionsEnergy
@@ -103,7 +97,25 @@ Test4:
             Maximum Installed Capacity: 200
             Maximum Capacity Addition: 200
             Minimum Capacity Addition: 10
-            Investment Mode: null
+            Investment Mode: SemiContinuousInvestment
+            Start Capacity: null
+            Capacity Increment: null
+            Lifetime Mode: null
+            Lifetime: null
+
+Test5: 
+    <<: *Default_NG_PowerPlant
+    Data:
+        EmissionsData:
+            Type: EmissionsProcess
+            Emissions:
+                CO2: 0.5
+        InvestmentData:
+            CAPEX: 450
+            Maximum Installed Capacity: 35
+            Maximum Capacity Addition: 200
+            Minimum Capacity Addition: 0
+            Investment Mode: SemiContinuousOffsetInvestment
             Start Capacity: null
             Capacity Increment: null
             Lifetime Mode: null
@@ -121,6 +133,35 @@ Sink1:
     Input:
         Power: 1
     Data:
+
+Stor1:
+    Type: RefStorage
+    Rate_cap: 15
+    Stor_cap: 30
+    Opex_var: 0.1
+    Opex_fixed: 2
+    Stor_res: Power
+    Input: 
+        Power: 1
+    Output:
+        Power: 0.95
+    Data:
+        InvestmentDataStorage:
+            CAPEX for Storage Rate: 600
+            Maximum Installed Storage Rate: 200
+            Maximum Added Storage Rate: 200
+            Minimum Added Storage Rate: 10
+            CAPEX for Storage Volume: 50
+            Maximum Installed Storage Volume: 200
+            Maximum Added Storage Volume: 200
+            Minimum Added Storage Volume: 0
+            Investment Mode: ContinuousInvestment
+            Start Storage Rate: null
+            Start Storage Volume: null
+            Storage Rate Increment: null
+            Storage Volume Increment: null
+            Lifetime Mode: null
+            Lifetime: null
 
 Default_EL_Sink: &Default_EL_Sink
     Type: RefSink

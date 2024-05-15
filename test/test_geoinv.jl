@@ -17,24 +17,65 @@ m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
 @test termination_status(m) == MOI.OPTIMAL
 
 @testset "Inv Geography Data" begin
-    @test "OverheadLine_50MW_Bergen_Trondheim" ∈
-          [x.id for x ∈ case[:transmission][3].modes]
-    @test "LNG_Ship_100MW_Bergen_Trondheim" ∈ [x.id for x ∈ case[:transmission][3].modes]
 
-    for tm ∈ case[:transmission][3].modes
-        @test !isempty(filter(x -> isa(x, TransInvData), tm.data))
+    inv_data = filter(x -> isa(x, TransInvData), case[:transmission][1].modes[1].data)[1]
+    @test inv_data.capex_trans == FixedProfile(500)
+    @test inv_data.trans_max_inst == FixedProfile(1000)
+    @test inv_data.trans_max_add == FixedProfile(1000)
+    @test inv_data.trans_min_add == FixedProfile(0)
+    @test inv_data.inv_mode == ContinuousInvestment()
+    @test inv_data.trans_start == nothing
+    @test inv_data.trans_increment == FixedProfile(0)
+    @test inv_data.capex_trans_offset == FixedProfile(0)
 
-        if tm.id == "OverheadLine_50MW_Bergen_Trondheim"
-            @test filter(x -> isa(x, TransInvData), tm.data)[1].trans_max_inst.val == 1000
-            @test isnothing(filter(x -> isa(x, TransInvData), tm.data)[1].trans_start)
-            @test filter(x -> isa(x, TransInvData), tm.data)[1].inv_mode ==
-                  ContinuousInvestment()
 
-        elseif tm.id == "LNG_Ship_100MW_Bergen_Trondheim"
-            @test filter(x -> isa(x, TransInvData), tm.data)[1].trans_min_add.val == 20
-            @test filter(x -> isa(x, TransInvData), tm.data)[1].trans_start == 0
-            @test filter(x -> isa(x, TransInvData), tm.data)[1].inv_mode ==
-                  DiscreteInvestment()
-        end
-    end
+    inv_data = filter(x -> isa(x, TransInvData), case[:transmission][1].modes[2].data)[1]
+    @test inv_data.capex_trans == FixedProfile(200)
+    @test inv_data.trans_max_inst == FixedProfile(500)
+    @test inv_data.trans_max_add == FixedProfile(100)
+    @test inv_data.trans_min_add == FixedProfile(20)
+    @test inv_data.inv_mode == DiscreteInvestment()
+    @test inv_data.trans_start == 0
+    @test inv_data.trans_increment == FixedProfile(20)
+    @test inv_data.capex_trans_offset == FixedProfile(0)
+
+    inv_data = filter(x -> isa(x, TransInvData), case[:transmission][2].modes[1].data)[1]
+    @test inv_data.capex_trans == FixedProfile(250)
+    @test inv_data.trans_max_inst == FixedProfile(550)
+    @test inv_data.trans_max_add == FixedProfile(150)
+    @test inv_data.trans_min_add == FixedProfile(25)
+    @test inv_data.inv_mode == SemiContinuousInvestment()
+    @test inv_data.trans_start == 25
+    @test inv_data.trans_increment == FixedProfile(0)
+    @test inv_data.capex_trans_offset == FixedProfile(0)
+
+    inv_data = filter(x -> isa(x, TransInvData), case[:transmission][2].modes[2].data)[1]
+    @test inv_data.capex_trans == FixedProfile(250)
+    @test inv_data.trans_max_inst == FixedProfile(550)
+    @test inv_data.trans_max_add == FixedProfile(150)
+    @test inv_data.trans_min_add == FixedProfile(25)
+    @test inv_data.inv_mode == SemiContinuousOffsetInvestment()
+    @test inv_data.trans_start == 25
+    @test inv_data.trans_increment == FixedProfile(0)
+    @test inv_data.capex_trans_offset == FixedProfile(50)
+
+    inv_data = filter(x -> isa(x, TransInvData), case[:transmission][3].modes[1].data)[1]
+    @test inv_data.capex_trans == FixedProfile(500)
+    @test inv_data.trans_max_inst == FixedProfile(1000)
+    @test inv_data.trans_max_add == FixedProfile(1000)
+    @test inv_data.trans_min_add == FixedProfile(0)
+    @test inv_data.inv_mode == ContinuousInvestment()
+    @test inv_data.trans_start == nothing
+    @test inv_data.trans_increment == FixedProfile(0)
+    @test inv_data.capex_trans_offset == FixedProfile(0)
+
+    inv_data = filter(x -> isa(x, TransInvData), case[:transmission][3].modes[2].data)[1]
+    @test inv_data.capex_trans == FixedProfile(200)
+    @test inv_data.trans_max_inst == FixedProfile(500)
+    @test inv_data.trans_max_add == FixedProfile(100)
+    @test inv_data.trans_min_add == FixedProfile(20)
+    @test inv_data.inv_mode == DiscreteInvestment()
+    @test inv_data.trans_start == 0
+    @test inv_data.trans_increment == FixedProfile(20)
+    @test inv_data.capex_trans_offset == FixedProfile(0)
 end;

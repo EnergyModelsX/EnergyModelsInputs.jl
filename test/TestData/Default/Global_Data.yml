@@ -4,4 +4,4 @@ Emission_Limit:
 Emission_Price: 
     CO2 : [30,60,100,150]
     NG : 0
-Discount_Rate: 0.05
+Discount_Rate: 0.07
