@@ -57,7 +57,7 @@ function CEM.create_single_extradata(
             ),
             rate_max_add = time_profile(nodedata_inv["Maximum Added Storage Rate"], T),
             rate_min_add = time_profile(nodedata_inv["Minimum Added Storage Rate"], T),
-            capex_stor = time_profile(nodedata_inv["Capex for Storage Volume"], T),
+            capex_stor = time_profile(nodedata_inv["CAPEX for Storage Volume"], T),
             stor_max_inst = time_profile(
                 nodedata_inv["Maximum Installed Storage Volume"],
                 T,

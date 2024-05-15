@@ -11,7 +11,7 @@ function create_single_extradata(extra_data, nodedata, nodetype, modeltype::Ener
 end
 
 """
-    create_single_extradata(extra_data, node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureProcessEnergyEmissions)
+    create_single_extradata(extra_data, node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::EmissionsData)
 
 The function is used to add the extra data related to emissions and capture of process and energy-related emissions of a node.
 """
@@ -35,7 +35,7 @@ function create_single_extradata(
 end
 
 """
-    create_single_emissionsdata(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureProcessEnergyEmissions)
+    create_single_emissionsdata(node, nodetype, modeltype::EnergyModel, T::TimeStructure, 𝒫, datatype::CaptureData)
 
 The function is used to add the extra data related to capture of process and energy-related emissions of a node.
 """
@@ -49,7 +49,7 @@ function create_single_emissionsdata(
 )
 
     return datatype(
-            resource_dict(Dict(nodedata["Emissions"]), 𝒫, T),
+            Dict{ResourceEmit, TimeProfile}(resource_dict(Dict(nodedata["Emissions"]), 𝒫, T)),
             nodedata["CO2 capture"]
         )
 end
@@ -69,7 +69,7 @@ function create_single_emissionsdata(
 )
     if "Emissions" in keys(nodedata)
         return CaptureEnergyEmissions(
-            resource_dict(Dict(nodedata["Emissions"]), 𝒫, T),
+            Dict{ResourceEmit, TimeProfile}(resource_dict(Dict(nodedata["Emissions"]), 𝒫, T)),
             nodedata["CO2 capture"])
     else
         return CaptureEnergyEmissions(
@@ -90,10 +90,13 @@ function create_single_emissionsdata(
     𝒫,
     datatype::Type{EmissionsProcess},
 )
-
-    return EmissionsProcess(
-            resource_dict(Dict(nodedata["Emissions"]), 𝒫, T)
-        )
+    if "Emissions" in keys(nodedata)
+        return EmissionsProcess(
+            Dict{ResourceEmit, TimeProfile}(resource_dict(Dict(nodedata["Emissions"]), 𝒫, T))
+            )
+    else
+        return EmissionsEnergy()
+    end
 end
 
 """

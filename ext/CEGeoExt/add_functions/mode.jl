@@ -99,7 +99,7 @@ function create_single_transmission_mode(
         time_profile(tm["Trans_loss"], T),
         time_profile(tm["Opex_var"], T),
         time_profile(tm["Opex_fixed"], T),
-        tm["Linepack_energy_share"],
+        tm["Energy_share"],
         init_dir(tm["Directions"]),
         CEM.create_extradatas(tm, tmtype, modeltype, T, 𝒫),
     )
