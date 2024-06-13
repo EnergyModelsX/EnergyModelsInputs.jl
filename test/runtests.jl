@@ -27,4 +27,10 @@ const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => tru
     @testset "w/ Geography and Investments" begin
         include("test_geoinv.jl")
     end
+    @testset "w/ Storyline base" begin
+        include("test_storyline_base.jl")
+    end
+    @testset "w/ Storyline geography" begin
+        include("test_storyline_geo.jl")
+    end
 end;

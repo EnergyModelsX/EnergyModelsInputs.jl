@@ -1,0 +1,94 @@
+techs: 
+  Source1: 
+    <<: *default_NGSource
+
+  Test1:
+    <<: *Default_NG_PowerPlant
+
+  Test4:
+    <<: *Default_NG_PowerPlant
+    capacity: [10,15,20,30]
+    OPEX_fixed: 0
+    input:
+      NG: 1.5
+    emissions_type: EmissionsEnergy
+    invest_CAPEX: 600
+    invest_capacity_max_installed: 200
+    invest_capacity_max_add: 200
+    invest_capacity_min_add: 10
+    invest_investment_mode: SemiContinuous
+    invest_start_capacity: null
+
+  Sink1:
+    <<: *default_ElDemand
+    capacity: [[20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20]]
+    penalty_surplus: 20
+    penalty_deficit: 1e6
+    
+  Stor1:
+    <<: *Default_Battery
+
+  Test2:
+    <<: *Default_NG_PowerPlant
+    emissions_type: CaptureProcessEnergyEmissions
+    emissions_process:
+      CO2: 1
+    emissions_CO2_capture: 0.9
+    invest_CAPEX: 300
+    invest_capacity_max_installed: 150
+    invest_capacity_max_add: 25
+    invest_investment_mode: BinaryInvestment
+    invest_start_capacity: 25
+    invest_lifetime_mode: Period
+    invest_lifetime: 15
+
+  Test3:
+    <<: *Default_NG_PowerPlant
+    emissions_type: CaptureProcessEmissions
+    emissions_process:
+      CO2: 0.5
+    invest_CAPEX: 450
+    invest_capacity_max_installed: 35
+    invest_capacity_max_add: 200
+    invest_investment_mode: FixedInvestment
+    invest_start_capacity: null
+    invest_lifetime_mode: Study
+    invest_lifetime: 15
+
+  Test5:
+    <<: *Default_NG_PowerPlant
+    emissions_type: EmissionsProcess
+    emissions_process:
+      CO2: 0.5
+    invest_CAPEX: 450
+    invest_capacity_max_installed: 35
+    invest_capacity_max_add: 200
+    invest_investment_mode: SemiContinuousOffset
+    invest_start_capacity: null
+
+  Source2:
+    type: RefSource
+    capacity: 40
+    OPEX_variable: 1
+    OPEX_fixed: 0
+    output: 
+      Coal: 1
+    data:
+
+  Sink2:
+    type: RefSink
+    capacity: 35
+    penalty_surplus: 0
+    penalty_deficit: 1e6
+    input: 
+      Coal: 1
+    data:
+
+links:
+  Source2-Sink2:
+    <<: *default_direct
+    from: Source2
+    to: Sink2

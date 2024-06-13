@@ -1,6 +1,0 @@
-Sink1 : 
-    <<: *Default_EL_Sink
-    Capacity: 'joinpath(pkgdir(CleanExport),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
-    Penalty:
-        surplus: 20
-        deficit: 1e6

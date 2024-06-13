@@ -1,0 +1,60 @@
+Areas:
+  Oslo:
+    lat: 10.751
+    lon: 59.921
+    type: LimitedExchangeArea
+    exchange_limit:
+      Power: [100,100,100,100]
+      NG: [200,200,200,200]
+    techs:
+      <<: *default_region2_techs
+    links:
+      <<: *default_region2_links
+  Berg:
+    name: Bergen
+    id: BGO
+    lat: 5.334
+    lon: 60.389
+    type: RefArea
+    techs:
+      <<: *default_region
+  Trondheim:
+    lat: 10.398
+    lon: 63.437
+    type: RefArea
+    techs:
+      <<: *default_region
+
+Transmissions: 
+  Osl-Ber:
+    from: Oslo
+    to: Bergen
+    modes: 
+      powerline:
+        <<: *default_overhead
+        name: OverheadLine_50MW
+        distance: 10
+      LNG_ship:
+        <<: *default_lng_ship
+  Osl-Tro:
+    from: Oslo
+    to: Trondheim
+    modes:
+      NG_pipeline:
+        <<: *default_NG_pipeline
+      NG_pipeline_linepack:
+        <<: *default_NG_pipeline
+        type: PipeLinepackSimple
+        name: NG_Pipeline_Linepack
+        capacity: 0
+        energy_share: 0.05
+        invest_investment_mode: SemiContinuousOffset
+        invest_CAPEX_offset: 50
+  Ber-Tro:
+    from: Bergen
+    to: Trondheim
+    modes: 
+      powerline:
+        <<: *default_overhead
+      LNG_ship:
+        <<: *default_lng_ship

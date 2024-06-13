@@ -1,103 +1,139 @@
-storyline = CEM.RefStoryline("Storyline_Test")
 T = TwoLevel(4, 1, SimpleTimes(24, 1))
-case = CEM.BaseCase()
-casedata, merge_folder = CEM.create_casedata(datafolder, storyline, "CaseDesc", case, T)
+casetype = CEM.BaseCase()
+type_of_model = OperationalModel
+casename = "case_base"
 
-modeltype = OperationalModel(
-    CEM.global_data(casedata)["Emission_Limit"],
-    CEM.global_data(casedata)["Emission_Price"],
-    CEM.products(casedata)[4],
-)
+m, case = CEM.create_model(datafolder, type_of_model, casename, T, casetype)
 
-m, case = CEM.run_model(modeltype, optimizer, merge_folder, casedata)
+set_optimizer(m, optimizer)
+optimize!(m)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL
 
 @testset "Reading Data" begin
     # test of the resources
-    @test CEM.products(casedata)[1].id == "Coal"
-    @test CEM.products(casedata)[2].id == "Power"
-    @test CEM.products(casedata)[3].id == "NG"
-    @test CEM.products(casedata)[4].id == "CO2"
-    @test CEM.products(casedata)[1] isa ResourceCarrier
-    @test CEM.products(casedata)[2] isa ResourceCarrier
-    @test CEM.products(casedata)[3] isa ResourceEmit
-    @test CEM.products(casedata)[4] isa ResourceEmit
+    Coal = filter(x -> x.id == "Coal", case[:products])[1]
+    Power = filter(x -> x.id == "Power", case[:products])[1]
+    NG = filter(x -> x.id == "NG", case[:products])[1]
+    CO2 = filter(x -> x.id == "CO2", case[:products])[1]
+
+    @test Coal isa ResourceCarrier
+    @test Power isa ResourceCarrier
+    @test NG isa ResourceEmit
+    @test CO2 isa ResourceEmit
+
+    Av = filter(x -> x.id == "Availability", case[:nodes])[1]
+    Source1 = filter(x -> x.id == "Source1", case[:nodes])[1]
+    Test1 = filter(x -> x.id == "Test1", case[:nodes])[1]
+    Test4 = filter(x -> x.id == "Test4", case[:nodes])[1]
+    Sink1 = filter(x -> x.id == "Sink1", case[:nodes])[1]
+    Stor1 = filter(x -> x.id == "Stor1", case[:nodes])[1]
+    Test2 = filter(x -> x.id == "Test2", case[:nodes])[1]
+    Test3 = filter(x -> x.id == "Test3", case[:nodes])[1]
+    Test5 = filter(x -> x.id == "Test5", case[:nodes])[1]
+    Source2 = filter(x -> x.id == "Source2", case[:nodes])[1]
+    Sink2 = filter(x -> x.id == "Sink2", case[:nodes])[1]
 
     # General tests of proper type attribution
-    @test case[:nodes][2] isa RefSource
-    @test case[:nodes][3] isa RefNetworkNode
-    @test case[:nodes][4] isa RefNetworkNode
-    @test case[:nodes][5] isa RefSink
-    @test case[:nodes][6] isa RefStorage
+    @test Source1 isa RefSource
+    @test Test1 isa RefNetworkNode
+    @test Test4 isa RefNetworkNode
+    @test Sink1 isa RefSink
+    @test Stor1 isa RefStorage
+    @test Test2 isa RefNetworkNode
+    @test Test3 isa RefNetworkNode
+    @test Test5 isa RefNetworkNode
 
     # Check data transformation and values in nodes
-    @test case[:nodes][2].cap == FixedProfile(Float64(1e12))
-    @test case[:nodes][2].opex_var == FixedProfile(Int64(30))
-    @test case[:nodes][2].opex_fixed == FixedProfile(Int64(0))
-    @test case[:nodes][2].output == Dict(CEM.products(casedata)[3] => 1)
+    @test Source1.cap == FixedProfile(Float64(1e12))
+    @test Source1.opex_var == FixedProfile(Int64(30))
+    @test Source1.opex_fixed == FixedProfile(Int64(0))
+    @test Source1.output == Dict(NG => 1)
 
-    @test case[:nodes][3].cap == FixedProfile(Int64(25))
-    @test case[:nodes][3].opex_var == FixedProfile(5.5)
-    @test case[:nodes][3].opex_fixed == FixedProfile(0.5)
-    @test case[:nodes][3].input == Dict(CEM.products(casedata)[3] => 2)
-    @test case[:nodes][3].output == Dict(CEM.products(casedata)[2] => 1,
-                                        CEM.products(casedata)[4] => 1)
-    
+    @test Test1.cap == FixedProfile(Int64(25))
+    @test Test1.opex_var == FixedProfile(5.5)
+    @test Test1.opex_fixed == FixedProfile(0.5)
+    @test Test1.input == Dict(NG => 2)
+    @test Test1.output == Dict(Power => 1, CO2 => 1)
+
+    @test sum(Test4.cap[t] == StrategicProfile([10, 15, 20, 30])[t] for t ∈ case[:T]) ==
+          length(case[:T])
+    @test Test4.opex_var == FixedProfile(5.5)
+    @test Test4.opex_fixed == FixedProfile(0)
+    @test Test4.input == Dict(NG => 1.5)
+    @test Test4.output == Dict(Power => 1, CO2 => 1)
+
     @test sum(
-        case[:nodes][4].cap[t] == StrategicProfile([10, 15, 20, 30])[t] for t ∈ case[:T]
+        Sink1.cap[t] == StrategicProfile([
+            OperationalProfile([
+                20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 25, 30, 35,
+                30, 25, 20, 20, 20,
+            ]),
+            OperationalProfile([
+                20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 25, 30, 35,
+                30, 25, 20, 20, 20
+            ]),
+            OperationalProfile([
+                20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 25, 30, 35,
+                30, 25, 20, 20, 20
+            ]),
+            OperationalProfile([
+                20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 25, 30, 35,
+                30, 25, 20, 20, 20
+            ])]
+        )[t] for t ∈ case[:T]
     ) == length(case[:T])
-    @test case[:nodes][4].opex_var == FixedProfile(5.5)
-    @test case[:nodes][4].opex_fixed == FixedProfile(0)
-    @test case[:nodes][4].input == Dict(CEM.products(casedata)[3] => 1.5)
-    @test case[:nodes][4].output == Dict(CEM.products(casedata)[2] => 1,
-                                        CEM.products(casedata)[4] => 1)
+    @test Sink1.penalty[:surplus].val == 20
+    @test Sink1.penalty[:deficit].val == 1e6
+    @test Sink1.input == Dict(Power => 1)
 
-    @test sum(
-        case[:nodes][5].cap[t] == StrategicProfile([OperationalProfile([20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,60,30,35,30,25,20,20,20]),
-                                                    OperationalProfile([20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,60,30,35,30,25,20,20,20]),
-                                                    OperationalProfile([20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,60,30,35,30,25,20,20,20]),
-                                                    OperationalProfile([20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,60,30,35,30,25,20,20,20])]
-                                                    )[t] for t ∈ case[:T]) == length(case[:T])
-    @test case[:nodes][5].penalty[:surplus].val == 20
-    @test case[:nodes][5].penalty[:deficit].val == 1e6
-    @test case[:nodes][5].input == Dict(CEM.products(casedata)[2] => 1)
-
-    @test case[:nodes][6].rate_cap == FixedProfile(Int64(15))
-    @test case[:nodes][6].stor_cap == FixedProfile(Int64(30))
-    @test case[:nodes][6].opex_var == FixedProfile(0.1)
-    @test case[:nodes][6].opex_fixed == FixedProfile(2)
-    @test case[:nodes][6].stor_res == CEM.products(casedata)[2]
-    @test case[:nodes][6].input == Dict(CEM.products(casedata)[2] => 1)
-    @test case[:nodes][6].output == Dict(CEM.products(casedata)[2] => 0.95)
+    @test Stor1.rate_cap == FixedProfile(Int64(15))
+    @test Stor1.stor_cap == FixedProfile(Int64(30))
+    @test Stor1.opex_var == FixedProfile(0.1)
+    @test Stor1.opex_fixed == FixedProfile(2)
+    @test Stor1.stor_res == Power
+    @test Stor1.input == Dict(Power => 1)
+    @test Stor1.output == Dict(Power => 0.95)
 
     # Check links
-    @test sum(case[:links][n] isa Direct for n in 1:length(case[:links])) == length(case[:links])
+    @test length(case[:links]) == 15
+    @test sum(case[:links][n] isa Direct for n ∈ 1:length(case[:links])) ==
+          length(case[:links])
+
+    @test length(findall(x -> x.to == Av || x.from == Av, case[:links])) == 14
+    @test length(findall(x -> x.to == Source1 || x.from == Source1, case[:links])) == 1
+    @test length(findall(x -> x.to == Test1 || x.from == Test1, case[:links])) == 2
+    @test length(findall(x -> x.to == Test4 || x.from == Test4, case[:links])) == 2
+    @test length(findall(x -> x.to == Sink1 || x.from == Sink1, case[:links])) == 1
+    @test length(findall(x -> x.to == Stor1 || x.from == Stor1, case[:links])) == 2
+    @test length(findall(x -> x.to == Test2 || x.from == Test2, case[:links])) == 2
+    @test length(findall(x -> x.to == Test3 || x.from == Test3, case[:links])) == 2
+    @test length(findall(x -> x.to == Test5 || x.from == Test5, case[:links])) == 2
+    @test length(findall(x -> x.to == Source2 || x.from == Source2, case[:links])) == 1
+    @test length(findall(x -> x.to == Sink2 || x.from == Sink2, case[:links])) == 1
 
     # Check global data
-    @test "NG" ∈ [x.id for x ∈ keys(case[:global_data]["Emission_Limit"])]
-    @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["Emission_Limit"])]
-    @test case[:global_data]["Emission_Limit"][CEM.products(casedata)[3]].val == Int(1e6)
-    @test [
-        x.val for x ∈ case[:global_data]["Emission_Limit"][CEM.products(casedata)[4]].vals
-    ] == [450, 400, 350, 300]
+    @test "NG" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
+    @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
+    @test case[:global_data]["emission_limit"][NG].val == Int(1e6)
+    @test [x.val for x ∈ case[:global_data]["emission_limit"][CO2].vals] == [450, 400, 350, 300]
 
-    @test "NG" ∈ [x.id for x ∈ keys(case[:global_data]["Emission_Price"])]
-    @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["Emission_Price"])]
-    @test case[:global_data]["Emission_Price"][CEM.products(casedata)[3]].val == Int(0)
-    @test [
-        x.val for x ∈ case[:global_data]["Emission_Price"][CEM.products(casedata)[4]].vals
-    ] == [30, 60, 100, 150]
+    @test "NG" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
+    @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
+    @test case[:global_data]["emission_price"][NG].val == Int(0)
+    @test [x.val for x ∈ case[:global_data]["emission_price"][CO2].vals] == [30, 60, 100, 150]
 
     # Check emission data
-    for i ∈ [3,4,7,8,9]
-        @test !isempty(filter(x -> isa(x, EmissionsData), case[:nodes][i].data))
-    end
-    @test filter(x -> isa(x, EmissionsData), case[:nodes][3].data)[1].co2_capture == 0.9
-    @test isa((filter(x -> isa(x, EmissionsData), case[:nodes][3].data)[1]), CaptureEnergyEmissions)
-    @test isa((filter(x -> isa(x, EmissionsData), case[:nodes][4].data)[1]), EmissionsEnergy)
-    @test isa((filter(x -> isa(x, EmissionsData), case[:nodes][7].data)[1]), CaptureProcessEnergyEmissions)
-    @test isa((filter(x -> isa(x, EmissionsData), case[:nodes][8].data)[1]), CaptureProcessEmissions)
-    @test isa((filter(x -> isa(x, EmissionsData), case[:nodes][9].data)[1]), EmissionsProcess)
+    CO2 = CO2
+    @test filter(x -> isa(x, EmissionsData), Test1.data)[1].co2_capture == 0.9
+    @test filter(x -> isa(x, EmissionsData), Test3.data)[1].emissions[CO2].val == 0.5
+    @test isa((filter(x -> isa(x, EmissionsData), Test1.data)[1]), CaptureEnergyEmissions)
+    @test isa((filter(x -> isa(x, EmissionsData), Test4.data)[1]), EmissionsEnergy)
+    @test isa(
+        (filter(x -> isa(x, EmissionsData), Test2.data)[1]),
+        CaptureProcessEnergyEmissions,
+    )
+    @test isa((filter(x -> isa(x, EmissionsData), Test3.data)[1]), CaptureProcessEmissions)
+    @test isa((filter(x -> isa(x, EmissionsData), Test5.data)[1]), EmissionsProcess)
 end;

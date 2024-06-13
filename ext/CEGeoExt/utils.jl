@@ -22,7 +22,7 @@ end
 Find and return the first instance of an `Area` with a given name in a list of `Area`s. 
 """
 function to_area(area, areas)
-    return areas[findfirst(x -> String(x.name) == area, areas)]
+    return areas[findfirst(x -> String(x.name) == area || String(x.id) == area, areas)]
 end
 
 """
@@ -46,4 +46,47 @@ end
 
 function init_dir(x::Real)
     return x
+end
+
+"""
+    get_distance_factor(tm_data, t_data, areas)
+
+Calculate the distance factor based on the provided data.
+
+# Arguments
+- `tm_data`: the transmission mode datas, a dictionary containing the cost loss type and possibly the distance.
+- `t_data`: the transmission data, a dictionary containing the 'from' and 'to' areas.
+- `areas`: the areas, a collection of area objects with latitude and longitude properties.
+
+# Returns
+- `d`: The distance factor. This is 1 if the cost loss type is 'absolute' or the distance from `tm_data` if the cost loss type is 'relative'.
+If relative and the distance is not provided, it is the haversine distance between the 'from' and 'to' areas, rounded to 4 decimal places.
+"""
+function get_distance_factor(tm_data, t_data, areas)
+    earth_radius = 6372.8
+
+    if !("cost_loss_type" ∈ keys(tm_data)) || tm_data["cost_loss_type"] == "absolute"
+        d = 1
+    elseif (tm_data["cost_loss_type"] == "relative") && ("distance" ∈ keys(tm_data))
+        d = tm_data["distance"]
+    else
+        from_lat = to_area(t_data["from"], areas).lat
+        from_lon = to_area(t_data["from"], areas).lon
+        to_lat = to_area(t_data["to"], areas).lat
+        to_lon = to_area(t_data["to"], areas).lon
+        d = haversine((from_lat, from_lon), (to_lat, to_lon), earth_radius)
+        d = round(d; digits = 4)
+    end
+    return d
+end
+
+"""
+    update_CAPEX!(tm,d)
+Update the value of CAPEX for a transmission mode based on the distance factor provided.
+"""
+function update_CAPEX!(tm, d)
+    if "invest_CAPEX" ∈ keys(tm)
+        tm["invest_CAPEX"] = d * tm["invest_CAPEX"]
+    end
+    return tm
 end

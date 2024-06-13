@@ -17,8 +17,7 @@ geographical regions. The additional required data is represented by the fields 
 """
 struct GeoCaseDesc <: CEM.AbstractCaseDesc
     areas::Dict{Union{AbstractString,Symbol},Dict}
-    techs::Dict{Union{AbstractString,Symbol},Array}
-    transmissions::Array{Dict}
+    transmissions::Dict{Union{AbstractString,Symbol},Dict}
 end
 
 """
@@ -51,13 +50,13 @@ Defines all the necessary data for running the case.
     case data needed in other packages.
 """
 struct CaseDataGeo <: CEM.AbstractCaseData
-    case::CEM.AbstractCase
+    case::CEM.AbstractGeoCase
     storyline::CEM.AbstractStoryline
     case_desc::GeoCaseDesc
     time_structure::TimeStructure
     products::Array{Resource}
     global_data::Dict{Union{Symbol,String},Union{Number,Dict}}
-    extra_case_data::Dict{String,CEM.AbstractExtraCaseData}
+    extra_case_data::Vector{CEM.AbstractExtraCaseData}
 end
 
 """
