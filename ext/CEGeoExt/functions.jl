@@ -1,19 +1,40 @@
-function CEM.run_model(model, optimizer, folder, casedata::CaseDataGeo)
-    case = CEM.create_case(model, folder, casedata)
+function CEM.create_model(
+    datafolder,
+    type_of_model,
+    casename,
+    T,
+    storyline,
+    casetype::CEM.AbstractGeoCase;
+    keep_tmp_files = false,
+)
+    modeltype, casedata, merge_folder = CEM.create_casedata(
+        datafolder,
+        type_of_model,
+        casename,
+        T,
+        storyline,
+        casetype;
+        keep_tmp_files,
+    )
 
-    m = EMG.create_model(case, model)
+    case = CEM.create_case(modeltype, casedata)
 
-    set_optimizer(m, optimizer)
-    optimize!(m)
-    return m, case
+    m = EMG.create_model(case, modeltype)
+
+    if keep_tmp_files == true
+        return m, case, merge_folder
+    else
+        rm(merge_folder; recursive = true)
+        return m, case
+    end
 end
 
-function CEM.create_case(modeltype, folder, casedata::CaseDataGeo)
+function CEM.create_case(modeltype, casedata::CaseDataGeo)
 
     # Define the different resources
-    𝒫 = create_resources(folder, CEM.storyline(casedata))
-    ℳ = create_transmission_modes(folder, casedata, modeltype, 𝒫)
-    𝒜, 𝒩, ℒ = create_areas_nodes_links(folder, casedata, modeltype, 𝒫)
+    𝒫 = CEM.products(casedata)
+    𝒜, 𝒩, ℒ = create_areas_nodes_links(casedata, modeltype)
+    ℳ = create_transmission_modes(casedata, modeltype, 𝒜)
     transmission = create_transmissions(casedata, 𝒜, ℳ, modeltype)
     model_data = CEM.global_data(casedata)
 
@@ -31,72 +52,61 @@ function CEM.create_case(modeltype, folder, casedata::CaseDataGeo)
 end
 
 """
-    create_transmission_modes(folder, casedata, modeltype::EnergyModel, 𝒫)
+    create_transmission_modes(casedata, modeltype::EnergyModel, 𝒜)
 
-The function reads the transmisison modes from TransmissionModes.yml in the given folder
+The function reads the transmisison modes from transmission_modes.yml in the given folder
 and subfolder and creates the julia object from `jl`.
 """
-function create_transmission_modes(folder, casedata, modeltype::EnergyModel, 𝒫)
-    data = YAML.load_file(joinpath(folder, "TransmissionModes.yml"))
-
+function create_transmission_modes(casedata, modeltype::EnergyModel, 𝒜)
     transmission_modes = TransmissionMode[]
-    i = 1
-    for tm ∈ unique([t for 𝒯 ∈ transmissions(casedata) for t ∈ 𝒯["Modes"]])
-        if haskey(data, tm) # also possible to remove data_def and use @isdefined(data), must check performance
+    for (id_t, t) ∈ transmissions(casedata)
+        for (id_tm, tm) ∈ deepcopy(t["modes"])
             push!(
                 transmission_modes,
                 create_single_transmission_mode(
-                    TRANSMODE_MAP[data[tm]["Type"]],
-                    modeltype,
+                    TRANSMODE_MAP[tm["type"]],
+                    casedata,
+                    "$(tm["name"])_$(t["from"])_$(t["to"])",
                     tm,
-                    data[tm],
-                    CEM.time_structure(casedata),
-                    𝒫,
+                    t,
+                    𝒜,
                     CEM.storyline(casedata),
+                    modeltype,
                     CEM.case(casedata),
                 ),
             )
-        else
-            error("$(tm) not found in input data files.")
         end
-        i += 1
     end
 
     return transmission_modes
 end
 
-
 """
-    create_areas_nodes_links(folder,casedata,modeltype::EnergyModel,𝒫)
+    create_areas_nodes_links(folder,casedata,modeltype::EnergyModel)
 
 The function creates all the areas (𝒜), nodes (𝒩), and links (ℒ) as described in `GeoCaseDesc`.
-It reads the technology data from `Technology.yml` in the given folder and subfolders.
 """
-function create_areas_nodes_links(folder, casedata, modeltype::EnergyModel, 𝒫)
-    data = YAML.load_file(joinpath(folder, "Technologies.yml"))
-
+function create_areas_nodes_links(casedata, modeltype::EnergyModel)
     𝒩 = EMB.Node[]
     ℒ = EMB.Link[]
     𝒜 = Area[]
-    area_names = [x for x ∈ keys(areas(casedata))]
 
-    for i ∈ 1:length(areas(casedata))
-        sub_nodes = CEM.create_nodes(i, casedata, data, modeltype, 𝒫)
-        sub_links = CEM.create_links(sub_nodes)
-        area = area_names[i]
+    for (area_name, area_data) ∈ areas(casedata)
+        sub_nodes = CEM.create_nodes(area_name, casedata, area_data, modeltype)
+        sub_links =
+            CEM.create_links(sub_nodes, CEM.create_casedesc(area_data), casedata, modeltype)
         push!(
             𝒜,
             create_single_area(
-                AREA_MAP[areas(casedata)[area]["Type"]],
-                modeltype,
-                area,
-                CEM.time_structure(casedata),
-                𝒫,
-                i,
-                CEM.storyline(casedata),
-                CEM.case(casedata),
+                AREA_MAP[area_data["type"]],
                 casedata,
+                ("name" ∈ keys(area_data) ? area_data["name"] : area_name),
+                area_data,
+                ("id" ∈ keys(area_data) ? area_data["id"] : area_name),
                 sub_nodes[1],
+                CEM.storyline(casedata),
+                modeltype,
+                CEM.case(casedata),
             ),
         )
         append!(𝒩, sub_nodes)
@@ -111,31 +121,28 @@ end
 
 The function handles the creation of the nodes for a given area i based on the input data given.
 """
-function CEM.create_nodes(i, casedata::CaseDataGeo, data, modeltype::EnergyModel, 𝒫)
+function CEM.create_nodes(i, casedata::CaseDataGeo, data, modeltype::EnergyModel)
     𝒩 = Array{EMB.Node}([
-        GeoAvailability(parse(Int, "$i" * "1"), 𝒫, 𝒫),
+        GeoAvailability(
+            "$(i)_GeoAvailability",
+            CEM.products(casedata),
+            CEM.products(casedata),
+        ),
     ])
 
-    j = 2
-    for tech ∈ CEM.techs(casedata)[[x for x ∈ keys(areas(casedata))][i]]
-        if haskey(data, tech)
-            push!(
-                𝒩,
-                CEM.create_single_node(
-                    CEM.NODE_MAP[data[tech]["Type"]],
-                    modeltype,
-                    data[tech],
-                    CEM.time_structure(casedata),
-                    𝒫,
-                    parse(Int, "$i" * "$j"),
-                    CEM.storyline(casedata),
-                    CEM.case(casedata),
-                ),
-            )
-        else
-            error("$(tech) not found in input data files.")
-        end
-        j += 1
+    for (id, tech) ∈ data["techs"]
+        push!(
+            𝒩,
+            CEM.create_single_node(
+                CEM.NODE_MAP[tech["type"]],
+                casedata,
+                tech,
+                "$(i)_$(id)",
+                CEM.storyline(casedata),
+                modeltype,
+                CEM.case(casedata),
+            ),
+        )
     end
 
     return 𝒩
@@ -148,13 +155,16 @@ The function handles the creation of the transmission based on the case descript
 """
 function create_transmissions(casedata, areas, transmission_modes, modeltype::EnergyModel)
     ℒᵗʳᵃⁿˢ = Transmission[]
-    for t ∈ transmissions(casedata)
+    for (id_t, t) ∈ transmissions(casedata)
         push!(
             ℒᵗʳᵃⁿˢ,
             Transmission(
-                to_area(t["From"], areas),
-                to_area(t["To"], areas),
-                [to_modes(x, transmission_modes) for x ∈ t["Modes"]],
+                to_area(t["from"], areas),
+                to_area(t["to"], areas),
+                [
+                    to_modes("$(v["name"])_$(t["from"])_$(t["to"])", transmission_modes) for
+                    (k, v) ∈ t["modes"]
+                ],
             ),
         )
     end
@@ -162,46 +172,134 @@ function create_transmissions(casedata, areas, transmission_modes, modeltype::En
     return ℒᵗʳᵃⁿˢ
 end
 
+"""
+    create_geocasedesc(folder, name, storyline::CEM.AbstractStoryline)
+
+Load geographic case description data from a YAML file and create a `GeoCaseDesc` object.
+
+# Arguments
+- `folder`: The directory where the YAML file is located.
+- `name`: The name of the YAML case file (without the .yml extension).
+- `storyline::CEM.AbstractStoryline`: The storyline object.
+
+# Returns
+- A `GeoCaseDesc` object containing the 'Areas' and 'Transmissions' data from the YAML file.
+"""
 function create_geocasedesc(folder, name, storyline::CEM.AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "$(name).yml"))
 
-    return GeoCaseDesc(
-        copy(data["Areas"]),
-        copy(data["Techs"]),
-        copy(data["Transmissions"]),
-    )
+    return GeoCaseDesc(copy(data["Areas"]), copy(data["Transmissions"]))
 end
 
-function CEM.create_casedatageo(
+"""
+    merge_case_geo(folder, storyline, casetype, filename)
+
+Merge case, technology, regions and transmission modes data from multiple YAML files into a single YAML file.
+This funxction is similar to `merge_case` but is used in the context of geographic case description.
+# Arguments
+- `folder`: The directory where the YAML files are located.
+- `filename`: The name of the case YAML file to be created.
+- `storyline`: The storyline object.
+- `casetype`: The type of the case object.
+
+# Returns
+- This function does not return a value. It writes the merged data to a YAML file in the specified folder.
+"""
+function merge_case_geo(folder, filename, storyline, casetype)
+    open(joinpath(folder, "$(filename)_merged.yml"), "w") do file
+        write(file, read(joinpath(folder, "techs.yml"), String))
+        write(file, "\n")
+        write(file, read(joinpath(folder, "regions.yml"), String))
+        write(file, "\n")
+        write(file, read(joinpath(folder, "transmission_modes.yml"), String))
+        write(file, "\n")
+        return write(file, read(joinpath(folder, "$(filename).yml"), String))
+    end
+    # Load the merged file using YAML, this removes duplicate, keeping the data coming last
+    merged_data = YAML.load_file(joinpath(folder, "$(filename)_merged.yml"))
+
+    # save this cleaned data as a yml file
+    YAML.write_file(joinpath(folder, "$(filename)_merged.yml"), merged_data)
+    return
+end
+
+"""
+    CEM.create_casedatageo(folder, storyline::CEM.AbstractStoryline, case_desc_file, casetype, T)
+
+Create a `CaseDataGeo` object by merging input files from a default directory and a storyline-specific directory.
+
+# Arguments
+- `folder`: The root directory containing the default and storyline-specific directories.
+- `type_of_model`: The type of the model to run, e.g. OperationalModel or InvestmentModel
+- `case_desc_file`: The name of the case description file (without the .yml extension).
+- `T`: The time profile.
+- `storyline::CEM.AbstractStoryline`: The storyline object.
+- `casetype`: The type of the case object.
+
+# Optional Arguments
+- `keep_tmp_files` = false: whether to store the merged file in a temporary or a permanent dir.
+
+# Returns
+- `casedata`: A `CaseDataGeo` object containing the case data correspondiong to the merged data of default and the storyline.
+- `merge_dir`: The path to the directory where the merged files are stored.
+"""
+function CEM.create_casedata(
     folder,
-    storyline::CEM.AbstractStoryline,
+    type_of_model,
     case_desc_file,
-    case,
     T,
+    storyline::CEM.AbstractStoryline,
+    casetype::CEM.AbstractGeoCase;
+    keep_tmp_files = false,
 )
-    merge_folder =
-        joinpath(folder, "Merged", "$(String(nameof(typeof(case))))_$(CEM.name(storyline))")
-    if !isdir(merge_folder)
-        mkpath(merge_folder)
+    if keep_tmp_files
+        merge_dir = joinpath(
+            folder,
+            "Merged",
+            "$(String(nameof(typeof(casetype))))_$(name(storyline))",
+        )
+        if !isdir(merge_dir)
+            mkpath(merge_dir)
+        end
+    else
+        merge_dir = mktempdir(folder; prefix = "emx_", cleanup = true)
     end
 
-    CEM.merge_inputs(folder, storyline, case, "Resources.yml")
-    𝒫 = create_resources(merge_folder, storyline)
+    sheets = ["global_data", "resources", "techs", "regions", "transmission_modes", "case"]
+    if storyline.name != "Default"
+        CEM.merge_inputs_storyline(
+            sheets,
+            folder,
+            merge_dir,
+            "$(case_desc_file)",
+            storyline,
+            casetype,
+        )
+    else
+        for sheet ∈ sheets
+            filename = "$((sheet=="case" ? case_desc_file : sheet)).yml"
+            cp(
+                joinpath(folder, "Default", filename),
+                joinpath(merge_dir, filename);
+                force = true,
+            )
+        end
+    end
 
-    CEM.merge_inputs(folder, storyline, case, "Global_Data.yml")
-    CEM.merge_inputs(folder, storyline, case, "$(case_desc_file).yml")
+    𝒫 = create_resources(merge_dir, storyline)
+    modeltype, global_data_dict =
+        CEM.create_globaldata(type_of_model, merge_dir, 𝒫, T, storyline)
+
+    merge_case_geo(merge_dir, "$(case_desc_file)", storyline, casetype)
     casedata = CaseDataGeo(
-        case,
+        casetype,
         storyline,
-        create_geocasedesc(merge_folder, "$(case_desc_file)", storyline),
+        create_geocasedesc(merge_dir, "$(case_desc_file)_merged", storyline),
         T,
         𝒫,
-        CEM.create_globaldata(merge_folder, 𝒫, T, storyline),
-        Dict("" => CEM.EmptyExtraCaseData()),
+        global_data_dict,
+        CEM.AbstractExtraCaseData[],
     )
 
-    CEM.merge_inputs(folder, storyline, case, "Technologies.yml")
-    CEM.merge_inputs(folder, storyline, case, "TransmissionModes.yml")
-
-    return casedata, merge_folder
+    return modeltype, casedata, merge_dir
 end

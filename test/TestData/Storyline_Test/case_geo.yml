@@ -1,0 +1,16 @@
+Areas:
+  Oslo:
+    exchange_limit:
+      Power: [300,300,300,300]
+
+Transmissions: 
+  Osl-Ber:
+    modes: 
+      powerline:
+        distance: 20
+
+  Osl-Tro:
+    modes:
+      NG_pipeline_linepack:
+        capacity: 0
+        energy_share: 0.1

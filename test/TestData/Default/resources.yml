@@ -10,3 +10,4 @@ Power:
 CO2:
     type : ResourceEmit
     CO2Int : 1.0
+    

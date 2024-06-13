@@ -116,4 +116,37 @@ end
 
 time_profile(x::Real, ts::TimeStructure) = FixedProfile(x)
 time_profile(x::Vector{<:Real}, ts::TimeStructure) = StrategicProfile(x)
+time_profile(x::Vector{Vector{T}}, ts::TimeStructure) where {T<:Real} =
+    StrategicProfile([OperationalProfile(y) for y in x])
 time_profile(x::Nothing, ts::TimeStructure) = FixedProfile(0)
+
+"""
+    to_node(node, nodes)
+
+Find and return the first instance of a `Node` with a given name in a list of `Node`s. 
+"""
+function to_node(node, nodes)
+    return nodes[findfirst(x -> occursin(node, String(x.id)), nodes)]
+end
+
+"""
+    save_results(model::Model; directory=joinpath(pwd(),"csv_files"))
+
+Saves the model results of all variables as CSV files. The model results are saved in a new directory.
+If no directory is specified, it will create, if necessary, a new directory "csv_files" in the current
+working directory and save the files in said directory.
+"""
+function save_results(model::Model; directory = joinpath(pwd(), "csv_files"))
+    vars = collect(keys(object_dictionary(model)))
+
+    if !ispath(directory)
+        mkpath(directory)
+    end
+
+    Threads.@threads for v ∈ vars
+        if !isempty(model[v]) && !isa(model[v], VariableRef)
+            fn = joinpath(directory, string(v) * ".csv")
+            CSV.write(fn, JuMP.Containers.rowtable(value, model[v]))
+        end
+    end
+end

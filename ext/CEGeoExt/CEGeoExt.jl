@@ -6,6 +6,7 @@ using CleanExport
 using JuMP
 using TimeStruct
 using YAML
+using Distances
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography

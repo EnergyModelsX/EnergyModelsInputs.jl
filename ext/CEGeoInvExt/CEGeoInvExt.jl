@@ -12,6 +12,6 @@ const EMG = EnergyModelsGeography
 const CEM = CleanExport
 const CEI = Base.get_extension(CleanExport, :CEInvExt)
 
-include("functions.jl")
+include(joinpath("add_functions", "data.jl"))
 
 end

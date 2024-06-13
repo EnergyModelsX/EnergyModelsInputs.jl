@@ -11,6 +11,9 @@ abstract type AbstractCaseDesc end
 """ An abstract case type
 """
 abstract type AbstractCase end
+""" An abstract geo case type
+"""
+abstract type AbstractGeoCase end
 """ An abstract type for additional case data
 """
 abstract type AbstractExtraCaseData end
@@ -46,7 +49,8 @@ Description of the energy system in the case, i.e. list of technologies technolo
 - **`techs::Array`** Array of technologies present in the case study.
 """
 struct CaseDesc <: AbstractCaseDesc
-    techs::Array
+    techs::Dict{Any,Any}
+    links::Dict{Any,Any}
 end
 
 """
@@ -57,12 +61,27 @@ Returns the technologies of the case description.
 techs(case_desc::AbstractCaseDesc) = case_desc.techs
 
 """
+    links(case_desc::AbstractCaseDesc)
+
+Returns the links of the case description.
+"""
+links(case_desc::AbstractCaseDesc) = case_desc.links
+
+"""
     BaseCase <: AbstractCase
 
 Definition of the case used. Other case can be defined to run sensitivities while taking
 advantage of multiple dispatch.
 """
 struct BaseCase <: AbstractCase end
+
+"""
+    GeoBaseCase <: AbstractCase
+
+Definition of the case used with geography. Other case can be defined to run sensitivities while taking
+advantage of multiple dispatch.
+"""
+struct GeoBaseCase <: AbstractGeoCase end
 
 """
     EmptyExtraCaseData
@@ -92,7 +111,7 @@ struct CaseData <: AbstractCaseData
     time_structure::TimeStructure
     products::Array{Resource}
     global_data::Dict{Union{Symbol,String},Union{Number,Dict}}
-    extra_case_data::Dict{String,AbstractExtraCaseData}
+    extra_case_data::Vector{AbstractExtraCaseData}
 end
 
 """
@@ -117,11 +136,18 @@ Returns the case description of the case data.
 case_desc(casedata::AbstractCaseData) = casedata.case_desc
 
 """
-    case_desc(casedata::AbstractCaseData)
+    techs(casedata::AbstractCaseData)
 
 Returns the technologies of the case case description of the case data.
 """
 techs(casedata::AbstractCaseData) = techs(case_desc(casedata))
+
+"""
+    links(casedata::AbstractCaseData)
+
+Returns the links of the case case description of the case data.
+"""
+links(casedata::AbstractCaseData) = links(case_desc(casedata))
 
 """
     time_structure(casedata::AbstractCaseData)
