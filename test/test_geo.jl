@@ -1,9 +1,9 @@
 T = TwoLevel(4, 1, SimpleTimes(24, 1))
-casetype = CEM.GeoBaseCase()
+casetype = GeoBaseCase()
 type_of_model = OperationalModel
 casename = "case_geo"
 
-m, case = CEM.create_model(datafolder, type_of_model, casename, T, casetype)
+m, case = setup_case_model(datafolder, type_of_model, casename, T, casetype)
 
 set_optimizer(m, optimizer)
 optimize!(m)

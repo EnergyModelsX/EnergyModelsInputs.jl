@@ -1,0 +1,29 @@
+# EnergyModelsInputs
+
+**EnergyModelsInputs** is a package to read the inputs and create the models from the [`EnergyModelsBase`](https://energymodelsx.github.io/EnergyModelsBase.jl/) package.
+The package reads YAML and CSV files and automatically handles the creation of the model.
+It can be used in combination with other package from the same framework such as [`EnergyModelsGeography`](https://energymodelsx.github.io/EnergyModelsGeography.jl/) and [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/) and can be extended for use with other packages.
+
+The YAML files need to be structured as described in the *[simple example](@ref man-exampl)*.
+
+## Manual outline
+
+```@contents
+Pages = [
+    "manual/quick-start.md",
+    "manual/philosophy.md",
+    "manual/file_format.md",
+    "manual/simple-example.md",
+]
+Depth = 1
+```
+
+## Library outline
+
+```@contents
+Pages = [
+    "library/public.md",
+    "library/internals/reference.md",
+]
+Depth = 1
+```

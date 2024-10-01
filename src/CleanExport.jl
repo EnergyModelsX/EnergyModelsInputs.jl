@@ -47,6 +47,10 @@ function __init__()
     return
 end
 
-export create_resources, input_shape, time_profile, resource_dict
+
+export AbstractStoryline, RefStoryline
 export BaseCase, GeoBaseCase
+
+export setup_case_model
+export create_resources, time_profile, resource_dict, resource_match, time_profile
 end # module

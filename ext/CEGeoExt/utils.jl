@@ -1,7 +1,8 @@
-""" 
-    product_tm(tm, products)
+"""
+    product_tm(resource, products)
 
-Return product of type `Resource` corresponding to the product name of a given `TransmissionMode`.
+Return product of type `Resource` corresponding to the product name of a given
+`TransmissionMode`.
 """
 function product_tm(resource, products)
     product = nothing
@@ -19,7 +20,7 @@ end
 """
     to_area(area, areas)
 
-Find and return the first instance of an `Area` with a given name in a list of `Area`s. 
+Find and return the first instance of an `Area` with a given name in a list of `Area`s.
 """
 function to_area(area, areas)
     return areas[findfirst(x -> String(x.name) == area || String(x.id) == area, areas)]
@@ -28,7 +29,8 @@ end
 """
     to_modes(mode, transmissionmodes)
 
-Find and return the first instance of a `TransmissionMode` with a given name in a list of `TransmissionMode`s.
+Find and return the first instance of a `TransmissionMode` with a given name in a list of
+`TransmissionMode`s.
 """
 function to_modes(mode, transmissionmodes)
     return transmissionmodes[findfirst(x -> String(x.id) == mode, transmissionmodes)]
@@ -36,6 +38,7 @@ end
 
 """
     init_dir(x)
+    init_dir(x::Real)
 
 The function handles the initialization of the direction (for example for `PipelineMode`),
 specifically in the case where an unwanted format or null is given.
@@ -54,13 +57,16 @@ end
 Calculate the distance factor based on the provided data.
 
 # Arguments
-- `tm_data`: the transmission mode datas, a dictionary containing the cost loss type and possibly the distance.
+- `tm_data`: the transmission mode datas, a dictionary containing the cost loss type and
+  possibly the distance.
 - `t_data`: the transmission data, a dictionary containing the 'from' and 'to' areas.
 - `areas`: the areas, a collection of area objects with latitude and longitude properties.
 
 # Returns
-- `d`: The distance factor. This is 1 if the cost loss type is 'absolute' or the distance from `tm_data` if the cost loss type is 'relative'.
-If relative and the distance is not provided, it is the haversine distance between the 'from' and 'to' areas, rounded to 4 decimal places.
+- `d`: The distance factor. This is 1 if the cost loss type is 'absolute' or the distance
+  from `tm_data` if the cost loss type is 'relative'. If relative and the distance is not
+  provided, it is the haversine distance between the 'from' and 'to' areas, rounded to
+  4 decimal places.
 """
 function get_distance_factor(tm_data, t_data, areas)
     earth_radius = 6372.8
@@ -82,6 +88,7 @@ end
 
 """
     update_CAPEX!(tm,d)
+
 Update the value of CAPEX for a transmission mode based on the distance factor provided.
 """
 function update_CAPEX!(tm, d)

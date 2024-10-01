@@ -1,5 +1,6 @@
 """
     resource_dict(dict::Dict, 𝒫::Array{<:Resource})
+    resource_dict(dict::Dict, 𝒫::Array{<:Resource}, ts::TimeStructure)
 
 Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
 from the package `EnergyModelsBase`.
@@ -49,13 +50,13 @@ If the input is a `Real` or `Vector{<:Real}`, it will create a `FixedProfile` or
 `StrategicProfile`. This simplifies as well the usage of the input data.
 
 The required headers are:
-- **`val`**: The value of the `TimeProfile` at the corresponding periods.\n
+- **`val`**: The value of the `TimeProfile` at the corresponding periods.
 
 The conditional headers are:
-- **`sp`**: The `TimeProfile` has variations in strategic periods.\n
-- **`rp`**: The `TimeProfile` has variations in representative periods.\n
-- **`scp`**: The `TimeProfile` has variations in operational scenarios.\n
-- **`op`**: The `TimeProfile` has variations in operational periods.\n
+- **`sp`**: The `TimeProfile` has variations in strategic periods.
+- **`rp`**: The `TimeProfile` has variations in representative periods.
+- **`scp`**: The `TimeProfile` has variations in operational scenarios.
+- **`op`**: The `TimeProfile` has variations in operational periods.
 """
 function time_profile(string::String, ts::TwoLevel)
     df = CSV.read(eval(Meta.parse(string)), DataFrame, comment = "#")
@@ -123,7 +124,7 @@ time_profile(x::Nothing, ts::TimeStructure) = FixedProfile(0)
 """
     to_node(node, nodes)
 
-Find and return the first instance of a `Node` with a given name in a list of `Node`s. 
+Find and return the first instance of a `Node` with a given name in a list of `Node`s.
 """
 function to_node(node, nodes)
     return nodes[findfirst(x -> occursin(node, String(x.id)), nodes)]

@@ -1,24 +1,39 @@
 
 """
-create_single_link(node, nodes)
+    create_single_link(
+        linktype::Type{<:Link},
+        node,
+        nodes,
+        formulation,
+        casetype,
+    )
 
-This function creates appropiate link(s) between the given node and the availability node
-base on the type of the given node.
+This function creates appropiate link(s) between a given `node` and other nodes. Depending
+on the type of both `node` and `nodes`, different connections are specified:
+
+- `node::EMB.Node` and `nodes::EMB.Node`:\n
+  A single link is created from `node` to `nodes`.
+- `node::EMB.Node` and `nodes::Array{EMB.Node}`:\n
+  The `node` is coupled with two links with the `Availability` node specified in `nodes`.
+- `node::Source` and `nodes::Array{EMB.Node}`:\n
+  The `Source` is coupled with the `Availability` node specified in `nodes`.
+- `node::Sink` and `nodes::Array{EMB.Node}`:\n
+  The `Sink` is coupled with the `Availability` node specified in `nodes`.
 """
 function create_single_link(
-    linktype,
-    node1::EMB.Node,
-    node2::EMB.Node,
+    linktype::Type{<:Link},
+    node::EMB.Node,
+    nodes::EMB.Node,
     formulation,
     casetype,
 )
-    tmp = [linktype(string(node1.id, "-", node2.id), node1, node2, formulation())]
+    tmp = [linktype(string(node.id, "-", nodes.id), node, nodes, formulation())]
 
     return tmp
 end
 
 function create_single_link(
-    linktype,
+    linktype::Type{<:Link},
     node::EMB.Node,
     nodes::Array{EMB.Node},
     formulation,
@@ -33,8 +48,8 @@ function create_single_link(
 end
 
 function create_single_link(
-    linktype,
-    node::RefSource,
+    linktype::Type{<:Link},
+    node::Source,
     nodes::Array{EMB.Node},
     formulation,
     casetype,
@@ -45,8 +60,8 @@ function create_single_link(
 end
 
 function create_single_link(
-    linktype,
-    node::RefSink,
+    linktype::Type{<:Link},
+    node::Sink,
     nodes::Array{EMB.Node},
     formulation,
     casetype,

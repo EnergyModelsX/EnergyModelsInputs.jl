@@ -1,9 +1,9 @@
-function CEM.create_model(
-    datafolder,
-    type_of_model,
-    casename,
+function CEM.setup_case_model(
+    datafolder::String,
+    type_of_model::Type{<:EnergyModel},
+    casename::String,
     T,
-    storyline,
+    storyline::AbstractStoryline,
     casetype::CEM.AbstractGeoCase;
     keep_tmp_files = false,
 )
@@ -100,9 +100,9 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
             create_single_area(
                 AREA_MAP[area_data["type"]],
                 casedata,
+                ("id" ∈ keys(area_data) ? area_data["id"] : area_name),
                 ("name" ∈ keys(area_data) ? area_data["name"] : area_name),
                 area_data,
-                ("id" ∈ keys(area_data) ? area_data["id"] : area_name),
                 sub_nodes[1],
                 CEM.storyline(casedata),
                 modeltype,
@@ -116,7 +116,7 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
     return 𝒜, 𝒩, ℒ
 end
 
-"""
+""""
     create_nodes(i, casedata, data_def, data, default_data, modeltype::EnergyModel, 𝒫)
 
 The function handles the creation of the nodes for a given area i based on the input data given.
@@ -151,7 +151,8 @@ end
 """
     create_transmissions(casedata, areas, transmission_modes, modeltype::EnergyModel)
 
-The function handles the creation of the transmission based on the case description and transmission modes.
+The function handles the creation of the transmission based on the case description and
+transmission modes.
 """
 function create_transmissions(casedata, areas, transmission_modes, modeltype::EnergyModel)
     ℒᵗʳᵃⁿˢ = Transmission[]
@@ -173,19 +174,19 @@ function create_transmissions(casedata, areas, transmission_modes, modeltype::En
 end
 
 """
-    create_geocasedesc(folder, name, storyline::CEM.AbstractStoryline)
+    create_geocasedesc(folder, name, storyline::AbstractStoryline)
 
 Load geographic case description data from a YAML file and create a `GeoCaseDesc` object.
 
 # Arguments
 - `folder`: The directory where the YAML file is located.
 - `name`: The name of the YAML case file (without the .yml extension).
-- `storyline::CEM.AbstractStoryline`: The storyline object.
+- `storyline::AbstractStoryline`: The storyline object.
 
 # Returns
 - A `GeoCaseDesc` object containing the 'Areas' and 'Transmissions' data from the YAML file.
 """
-function create_geocasedesc(folder, name, storyline::CEM.AbstractStoryline)
+function create_geocasedesc(folder, name, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "$(name).yml"))
 
     return GeoCaseDesc(copy(data["Areas"]), copy(data["Transmissions"]))
@@ -194,8 +195,10 @@ end
 """
     merge_case_geo(folder, storyline, casetype, filename)
 
-Merge case, technology, regions and transmission modes data from multiple YAML files into a single YAML file.
-This funxction is similar to `merge_case` but is used in the context of geographic case description.
+Merge case, technology, regions and transmission modes data from multiple YAML files into
+a single YAML file. This funxction is similar to `merge_case` but is used in the context of
+geographic case description.
+
 # Arguments
 - `folder`: The directory where the YAML files are located.
 - `filename`: The name of the case YAML file to be created.
@@ -203,7 +206,8 @@ This funxction is similar to `merge_case` but is used in the context of geograph
 - `casetype`: The type of the case object.
 
 # Returns
-- This function does not return a value. It writes the merged data to a YAML file in the specified folder.
+- This function does not return a value. It writes the merged data to a YAML file in the
+  specified folder.
 """
 function merge_case_geo(folder, filename, storyline, casetype)
     open(joinpath(folder, "$(filename)_merged.yml"), "w") do file
@@ -224,23 +228,26 @@ function merge_case_geo(folder, filename, storyline, casetype)
 end
 
 """
-    CEM.create_casedatageo(folder, storyline::CEM.AbstractStoryline, case_desc_file, casetype, T)
+    CEM.create_casedatageo(folder, storyline::AbstractStoryline, case_desc_file, casetype, T)
 
-Create a `CaseDataGeo` object by merging input files from a default directory and a storyline-specific directory.
+Create a `CaseDataGeo` object by merging input files from a default directory and a
+storyline-specific directory.
 
 # Arguments
 - `folder`: The root directory containing the default and storyline-specific directories.
 - `type_of_model`: The type of the model to run, e.g. OperationalModel or InvestmentModel
 - `case_desc_file`: The name of the case description file (without the .yml extension).
 - `T`: The time profile.
-- `storyline::CEM.AbstractStoryline`: The storyline object.
+- `storyline::AbstractStoryline`: The storyline object.
 - `casetype`: The type of the case object.
 
 # Optional Arguments
-- `keep_tmp_files` = false: whether to store the merged file in a temporary or a permanent dir.
+- `keep_tmp_files` = false: whether to store the merged file in a temporary or a permanent
+  directory.
 
 # Returns
-- `casedata`: A `CaseDataGeo` object containing the case data correspondiong to the merged data of default and the storyline.
+- `casedata`: A `CaseDataGeo` object containing the case data correspondiong to the merged
+  data of default and the storyline.
 - `merge_dir`: The path to the directory where the merged files are stored.
 """
 function CEM.create_casedata(
@@ -248,7 +255,7 @@ function CEM.create_casedata(
     type_of_model,
     case_desc_file,
     T,
-    storyline::CEM.AbstractStoryline,
+    storyline::AbstractStoryline,
     casetype::CEM.AbstractGeoCase;
     keep_tmp_files = false,
 )

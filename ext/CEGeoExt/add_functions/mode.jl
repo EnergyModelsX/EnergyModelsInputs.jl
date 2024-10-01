@@ -1,15 +1,50 @@
 
 """
-    create_single_transmission_mode(tmtype, casedata, tmname, tm, t, 𝒜, T::TimeStructure, 𝒜, 𝒫, storyline::AbstractStoryline, modeltype::EnergyModel, casetype)
+    create_single_transmission_mode(
+        tmtype::Type{<:TransmissionMode},
+        casedata,
+        tmname,
+        tm,
+        t_data,
+        𝒜,
+        storyline::CEM.AbstractStoryline,
+        modeltype::EnergyModel,
+        casetype,
+    )
 
-The function create an instance of a single `TransmissionMode`.
+Returns a single transmission mode of the given `tmtype` with the data provided in tm.
+The function can be redispatched for specific storylines or cases.
+
+# Arguments
+- `tmtype::Type{...}` is the corresponding transmission mode type. If you specify a new
+  transmission mode, you have to change the dispatch to, _e.g._, `Type{PipeSimple}` for a
+  `PipeSimple` transmission mode.
+- `casedata` is the case data. It is necessary to include it to extract the used time structure.
+- `tmname` is the name/id of the transmission mode.
+- `tm` is the dictionary with the specific information of the transmission mode.
+- `t_data` is the transmission data, a dictionary containing the 'from' and 'to' areas.
+- `𝒜` is a collection of all area objects.
+- `storyline` is the used storyline. It is not used in default, but can be used for changing
+   all instances of a transmission mode type within a `Storyline`. In this case, it is
+   necessary to create a new method.
+- `modeltype::EnergyModel` is the `EnergyModelsX` modeltype.
+- `casetype` is the case type. It is currently not used.
+
+It is implemented for the default types of `EnergyModelsGeography`, that is:
+- `RefStatic`,
+- `RefDynamic`,
+- `PipeSimple`, and
+- `PipeLinepackSimple`.
+
+If you have created a new tranmission mode description, it is nessary that you add a method
+to this function.
 """
 function create_single_transmission_mode(
     tmtype::Type{RefStatic},
     casedata,
     tmname,
     tm,
-    t,
+    t_data,
     𝒜,
     storyline::CEM.AbstractStoryline,
     modeltype::EnergyModel,
@@ -18,7 +53,7 @@ function create_single_transmission_mode(
     T = CEM.time_structure(casedata)
     𝒫 = CEM.products(casedata)
 
-    d = get_distance_factor(tm, t, 𝒜)
+    d = get_distance_factor(tm, t_data, 𝒜)
     tm = update_CAPEX!(tm, d)
 
     tmp = RefStatic(
@@ -34,13 +69,12 @@ function create_single_transmission_mode(
 
     return tmp
 end
-
 function create_single_transmission_mode(
     tmtype::Type{RefDynamic},
     casedata,
     tmname,
     tm,
-    t,
+    t_data,
     𝒜,
     storyline::CEM.AbstractStoryline,
     modeltype::EnergyModel,
@@ -49,7 +83,7 @@ function create_single_transmission_mode(
     T = CEM.time_structure(casedata)
     𝒫 = CEM.products(casedata)
 
-    d = get_distance_factor(tm, t, 𝒜)
+    d = get_distance_factor(tm, t_data, 𝒜)
 
     update_CAPEX!(tm, d)
 
@@ -66,13 +100,12 @@ function create_single_transmission_mode(
 
     return tmp
 end
-
 function create_single_transmission_mode(
     tmtype::Type{PipeSimple},
     casedata,
     tmname,
     tm,
-    t,
+    t_data,
     𝒜,
     storyline::CEM.AbstractStoryline,
     modeltype::EnergyModel,
@@ -81,7 +114,7 @@ function create_single_transmission_mode(
     T = CEM.time_structure(casedata)
     𝒫 = CEM.products(casedata)
 
-    d = get_distance_factor(tm, t, 𝒜)
+    d = get_distance_factor(tm, t_data, 𝒜)
 
     update_CAPEX!(tm, d)
 
@@ -101,13 +134,12 @@ function create_single_transmission_mode(
 
     return tmp
 end
-
 function create_single_transmission_mode(
     tmtype::Type{PipeLinepackSimple},
     casedata,
     tmname,
     tm,
-    t,
+    t_data,
     𝒜,
     storyline::CEM.AbstractStoryline,
     modeltype::EnergyModel,
@@ -116,7 +148,7 @@ function create_single_transmission_mode(
     T = CEM.time_structure(casedata)
     𝒫 = CEM.products(casedata)
 
-    d = get_distance_factor(tm, t, 𝒜)
+    d = get_distance_factor(tm, t_data, 𝒜)
 
     update_CAPEX!(tm, d)
 

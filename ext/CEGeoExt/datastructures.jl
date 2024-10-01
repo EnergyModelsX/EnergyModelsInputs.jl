@@ -1,5 +1,5 @@
 """
-    GeoCaseDesc <: CEM.AbstractCaseDesc
+    struct GeoCaseDesc <: CEM.AbstractCaseDesc
 
 Gase description of a case using the `EnergyModelsGeography` package for representing
 geographical regions. The additional required data is represented by the fields `areas` and
@@ -13,7 +13,6 @@ geographical regions. The additional required data is represented by the fields 
 - **'transmissions::Array{Dict}'** is an array of dictionaries for the transmission
   corridors. The dictionaries contains the information about start and end areas, the
   transmission modes and if necessary, the extra data.
-
 """
 struct GeoCaseDesc <: CEM.AbstractCaseDesc
     areas::Dict{Union{AbstractString,Symbol},Dict}
@@ -35,7 +34,7 @@ Returns the transmission corridors of the case description.
 transmissions(case_desc::GeoCaseDesc) = case_desc.transmissions
 
 """
-    CaseDataGeo <: CEM.AbstractCaseData
+    struct CaseDataGeo <: CEM.AbstractCaseData
 
 Defines all the necessary data for running the case.
 
