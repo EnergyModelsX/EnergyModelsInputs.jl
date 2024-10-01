@@ -31,10 +31,10 @@ Default_NG_PowerPlant: &Default_NG_PowerPlant
   OPEX_variable: 5.5
   OPEX_fixed: 0.5
   input:
-      NG: 2
+    NG: 2
   output:
-      Power: 1
-      CO2: 1
+    Power: 1
+    CO2: 1
   data: [EmissionsData,InvestmentData]
   emissions_type: CaptureEnergyEmissions
   emissions_CO2_capture: 0.9
@@ -56,9 +56,9 @@ Stor1: &Default_Battery
   OPEX_fixed: 2
   Stor_res: Power
   input: 
-      Power: 1
+    Power: 1
   output:
-      Power: 0.95
+    Power: 0.95
   data: [InvestmentDataStorage]
   invest_CAPEX_rate: 600
   invest_rate_max_installed: 200

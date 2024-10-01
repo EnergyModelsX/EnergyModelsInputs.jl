@@ -43,3 +43,34 @@ before_script:
 test:1.9:
   image: julia:1.9
   <<: *test_definition
+
+# Test that the pages compile, without making it public. Only runs on merge requests.
+test:pages:
+  image: julia:1.9
+  stage: test
+  script:
+    - julia -e 'using Pkg; Pkg.Registry.status()'
+    - julia --project=docs/. -e 'using Pkg; Pkg.develop(path=pwd())'  # install the version that is pushed
+    - julia --project=docs/. --color=yes docs/make.jl  # make documentation
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Deploy the documentation.
+pages:
+  image: julia:1.9
+  stage: deploy
+  script:
+    - julia -e 'using Pkg; Pkg.Registry.status()'
+    - julia --project=docs/. -e 'using Pkg; Pkg.develop(path=pwd())'  # install the version that is pushed
+    - julia --project=docs/. --color=yes docs/make.jl  # make documentation
+    - mv docs/build public  # move to the directory picked up by Gitlab pages
+  artifacts:
+    paths:
+      - public
+  rules:
+    # Only execute this on the default branch and on merge requests.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+

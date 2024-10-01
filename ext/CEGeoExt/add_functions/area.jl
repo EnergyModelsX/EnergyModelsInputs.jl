@@ -1,59 +1,63 @@
 """
     create_single_area(
-        areatype::Type{Area},
+        areatype::Type{<:Area},
         casedata,
         area_name,
+        area_id,
         area_data,
-        i,
         an,
         storyline::CEM.AbstractStoryline,
         modeltype::EnergyModel,
         casetype,
     )
 
-Create a single `RefArea` object.
+Returns a single area of the given `areatype` with the data provided in area_data. The f
+unction can be redispatched for specific storylines or cases.
 
 # Arguments
-- `areatype::Type{Area}`: The type of the area.
-- `casedata`: The case data.
-- `area_name`: The name of the area.
-- `area_data`: The data for the area.
-- `i`: The id or name of the area.
-- `an`: The availability node for the area.
-- `storyline::CEM.AbstractStoryline`: The storyline object.
-- `modeltype::EnergyModel`: The type of the model.
-- `casetype`: The type of the case object.
+- `areatype::Type{Area}` is the type of the area.
+- `casedata` is the case data. It is necessary to include it to extract the used time structure.
+- `area_name` is the name of the area.
+- `area_id` is the id of the area.
+- `area_data` is the dictionary with the specific information of the area.
+- `an` is the availability node of the area.
+- `storyline` is the used storyline. It is not used in default, but can be used for changing
+   all instances of a transmission mode type within a `Storyline`. In this case, it is
+   necessary to create a new method.
+- `modeltype::EnergyModel` is the `EnergyModelsX` modeltype.
+- `casetype` is the case type. It is currently not used.
 
-# Returns
-- A `RefArea` object with the specified properties.
+It is implemented for the default types of `EnergyModelsGeography`, that is:
+- `Area` and
+- `LimitedExchangeArea`.
 """
 function create_single_area(
-    areatype::Type{RefArea},
+    areatype::Type{<:Area},
     casedata,
+    area_id,
     area_name,
     area_data,
-    i,
     an,
     storyline::CEM.AbstractStoryline,
     modeltype::EnergyModel,
     casetype,
 )
-    return RefArea(i, area_name, area_data["lon"], area_data["lat"], an)
+    return RefArea(area_id, area_name, area_data["lon"], area_data["lat"], an)
 end
 
 function create_single_area(
     areatype::Type{LimitedExchangeArea},
     casedata,
+    area_id,
     area_name,
     area_data,
-    i,
     an,
     storyline::CEM.AbstractStoryline,
     modeltype::EnergyModel,
     casetype,
 )
     return LimitedExchangeArea(
-        i,
+        area_id,
         area_name,
         area_data["lon"],
         area_data["lat"],

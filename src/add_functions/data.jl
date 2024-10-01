@@ -1,10 +1,18 @@
 
 """
-    create_single_extradata(extra_data, casedata, nodedata, nodetype, modeltype::EnergyModel, datatype, casetype)
+    create_single_extradata(
+        extra_data,
+        casedata,
+        nodedata,
+        nodetype,
+        modeltype::EnergyModel,
+        datatype::Type{<:EMB.Data},
+        casetype,
+    )
 
 The function is used to add the extra data of a node when using additional packages.
-An example is ExtraInvData when using InvesmtneModels.jl. The function is redipatched
-over for use with specific packages.
+An example is `ExtraInvData` when using `EnergyModelsInvestments`. The function is
+redipatched over for use with specific packages.
 """
 function create_single_extradata(
     extra_data,
@@ -19,9 +27,8 @@ function create_single_extradata(
 end
 
 """
-    create_single_extradata(extra_data, casedata, nodedata, nodetype, modeltype::EnergyModel, datatype::EmissionsData, casetype)
-
-The function is used to add the extra data related to emissions and capture of process and energy-related emissions of a node.
+When `datatype::Type{<:EmissionsData}`, the function calls the sub function
+[`create_single_emissionsdata`](@ref) to add emissions related data types.
 """
 function create_single_extradata(
     extra_data,
@@ -29,7 +36,7 @@ function create_single_extradata(
     nodedata,
     nodetype,
     modeltype::EnergyModel,
-    datatype::Type{EmissionsData},
+    datatype::Type{<:EmissionsData},
     casetype,
 )
     emdata_type = EMISSIONSDATA_MAP[nodedata["emissions_type"]]
@@ -39,7 +46,7 @@ function create_single_extradata(
         nodetype,
         modeltype,
         emdata_type,
-        casedata.case,
+        case(casedata),
     )
 
     push!(extra_data, emission_data)
@@ -48,9 +55,20 @@ function create_single_extradata(
 end
 
 """
-    create_single_emissionsdata(nodedata, nodetype, modeltype::EnergyModel, datatype::CaptureData, casedata, casetype)
+    create_single_emissionsdata(
+        casedata,
+        nodedata,
+        nodetype,
+        modeltype::EnergyModel,
+        datatype::Type{<:CaptureData},
+        casetype,
+    )
 
-The function is used to add the extra data related to capture of process and energy-related emissions of a node.
+The function is used to add the extra data related to capture of process and energy-related
+emissions of a node.
+
+When `datatype::Type{<:CaptureData}`, the function returns the corresponding `CaptureData`
+instance specified in `datatype`
 """
 function create_single_emissionsdata(
     casedata,
@@ -71,11 +89,9 @@ function create_single_emissionsdata(
         nodedata["emissions_CO2_capture"],
     )
 end
-
 """
-    create_single_emissionsdata(nodedata, nodetype, modeltype::EnergyModel, datatype::CaptureEnergyEmissions, casedata, casetype)
-
-The function is used to add the extra data related to capture of energy-related emissions of a node.
+When `datatype::Type{CaptureEnergyEmissions}`, the function returns a `CaptureEnergyEmissions`
+either with, or without process emissions, depending on the specified input.
 """
 function create_single_emissionsdata(
     casedata,
@@ -102,9 +118,8 @@ function create_single_emissionsdata(
 end
 
 """
-    create_single_emissionsdata(nodedata, nodetype, modeltype::EnergyModel, datatype::EmissionsProcess, casedata, casetype)
-
-The function is used to add the extra data related to process emissions of a node without capture.
+When `datatype::Type{EmissionsProcess}`, the function returns either `EmissionsProcess` if
+the input yaml file includes the field `emissions_process` or a `EmissionsEnergy`.
 """
 function create_single_emissionsdata(
     casedata,
@@ -130,9 +145,7 @@ function create_single_emissionsdata(
 end
 
 """
-create_single_emissionsdata(nodedata, nodetype, modeltype::EnergyModel, datatype::EmissionsEnergy, casedata, casetype)
-
-The function is used to add the extra data related to energy-related emissions of a node without capture.
+When `datatype::Type{EmissionsEnergy}`, the function returns an `EmissionsEnergy`.
 """
 function create_single_emissionsdata(
     casedata,

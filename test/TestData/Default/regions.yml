@@ -10,7 +10,7 @@ default_region: &default_region
     capacity: [10,15,20,30]
     OPEX_fixed: 0
     input:
-        NG: 1.5
+      NG: 1.5
     emissions_type: EmissionsEnergy
     invest_CAPEX: 600
     invest_capacity_max_installed: 200
@@ -41,7 +41,7 @@ default_region2: &default_region2_techs
     capacity: [10,15,20,30]
     OPEX_fixed: 0
     input:
-        NG: 1.5
+      NG: 1.5
     emissions_type: EmissionsEnergy
     invest_CAPEX: 600
     invest_capacity_max_installed: 200

@@ -1,20 +1,44 @@
 """
-    create_model(type_of_model,casetype,casename,datafolder,T,storyline)
+    setup_case_model(
+        datafolder::String,
+        type_of_model::Type{<:EnergyModel},
+        casename::String,
+        T,
+        storyline::AbstractStoryline,
+        casetype::AbstractCase;
+        keep_tmp_files::Bool = false,
+    )
 
-The function is used to create an instance of the model (case creation including data reading,
-model creation and optimization) using the given modeltype, optimizer, casetype, casedata, casename, timestructure, and name
-of the folder containing the input data.
-The outpouts are the model and case instances.
-Set keep_tmp_files to true to save the merged input files. The path to that folder is then given as an additional output.
+The function is used to create an instance of the model. Case creation includes data reading,
+model creation and optimization.
+
+# Arguments
+- `datafolder::String` is the datafolder with the input YAML files.
+- `type_of_model::Type{<:EnergyModel}` is the energy model, _e.g., it is specified as
+  `OperationalModel`. It is **NOT** the instance.
+- `casename::String` is the case name. It is required that a YAML file of this name is located
+  within `datafolder`.
+- `T` is the time structure for the analysis.
+- `storyline::AbstractStoryline` is the used storyline. If the storyline is not included (it
+  is **NOT** a keyword argument), a `RefStoryline("Default")` is created.
+- `casetype::AbstractCase` is the considered case.
+
+# Keyword arguments
+- `keep_tmp_files::Bool = false` is a keyword argument specifting whether the merged files
+  should be kept or not. If `true`, the path to that folder is given as an additional output.
+
+# Returns
+- `m` is a JuMP model based on the input files.
+- `case` is a dictionary as used within `EnergyModelsX`
 """
-function create_model(
-    datafolder,
-    type_of_model,
-    casename,
+function setup_case_model(
+    datafolder::String,
+    type_of_model::Type{<:EnergyModel},
+    casename::String,
     T,
-    storyline,
+    storyline::AbstractStoryline,
     casetype::AbstractCase;
-    keep_tmp_files = false,
+    keep_tmp_files::Bool = false,
 )
     modeltype, casedata, merge_folder = create_casedata(
         datafolder,
@@ -37,9 +61,15 @@ function create_model(
         return m, case
     end
 end
-
-create_model(datafolder, type_of_model, casename, T, casetype; keep_tmp_files = false) =
-    create_model(
+function setup_case_model(
+    datafolder::String,
+    type_of_model::Type{<:EnergyModel},
+    casename::String,
+    T,
+    casetype::AbstractCase;
+    keep_tmp_files::Bool = false,
+)
+    return setup_case_model(
         datafolder,
         type_of_model,
         casename,
@@ -48,6 +78,7 @@ create_model(datafolder, type_of_model, casename, T, casetype; keep_tmp_files = 
         casetype;
         keep_tmp_files,
     )
+end
 
 """
     create_case(modeltype::EnergyModel, casedata)
@@ -108,7 +139,7 @@ end
 """
     create_resources(folder, storyline::AbstractStoryline)
 
-This function read the products to be used in the case from the file `resources.yml`
+This function reads the products to be used in the case from the file `resources.yml`
 contained in a subfolder of the given folder. It first checks for a subfolder of the
 same name as the storyline, then checks in the default subfolder.
 """
@@ -168,14 +199,16 @@ end
 Load global data from a YAML file in the specified folder and create a dictionary of data.
 
 # Arguments
-- `type_of_model`: The type of the model top be created
+- `type_of_model`: The type of the model top be created.
 - `folder`: The directory where the YAML file is located.
 - `𝒫`: The resources.
 - `T`: The time profile.
 - `storyline::AbstractStoryline`: The storyline object.
 
 # Returns
-- `all_dicts`: A dictionary containing the global data. The keys are the data keys from the YAML file and the values are either the data values (if they are numbers) or dictionaries mapping `ResourceEmit` to `TimeProfile` (if the data values are dictionaries).
+- `all_dicts`: A dictionary containing the global data. The keys are the data keys from the
+  YAML file and the values are either the data values (if they are numbers) or dictionaries
+  mapping `ResourceEmit` to `TimeProfile` (if the data values are dictionaries).
 """
 function create_globaldata(type_of_model, folder, 𝒫, T, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "global_data.yml"))
@@ -209,7 +242,7 @@ function create_modeltype_inst(type_of_model::Type{OperationalModel}, data_dicts
 end
 
 """
-    create_nodes(casedata, modeltype::EnergyModel, 𝒫)
+    create_nodes(casedata, modeltype::EnergyModel)
 
 This function creates nodes based on the casedata read from the merged input file.
 """
@@ -239,7 +272,8 @@ end
 """
     create_casedesc(folder, name, storyline::AbstractStoryline)
 
-This function read the files of the given name in the given folder subfolders to create the case description.
+This function read the files of the given name in the given folder subfolders to create the
+case description.
 """
 function create_casedesc(folder, name, storyline::AbstractStoryline)
     data = YAML.load_file(joinpath(folder, "$(name).yml"))
@@ -259,8 +293,8 @@ end
 """
     merge_case(folder, filename, storyline, casetype)
 
-This function merges the given case file with the merged techs file (which contains the default techs).
-The folder input is the root folder containing the data.
+This function merges the given case file with the merged techs file (which contains the
+default techs). The folder input is the root folder containing the data.
 """
 function merge_case(folder, filename, storyline, casetype)
     open(joinpath(folder, "$(filename)_merged.yml"), "w") do file
@@ -276,23 +310,33 @@ function merge_case(folder, filename, storyline, casetype)
 end
 
 """
-    CEM.create_casedatageo(folder, storyline::CEM.AbstractStoryline, case_desc_file, casetype, T)
+    create_casedata(
+        folder,
+        type_of_model,
+        case_desc_file,
+        T,
+        storyline::AbstractStoryline,
+        casetype;
+        keep_tmp_files = false,
+    )
 
-Create a `CaseData` object by merging input files from a default directory and a storyline-specific directory.
+Create a [`CaseData`](@ref) object by merging input files from a default directory and a storyline-
+specific directory.
 
 # Arguments
 - `folder`: The root directory containing the default and storyline-specific directories.
-- `type_of_model`: The type of the model to run, e.g. OperationalModel or InvestmentModel
+- `type_of_model`: The type of the model to run, _e.g._, OperationalModel or InvestmentModel
 - `case_desc_file`: The name of the case description file (without the .yml extension).
 - `T`: The time profile.
-- `storyline::CEM.AbstractStoryline`: The storyline object.
+- `storyline::AbstractStoryline`: The storyline object.
 - `casetype`: The type of the case object.
 
 # Optional Arguments
 - `keep_tmp_files` = false: whether to store the merged file in a temporary or a permanent dir.
 
 # Returns
-- `casedata`: A `CaseData` object containing the case data correspondiong to the merged data of default and the storyline.
+- `casedata`: A [`CaseData`](@ref) object containing the case data correspondiong to the
+  merged data of default and the storyline.
 - `merge_dir`: The path to the directory where the merged files are stored.
 """
 function create_casedata(
@@ -357,7 +401,7 @@ function create_casedata(
 end
 
 """
-    merge_inputs_storyline(sheets, def_folder, merge_dir, storyline, casetype, casename)
+    merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, casetype)
 
 Merge input files from a default directory and a storyline-specific directory into a new directory.
 

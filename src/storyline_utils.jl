@@ -9,17 +9,18 @@ Merge two YAML files into a single output file at the first level.
 - `file_out::String`: The path to the output file where the result will be written.
 
 # Description
-This function merges two YAML files into a single output file. It first loads the contents of the input files as dictionaries. 
-Then it merges each level 1 element from the specific file into the default file. If an element exists in the specific file but not in the default file, 
-it adds that element to the merged dictionary. 
+This function merges two YAML files into a single output file. It first loads the contents
+of the input files as dictionaries. Then it merges each level 1 element from the specific
+file into the default file. If an element exists in the specific file but not in the default
+file, it adds that element to the merged dictionary.
 
-After merging, it reads the default file as text and finds the default tags (lines containing "&") in the default file. 
-It stores these tags in a dictionary. 
+After merging, it reads the default file as text and finds the default tags (lines
+containing "&") in the default file. It stores these tags in a dictionary.
 
 Finally, it re-adds the tags to the merged dictionary and saves the result to the output file.
 
 # Returns
-Nothing. The result is written to `file_out`.
+- Nothing. The result is written to `file_out`.
 
 # Examples
 ```julia
@@ -70,11 +71,12 @@ Merge two YAML files into a single output file.
 - `file_out::String`: The path to the output file where the result will be written.
 
 # Description
-This function merges two YAML files into a single output file. It first reads the contents of the input files as text. 
-Then it retrieves the "&" tags and the "<<: *" tags from the default file and stores them in dictionaries. 
-After removing these tags from the input files, it parses the remaining text as nested dictionaries. 
-It then finds the elements from the specific file ∈ the default file and updates the values. 
-Finally, it re-adds the tags to the merged dictionary and saves the result to the output file.
+This function merges two YAML files into a single output file. It first reads the contents
+of the input files as text. Then it retrieves the "&" tags and the "<<: *" tags from the
+default file and stores them in dictionaries. After removing these tags from the input files,
+it parses the remaining text as nested dictionaries. It then finds the elements from the
+specific file ∈ the default file and updates the values. Finally, it re-adds the tags to the
+ merged dictionary and saves the result to the output file.
 
 # Returns
 Nothing. The result is written to `file_out`.
@@ -135,10 +137,14 @@ Traverse a dictionary and return all paths from the root to the leaf nodes.
 
 # Arguments
 - `dict`: A dictionary that needs to be traversed.
-- `path`: An array representing the current path from the root to the current node. This is mainly used for recursive calls and typically does not need to be provided when calling the function.
+- `path`: An array representing the current path from the root to the current node. This is
+  mainly used for recursive calls and typically does not need to be provided when calling
+  the function.
 
 # Returns
-- An array of arrays, where each sub-array represents a path from the root to a leaf node in the dictionary. The last element of each sub-array is the value of the leaf node, and the rest of the elements represent the keys leading to that value in the dictionary.
+- An array of arrays, where each sub-array represents a path from the root to a leaf node in
+  the dictionary. The last element of each sub-array is the value of the leaf node, and the
+  rest of the elements represent the keys leading to that value in the dictionary.
 
 # Example
 ```julia
@@ -168,7 +174,9 @@ Update the values in a dictionary based on the provided paths.
 
 # Arguments
 - `dict`: A dictionary that needs to be updated.
-- `paths`: An array of arrays, where each sub-array represents a path in the dictionary. The last element of each sub-array is the new value to be set, and the rest of the elements represent the keys leading to that value in the dictionary.
+- `paths`: An array of arrays, where each sub-array represents a path in the dictionary. The
+  last element of each sub-array is the new value to be set, and the rest of the elements
+  represent the keys leading to that value in the dictionary.
 
 # Returns
 - The updated dictionary.
@@ -209,13 +217,17 @@ Add missing tags to a merged YAML file and write the updated file.
 
 # Arguments
 - `merged`: A dictionary representing the merged YAML file.
-- `tags`: A dictionary where each key-value pair represents a &-tag (e.g. "Test1"=> " &default_Test1"). These tags will be added to the corresponding keys in the merged file.
-- `tags_star`: A dictionary where each key-value pair represents a <<:*-tag (e.g. ["Region1","Test1","<<: *default_Test1"] => "<<: *default_Test1"). These tags will be added to the corresponding keys in the merged file, but only if the key ends with a "*".
-- `file_out`: A string representing the path of the output file where the updated YAML file will be written.
+- `tags`: A dictionary where each key-value pair represents a `&`-tag
+  (_e.g._, "Test1"=> " &default_Test1"). These tags will be added to the corresponding keys
+  in the merged file.
+- `tags_star`: A dictionary where each key-value pair represents a `<<: *`-tag,
+  (_e.g._, ["Region1","Test1","<<: *default_Test1"] => "<<: *default_Test1"). These tags will
+  be added to the corresponding keys in the merged file, but only if the key ends with a `*`.
+- `file_out`: A string representing the path of the output file where the updated YAML file
+  will be written.
 
 # Returns
 - This function does not return a value. It writes the updated YAML file to `file_out`.
-
 """
 function re_add_tags(merged, tags, file_out)
     #write the merged file to yaml and read it as txt
@@ -279,11 +291,15 @@ end
 Return the path of a node in a tree represented as indented lines.
 
 # Arguments
-- `lines`: An array of strings where each string represents a node in the tree. The indentation (number of leading spaces) in each line represents the depth of the node in the tree.
-- `line_number`: An integer representing the line number (1-indexed) of the node for which the path is to be returned.
+- `lines`: An array of strings where each string represents a node in the tree. The
+  indentation (number of leading spaces) in each line represents the depth of the node in
+  the tree.
+- `line_number`: An integer representing the line number (1-indexed) of the node for which
+  the path is to be returned.
 
 # Returns
-- An array of strings representing the path from the root to the specified node. Each string in the array is a node in the path, in order from the root to the specified node.
+- An array of strings representing the path from the root to the specified node. Each string
+  in the array is a node in the path, in order from the root to the specified node.
 
 # Example
 ```julia

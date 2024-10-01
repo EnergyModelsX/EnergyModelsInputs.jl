@@ -1,5 +1,5 @@
 
-""" An abstract stroyline type
+""" An abstract storyline type
 """
 abstract type AbstractStoryline end
 """ An abstract case data type
@@ -13,13 +13,13 @@ abstract type AbstractCaseDesc end
 abstract type AbstractCase end
 """ An abstract geo case type
 """
-abstract type AbstractGeoCase end
+abstract type AbstractGeoCase <: AbstractCase end
 """ An abstract type for additional case data
 """
 abstract type AbstractExtraCaseData end
 
 """
-    RefStoryline <: AbstractStoryline
+    struct RefStoryline <: AbstractStoryline
 
 The storylines are used to explore specific uncertain future pathways by changing
 assumptions about, for instance, technology data, by reading different input data or using
@@ -41,7 +41,7 @@ Returns the name of the storyline.
 name(sl::AbstractStoryline) = sl.name
 
 """
-    CaseDesc
+    struct CaseDesc <: AbstractCaseDesc
 
 Description of the energy system in the case, i.e. list of technologies technologies used.
 
@@ -68,7 +68,7 @@ Returns the links of the case description.
 links(case_desc::AbstractCaseDesc) = case_desc.links
 
 """
-    BaseCase <: AbstractCase
+    struct BaseCase <: AbstractCase
 
 Definition of the case used. Other case can be defined to run sensitivities while taking
 advantage of multiple dispatch.
@@ -76,22 +76,22 @@ advantage of multiple dispatch.
 struct BaseCase <: AbstractCase end
 
 """
-    GeoBaseCase <: AbstractCase
+    struct GeoBaseCase <: AbstractCase
 
-Definition of the case used with geography. Other case can be defined to run sensitivities while taking
-advantage of multiple dispatch.
+Definition of the case used with geography. Other cases can be defined to run sensitivities
+while taking advantage of multiple dispatch.
 """
 struct GeoBaseCase <: AbstractGeoCase end
 
 """
-    EmptyExtraCaseData
+    struct EmptyExtraCaseData <: AbstractExtraCaseData
 
 Empty extra case data.
 """
 struct EmptyExtraCaseData <: AbstractExtraCaseData end
 
 """
-    CaseData <: AbstractCaseData
+    struct CaseData <: AbstractCaseData
 
 Defines all the necessary data for running the case.
 
