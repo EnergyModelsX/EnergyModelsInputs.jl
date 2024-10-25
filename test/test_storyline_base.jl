@@ -73,25 +73,25 @@ optimize!(m)
             ]),
             OperationalProfile([
                 20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 60, 30, 35,
-                30, 25, 20, 20, 20
+                30, 25, 20, 20, 20,
             ]),
             OperationalProfile([
                 20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 60, 30, 35,
-                30, 25, 20, 20, 20
+                30, 25, 20, 20, 20,
             ]),
             OperationalProfile([
                 20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 60, 30, 35,
-                30, 25, 20, 20, 20
+                30, 25, 20, 20, 20,
             ])])[t] for t ∈ case[:T]
     ) == length(case[:T])
     @test Sink1.penalty[:surplus].val == 20
     @test Sink1.penalty[:deficit].val == 1e6
     @test Sink1.input == Dict(Power => 1)
 
-    @test Stor1.rate_cap == FixedProfile(Int64(15))
-    @test Stor1.stor_cap == FixedProfile(Int64(30))
-    @test Stor1.opex_var == FixedProfile(0.1)
-    @test Stor1.opex_fixed == FixedProfile(2)
+    @test capacity(charge(Stor1)) == FixedProfile(Int64(15))
+    @test capacity(level(Stor1)) == FixedProfile(Int64(30))
+    @test opex_var(charge(Stor1)) == FixedProfile(0.1)
+    @test opex_fixed(level(Stor1)) == FixedProfile(2)
     @test Stor1.stor_res == Power
     @test Stor1.input == Dict(Power => 1)
     @test Stor1.output == Dict(Power => 0.95)
@@ -117,12 +117,14 @@ optimize!(m)
     @test "NG" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
     @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
     @test case[:global_data]["emission_limit"][NG].val == Int(1e6)
-    @test [x.val for x ∈ case[:global_data]["emission_limit"][CO2].vals] == [450, 400, 350, 300]
+    @test [x.val for x ∈ case[:global_data]["emission_limit"][CO2].vals] ==
+          [450, 400, 350, 300]
 
     @test "NG" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
     @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
     @test case[:global_data]["emission_price"][NG].val == Int(0)
-    @test [x.val for x ∈ case[:global_data]["emission_price"][CO2].vals] == [30, 60, 100, 150]
+    @test [x.val for x ∈ case[:global_data]["emission_price"][CO2].vals] ==
+          [30, 60, 100, 150]
 
     # Check emission data
     CO2 = CO2

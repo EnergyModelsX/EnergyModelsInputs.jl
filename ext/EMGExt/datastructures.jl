@@ -1,5 +1,5 @@
 """
-    struct GeoCaseDesc <: CEM.AbstractCaseDesc
+    struct GeoCaseDesc <: INP.AbstractCaseDesc
 
 Gase description of a case using the `EnergyModelsGeography` package for representing
 geographical regions. The additional required data is represented by the fields `areas` and
@@ -14,7 +14,7 @@ geographical regions. The additional required data is represented by the fields 
   corridors. The dictionaries contains the information about start and end areas, the
   transmission modes and if necessary, the extra data.
 """
-struct GeoCaseDesc <: CEM.AbstractCaseDesc
+struct GeoCaseDesc <: INP.AbstractCaseDesc
     areas::Dict{Union{AbstractString,Symbol},Dict}
     transmissions::Dict{Union{AbstractString,Symbol},Dict}
 end
@@ -34,28 +34,28 @@ Returns the transmission corridors of the case description.
 transmissions(case_desc::GeoCaseDesc) = case_desc.transmissions
 
 """
-    struct CaseDataGeo <: CEM.AbstractCaseData
+    struct CaseDataGeo <: INP.AbstractCaseData
 
 Defines all the necessary data for running the case.
 
 # Fields
-- **`case::CEM.AbstractCase`** is the used case.
-- **`storyline::CEM.AbstractStoryline`** is the used `Storyline`.
+- **`case::INP.AbstractCase`** is the used case.
+- **`storyline::INP.AbstractStoryline`** is the used `Storyline`.
 - **`case_desc::GeoCaseDesc`** is the description of the case, incl. technologies and
   included areas.
 - **`time_structure::TimeStructure`** is the used `Timestructure`.
 - **`global_data::Dict{Union{Symbol,String}`,Union{Number,Dict}}**
-- **`extra_case_data::Dict{String,CEM.AbstractExtraCaseData}`** can be used to define extra
+- **`extra_case_data::Dict{String,INP.AbstractExtraCaseData}`** can be used to define extra
     case data needed in other packages.
 """
-struct CaseDataGeo <: CEM.AbstractCaseData
-    case::CEM.AbstractGeoCase
-    storyline::CEM.AbstractStoryline
+struct CaseDataGeo <: INP.AbstractCaseData
+    case::INP.AbstractGeoCase
+    storyline::INP.AbstractStoryline
     case_desc::GeoCaseDesc
     time_structure::TimeStructure
     products::Array{Resource}
     global_data::Dict{Union{Symbol,String},Union{Number,Dict}}
-    extra_case_data::Vector{CEM.AbstractExtraCaseData}
+    extra_case_data::Vector{INP.AbstractExtraCaseData}
 end
 
 """
@@ -63,11 +63,11 @@ end
 
 Returns the areas of the case case description of the case data.
 """
-areas(casedata::CaseDataGeo) = areas(CEM.case_desc(casedata))
+areas(casedata::CaseDataGeo) = areas(INP.case_desc(casedata))
 
 """
     transmissions(casedata::CaseDataGeo)
 
 Returns the transmission corridors of the case case description of the case data.
 """
-transmissions(casedata::CaseDataGeo) = transmissions(CEM.case_desc(casedata))
+transmissions(casedata::CaseDataGeo) = transmissions(INP.case_desc(casedata))

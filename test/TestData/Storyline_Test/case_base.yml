@@ -7,5 +7,5 @@ techs:
       CO2: 0.6
 
   Sink1:
-    capacity: 'joinpath(pkgdir(CleanExport),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
 

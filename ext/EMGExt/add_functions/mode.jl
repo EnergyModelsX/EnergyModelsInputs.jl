@@ -7,7 +7,7 @@
         tm,
         t_data,
         𝒜,
-        storyline::CEM.AbstractStoryline,
+        storyline::INP.AbstractStoryline,
         modeltype::EnergyModel,
         casetype,
     )
@@ -17,7 +17,7 @@ The function can be redispatched for specific storylines or cases.
 
 # Arguments
 - `tmtype::Type{...}` is the corresponding transmission mode type. If you specify a new
-  transmission mode, you have to change the dispatch to, _e.g._, `Type{PipeSimple}` for a
+  transmission mode, you have to change the dispatch to, *e.g.*, `Type{PipeSimple}` for a
   `PipeSimple` transmission mode.
 - `casedata` is the case data. It is necessary to include it to extract the used time structure.
 - `tmname` is the name/id of the transmission mode.
@@ -46,12 +46,12 @@ function create_single_transmission_mode(
     tm,
     t_data,
     𝒜,
-    storyline::CEM.AbstractStoryline,
+    storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
     casetype,
 )
-    T = CEM.time_structure(casedata)
-    𝒫 = CEM.products(casedata)
+    T = INP.time_structure(casedata)
+    𝒫 = INP.products(casedata)
 
     d = get_distance_factor(tm, t_data, 𝒜)
     tm = update_CAPEX!(tm, d)
@@ -64,7 +64,7 @@ function create_single_transmission_mode(
         time_profile(tm["OPEX_variable"], T),
         time_profile(tm["OPEX_fixed"], T),
         tm["directions"],
-        CEM.create_extradatas(tm, tmtype, modeltype, casedata),
+        INP.create_extradatas(tm, tmtype, modeltype, casedata),
     )
 
     return tmp
@@ -76,12 +76,12 @@ function create_single_transmission_mode(
     tm,
     t_data,
     𝒜,
-    storyline::CEM.AbstractStoryline,
+    storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
     casetype,
 )
-    T = CEM.time_structure(casedata)
-    𝒫 = CEM.products(casedata)
+    T = INP.time_structure(casedata)
+    𝒫 = INP.products(casedata)
 
     d = get_distance_factor(tm, t_data, 𝒜)
 
@@ -95,7 +95,7 @@ function create_single_transmission_mode(
         time_profile(tm["OPEX_variable"], T),
         time_profile(tm["OPEX_fixed"], T),
         tm["directions"],
-        CEM.create_extradatas(tm, tmtype, modeltype, casedata),
+        INP.create_extradatas(tm, tmtype, modeltype, casedata),
     )
 
     return tmp
@@ -107,12 +107,12 @@ function create_single_transmission_mode(
     tm,
     t_data,
     𝒜,
-    storyline::CEM.AbstractStoryline,
+    storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
     casetype,
 )
-    T = CEM.time_structure(casedata)
-    𝒫 = CEM.products(casedata)
+    T = INP.time_structure(casedata)
+    𝒫 = INP.products(casedata)
 
     d = get_distance_factor(tm, t_data, 𝒜)
 
@@ -128,8 +128,7 @@ function create_single_transmission_mode(
         time_profile(d * tm["loss"], T),
         time_profile(tm["OPEX_variable"], T),
         time_profile(tm["OPEX_fixed"], T),
-        init_dir(tm["directions"]),
-        CEM.create_extradatas(tm, tmtype, modeltype, casedata),
+        INP.create_extradatas(tm, tmtype, modeltype, casedata),
     )
 
     return tmp
@@ -141,12 +140,12 @@ function create_single_transmission_mode(
     tm,
     t_data,
     𝒜,
-    storyline::CEM.AbstractStoryline,
+    storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
     casetype,
 )
-    T = CEM.time_structure(casedata)
-    𝒫 = CEM.products(casedata)
+    T = INP.time_structure(casedata)
+    𝒫 = INP.products(casedata)
 
     d = get_distance_factor(tm, t_data, 𝒜)
 
@@ -163,8 +162,7 @@ function create_single_transmission_mode(
         time_profile(tm["OPEX_variable"], T),
         time_profile(tm["OPEX_fixed"], T),
         tm["energy_share"],
-        init_dir(tm["directions"]),
-        CEM.create_extradatas(tm, tmtype, modeltype, casedata),
+        INP.create_extradatas(tm, tmtype, modeltype, casedata),
     )
 
     return tmp

@@ -7,14 +7,14 @@ Pages = ["reference.md"]
 
 ## Types
 ```@autodocs
-Modules = [CleanExport]
+Modules = [EnergyModelsInputs]
 Public = false
 Order = [:type]
 ```
 
 ## Methods
 ```@autodocs
-Modules = [CleanExport]
+Modules = [EnergyModelsInputs]
 Public = false
 Order = [:function]
 ```

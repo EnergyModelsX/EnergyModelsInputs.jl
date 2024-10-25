@@ -12,16 +12,16 @@ default_region: &default_region
     input:
       NG: 1.5
     emissions_type: EmissionsEnergy
-    invest_CAPEX: 600
+    invest_capacity_CAPEX: 600
     invest_capacity_max_installed: 200
     invest_capacity_max_add: 200
     invest_capacity_min_add: 10
-    invest_investment_mode: SemiContinuous
-    invest_start_capacity: null
+    invest_capacity_investment_mode: SemiContinuous
+    invest_capacity_initial: null
 
   Sink1:
     <<: *default_ElDemand
-    capacity: 'joinpath(pkgdir(CleanExport),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
     #capacity: [[20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
@@ -43,16 +43,16 @@ default_region2: &default_region2_techs
     input:
       NG: 1.5
     emissions_type: EmissionsEnergy
-    invest_CAPEX: 600
+    invest_capacity_CAPEX: 600
     invest_capacity_max_installed: 200
     invest_capacity_max_add: 200
     invest_capacity_min_add: 10
-    invest_investment_mode: SemiContinuous
-    invest_start_capacity: null
+    invest_capacity_investment_mode: SemiContinuous
+    invest_capacity_initial: null
 
   Sink1:
     <<: *default_ElDemand
-    capacity: 'joinpath(pkgdir(CleanExport),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
 
@@ -63,7 +63,7 @@ default_region2: &default_region2_techs
     OPEX_fixed: 0
     output: 
       Coal: 1
-    data:
+    additional_data:
 
   Sink2:
     type: RefSink
@@ -72,7 +72,7 @@ default_region2: &default_region2_techs
     penalty_deficit: 1e6
     input: 
       Coal: 1
-    data:
+    additional_data:
 
 default_region2_link: &default_region2_links
   Source2-Sink2:

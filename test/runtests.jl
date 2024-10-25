@@ -5,14 +5,14 @@ using Test
 using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInvestments
-using CleanExport
+using EnergyModelsInputs
 using TimeStruct
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
 const EMI = EnergyModelsInvestments
 
-const datafolder = joinpath(pkgdir(CleanExport), "test", "TestData")
+const datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "TestData")
 const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 
 @testset "Input Processing" begin

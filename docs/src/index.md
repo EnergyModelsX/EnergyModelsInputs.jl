@@ -13,6 +13,7 @@ Pages = [
     "manual/quick-start.md",
     "manual/philosophy.md",
     "manual/file_format.md",
+    "manual/file_field_info.md",
     "manual/simple-example.md",
 ]
 Depth = 1

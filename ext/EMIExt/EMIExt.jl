@@ -1,0 +1,52 @@
+module EMIExt
+
+using EnergyModelsBase
+using EnergyModelsInvestments
+using EnergyModelsInputs
+using TimeStruct
+
+const EMB = EnergyModelsBase
+const EMI = EnergyModelsInvestments
+const INP = EnergyModelsInputs
+
+include(joinpath("add_functions", "data.jl"))
+include("functions.jl")
+include("utils.jl")
+
+INVTYPE_MAP = Dict{Union{Nothing,String},Any}()
+INVMODEFIELDS_MAP = Dict{Union{Nothing,Any},Array{String}}()
+LIFEMODE_MAP = Dict{Union{Nothing,String},Any}()
+
+function __init__()
+    INP.EXTRADATA_MAP["InvestmentData"] = InvestmentData
+    INP.EXTRADATA_MAP["StorageInvestmentData"] = StorageInvData
+    INVTYPE_MAP["Binary"] = BinaryInvestment
+    INVTYPE_MAP["Discrete"] = DiscreteInvestment
+    INVTYPE_MAP[nothing] = ContinuousInvestment
+    INVTYPE_MAP[""] = ContinuousInvestment
+    INVTYPE_MAP["Continuous"] = ContinuousInvestment
+    INVTYPE_MAP["SemiContinuous"] = SemiContinuousInvestment
+    INVTYPE_MAP["Fixed"] = FixedInvestment
+    INVTYPE_MAP["SemiContinuousOffset"] = SemiContinuousOffsetInvestment
+    INVMODEFIELDS_MAP[BinaryInvestment] = ["invest_capacity_initial"]
+    INVMODEFIELDS_MAP[DiscreteInvestment] = ["invest_capacity_increment"]
+    INVMODEFIELDS_MAP[ContinuousInvestment] =
+        ["invest_capacity_min_add", "invest_capacity_max_add"]
+    INVMODEFIELDS_MAP[SemiContinuousInvestment] =
+        ["invest_capacity_min_add", "invest_capacity_max_add"]
+    INVMODEFIELDS_MAP[FixedInvestment] = ["invest_capacity_initial"]
+    INVMODEFIELDS_MAP[SemiContinuousOffsetInvestment] = [
+        "invest_capacity_min_add",
+        "invest_capacity_max_add",
+        "invest_capacity_CAPEX_offset",
+    ]
+    LIFEMODE_MAP[nothing] = UnlimitedLife
+    LIFEMODE_MAP[""] = UnlimitedLife
+    LIFEMODE_MAP["Unlimited"] = UnlimitedLife
+    LIFEMODE_MAP["Study"] = StudyLife
+    LIFEMODE_MAP["Period"] = PeriodLife
+    LIFEMODE_MAP["Rolling"] = RollingLife
+    return
+end
+
+end
