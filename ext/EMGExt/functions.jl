@@ -1,13 +1,13 @@
-function CEM.setup_case_model(
+function INP.setup_case_model(
     datafolder::String,
     type_of_model::Type{<:EnergyModel},
     casename::String,
     T,
     storyline::AbstractStoryline,
-    casetype::CEM.AbstractGeoCase;
+    casetype::INP.AbstractGeoCase;
     keep_tmp_files = false,
 )
-    modeltype, casedata, merge_folder = CEM.create_casedata(
+    modeltype, casedata, merge_folder = INP.create_casedata(
         datafolder,
         type_of_model,
         casename,
@@ -17,7 +17,7 @@ function CEM.setup_case_model(
         keep_tmp_files,
     )
 
-    case = CEM.create_case(modeltype, casedata)
+    case = INP.create_case(modeltype, casedata)
 
     m = EMG.create_model(case, modeltype)
 
@@ -29,14 +29,14 @@ function CEM.setup_case_model(
     end
 end
 
-function CEM.create_case(modeltype, casedata::CaseDataGeo)
+function INP.create_case(modeltype, casedata::CaseDataGeo)
 
     # Define the different resources
-    𝒫 = CEM.products(casedata)
+    𝒫 = INP.products(casedata)
     𝒜, 𝒩, ℒ = create_areas_nodes_links(casedata, modeltype)
     ℳ = create_transmission_modes(casedata, modeltype, 𝒜)
     transmission = create_transmissions(casedata, 𝒜, ℳ, modeltype)
-    model_data = CEM.global_data(casedata)
+    model_data = INP.global_data(casedata)
 
     case = Dict(
         :areas => 𝒜,
@@ -44,7 +44,7 @@ function CEM.create_case(modeltype, casedata::CaseDataGeo)
         :nodes => 𝒩,
         :links => ℒ,
         :products => 𝒫,
-        :T => CEM.time_structure(casedata),
+        :T => INP.time_structure(casedata),
         :global_data => model_data,
     )
 
@@ -70,9 +70,9 @@ function create_transmission_modes(casedata, modeltype::EnergyModel, 𝒜)
                     tm,
                     t,
                     𝒜,
-                    CEM.storyline(casedata),
+                    INP.storyline(casedata),
                     modeltype,
-                    CEM.case(casedata),
+                    INP.case(casedata),
                 ),
             )
         end
@@ -92,9 +92,9 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
     𝒜 = Area[]
 
     for (area_name, area_data) ∈ areas(casedata)
-        sub_nodes = CEM.create_nodes(area_name, casedata, area_data, modeltype)
+        sub_nodes = INP.create_nodes(area_name, casedata, area_data, modeltype)
         sub_links =
-            CEM.create_links(sub_nodes, CEM.create_casedesc(area_data), casedata, modeltype)
+            INP.create_links(sub_nodes, INP.create_casedesc(area_data), casedata, modeltype)
         push!(
             𝒜,
             create_single_area(
@@ -104,9 +104,9 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
                 ("name" ∈ keys(area_data) ? area_data["name"] : area_name),
                 area_data,
                 sub_nodes[1],
-                CEM.storyline(casedata),
+                INP.storyline(casedata),
                 modeltype,
-                CEM.case(casedata),
+                INP.case(casedata),
             ),
         )
         append!(𝒩, sub_nodes)
@@ -121,26 +121,26 @@ end
 
 The function handles the creation of the nodes for a given area i based on the input data given.
 """
-function CEM.create_nodes(i, casedata::CaseDataGeo, data, modeltype::EnergyModel)
+function INP.create_nodes(i, casedata::CaseDataGeo, data, modeltype::EnergyModel)
     𝒩 = Array{EMB.Node}([
         GeoAvailability(
             "$(i)_GeoAvailability",
-            CEM.products(casedata),
-            CEM.products(casedata),
+            INP.products(casedata),
+            INP.products(casedata),
         ),
     ])
 
     for (id, tech) ∈ data["techs"]
         push!(
             𝒩,
-            CEM.create_single_node(
-                CEM.NODE_MAP[tech["type"]],
+            INP.create_single_node(
+                INP.NODE_MAP[tech["type"]],
                 casedata,
                 tech,
                 "$(i)_$(id)",
-                CEM.storyline(casedata),
+                INP.storyline(casedata),
                 modeltype,
-                CEM.case(casedata),
+                INP.case(casedata),
             ),
         )
     end
@@ -163,7 +163,8 @@ function create_transmissions(casedata, areas, transmission_modes, modeltype::En
                 to_area(t["from"], areas),
                 to_area(t["to"], areas),
                 [
-                    to_modes("$(v["name"])_$(t["from"])_$(t["to"])", transmission_modes) for
+                    to_modes("$(v["name"])_$(t["from"])_$(t["to"])", transmission_modes)
+                    for
                     (k, v) ∈ t["modes"]
                 ],
             ),
@@ -228,7 +229,7 @@ function merge_case_geo(folder, filename, storyline, casetype)
 end
 
 """
-    CEM.create_casedatageo(folder, storyline::AbstractStoryline, case_desc_file, casetype, T)
+    INP.create_casedatageo(folder, storyline::AbstractStoryline, case_desc_file, casetype, T)
 
 Create a `CaseDataGeo` object by merging input files from a default directory and a
 storyline-specific directory.
@@ -250,13 +251,13 @@ storyline-specific directory.
   data of default and the storyline.
 - `merge_dir`: The path to the directory where the merged files are stored.
 """
-function CEM.create_casedata(
+function INP.create_casedata(
     folder,
     type_of_model,
     case_desc_file,
     T,
     storyline::AbstractStoryline,
-    casetype::CEM.AbstractGeoCase;
+    casetype::INP.AbstractGeoCase;
     keep_tmp_files = false,
 )
     if keep_tmp_files
@@ -274,7 +275,7 @@ function CEM.create_casedata(
 
     sheets = ["global_data", "resources", "techs", "regions", "transmission_modes", "case"]
     if storyline.name != "Default"
-        CEM.merge_inputs_storyline(
+        INP.merge_inputs_storyline(
             sheets,
             folder,
             merge_dir,
@@ -295,7 +296,7 @@ function CEM.create_casedata(
 
     𝒫 = create_resources(merge_dir, storyline)
     modeltype, global_data_dict =
-        CEM.create_globaldata(type_of_model, merge_dir, 𝒫, T, storyline)
+        INP.create_globaldata(type_of_model, merge_dir, 𝒫, T, storyline)
 
     merge_case_geo(merge_dir, "$(case_desc_file)", storyline, casetype)
     casedata = CaseDataGeo(
@@ -305,7 +306,7 @@ function CEM.create_casedata(
         T,
         𝒫,
         global_data_dict,
-        CEM.AbstractExtraCaseData[],
+        INP.AbstractExtraCaseData[],
     )
 
     return modeltype, casedata, merge_dir

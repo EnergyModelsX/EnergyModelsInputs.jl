@@ -3,7 +3,7 @@
 ## [Module](@id lib-pub-module)
 
 ```@docs
-CleanExport
+EnergyModelsInputs
 ```
 
 ## [Storylines](@id lib-pub-storylines)

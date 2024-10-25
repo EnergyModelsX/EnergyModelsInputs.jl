@@ -1,8 +1,8 @@
-module CEGeoExt
+module EMGExt
 
 using EnergyModelsBase
 using EnergyModelsGeography
-using CleanExport
+using EnergyModelsInputs
 using JuMP
 using TimeStruct
 using YAML
@@ -10,7 +10,7 @@ using Distances
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
-const CEM = CleanExport
+const INP = EnergyModelsInputs
 
 include("datastructures.jl")
 include(joinpath("add_functions", "area.jl"))
@@ -20,6 +20,7 @@ include("utils.jl")
 
 TRANSMODE_MAP = Dict{String,Any}()
 AREA_MAP = Dict{String,Any}()
+
 function __init__()
     TRANSMODE_MAP["RefStatic"] = RefStatic
     TRANSMODE_MAP["RefDynamic"] = RefDynamic

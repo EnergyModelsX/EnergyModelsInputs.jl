@@ -1,7 +1,7 @@
 Areas:
   Oslo:
-    lat: 10.751
-    lon: 59.921
+    latitude: 10.751
+    longitude: 59.921
     type: LimitedExchangeArea
     exchange_limit:
       Power: [100,100,100,100]
@@ -13,14 +13,14 @@ Areas:
   Berg:
     name: Bergen
     id: BGO
-    lat: 5.334
-    lon: 60.389
+    latitude: 5.334
+    longitude: 60.389
     type: RefArea
     techs:
       <<: *default_region
   Trondheim:
-    lat: 10.398
-    lon: 63.437
+    latitude: 10.398
+    longitude: 63.437
     type: RefArea
     techs:
       <<: *default_region
@@ -48,8 +48,8 @@ Transmissions:
         name: NG_Pipeline_Linepack
         capacity: 0
         energy_share: 0.05
-        invest_investment_mode: SemiContinuousOffset
-        invest_CAPEX_offset: 50
+        invest_capacity_investment_mode: SemiContinuousOffset
+        invest_capacity_CAPEX_offset: 50
   Ber-Tro:
     from: Bergen
     to: Trondheim

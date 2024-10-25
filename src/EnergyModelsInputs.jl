@@ -1,12 +1,12 @@
 """
-Main module for `CleanExport.jl`.
+Main module for `EnergyModelsInputs.jl`.
 
 This module implements functions to run a case study, from reading and controlling the input data, to running the model and processing the results.
 
 TO DO: - Implement input data quality checks
        - Implement input data visualization?
 """
-module CleanExport
+module EnergyModelsInputs
 
 using EnergyModelsBase
 using JuMP
@@ -30,11 +30,13 @@ NODE_MAP = Dict{String,Any}()
 LINK_MAP = Dict{String,Any}()
 EXTRADATA_MAP = Dict{String,Any}()
 EMISSIONSDATA_MAP = Dict{String,Any}()
+STORAGEBEHAVIOR_MAP = Dict{String,Any}()
+STORAGEPARAMETERS_MAP = Dict{String,Any}()
+
 function __init__()
     NODE_MAP["RefSource"] = RefSource
     NODE_MAP["RefNetworkNode"] = RefNetworkNode
     NODE_MAP["RefStorage"] = RefStorage
-    NODE_MAP["RefStorageEmissions"] = RefStorageEmissions
     NODE_MAP["RefSink"] = RefSink
     LINK_MAP["Direct"] = Direct
     LINK_MAP["Linear"] = Linear
@@ -44,9 +46,16 @@ function __init__()
     EMISSIONSDATA_MAP["CaptureEnergyEmissions"] = CaptureEnergyEmissions
     EMISSIONSDATA_MAP["EmissionsProcess"] = EmissionsProcess
     EMISSIONSDATA_MAP["EmissionsEnergy"] = EmissionsEnergy
+    STORAGEBEHAVIOR_MAP["AccumulatingEmissions"] = AccumulatingEmissions
+    STORAGEBEHAVIOR_MAP["CyclicRepresentative"] = CyclicRepresentative
+    STORAGEBEHAVIOR_MAP["CyclicStrategic"] = CyclicStrategic
+    STORAGEPARAMETERS_MAP["StorCapOpex"] = StorCapOpex
+    STORAGEPARAMETERS_MAP["StorCap"] = StorCap
+    STORAGEPARAMETERS_MAP["StorCapOpexVar"] = StorCapOpexVar
+    STORAGEPARAMETERS_MAP["StorCapOpexFixed"] = StorCapOpexFixed
+    STORAGEPARAMETERS_MAP["StorOpexVar"] = StorOpexVar
     return
 end
-
 
 export AbstractStoryline, RefStoryline
 export BaseCase, GeoBaseCase

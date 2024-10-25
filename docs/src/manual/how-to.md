@@ -5,11 +5,11 @@ This package implements the necessary classes for the packages `EnergyModelsBase
 To use this package with other packages, it is necessary to add an extension to your package including:
 
 - a mapping dictionary, making the link between the strings used in the input file and the types defined by your package and
-- the necessary functions to create the instances of the structures based on the additional input data input data for your package.
+- the necessary functions to create the instances of the structures based on the additional input data for your package.
 
 ### [Add support for new types from supported packages](@id how_to-expand-supported_structs)
 
-If you have defined new types of structures as subtypes of abstract types in the supported packages, _e.g._, new node or transmission mode descriptions, you will need to do the following:
+If you have defined new types of structures as subtypes of abstract types in the supported packages, *e.g.*, new node or transmission mode descriptions, you will need to do the following:
 - update the mapping corresponding to your new type. For instance, in the case of a new node, the correct mapping is `NODE_MAP`. The key will correspond to the string that will be given on the input data when you want to define an element of that type, while the value will be the type:
 
 ```julia

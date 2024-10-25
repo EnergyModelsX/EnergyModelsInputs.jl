@@ -8,15 +8,15 @@ OverheadLine_50MW: &default_overhead
   OPEX_fixed: 0
   directions: 2
   cost_loss_type: relative
-  data: [InvestmentDataTransmission]
-  invest_CAPEX: 500
+  additional_data: [InvestmentData]
+  invest_capacity_CAPEX: 500
   invest_capacity_max_installed: 1000
   invest_capacity_max_add: 1000
   invest_capacity_min_add: 0
-  invest_investment_mode: null 
-  invest_start_capacity: null
+  invest_capacity_investment_mode: null 
+  invest_capacity_initial: null
   invest_capacity_increment: null
-  invest_CAPEX_offset: 0
+  invest_capacity_CAPEX_offset: 0
 
 LNG_Ship: &default_lng_ship
   type: RefDynamic 
@@ -28,15 +28,15 @@ LNG_Ship: &default_lng_ship
   OPEX_fixed: 0
   directions: 1
   cost_loss_type: absolute
-  data: [InvestmentDataTransmission]
-  invest_CAPEX: 200
+  additional_data: [InvestmentData]
+  invest_capacity_CAPEX: 200
   invest_capacity_max_installed: 500
   invest_capacity_max_add: 100
   invest_capacity_min_add: 20
-  invest_investment_mode: Discrete
-  invest_start_capacity: 0
+  invest_capacity_investment_mode: Discrete
+  invest_capacity_initial: 0
   invest_capacity_increment: 20
-  invest_CAPEX_offset: 0
+  invest_capacity_CAPEX_offset: 0
 
 NG_Pipeline: &default_NG_pipeline
   type: PipeSimple 
@@ -49,13 +49,12 @@ NG_Pipeline: &default_NG_pipeline
   loss: 0.01
   OPEX_variable: 0
   OPEX_fixed: 0
-  directions: null
-  data: [InvestmentDataTransmission]
-  invest_CAPEX: 250
+  additional_data: [InvestmentData]
+  invest_capacity_CAPEX: 250
   invest_capacity_max_installed: 550
   invest_capacity_max_add: 150
   invest_capacity_min_add: 25
-  invest_investment_mode: SemiContinuous
-  invest_start_capacity: 25
+  invest_capacity_investment_mode: SemiContinuous
+  invest_capacity_initial: 25
   invest_capacity_increment: null
-  invest_CAPEX_offset: null
+  invest_capacity_CAPEX_offset: null

@@ -8,16 +8,16 @@ Pkg.instantiate()
 using HiGHS
 using JuMP
 using EnergyModelsBase
-using CleanExport
+using EnergyModelsInputs
 using TimeStruct
 
 # The use of storyline is optional. If using a storyline, it is defined as in the line below:
-#storyline = CEM.RefStoryline("Default")
+#storyline = INP.RefStoryline("Default")
 
 # Defining the case and optimizer parameters:
-datafolder = joinpath(pkgdir(CleanExport), "test", "TestData")
+datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "TestData")
 T = TwoLevel(4, 1, SimpleTimes(24, 1))
-casetype = CleanExport.BaseCase()
+casetype = EnergyModelsInputs.BaseCase()
 type_of_model = OperationalModel
 casename = "case_base"
 optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
@@ -26,7 +26,7 @@ optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 m, case = setup_case_model(datafolder, type_of_model, casename, T, casetype)
 
 # If using a storyline, the previous line becomes:
-# m, case = CEM.setup_case_model(datafolder, type_of_model, casename, T, storyline, casetype)
+# m, case = INP.setup_case_model(datafolder, type_of_model, casename, T, storyline, casetype)
 
 # Running the model
 set_optimizer(m, optimizer)

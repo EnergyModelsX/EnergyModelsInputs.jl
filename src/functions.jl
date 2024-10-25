@@ -114,8 +114,8 @@ correct data when using additional packages.
 """
 function create_extradatas(node, nodetype, modeltype::EnergyModel, casedata)
     extra_data = Data[]
-    if "data" ∈ keys(node) && !isnothing(node["data"])
-        for key ∈ node["data"]
+    if "additional_data" ∈ keys(node) && !isnothing(node["additional_data"])
+        for key ∈ node["additional_data"]
             if key ∈ keys(EXTRADATA_MAP)
                 extra_data = create_single_extradata(
                     extra_data,
@@ -149,9 +149,9 @@ function create_resources(folder, storyline::AbstractStoryline)
     𝒫 = Resource[]
     for (k, v) ∈ pairs(data)
         if v["type"] == "ResourceEmit"
-            push!(𝒫, ResourceEmit(k, v["CO2Int"]))
+            push!(𝒫, ResourceEmit(k, v["co2_intensity"]))
         elseif v["type"] == "ResourceCarrier"
-            push!(𝒫, ResourceCarrier(k, v["CO2Int"]))
+            push!(𝒫, ResourceCarrier(k, v["co2_intensity"]))
         end
     end
 
@@ -325,7 +325,7 @@ specific directory.
 
 # Arguments
 - `folder`: The root directory containing the default and storyline-specific directories.
-- `type_of_model`: The type of the model to run, _e.g._, OperationalModel or InvestmentModel
+- `type_of_model`: The type of the model to run, *e.g.*, OperationalModel or InvestmentModel
 - `case_desc_file`: The name of the case description file (without the .yml extension).
 - `T`: The time profile.
 - `storyline::AbstractStoryline`: The storyline object.
@@ -414,7 +414,7 @@ Merge input files from a default directory and a storyline-specific directory in
 - `casetype`: The type of the case object.
 """
 function merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, casetype)
-    config = YAML.load_file(joinpath(folder, "Default", "config.yml"))
+    config = YAML.load_file(joinpath(folder, "Default", "storyline_config.yml"))
 
     for sheet ∈ sheets
         filename = "$((sheet=="case" ? casename : sheet)).yml"

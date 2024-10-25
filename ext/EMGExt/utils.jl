@@ -92,8 +92,8 @@ end
 Update the value of CAPEX for a transmission mode based on the distance factor provided.
 """
 function update_CAPEX!(tm, d)
-    if "invest_CAPEX" ∈ keys(tm)
-        tm["invest_CAPEX"] = d * tm["invest_CAPEX"]
+    if "invest_capacity_CAPEX" ∈ keys(tm)
+        tm["invest_capacity_CAPEX"] = d * tm["invest_capacity_CAPEX"]
     end
     return tm
 end

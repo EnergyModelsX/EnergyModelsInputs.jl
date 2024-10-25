@@ -5,31 +5,36 @@ This section presents the structure those files must have to function with this 
 
 ## [YAML files](@id man-format-yaml)
 
-The types of YAML files may vary depending on the packages that should be used in the modelling.
+The types of YAML files may vary depending on the packages that you want to use in your model.
 The different YAML files and when to include them are presented in the following sections.
 The indentation of the file is important and each sublevel must be indented with "  ".
-Fore more examples of the file format, please refer to the tests' input files.
-For more information of the fields related to each type, please refer to the documentation of the corresponding package.
+For more examples of the file format, please refer to the tests' input files.
+Information regarding the meaning of the fields of each type, can also be found in the documentation of the corresponding package.
+
+All available values are described in *[Field names](@ref man-field_info)*.
 
 ### [`resources.yml`](@id man-format-yaml-resources)
 
-The resource file contains the resources that are needed to run the model and that are referenced in the inputs and output of the technologies.
+The resource file contains the resources that are included in the model.
+They are referenced in the inputs and output of the technologies.
 
 Example:
 
 ```yaml
-Power:
-  type : ResourceCarrier
-  CO2Int : 0.0
+Power: # User-defined name for the resources in the model. The name will be used for
+# referencing the resource
+  type : ResourceCarrier # Type of resource as defined in EnergyModelsBase
+  # (e.g. `ResourceCarrier` and `ResourceEmit`)
+  co2_intensity : 0.0 # Emission intensity associated with the resource
 CO2:
   type : ResourceEmit
-  CO2Int : 1.0
+  co2_intensity : 1.0
 ```
 
 !!! tip "Meaning of the fields"
     If you are uncertain which type you should use, we refer to the *[description in `EnergyModelsBase`](@extref EnergyModelsBase lib-pub-res-types)*.
 
-    Note that the field `CO2Int` corresponds to the fundamental emissions of an energy carrier when consumed.
+    Note that the field `co2_intensity` corresponds to the fundamental emissions of an energy carrier when consumed.
     This value is unchanging and based on the carbon content and the heat of combustion of a given energy carrier.
 
 ### [`global_data.yml`](@id man-format-yaml-global)
@@ -39,10 +44,10 @@ The global data file is used to define global parameters for the study such as t
 Example:
 
 ```yaml
-emission_limit:
-  CO2 : [450,400,350,300]
-  NG : 1e6
-emission_price:
+emission_limit: # Emission limit for all `ResourceEmit` instances
+  CO2 : [450,400,350,300] # Here defined for all investment periods
+  NG : 1e6 # Here as a fixed value in each investment periods
+emission_price: # Cost associated with each unit of emissions for all ResourceEmit instances
   CO2 : [30,60,100,150]
   NG : 0
 discount_rate: 0.07
@@ -64,29 +69,41 @@ The first level corresponds to the name of the technology or link and the sublev
 Example:
 
 ```yaml
-NGSource: &default_Source
-  type: RefSource
-  capacity: 1e12
-  OPEX_variable: 30
-  OPEX_fixed: 0
-  output:
-    NG: 1
-  data: [InvestmentData]
-  invest_CAPEX: 600
-  invest_capacity_max_installed: 1e12
-  invest_capacity_max_add: 200
-  invest_capacity_min_add: 10
-  invest_investment_mode: Discrete
-  invest_start_capacity: 20
-  invest_capacity_increment: 5
-  invest_lifetime_mode: Rolling
-  invest_lifetime: 15
+NGSource: &default_Source # Name of the node, the &-tag defines a default and can be used
+# elsewhere to inherit the data
+  type: RefSource # Type of node, by default from `EnergyModelsBase` but can be extended
+  capacity: 1e12 # Rated capacity of the node
+  OPEX_variable: 30 # Variable operating expenses, i.e., cost per unit of production
+  # excluding the costs associated to the input resources
+  OPEX_fixed: 0 # Fixed operating expenses, independant of operation, i.e., cost per
+  # unit of time in investment periods as a function of the capacity
+  output: # Resources produced by the node
+    NG: 1 # Name of one or several outputs, must match resource names in `resources.yml`
+  additional_data: [InvestmentData] # Array of the additional data in the node, e.g.,
+  # investment data or emission data
+  invest_capacity_CAPEX: 600 # Capacity expenditures, i.e., cost per unit of capacity
+  # installed
+  invest_capacity_max_installed: 1e12 # Maximum installed capacity
+  invest_capacity_max_add: 200 # Maximum capacity addition in each investment period
+  invest_capacity_min_add: 10 # Minimum capacity addition in each investment period
+  invest_capacity_investment_mode: Discrete # Type of investment mode, defines rules to
+  # apply for capacity additions
+  invest_capacity_initial: 20 # Initial capacity
+  invest_capacity_increment: 5 # Capacity increments for the Discrete investment type
+  invest_capacity_lifetime_mode: Rolling # Defines how the lifetime and its end of life
+  # of the node is handled
+  invest_capacity_lifetime: 15 # Lifetime of the node in units of investment time
+  # (e.g., year)
 
-direct_link: &default_direct
-  type: Direct
-  formulation: Linear
-  to:
-  from:
+direct_link: &default_direct # Name of the link and name of the default data reference.
+# Link definitions are optional. All links will by default go through the `AvailabilityNode`.
+# If a link is defined for a node, all of the links of that nodes must be manually specified.
+  type: Direct # Type of link, only `Direct` is supported by default
+  formulation: Linear # Formulation of link, only `Linear` is supported by default
+  to: # Origin node, left empty here as it defines default data and should be defined
+  # for each link
+  from: # Destination node, left empty here as it defines default data and should be
+  # defined for each link
 ```
 
 ### [`regions.yml`](@id man-format-yaml-regions)
@@ -99,15 +116,18 @@ The default regions can themselves use default technologies.
 Example:
 
 ```yaml
-default_region: &default_region
-  Source1:
-    <<: *default_Source
+default_region: &default_region # Name of default region and tag for default data
+  Source1: # Name of the node
+    <<: *default_Source # Reference to a default data tag for a node, reusing all
+    # default data
 
-  Sink1:
-    <<: *default_Sink
-    capacity: 10
-    penalty_surplus: 20
-    penalty_deficit: 1e6
+  Sink1: # Name of the node
+    <<: *default_Sink # Reference to a default data tag for a node, overwriting some data
+    capacity: 10 # overwriting the default node capacity
+    penalty_surplus: 20 # overwriting the default penalty surplus (cost per unit of
+    # excess resource)
+    penalty_deficit: 1e6 # overwriting the default penalty deficit (cost per unit of
+    # missing resource)
 ```
 
 ### [`transmission_modes.yml`](@id man-format-yaml-tm)
@@ -122,25 +142,32 @@ The first level contains the names of the transmission modes to be defined.The s
 Example:
 
 ```yaml
-OverheadLine_50MW: &default_overhead
-  type: RefStatic
-  name: Powerline_50
-  resource: Power
-  capacity: 50
-  loss: 0.05
-  OPEX_variable: 0
-  OPEX_fixed: 0
-  directions: 2
-  cost_loss_type: relative
-  data: [InvestmentDataTransmission]
-  invest_CAPEX: 500
-  invest_capacity_max_installed: 1000
-  invest_capacity_max_add: 1000
-  invest_capacity_min_add: 0
-  invest_investment_mode: null
-  invest_start_capacity: null
-  invest_capacity_increment: null
-  invest_CAPEX_offset: 0
+OverheadLine_50MW: &default_overhead # Id of transmission mode and default data tag
+  type: RefStatic # Type of transmission mode as defined by EnergyModelsGeography
+  name: Powerline_50 # Name of transmission mode
+  resource: Power # Name of resource transported
+  capacity: 50 # Capacity of transmission mode
+  loss: 0.05 # Loss in transmission mode as absolute value or per km based on nodes
+  # coordinates
+  OPEX_variable: 0 # Variable operating expenses, i.e. cost per unit of transmission
+  OPEX_fixed: 0 # Fixed operating expenses, independant of operation, i.e. cost per
+  # unit of time in investment periods
+  directions: 2 # allowed flow directions, 1 is unidirectional, 2 is bidirectional
+  cost_loss_type: relative # Defines whether the given loss is absolute or relative to
+  # distance
+  additional_data: [InvestmentData] # Array of the additional data in the node, e.g.
+  # investment data or emission data
+  invest_capacity_CAPEX: 500 # Capacity expenditures, i.e. cost per unit of capacity installed
+  invest_capacity_max_installed: 1000 # Maximum installed capacity, Maximum number of
+  # units of capacity that the node can have
+  invest_capacity_max_add: 1000 # Maximum capacity addition in each investment period
+  invest_capacity_min_add: 0 # Minimum capacity addition in each investment period
+  invest_capacity_investment_mode: null # Type of investment mode, here the default
+  # Continuous will be used
+  invest_capacity_initial: null # Initial capacity, irrevelevant for this investment mode
+  invest_capacity_increment: null # Capacity increments, irrelevant for this investment mode
+  invest_capacity_CAPEX_offset: 0 # Cost offset for the CAPEX for investment mode
+  # SemiContinuousOffset, irrelevant for this investment mode
 ```
 
 ### [Case file](@id man-format-yaml-case)
@@ -156,22 +183,22 @@ Reference to default technologies contained in the file [`techs.yml`](@ref man-f
 Here is an example of a simple case file with two nodes:
 
 ```yaml
-techs:
-  Source1:
+techs: # Section of case file for technologies/nodes in the case, this name must be used
+  Source1: # Name of the node
     type: RefSource
-    <<: *default_Source
+    <<: *default_Source # Applying the default data for node with tag default_source
 
-  Sink1:
+  Sink1: # Definition of node without use of default data
     type1: RefSink
     capacity: 35
     penalty_surplus: 0
     penalty_deficit: 1e6
     input:
       Resource1: 1
-    data:
+    additional_data:
 
-links:
-  Source1-Sink1:
+links: # Section of case file for manually defined links in the case, this name must be used
+  Source1-Sink1: # Definition of a direct link between the two nodes
     type: Direct
     formulation: Linear
     from: Source1
@@ -186,8 +213,8 @@ links:
 
 When using `EnergyModelsGeography`, the structure of the case file is different.
 The first level is now `Areas` and `Transmissions`.
-`Areas` is used to define the location of each area, with their name (name and id), and then, their coordinates(lan and lat), the type of area (type) and other parameters for this type of area (not shown in the example)
-The fields `techs` and `links`, as for the [case without `EnergyModelsGeography`](@ref man-format-yaml-case-standard), def the energy system inside each area.
+`Areas` is used to define the location of each area, with their name (`name` and `id`), and then, their coordinates(`longitude` and `latitude`), the type of area (`type`) and other parameters for this type of area (not shown in the example)
+The fields `techs` and `links`, as for the *[case without `EnergyModelsGeography`](@ref man-format-yaml-case-standard)*, define the energy system inside each area.
 This implies that the areas can include differing topologies.
 
 The transmissions are defined by their name (as second level), and then the areas they connect to (to be specified by the field `name` of the area) and their transmission modes (modes).
@@ -197,53 +224,56 @@ References to default technologies, default areas, and default transmission mode
 Example:
 
 ```yaml
-Areas:
-  Berg:
-    name: Bergen
-    id: BGO
-    lat: 5.334
-    lon: 60.389
-    type: RefArea
+Areas: # Section of case file for Areas, this name must be used
+  Berg: # Internal name for area, used for id and name field if not specified
+    name: Bergen # Name of the area
+    id: BGO # ID of the area
+    latitude: 5.334
+    longitude: 60.389
+    type: RefArea # Type of the area as defined in `EnergyModelsGeography`, e.g., `RefArea` and
+    # LimitedExchangeArea
     techs:
       <<: *default_region
-  Trondheim:
-    lat: 10.398
-    lon: 63.437
+  Trondheim: # Internal name for area, here it will be used for the name and the id.
+    latitude: 10.398
+    longitude: 63.437
     type: RefArea
-    techs:
-      <<: *default_region
+    techs: # technology section, this section name must be used, the structure is the same
+    # as for case files without `EnergyModelsGeography`
+      <<: *default_region # Use nodes defined in default_region
 
-Transmissions:
-  Ber-Tro:
-    from: Bergen
-    to: Trondheim
-    modes:
-      powerline:
+Transmissions: # Transmissions section, this name must be used
+  Ber-Tro: # Name of the transmission
+    from: Bergen # Origin area, the value has to correspond to the `name` field
+    to: Trondheim # Destination area
+    modes: # Transmission modes section, this name must be used
+      powerline: # Name of the transmission mode, here inheriting values from `default_over`head
         <<: *default_overhead
-      LNG_ship:
+      LNG_ship: # Name of the transmission mode, here inheriting values from `default_lng_ship`
         <<: *default_lng_ship
 ```
 
-### [`config.yml`](@id man-format-yaml-config)
+### [`storyline_config.yml`](@id man-format-yaml-config)
 
-The `config.yml` file is different from the other input files as it does not contain any input data for the model,
+The `storyline_config.yml` file is different from the other input files as it does not contain any input data for the model,
 It is instead only used to define which method to use with storylines (see *[Storylines](@ref man-phil-storylines)*).
 It contains a single level, corresponding to the name of the input files, and the data level is the method used with storyline data between normal and deep.
 
 Example:
 
 ```yaml
-global_data: normal
+global_data: normal # Shallow replacement of data, sublevels originally included must be
+# repeated to be kept
 resources: normal
 techs: normal
 transmission_modes: normal
-regions: deep
+regions: deep # Deep replacement of data, only data at the given location is replaced.
 case: deep
 ```
 
 ## [CSV files](@id man-format-csv)
 
-The package can handle references to CSV files. At the lowest level, data can be given as single values, arrays or strings. In the case of strings, it will assume it is a path and look for a csv file at the given location.
+The package can handle references to CSV files. At the lowest level, data can be given as single values, arrays or strings. In the case of strings, it will assume it is a path and looks for a csv file at the given location.
 
 The file starts with metadata rows starting with #. The metadata covers the name of the serie, the reference to the source, potential processing, and a unit.
 The unit will however **not** be used in any calculations.
@@ -257,7 +287,7 @@ The header and data must at least contain a row `val` but can also contain:
 - **`scp`**: The `TimeProfile` has variations in operational scenarios.
 - **`op`**: The `TimeProfile` has variations in operational periods.
 
-See the documentation of the [`time_profile`](@ref CleanExport.time_profile) function and of [`TimeStruct`](https://sintefore.github.io/TimeStruct.jl/).
+See the documentation of the [`time_profile`](@ref EnergyModelsInputs.time_profile) function and of [`TimeStruct`](https://sintefore.github.io/TimeStruct.jl/).
 
 An example of a csv file can be found in the tests and a template in the examples.
 
@@ -269,164 +299,3 @@ Inside this folder, a folder named "Default" must be created
 This folder **must** include all files mentioned above.
 In addition to the default folder, additional folders can be used to define the stoylines.
 In this case, the folder name should be the name of the storyline.
-
-# [Field names](@id man-naming)
-
-In general, the same names as in the original packages are used for fields in the input data corresponding to existing structs. An exception is for the `ExtraData` where we add an identifier in front.
-This section provides a reference of the names used:
-
-## [`EMB.EmissionsData`](@id man-naming-emdata)
-
-- **`emissions_type`**: the type of `EMB.EmissionsData` to be used. The string for the different types are defined in the mapping `EMISSIONSDATA_MAP`.
-- **`emissions_process`**: emissions per unit produced defined with the id of the CO2 emission resource and the value or array.
-- **`emissions_co2_capture`** is the CO₂ capture rate corresponding to the field `co2_capture` in `EMB.EmissionsData`.
-
-## [`EMB.Link`](@id man-naming-link)
-
-- **`type`**: the type of `EMB.Link` to be used. The string for the different types are defined in the mapping `LINK_MAP`.
-- **`from`**: id of node from which there is flow into the link.
-- **`to`**: id of node to which there is flow out of the link.
-- **`formulation`**: is the used formulation of links, which must have the same name as the type of formulation that should be used, for instance `Linear`.
-
-## [`EMB.EnergyModel`](@id man-naming-model)
-
-- **`emission_limit`**: are individual emission limits as value or array for the resources of type `ResourceEmit`.
-- **`emission_price`**: are the prices for the different emissions types considered as value or array
-- **`r`**: is the discount rate `to be used in the investment optimization.
-
-!!! note
-There is no field **`co2_instance`**. The CO2 instance **must** be called `CO2`. 
-
-## [EMB.Resource](@id man-naming-resource)
-
-- **`type`**: the type of `EMB.Resource` to be used given as the name of the struct: e.g. `ResourceEmit`, `ResourceCarrier`.
-- **`CO2Int`**: is the the CO₂ intensity as value/array.
-
-## [EMB.Node](@id man-naming-node)
-
-Availability nodes are defined by default by the package and do not require specific inputs.
-### [EMB.RefSource](@id man-naming-node-RefSource)
-
-- **`type`**: the type of `EMB.Node` to be used given as the name of the struct. Here: `RefSource`.
-- **`capacity`**: is the installed capacity as value or array.
-- **`OPEX_variable`**: is the variational operational costs per energy unit produced as value or array.
-- **`OPEX_fixed`**: is the fixed operational costs as value or array.
-- **`output`**: are the generated `Resource`s and conversion value.
-- **`data`**: is the additional data (e.g. for investments) in an array. The elements of the array correspond to the types of `EMB.ExtraData` as defined in `EXTRADATA_MAP`.
-
-### [EMB.RefNetworkNode](@id man-naming-node-RefNetworkNode)
-
-- **`type`**: the type of `EMB.Node` to be used given as the name of the struct. Here: `RefNetworkNode`.
-- **`capacity`**: is the installed capacity as value or array.
-- **`OPEX_variable`**: is the variational operational costs per energy unit produced as value or array.
-- **`OPEX_fixed`**: is the fixed operational costs as value or array.
-- **`input`**: are the input `Resource`s and conversion value.
-- **`output`**: are the generated `Resource`s and conversion value.
-- **`data`**: is the additional data (e.g. for investments) in an array. The elements of the array correspond to the types of `EMB.ExtraData` as defined in `EXTRADATA_MAP`.
-
-### [EMB.RefStorage](@id man-naming-node-RefStorage)
-
-- **`type`**: the type of `EMB.Node` to be used given as the name of the struct. Here: `RefStorage`.
-- **`Rate_cap`**: is the installed rate capacity, that is e.g. power or mass flow, as value or array.
-- **`Stor_cap`**: is the installed storage capacity, that is e.g. energy or mass, as value or array.
-- **`Stor_res`**: is the stored `Resource`'s id.
-- **`OPEX_variable`**: is the variational operational costs per energy unit produced as value or array.
-- **`OPEX_fixed`**: is the fixed operational costs as value or array.
-
-### [EMB.RefSink](@id man-naming-node-RefSink)
-
-- **`type`**: the type of `EMB.Node` to be used given as the name of the struct. Here: `RefNetworkNode`.
-- **`capacity`**: is the installed capacity as value or array.
-- **`penalty_surplus`**: are penalties for surplus as value or array.
-- **`penalty_deficit`**: are penalties for deficit as value or array.
-- **`input`**: are the input `Resource`s and conversion value.
-- **`data`**: is the additional data (e.g. for investments) in an array. The elements of the array correspond to the types of `EMB.ExtraData` as defined in `EXTRADATA_MAP`.
-
-## [GEO.Area](@id man-naming-area)
-
-GeoAvailability nodes are added by default by the package and do not need specific inputs.
-- **`type`**: the type of `GEO.Area` to be used given as the name of the struct, e.g. `RefArea` or `LimitedExchangeArea`.
-- **`id`**: is the name/identifier of the area.
-- **`name`**: is the name of the area.
-- **`lon`**: is the longitudinal position of the area.
-- **`lat`**: is the latitudinal position of the area.
-- **`exchange_limit`**: is the amount of resource(s) that can be exchanged with other areas in the case of `LimitedExchangeArea` as one or several pairs of resource id and value/array.
-
-## [GEO.TransmissionMode](@id man-naming-tm)
-
-### [GEO.RefDynamic and GEO.RefStatic](@id man-naming-tm-dynamic_static)
-
-- **`type`**: the type of `GEO.TransmissionMode` to be used given as the name of the struct as defined in `TRANSMODE_MAP`.
-- **`name`**: is the name/identifyer of the transmission mode.
-- **`resource`**: is the id of the resource that is transported.
-- **`capacity`**: is the capacity of the transmission mode as value or array.
-- **`loss`**: is the loss of the transported resource during transmission, modelled as a ratio.
-- **`OPEX_variable`**: is the variational operational costs per energy unit transported as value or array.
-- **`OPEX_fixed`**: is the fixed operational costs per installed capacity as value or array.
-- **`directions`**: is the number of directions the resource can be transported, 1 is unidirectional (A->B) or 2 is bidirectional (A<->B).
-- **`data`**: is the additional data (e.g. for investments) in an array. The elements of the array correspond to the types of `EMB.ExtraData` as defined in `EXTRADATA_MAP`.
-
-### [GEO.PipeSimple and GEO.PipeLinepackSimple](@id man-tm-naming-pipe)
-
-- **`type`**: the type of `GEO.TransmissionMode` to be used given as the name of the struct as defined in `TRANSMODE_MAP`.
-- **`name`**: is the name/identifyer of the transmission mode.
-- **`inlet`**: is the `Resource` going into transmission.
-- **`outlet`**: is the `Resource` going out of the outlet of the transmission.
-- **`consuming`**: is the `Resource` the transmission consumes by operating.
-- **`consumption_rate`**: the rate of which the resource `consuming` is consumed, as a ratio of the volume of the resource going into the inlet as a value or array.
-- **`capacity`**: is the capacity of the transmission mode as value or array.
-- **`loss`**: is the loss of the transported resource during transmission, modelled as a ratio.
-- **`OPEX_variable`**: is the variational operational costs per energy unit transported as value or array.
-- **`OPEX_fixed`**: is the fixed operational costs per installed capacity as value or array.
-- **`directions`**: is the number of directions the resource can be transported, 1 is unidirectional (A->B) or 2 is bidirectional (A<->B).
-- **`data`**: is the additional data (e.g. for investments) in an array. The elements of the array correspond to the types of `EMB.ExtraData` as defined in `EXTRADATA_MAP`.
-- **`energy_share`**: In the case of `GEO.PipeLinepackSimple` is the storage energy capacity relative to pipeline capacity.
-
-## [GEO.Transmission](@id man-naming-transmission)
-
-- **`from`**: is the area resources are transported from.
-- **`to`**: is the area resources are transported to.
-- **`modes`**: are the transmission modes that are available.
-
-## [EMI.InvestmentData](@id man-naming-invdata)
-
-### [EMI.InvData](@id man-naming-invdata-invdata)
-
-- **`invest_CAPEX`**: Capital expenditure for the capacity in a strategic period as value or array.
-- **`invest_capacity_max_installed`**: Maximum possible installed capacity of the technology in a strategic period as value or array.
-- **`invest_capacity_max_add`**: Maximum capacity addition in a strategic period as value or array.
-- **`invest_capacity_min_add`**: Minimum capacity addition in a strategic period as value or array.
-- **`invest_investment_mode`**: Type of the investment: `BinaryInvestment`, `DiscreteInvestment`, `ContinuousInvestment`, `SemiContinuousInvestment`,  or `FixedInvestment`.
-- **`invest_start_capacity`**: Starting capacity in first period as value.
-- **`invest_capacity_increment`**: Capacity increment used in the case of `DiscreteInvestment` as value or array.
-- **`invest_lifetime_mode`**: Type of handling of the lifetime: `UnlimitedLife`, `StudyLife`, `PeriodLife` or `RollingLife`.
-- **`invest_lifetime`**: Duration/lifetime of the technology invested in each period as value or array.
-
-### [EMI.InvDataStorage](@id man-naming-invdata-invdatastorage)
-
-- **`invest_CAPEX_rate`**: Capital expenditure for storage rate, here investment costs of the technology rate in each period as value or array.
-- **`invest_rate_max_installed`**: Maximum possible installed rate of the technology in each period.
-- **`invest_rate_max_add`**: Maximum rate addition in a strategic period as value or array.
-- **`invest_rate_min_add`**: Minimum rate addition in a strategic period as value or array.
-- **`invest_CAPEX_stor`**: Capital expenditure, here investment costs of the technology storage volume in each strategic period as value or array.
-- **`invest_stor_max_installed`**: Maximum possible installed storage volume of the technology in each strategic period as value or array.
-- **`invest_stor_max_add`**: Maximum storage volume addition in one period from the previous as value or array.
-- **`invest_stor_min_add`**: Minimum storage volume addition in one period from the previous as value or array.
-- **`invest_investment_mode`**: Type of the investment: `BinaryInvestment`, `DiscreteInvestment`, `ContinuousInvestment`, `SemiContinuousInvestment` or `FixedInvestment`.
-- **`invest_start_rate`**: Starting rate in first period as value.
-- **`invest_start_stor`**: Starting storage volume in first period as value.
-- **`invest_rate_increment`**: Rate increment used in the case of `DiscreteInvestment` as value or array.
-- **`invest_stor_increment`**: Storage volume increment used in the case of `DiscreteInvestment` as value or array.
-- **`invest_lifetime_mode`**: Type of handling of the lifetime: `UnlimitedLife`, `StudyLife`, `PeriodLife`, or `RollingLife`.
-- **`invest_lifetime`**: Duration/lifetime of the technology invested in each period as value or array.
-
-### [EMI.TransInvData](@id man-naming-invdata-transinvdata)
-
-- **`invest_CAPEX`**: Capital expenditure for the transmission capacity, here investment costs of the transmission in each period as value or array.
-- **`invest_capacity_max_installed`**: Maximum possible installed transmission capacity in each period as value or array.
-- **`invest_capacity_max_add`**: Maximum transmission capacity addition in one period from the previous as value or array.
-- **`invest_capacity_min_add`**: Minimum transmission capacity addition in one period from the previous as value or array.
-- **`invest_investment_mode`**: Type of the investment: `BinaryInvestment`, `DiscreteInvestment`, `ContinuousInvestment`, `SemiContinuousInvestment` or `FixedInvestment`.
-- **`invest_start_capacity`**: Starting transmission capacity in first period as value.
-- **`invest_capacity_increment`**: Transmission capacity increment used in the case of `DiscreteInvestment` as value or array.
-- **`invest_CAPEX_offset`**: offset for the investment cost in the transmission as value or array.

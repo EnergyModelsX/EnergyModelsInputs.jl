@@ -218,10 +218,10 @@ Add missing tags to a merged YAML file and write the updated file.
 # Arguments
 - `merged`: A dictionary representing the merged YAML file.
 - `tags`: A dictionary where each key-value pair represents a `&`-tag
-  (_e.g._, "Test1"=> " &default_Test1"). These tags will be added to the corresponding keys
+  (*e.g.*, "Test1"=> " &default_Test1"). These tags will be added to the corresponding keys
   in the merged file.
 - `tags_star`: A dictionary where each key-value pair represents a `<<: *`-tag,
-  (_e.g._, ["Region1","Test1","<<: *default_Test1"] => "<<: *default_Test1"). These tags will
+  (*e.g.*, ["Region1","Test1","<<: *default_Test1"] => "<<: *default_Test1"). These tags will
   be added to the corresponding keys in the merged file, but only if the key ends with a `*`.
 - `file_out`: A string representing the path of the output file where the updated YAML file
   will be written.

@@ -7,21 +7,18 @@
 >    ] add TimeStruct
 >    ] add EnergyModelsBase
 >    ```
+>
 > 3. Depending on your modelling needs you may want to install the package [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/) and the package [`EnergyModelsGeography`](https://energymodelsx.github.io/EnergyModelsGeography.jl/), by running:
 >
 >    ```julia
 >    ] add EnergyModelsInvestments
 >    ] add EnergyModelsGeography
 >    ```
-> 4. Install the package [`EnergyModelsInputs`](https://energymodelsx.github.io/EnergyModelsInputs.jl/), by running:
+>
+> 4. Install the package [`EnergyModelsInputs`](https://gitlab.sintef.no/clean_export/energymodelsinputs.jl), by running:
 >
 >    ```julia
 >    ] add EnergyModelsInputs
 >    ```
-
-!!! note
-    If you receive the error that `EnergyModelsInputs` is not yet registered, you have to add the package using the GitHub repositories through
-    ```
-    ] add https://github.com/EnergyModelsX/EnergyModelsInputs.jl
-    ```
-    Once the package is registered, this is not required.
+>
+>    This requires that you have added the [_internal registry_](https://gitlab.sintef.no/clean_export/registrycleanexport).

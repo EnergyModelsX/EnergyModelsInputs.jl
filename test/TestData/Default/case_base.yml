@@ -12,12 +12,12 @@ techs:
     input:
       NG: 1.5
     emissions_type: EmissionsEnergy
-    invest_CAPEX: 600
+    invest_capacity_CAPEX: 600
     invest_capacity_max_installed: 200
     invest_capacity_max_add: 200
     invest_capacity_min_add: 10
-    invest_investment_mode: SemiContinuous
-    invest_start_capacity: null
+    invest_capacity_investment_mode: SemiContinuous
+    invest_capacity_initial: null
 
   Sink1:
     <<: *default_ElDemand
@@ -37,37 +37,38 @@ techs:
     emissions_process:
       CO2: 1
     emissions_CO2_capture: 0.9
-    invest_CAPEX: 300
+    invest_capacity_CAPEX: 300
     invest_capacity_max_installed: 150
     invest_capacity_max_add: 25
-    invest_investment_mode: BinaryInvestment
-    invest_start_capacity: 25
-    invest_lifetime_mode: Period
-    invest_lifetime: 15
+    invest_capacity_investment_mode: Binary
+    invest_capacity_initial: 25
+    invest_capacity_lifetime_mode: Period
+    invest_capacity_lifetime: 15
 
   Test3:
     <<: *Default_NG_PowerPlant
     emissions_type: CaptureProcessEmissions
     emissions_process:
       CO2: 0.5
-    invest_CAPEX: 450
+    invest_capacity_CAPEX: 450
     invest_capacity_max_installed: 35
     invest_capacity_max_add: 200
-    invest_investment_mode: FixedInvestment
-    invest_start_capacity: null
-    invest_lifetime_mode: Study
-    invest_lifetime: 15
+    invest_capacity_investment_mode: Fixed
+    invest_capacity_initial: 25
+    invest_capacity_lifetime_mode: Study
+    invest_capacity_lifetime: 15
 
   Test5:
     <<: *Default_NG_PowerPlant
     emissions_type: EmissionsProcess
     emissions_process:
       CO2: 0.5
-    invest_CAPEX: 450
+    invest_capacity_CAPEX: 450
     invest_capacity_max_installed: 35
     invest_capacity_max_add: 200
-    invest_investment_mode: SemiContinuousOffset
-    invest_start_capacity: null
+    invest_capacity_investment_mode: SemiContinuousOffset
+    invest_capacity_initial: null
+    invest_capacity_CAPEX_offset: 65
 
   Source2:
     type: RefSource
@@ -76,7 +77,7 @@ techs:
     OPEX_fixed: 0
     output: 
       Coal: 1
-    data:
+    additional_data:
 
   Sink2:
     type: RefSink
@@ -85,7 +86,7 @@ techs:
     penalty_deficit: 1e6
     input: 
       Coal: 1
-    data:
+    additional_data:
 
 links:
   Source2-Sink2:

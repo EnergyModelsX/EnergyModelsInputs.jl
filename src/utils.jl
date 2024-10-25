@@ -118,7 +118,7 @@ end
 time_profile(x::Real, ts::TimeStructure) = FixedProfile(x)
 time_profile(x::Vector{<:Real}, ts::TimeStructure) = StrategicProfile(x)
 time_profile(x::Vector{Vector{T}}, ts::TimeStructure) where {T<:Real} =
-    StrategicProfile([OperationalProfile(y) for y in x])
+    StrategicProfile([OperationalProfile(y) for y ∈ x])
 time_profile(x::Nothing, ts::TimeStructure) = FixedProfile(0)
 
 """

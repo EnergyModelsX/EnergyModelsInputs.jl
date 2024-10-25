@@ -6,7 +6,7 @@
         area_id,
         area_data,
         an,
-        storyline::CEM.AbstractStoryline,
+        storyline::INP.AbstractStoryline,
         modeltype::EnergyModel,
         casetype,
     )
@@ -38,11 +38,11 @@ function create_single_area(
     area_name,
     area_data,
     an,
-    storyline::CEM.AbstractStoryline,
+    storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
     casetype,
 )
-    return RefArea(area_id, area_name, area_data["lon"], area_data["lat"], an)
+    return RefArea(area_id, area_name, area_data["longitude"], area_data["latitude"], an)
 end
 
 function create_single_area(
@@ -52,20 +52,20 @@ function create_single_area(
     area_name,
     area_data,
     an,
-    storyline::CEM.AbstractStoryline,
+    storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
     casetype,
 )
     return LimitedExchangeArea(
         area_id,
         area_name,
-        area_data["lon"],
-        area_data["lat"],
+        area_data["longitude"],
+        area_data["latitude"],
         an,
         resource_dict(
             Dict(area_data["exchange_limit"]),
-            CEM.products(casedata),
-            CEM.time_structure(casedata),
+            INP.products(casedata),
+            INP.time_structure(casedata),
         ),
     )
 end
