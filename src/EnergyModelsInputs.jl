@@ -22,10 +22,12 @@ include("datastructures.jl")
 include(joinpath("add_functions", "data.jl"))
 include(joinpath("add_functions", "link.jl"))
 include(joinpath("add_functions", "node.jl"))
+include(joinpath("add_functions", "resource.jl"))
 include("functions.jl")
 include("utils.jl")
 include("storyline_utils.jl")
 
+RESOURCE_MAP = Dict{String,Any}()
 NODE_MAP = Dict{String,Any}()
 LINK_MAP = Dict{String,Any}()
 EXTRADATA_MAP = Dict{String,Any}()
@@ -34,6 +36,8 @@ STORAGEBEHAVIOR_MAP = Dict{String,Any}()
 STORAGEPARAMETERS_MAP = Dict{String,Any}()
 
 function __init__()
+    RESOURCE_MAP["ResourceCarrier"] = ResourceCarrier
+    RESOURCE_MAP["ResourceEmit"] = ResourceEmit
     NODE_MAP["RefSource"] = RefSource
     NODE_MAP["RefNetworkNode"] = RefNetworkNode
     NODE_MAP["RefStorage"] = RefStorage

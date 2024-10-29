@@ -143,16 +143,22 @@ This function reads the products to be used in the case from the file `resources
 contained in a subfolder of the given folder. It first checks for a subfolder of the
 same name as the storyline, then checks in the default subfolder.
 """
-function create_resources(folder, storyline::AbstractStoryline)
+function create_resources(folder, storyline::AbstractStoryline, T, casetype)
     data = YAML.load_file(joinpath(folder, "resources.yml"))
 
     𝒫 = Resource[]
-    for (k, v) ∈ pairs(data)
-        if v["type"] == "ResourceEmit"
-            push!(𝒫, ResourceEmit(k, v["co2_intensity"]))
-        elseif v["type"] == "ResourceCarrier"
-            push!(𝒫, ResourceCarrier(k, v["co2_intensity"]))
-        end
+    for (id, res) ∈ pairs(data)
+        push!(
+            𝒫,
+            create_single_resource(
+                RESOURCE_MAP[res["type"]],
+                res,
+                id,
+                T,
+                storyline,
+                casetype
+            ),
+        )
     end
 
     return 𝒫
@@ -381,7 +387,7 @@ function create_casedata(
             )
         end
     end
-    𝒫 = create_resources(merge_dir, storyline)
+    𝒫 = create_resources(merge_dir, storyline, T, casetype)
 
     merge_case(merge_dir, "$(case_desc_file)", storyline, casetype) # merge techs and case
 
