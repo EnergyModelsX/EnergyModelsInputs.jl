@@ -294,7 +294,7 @@ function INP.create_casedata(
         end
     end
 
-    𝒫 = create_resources(merge_dir, storyline)
+    𝒫 = create_resources(merge_dir, storyline, T, casetype)
     modeltype, global_data_dict =
         INP.create_globaldata(type_of_model, merge_dir, 𝒫, T, storyline)
 
