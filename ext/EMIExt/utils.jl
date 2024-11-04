@@ -13,6 +13,10 @@ function init_capstart(x::Real)
     return x
 end
 
+function init_capstart(x::Array)
+    return x
+end
+
 """
     init_capincrement(x)
 

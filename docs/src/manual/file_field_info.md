@@ -294,7 +294,8 @@ In this case, we only have a single capacity.
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
-- **`invest_capacity_initial`**-(*`cap`*): Starting capacity in first period as value for `Binary` or `Fixed`.
+- **`invest_capacity_initial`**-(*`initial`*): Capacity already present as value or array.
+- **`invest_capacity_add`**-(*`cap`*): Capacity addition on top of initial capacity in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
 - **`invest_capacity_increment`**-(*`increment`*) is the capacity increment used in the case of `Discrete`.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_capacity_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost.\
@@ -345,7 +346,8 @@ The following parameters are specifed for the charge capacity:
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
-- **`invest_charge_initial`**-(*`cap`*): Starting rate in first period as value for `Binary` or `Fixed`.
+- **`invest_charge_initial`**-(*`initial`*): Storage charge capacity already present as value or array.
+- **`invest_charge_add`**-(*`cap`*): Storage charge capacity addition on top of initial storage charge capacity in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
 - **`invest_charge_increment`**-(*`increment`*) is the storage charge capacity increment used in the case of `Discrete`.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_charge_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost in the storage charge capacity.\
@@ -390,7 +392,8 @@ The following parameters are specifed for the storage volume (level) capacity:
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
-- **`invest_level_initial`**-(*`cap`*): Starting storage volume (level) in first period as value for `Binary` or `Fixed`.
+- **`invest_charge_initial`**-(*`initial`*): Storage volume (level) already present as value or array.
+- **`invest_charge_add`**-(*`cap`*): Storage volume (level) addition on top of initial storage volume  in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
 - **`invest_level_increment`**-(*`increment`*) is the storage volume (level) increment used in the case of `Discrete`.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_level_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost in the storage volume (level).\

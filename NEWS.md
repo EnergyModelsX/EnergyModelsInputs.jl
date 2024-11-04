@@ -1,5 +1,15 @@
 # Release notes
 
+## Version 0.5.0 (2024-10-29)
+
+* Update julia requirement to 1.10
+* Updated to latest versions of dependency:
+  * TimeStruct: 0.8.0 -> 0.9.0
+  * EnergyModelsBase: 0.8.0 -> 0.8.1
+  * EnergyModelsInvestments: 0.7.1 -> 0.8.1
+* Change to initial capacity and behaviour for fixed and binary investments as introduced in new version of EnergyModelsInvestments and corresponding changes to tests.
+* Add RESOURCE_MAP for possibility to dispatch on new resource types
+
 ## Version 0.4.0 (2024-10-23)
 
 * Update name of package to EnergyModelsInputs.

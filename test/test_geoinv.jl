@@ -49,7 +49,7 @@ Ber_Tro = filter(x -> (x.from == Bergen) && (x.to == Trondheim), case[:transmiss
     @test EMI.min_add(inv_data.cap) == FixedProfile(25)
     @test inv_data.cap.inv_mode ==
           SemiContinuousInvestment(FixedProfile(25), FixedProfile(150))
-    @test inv_data.cap.initial == 25
+    @test inv_data.cap.initial == FixedProfile(25)
 
     mode2 = filter(x -> (x.id == "NG_Pipeline_Linepack_Oslo_Trondheim"), Osl_Tro.modes)[1]
     inv_data = filter(x -> isa(x, InvestmentData), mode2.data)[1]
@@ -65,7 +65,7 @@ Ber_Tro = filter(x -> (x.from == Bergen) && (x.to == Trondheim), case[:transmiss
         FixedProfile(150),
         FixedProfile(50),
     )
-    @test inv_data.cap.initial == 25
+    @test inv_data.cap.initial == FixedProfile(25)
 
     mode1 = filter(x -> (x.id == "Powerline_50_Bergen_Trondheim"), Ber_Tro.modes)[1]
     inv_data = filter(x -> isa(x, InvestmentData), mode1.data)[1]

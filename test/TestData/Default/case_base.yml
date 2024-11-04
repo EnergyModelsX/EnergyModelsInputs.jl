@@ -41,12 +41,14 @@ techs:
     invest_capacity_max_installed: 150
     invest_capacity_max_add: 25
     invest_capacity_investment_mode: Binary
-    invest_capacity_initial: 25
+    invest_capacity_initial: 0
+    invest_capacity_add: 25
     invest_capacity_lifetime_mode: Period
     invest_capacity_lifetime: 15
 
   Test3:
     <<: *Default_NG_PowerPlant
+    capacity: 0
     emissions_type: CaptureProcessEmissions
     emissions_process:
       CO2: 0.5
@@ -54,7 +56,8 @@ techs:
     invest_capacity_max_installed: 35
     invest_capacity_max_add: 200
     invest_capacity_investment_mode: Fixed
-    invest_capacity_initial: 25
+    invest_capacity_initial: 0
+    invest_capacity_add: [25,30,35,35]
     invest_capacity_lifetime_mode: Study
     invest_capacity_lifetime: 15
 
