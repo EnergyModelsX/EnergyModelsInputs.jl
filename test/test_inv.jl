@@ -28,7 +28,7 @@ optimize!(m)
     @test typeof(inv_data.cap) == StartInvData
     @test EMI.capex(inv_data.cap) == FixedProfile(600)
     @test EMI.max_installed(inv_data.cap) == FixedProfile(1e12)
-    @test inv_data.cap.initial == 20
+    @test inv_data.cap.initial == FixedProfile(20)
     @test inv_data.cap.inv_mode == DiscreteInvestment(FixedProfile(5))
     @test inv_data.cap.life_mode == RollingLife(FixedProfile(15))
 
@@ -39,7 +39,7 @@ optimize!(m)
     @test EMI.capex(inv_data.cap) == FixedProfile(400)
     @test EMI.max_installed(inv_data.cap) == FixedProfile(50)
     @test inv_data.cap.inv_mode == ContinuousInvestment(FixedProfile(0), FixedProfile(10))
-    @test inv_data.cap.initial == 20
+    @test inv_data.cap.initial == FixedProfile(20)
     @test inv_data.cap.life_mode == UnlimitedLife()
 
     #InvData Test4
@@ -77,7 +77,7 @@ optimize!(m)
     #InvData Test2
     inv_data = filter(x -> isa(x, InvestmentData), Test2.data)[1]
     @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == StartInvData
+    @test typeof(inv_data.cap) == NoStartInvData
     @test EMI.capex(inv_data.cap) == FixedProfile(300)
     @test EMI.max_installed(inv_data.cap) == FixedProfile(150)
     @test inv_data.cap.inv_mode == BinaryInvestment(FixedProfile(25))
@@ -86,10 +86,13 @@ optimize!(m)
     #InvData Test3
     inv_data = filter(x -> isa(x, InvestmentData), Test3.data)[1]
     @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == StartInvData
+    @test typeof(inv_data.cap) == NoStartInvData
     @test EMI.capex(inv_data.cap) == FixedProfile(450)
     @test EMI.max_installed(inv_data.cap) == FixedProfile(35)
-    @test inv_data.cap.inv_mode == FixedInvestment(FixedProfile(25))
+    @test inv_data.cap.inv_mode isa  FixedInvestment
+    @test inv_data.cap.inv_mode.cap isa StrategicProfile
+    @test inv_data.cap.inv_mode.cap[first(strategic_periods(T))] == 25
+    @test inv_data.cap.inv_mode.cap[last(strategic_periods(T))] == 35
     @test inv_data.cap.life_mode == StudyLife(FixedProfile(15))
 
     #InvData Test5

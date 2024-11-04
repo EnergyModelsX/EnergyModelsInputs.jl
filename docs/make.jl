@@ -30,7 +30,7 @@ makedocs(
         prettyurls = get(ENV, "CI", "false") == "true",
         edit_link = "main",
         assets = String[],
-        canonical = "https://clean_export.pages.sintef.no/cleanexport.jl/",
+        canonical = "https://clean_export.pages.sintef.no/energymodelsinputs.jl/",
     ),
     modules = [EnergyModelsInputs],
     pages = [
@@ -51,7 +51,7 @@ makedocs(
         ],
     ],
     plugins = [links],
-    repo = "https://gitlab.sintef.no/clean_export/cleanexport.jl/blob/{commit}{path}#{line}",
+    repo = "https://gitlab.sintef.no/clean_export/energymodelsinputs.jl/blob/{commit}{path}#{line}",
 )
 
 # deploydocs(;

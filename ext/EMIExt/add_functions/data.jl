@@ -100,7 +100,7 @@ function get_invdata_input(nodedata_inv, T, nodetype; str = nothing)
     start_cap = get_start_cap(nodedata_inv, nodetype; str)
     if !isnothing(start_cap) && start_cap != 0
         b_start_cap = true
-        push!(invdata_input, init_capstart(start_cap)) # initial
+        push!(invdata_input, time_profile(init_capstart(start_cap), T)) # initial
     end
     push!(invdata_input, INVTYPE_MAP[inv_mode](inv_mode_opt...)) # investment mode
     if LIFEMODE_MAP[invest_lifetime_mode] != UnlimitedLife

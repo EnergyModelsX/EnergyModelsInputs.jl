@@ -28,13 +28,13 @@ function __init__()
     INVTYPE_MAP["SemiContinuous"] = SemiContinuousInvestment
     INVTYPE_MAP["Fixed"] = FixedInvestment
     INVTYPE_MAP["SemiContinuousOffset"] = SemiContinuousOffsetInvestment
-    INVMODEFIELDS_MAP[BinaryInvestment] = ["invest_capacity_initial"]
+    INVMODEFIELDS_MAP[BinaryInvestment] = ["invest_capacity_add"]
     INVMODEFIELDS_MAP[DiscreteInvestment] = ["invest_capacity_increment"]
     INVMODEFIELDS_MAP[ContinuousInvestment] =
         ["invest_capacity_min_add", "invest_capacity_max_add"]
     INVMODEFIELDS_MAP[SemiContinuousInvestment] =
         ["invest_capacity_min_add", "invest_capacity_max_add"]
-    INVMODEFIELDS_MAP[FixedInvestment] = ["invest_capacity_initial"]
+    INVMODEFIELDS_MAP[FixedInvestment] = ["invest_capacity_add"]
     INVMODEFIELDS_MAP[SemiContinuousOffsetInvestment] = [
         "invest_capacity_min_add",
         "invest_capacity_max_add",
