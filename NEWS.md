@@ -1,5 +1,12 @@
 # Release notes
 
+## Unversioned (2024-11-08)
+
+* Add extension for support of EnergyModelsRenewableProducers:
+  * Tests and test data for the extension
+  * Documentation for the extension
+* Remove duplicated time_profile from exports
+
 ## Version 0.5.0 (2024-10-29)
 
 * Update julia requirement to 1.10

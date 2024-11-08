@@ -65,5 +65,5 @@ export AbstractStoryline, RefStoryline
 export BaseCase, GeoBaseCase
 
 export setup_case_model
-export create_resources, time_profile, resource_dict, resource_match, time_profile
+export create_resources, time_profile, resource_dict, resource_match
 end # module

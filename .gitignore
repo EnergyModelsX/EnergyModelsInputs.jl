@@ -1,3 +1,4 @@
 Manifest.toml
 test/TestData/Merged
 build/
+docs/src/manual/NEWS.md

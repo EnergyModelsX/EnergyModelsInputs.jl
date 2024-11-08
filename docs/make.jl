@@ -15,6 +15,7 @@ links = InterLinks(
     "EnergyModelsBase" => "https://energymodelsx.github.io/EnergyModelsBase.jl/stable/",
     "EnergyModelsGeography" => "https://energymodelsx.github.io/EnergyModelsGeography.jl/stable/",
     "EnergyModelsInvestments" => "https://energymodelsx.github.io/EnergyModelsInvestments.jl/stable/",
+    "EnergyModelsRenewableProducers" => "https://energymodelsx.github.io/EnergyModelsRenewableProducers.jl/stable/",
 )
 
 DocMeta.setdocmeta!(
@@ -41,6 +42,7 @@ makedocs(
             "File format"=>"manual/file_format.md",
             "File fields"=>"manual/file_field_info.md",
             "Example"=>"manual/simple-example.md",
+            "Extensions"=>"manual/extensions.md",
             "Release notes"=>"manual/NEWS.md",
         ],
         "Library" => Any[
