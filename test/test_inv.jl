@@ -89,7 +89,7 @@ optimize!(m)
     @test typeof(inv_data.cap) == NoStartInvData
     @test EMI.capex(inv_data.cap) == FixedProfile(450)
     @test EMI.max_installed(inv_data.cap) == FixedProfile(35)
-    @test inv_data.cap.inv_mode isa  FixedInvestment
+    @test inv_data.cap.inv_mode isa FixedInvestment
     @test inv_data.cap.inv_mode.cap isa StrategicProfile
     @test inv_data.cap.inv_mode.cap[first(strategic_periods(T))] == 25
     @test inv_data.cap.inv_mode.cap[last(strategic_periods(T))] == 35

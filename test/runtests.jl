@@ -5,6 +5,7 @@ using Test
 using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInvestments
+using EnergyModelsRenewableProducers
 using EnergyModelsInputs
 using TimeStruct
 
@@ -31,5 +32,8 @@ const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => tru
     end
     @testset "w/ Storyline geography" begin
         include("test_storyline_geo.jl")
+    end
+    @testset "w/ Renewable Producers" begin
+        include("test_EMRP.jl")
     end
 end;

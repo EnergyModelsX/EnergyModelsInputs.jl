@@ -38,7 +38,7 @@ function create_single_resource(
     id,
     T,
     storyline::AbstractStoryline,
-    casetype
+    casetype,
 )
     tmp = resourcetype(
         id,

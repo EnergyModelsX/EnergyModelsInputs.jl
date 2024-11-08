@@ -156,7 +156,7 @@ function create_resources(folder, storyline::AbstractStoryline, T, casetype)
                 id,
                 T,
                 storyline,
-                casetype
+                casetype,
             ),
         )
     end
