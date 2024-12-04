@@ -47,14 +47,14 @@ The individual fields of a `RefSource` node are described in more detail in the 
 - **`output`**-(*`output`*) are the generated `Resource`s and corresponding conversion value.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
-  If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[Additional emission data](@ref man-field_info-emb-emdata)*.\
+  If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
 #### [[RefNetworkNode](@extref EnergyModelsBase EnergyModelsBase.RefNetworkNode)](@id man-field_info-emb-node-RefNetworkNode)
 
 The individual fields of a `RefNetworkNode` node are described in more detail in the *[documentation of `EnergyModelsBase`](@extref EnergyModelsBase nodes-network_node)*.
 
-- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here  `RefNetworkNode`.
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `RefNetworkNode`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
@@ -65,14 +65,14 @@ The individual fields of a `RefNetworkNode` node are described in more detail in
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion value
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
-  If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[Additional emission data](@ref man-field_info-emb-emdata)*.\
+  If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
 #### [[RefStorage](@extref EnergyModelsBase EnergyModelsBase.RefStorage)](@id man-field_info-emb-node-RefStorage)
 
 The individual fields of a `RefStorage` node are described in more detail in the *[documentation of `EnergyModelsBase`](@extref EnergyModelsBase nodes-storage)*.
 
-- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here  `RefStorage`.
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `RefStorage`.
 - **`storage_behavior`**-(*`-`*): the storage behaviour, see *[Storage Behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*. They are defined in `STORAGEBEHAVIOR_MAP`.\
   The currently implemented strings are
   [`AccumulatingEmissions`](@extref EnergyModelsBase.AccumulatingEmissions),
@@ -80,18 +80,17 @@ The individual fields of a `RefStorage` node are described in more detail in the
   [`CyclicStrategic`](@extref EnergyModelsBase.CyclicStrategic).
 - **`charge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the charge capacity of the storage node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
-  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCap`](@extref EnergyModelsBase.StorCap),
+  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed), and
   [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar).
 - **`level_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the level capacity of the storage node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
-  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCap`](@extref EnergyModelsBase.StorCap),
-  [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
-  [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed), and
-  [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar).
+  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
+  [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar), and
+  [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
 - **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
@@ -117,7 +116,7 @@ The following parameters are optional and depend on the chosen `level_parameters
 
 The individual fields of a `RefSink` node are described in more detail in the *[documentation of `EnergyModelsBase`](@extref EnergyModelsBase nodes-sink)*.
 
-- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here  `RefNetworkNode`.
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `RefSink`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`penalty_surplus`**-(*`penalty: :surplus`*) is the penalty for the surplus to the sink, that is a too high delivery of a `Resource`.\
@@ -232,7 +231,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 - **`additional_data`**-(*`data`*) is the additional data in an array
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
   The currently implemented string for transmission modes is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
-  If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
+  If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
   Providing `EmissionsData` is not supported for these types.
 
 #### [[PipeSimple](@extref EnergyModelsGeography.PipeSimple) and [PipeLinepackSimple](@extref EnergyModelsGeography.PipeLinepackSimple)](@id man-tm-field_info-emg-pipe)
@@ -258,7 +257,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 - **`additional_data`**-(*`data`*) is the additional data in an array
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
   The currently implemented string for transmission modes is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
-  If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
+  If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
   Providing `EmissionsData` is not supported for these types.
 - **`energy_share`**-(*`energy_share`*): In the case of [`PipeLinepackSimple`](@extref EnergyModelsGeography.PipeLinepackSimple) is the storage energy capacity relative to the pipeline capacity.
 

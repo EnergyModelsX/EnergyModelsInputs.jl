@@ -14,8 +14,19 @@ Pages = [
     "manual/philosophy.md",
     "manual/file_format.md",
     "manual/file_field_info.md",
-    "manual/extentions.md",
     "manual/simple-example.md",
+    "manual/nes.md",
+]
+Depth = 1
+```
+
+## Extensions outline
+
+```@contents
+Pages = [
+    "extensions/general.md",
+    "extensions/emrp.md",
+    "extensions/emco2.md",
 ]
 Depth = 1
 ```

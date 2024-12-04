@@ -1,25 +1,29 @@
 # Release notes
 
-## Unversioned (2024-11-08)
+## Version 0.5.1 (2024-12-04)
 
-* Add extension for support of EnergyModelsRenewableProducers:
+* Add extension for support of `EnergyModelsCO2`:
   * Tests and test data for the extension
   * Documentation for the extension
-* Remove duplicated time_profile from exports
+  * Restructured the documentation for the extension
+* Add extension for support of `EnergyModelsRenewableProducers`:
+  * Tests and test data for the extension
+  * Documentation for the extension
+* Remove duplicated `time_profile` from exports
 
 ## Version 0.5.0 (2024-10-29)
 
-* Update julia requirement to 1.10
+* Update Julia requirement to 1.10
 * Updated to latest versions of dependency:
-  * TimeStruct: 0.8.0 -> 0.9.0
-  * EnergyModelsBase: 0.8.0 -> 0.8.1
-  * EnergyModelsInvestments: 0.7.1 -> 0.8.1
-* Change to initial capacity and behaviour for fixed and binary investments as introduced in new version of EnergyModelsInvestments and corresponding changes to tests.
-* Add RESOURCE_MAP for possibility to dispatch on new resource types
+  * `TimeStruct`: 0.8.0 -> 0.9.0
+  * `EnergyModelsBase`: 0.8.0 -> 0.8.1
+  * `EnergyModelsInvestments`: 0.7.1 -> 0.8.1
+* Change to initial capacity and behaviour for fixed and binary investments as introduced in new version of `EnergyModelsInvestments` and corresponding changes to tests.
+* Add `RESOURCE_MAP` for possibility to dispatch on new resource types
 
 ## Version 0.4.0 (2024-10-23)
 
-* Update name of package to EnergyModelsInputs.
+* Update name of package to `EnergyModelsInputs`.
 * Update certain field names.
 * Update documentation with:
   * comments in yaml snippets.
@@ -29,13 +33,13 @@
 ## Version 0.3.0 (2024-10-01)
 
 * Updated to latest versions of dependency:
-  * TimeStruct: 0.7.0 -> 0.8.0
-  * EnergyModelsBase: 0.6.6 -> 0.8.0
-  * EnergyModelsGeography: 0.8.0 -> 0.10.0
-  * EnergyModelsInvestments: 0.5.1 -> 0.7.1
+  * `TimeStruct`: 0.7.0 -> 0.8.0
+  * `EnergyModelsBase`: 0.6.6 -> 0.8.0
+  * `EnergyModelsGeography`: 0.8.0 -> 0.10.0
+  * `EnergyModelsInvestments`: 0.5.1 -> 0.7.1
 * Added initial documentation and improvements to docstrings such as correction of typos.
 * Update of functions that are exported by the package.
-* Change name of main package function to setup_case_model.
+* Change name of main package function to `setup_case_model`.
 
 ## Version 0.2.0 (2024-05-15)
 

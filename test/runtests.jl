@@ -6,6 +6,7 @@ using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInvestments
 using EnergyModelsRenewableProducers
+using EnergyModelsCO2
 using EnergyModelsInputs
 using TimeStruct
 
@@ -35,5 +36,8 @@ const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => tru
     end
     @testset "w/ Renewable Producers" begin
         include("test_EMRP.jl")
+    end
+    @testset "w/ CO₂" begin
+        include("test_EMCO2.jl")
     end
 end;
