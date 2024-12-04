@@ -1,7 +1,7 @@
 name = "EnergyModelsInputs"
 uuid = "f190300a-855a-48ab-be64-39eb4dc6a2a2"
 authors = ["Dimitri Quentin Alexis Pinel <dimitri.pinel@sintef.no>"]
-version = "0.5.0"
+version = "0.5.1"
 
 [deps]
 CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
@@ -16,11 +16,13 @@ YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
 EnergyModelsGeography = "3f775d88-a4da-46c4-a2cc-aa9f16db6708"
 EnergyModelsInvestments = "fca3f8eb-b383-437d-8e7b-aac76bb2004f"
 EnergyModelsRenewableProducers = "b007c34f-ba52-4995-ba37-fffe79fbde35"
+EnergyModelsCO2 = "84b3f4d7-d799-4a5d-b06c-25c90dcfcad7"
 
 [extensions]
 EMGExt = "EnergyModelsGeography"
 EMIExt = "EnergyModelsInvestments"
 EMRPExt = "EnergyModelsRenewableProducers"
+EMCO2Ext = "EnergyModelsCO2"
 
 [compat]
 CSV = "0.10.11"
@@ -30,6 +32,7 @@ EnergyModelsBase = "0.8.1"
 EnergyModelsGeography = "0.10"
 EnergyModelsInvestments = "0.8.1"
 EnergyModelsRenewableProducers = "0.6.2"
+EnergyModelsCO2 = "0.7.5"
 JuMP = "1"
 TimeStruct = "0.9"
 YAML = "0.4.9"
