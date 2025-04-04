@@ -3,7 +3,7 @@ OverheadLine_50MW: &default_overhead
   name: Powerline_50
   resource: Power
   capacity: 50
-  loss: 0.05
+  loss: 0.0001
   OPEX_variable: 0
   OPEX_fixed: 0
   directions: 2
