@@ -1,5 +1,24 @@
 # Release notes
 
+## Unversioned
+
+* Errros due to YAML changes with respect to keys, to be adjusted in another PR.
+
+### Added support for the latest versions of the included package
+
+* `EnergyModelsBase`:
+  * 0.8.1 -> 0.9
+  * No changes required, except for increase in the version number.
+* `EnergyModelsRenewableProducers`:
+  * 0.6.2 -> 0.6.5
+  * No changes required, except for increase in the version number.
+* `EnergyModelsGeography`:
+  * 0.10 -> 0.11
+  * Inclusion of checks required adjustment of the input data set for the tests.
+* `EnergyModelsCO2`:
+  * 0.7.5 -> 0.7.6
+  * No changes required, except for increase in the version number.
+
 ## Version 0.5.1 (2024-12-04)
 
 * Add extension for support of `EnergyModelsCO2`:

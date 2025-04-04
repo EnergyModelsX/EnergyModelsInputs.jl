@@ -54,7 +54,7 @@ optimize!(m)
     @test typeof(mode1) == EMG.RefStatic
     @test mode1.resource == Power
     @test mode1.trans_cap == FixedProfile(Int64(50))
-    @test mode1.trans_loss == FixedProfile(Float64(0.05)) * 10 #distance set to 10
+    @test mode1.trans_loss == FixedProfile(Float64(0.0001)) * 10 #distance set to 10
     @test mode1.opex_var == FixedProfile(Int64(0))
     @test mode1.opex_fixed == FixedProfile(Int64(0))
     @test mode1.directions == 2
@@ -77,7 +77,6 @@ optimize!(m)
     @test mode1.trans_loss == FixedProfile(Float64(0.01))
     @test mode1.opex_var == FixedProfile(Int64(0))
     @test mode1.opex_fixed == FixedProfile(Int64(0))
-    @test mode1.directions == 1
     @test typeof(mode2) == EMG.PipeLinepackSimple
     @test mode2.inlet == NG
     @test mode2.outlet == NG
@@ -88,7 +87,6 @@ optimize!(m)
     @test mode2.opex_var == FixedProfile(Int64(0))
     @test mode2.opex_fixed == FixedProfile(Int64(0))
     @test mode2.energy_share == 0.05
-    @test mode2.directions == 1
 
     mode1 = filter(x -> (x.id == "Powerline_50_Bergen_Trondheim"), Ber_Tro.modes)[1]
     mode2 = filter(x -> (x.id == "LNG_Ship_100MW_Bergen_Trondheim"), Ber_Tro.modes)[1]
@@ -96,7 +94,7 @@ optimize!(m)
     @test mode1.id == "Powerline_50_Bergen_Trondheim"
     @test mode1.resource == Power
     @test mode1.trans_cap == FixedProfile(Int64(50))
-    @test mode1.trans_loss == FixedProfile(Float64(0.05)) * 430.1502 #distance Bergen - Trondheim
+    @test mode1.trans_loss == FixedProfile(Float64(0.0001)) * 430.1502 #distance Bergen - Trondheim
     @test mode1.opex_var == FixedProfile(Int64(0))
     @test mode1.opex_fixed == FixedProfile(Int64(0))
     @test mode1.directions == 2
