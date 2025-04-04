@@ -1,0 +1,14 @@
+ElDemand: &default_ElDemand
+  type: RefSink
+  capacity: 100
+  penalty_surplus: 0
+  penalty_deficit: 1e6
+  input: 
+    Power: 1
+  additional_data:
+  
+direct_link: &default_direct
+  type: Direct 
+  formulation: Linear
+  to:
+  from: 
