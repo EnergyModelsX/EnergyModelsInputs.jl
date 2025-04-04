@@ -27,14 +27,31 @@ be redispatched for specific storylines or cases.
 
 
 It is implemented for the default types of `EnergyModelsBase`, that is:
+- `GenAvailability`,
 - `RefSource`,
 - `RefNetworkNode`,
 - `RefStorage`, and
 - `RefSink`.
 
-If you have created a new nodal description, it is nessary that you add a method to this
+If you have created a new nodal description, it is necessary that you add a method to this
 function.
 """
+function create_single_node(
+    nodetype::Type{<:Availability},
+    casedata,
+    node,
+    i,
+    storyline::AbstractStoryline,
+    modeltype::EnergyModel,
+    casetype,
+)
+    tmp = nodetype(
+        i,
+        Resource[resource_match(p, products(casedata)) for p ∈ node["resources"]],
+    )
+
+    return tmp
+end
 function create_single_node(
     nodetype::Type{RefSource},
     casedata,

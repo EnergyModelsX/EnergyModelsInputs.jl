@@ -38,6 +38,7 @@ STORAGEPARAMETERS_MAP = Dict{String,Any}()
 function __init__()
     RESOURCE_MAP["ResourceCarrier"] = ResourceCarrier
     RESOURCE_MAP["ResourceEmit"] = ResourceEmit
+    NODE_MAP["GenAvailability"] = GenAvailability
     NODE_MAP["RefSource"] = RefSource
     NODE_MAP["RefNetworkNode"] = RefNetworkNode
     NODE_MAP["RefStorage"] = RefStorage
@@ -58,7 +59,6 @@ function __init__()
     STORAGEPARAMETERS_MAP["StorCapOpexVar"] = StorCapOpexVar
     STORAGEPARAMETERS_MAP["StorCapOpexFixed"] = StorCapOpexFixed
     STORAGEPARAMETERS_MAP["StorOpexVar"] = StorOpexVar
-    return
 end
 
 export AbstractStoryline, RefStoryline

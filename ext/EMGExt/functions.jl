@@ -93,6 +93,7 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
 
     for (area_name, area_data) ∈ areas(casedata)
         sub_nodes = INP.create_nodes(area_name, casedata, area_data, modeltype)
+        avail = filter(n -> isa(n, Availability), sub_nodes)[1]
         sub_links =
             INP.create_links(sub_nodes, INP.create_casedesc(area_data), casedata, modeltype)
         push!(
@@ -103,7 +104,7 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
                 ("id" ∈ keys(area_data) ? area_data["id"] : area_name),
                 ("name" ∈ keys(area_data) ? area_data["name"] : area_name),
                 area_data,
-                sub_nodes[1],
+                avail,
                 INP.storyline(casedata),
                 modeltype,
                 INP.case(casedata),
@@ -122,13 +123,7 @@ end
 The function handles the creation of the nodes for a given area i based on the input data given.
 """
 function INP.create_nodes(i, casedata::CaseDataGeo, data, modeltype::EnergyModel)
-    𝒩 = Array{EMB.Node}([
-        GeoAvailability(
-            "$(i)_GeoAvailability",
-            INP.products(casedata),
-            INP.products(casedata),
-        ),
-    ])
+    𝒩 = EMB.Node[]
 
     for (id, tech) ∈ data["techs"]
         push!(
@@ -142,6 +137,13 @@ function INP.create_nodes(i, casedata::CaseDataGeo, data, modeltype::EnergyModel
                 modeltype,
                 INP.case(casedata),
             ),
+        )
+    end
+
+    if isempty(filter(n -> isa(n, Availability), 𝒩))
+        push!(
+            𝒩,
+            GeoAvailability("$(i)_GeoAvailability", INP.products(casedata))
         )
     end
 

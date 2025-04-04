@@ -22,12 +22,15 @@ TRANSMODE_MAP = Dict{String,Any}()
 AREA_MAP = Dict{String,Any}()
 
 function __init__()
+    INP.NODE_MAP["GeoAvailability"] = GeoAvailability
+
     TRANSMODE_MAP["RefStatic"] = RefStatic
     TRANSMODE_MAP["RefDynamic"] = RefDynamic
     TRANSMODE_MAP["PipeSimple"] = PipeSimple
     TRANSMODE_MAP["PipeLinepackSimple"] = PipeLinepackSimple
+
     AREA_MAP["RefArea"] = RefArea
-    return AREA_MAP["LimitedExchangeArea"] = LimitedExchangeArea
+    AREA_MAP["LimitedExchangeArea"] = LimitedExchangeArea
 end
 
 end
