@@ -1,0 +1,70 @@
+techs: 
+  electricity_source:
+    type: RefSource
+    capacity: 30
+    OPEX_variable: 80
+    OPEX_fixed: 0
+    output: 
+      Power: 1
+    
+  battery:
+    type: Battery
+    storage_behavior: CyclicStrategic
+    charge_parameters_type: StorCap
+    level_parameters_type: StorCap
+    discharge_parameters_type: StorCap
+    battery_life_type: InfLife
+    level_capacity: 100
+    charge_capacity: 50
+    discharge_capacity: 50
+    stored_resource: Power
+    input: 
+      Power: 0.9
+    output: 
+      Power: 0.95
+    
+  reserve_battery:
+    type: ReserveBattery
+    storage_behavior: CyclicStrategic
+    charge_parameters_type: StorCap
+    level_parameters_type: StorCap
+    discharge_parameters_type: StorCap
+    battery_life_type: CycleLife
+    level_capacity: 100
+    charge_capacity: 50
+    discharge_capacity: 50
+    stored_resource: Power
+    input: 
+      Power: 0.9
+    output: 
+      Power: 0.95
+    reserve_up: [reserve_up]
+    reserve_down: [reserve_down]
+    battery_life_cycles: 900
+    battery_life_degradation: 0.2
+    battery_life_stack_cost: 2e5
+  
+  electricity_demand:
+    <<: *default_ElDemand
+    capacity: [[20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20]]
+    penalty_surplus: 20
+    penalty_deficit: 1e6
+
+  reserve_up:
+    <<: *default_ElDemand
+    capacity: 10
+    input: 
+      reserve_up: 1
+    penalty_surplus: 20
+    penalty_deficit: 1e6
+
+  reserve_down:
+    <<: *default_ElDemand
+    capacity: 5
+    input: 
+      reserve_down: 1
+    penalty_surplus: 20
+    penalty_deficit: 1e6

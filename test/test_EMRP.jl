@@ -181,3 +181,76 @@ end
         @test gate.resource == water
     end
 end
+
+
+@testset "Battery types" begin
+    # Create a sample test case for the system
+    T = TwoLevel(4, 1, SimpleTimes(24, 2); op_per_strat = 8760)
+    casetype = BaseCase()
+    type_of_model = OperationalModel
+    casename = "case_battery"
+    m, case = setup_case_model(
+        joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMRP"),
+        type_of_model,
+        casename,
+        T,
+        casetype
+    )
+
+    # Run and solve the model
+    set_optimizer(m, optimizer)
+    optimize!(m)
+
+    # Extract the required resource
+    𝒯 = case[:T]
+    𝒫 = case[:products]
+    𝒩 = case[:nodes]
+    power = filter(x -> x.id == "Power", 𝒫)[1]
+    res_up = filter(x -> x.id == "reserve_up", 𝒫)[1]
+    res_down = filter(x -> x.id == "reserve_down", 𝒫)[1]
+
+    @testset "Battery" begin
+        # Extract the node and check its type
+        bat = filter(x -> x.id == "battery", 𝒩)[1]
+        @test isa(bat, Battery{CyclicStrategic})
+        @test isa(charge(bat), StorCap)
+        @test isa(level(bat), StorCap)
+        @test isa(discharge(bat), StorCap)
+        @test isa(EMRP.battery_life(bat), InfLife)
+
+        # Check data transformation and values in the node
+        @test capacity(charge(bat)) == FixedProfile(50)
+        @test capacity(level(bat)) == FixedProfile(100)
+        @test capacity(discharge(bat)) == FixedProfile(50)
+        @test storage_resource(bat) == power
+        @test inputs(bat) == Resource[power]
+        @test inputs(bat, power) == 0.9
+        @test outputs(bat) == Resource[power]
+        @test outputs(bat, power) == 0.95
+    end
+
+    @testset "ReserveBattery" begin
+        # Extract the node and check its type
+        res_bat = filter(x -> x.id == "reserve_battery", 𝒩)[1]
+        @test isa(res_bat, ReserveBattery{CyclicStrategic})
+        @test isa(charge(res_bat), StorCap)
+        @test isa(level(res_bat), StorCap)
+        @test isa(discharge(res_bat), StorCap)
+        @test isa(EMRP.battery_life(res_bat), CycleLife)
+
+        # Check data transformation and values in the node
+        @test capacity(charge(res_bat)) == FixedProfile(50)
+        @test capacity(level(res_bat)) == FixedProfile(100)
+        @test capacity(discharge(res_bat)) == FixedProfile(50)
+        @test storage_resource(res_bat) == power
+        @test inputs(res_bat) == Resource[power]
+        @test inputs(res_bat, power) == 0.9
+        @test outputs(res_bat) == Resource[power, res_up, res_down]
+        @test outputs(res_bat, power) == 0.95
+        @test outputs(res_bat, res_up) == 0
+        @test outputs(res_bat, res_down) == 0
+        @test EMRP.cycles(res_bat) == 900
+        @test EMRP.degradation(res_bat) == 0.2
+        @test EMRP.stack_cost(res_bat) == FixedProfile(2e5)
+    end
+end

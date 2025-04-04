@@ -1,6 +1,12 @@
 Power: 
   type : ResourceCarrier
   co2_intensity : 0.0
+reserve_down: 
+  type : ResourceCarrier
+  co2_intensity : 0.0
+reserve_up: 
+  type : ResourceCarrier
+  co2_intensity : 0.0
 Water: 
   type : ResourceCarrier
   co2_intensity : 0.0
