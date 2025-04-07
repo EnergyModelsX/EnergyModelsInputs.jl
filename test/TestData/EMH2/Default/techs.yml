@@ -1,0 +1,41 @@
+direct_link: &default_direct
+  type: Direct 
+  formulation: Linear
+  to:
+  from: 
+
+el_source: &default_el_source
+  type: RefSource
+  capacity: 100
+  OPEX_variable: 30
+  OPEX_fixed: 0
+  output: 
+    power: 1
+  additional_data: []
+
+electrolyzer: &default_electrolyzer
+  type: SimpleElectrolyzer
+  load_limits_type: "LoadLimits"
+  capacity: 100
+  OPEX_variable: 5
+  OPEX_fixed: 0
+  input:
+    power: 1
+  output:
+    H2: 0.69
+  degradation_rate: 0.1
+  stack_replacement_cost: 1.5e5
+  stack_lifetime: 65000
+  additional_data: []
+
+  minimum_load: 0.0
+  maximum_load: 1.0
+
+h2_demand: &default_h2_demand
+  type: RefSink
+  capacity: 50
+  penalty_surplus: 0
+  penalty_deficit: 100
+  input: 
+    H2: 1
+  additional_data: []

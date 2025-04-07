@@ -1,0 +1,7 @@
+techs: 
+  electricity_source:
+    <<: *default_el_source
+  electrolyzer:
+    <<: *default_electrolyzer
+  h2_demand:
+    <<: *default_h2_demand
