@@ -135,6 +135,14 @@ end
         @test capacity(level(res_up)) == FixedProfile(10)
         @test EMRP.vol_inflow(res_up) == FixedProfile(0.036)
         @test storage_resource(res_up) == water
+
+        # Extract the schedule constraint and check the provided data
+        schedule_data = EMRP.constraint_data(res_up)[1]
+        @test isa(schedule_data, ScheduleConstraint{MinSchedule})
+        @test EMRP.resource(schedule_data) == water
+        @test all(EMRP.value(schedule_data, t) ≈ 0 for t ∈ 𝒯)
+        @test all(EMRP.penalty(schedule_data, t) ≈ 100 for t ∈ 𝒯)
+        @test all(EMRP.has_penalty(schedule_data, t) for t ∈ 𝒯)
     end
 
     @testset "HydroGenerator" begin
@@ -151,6 +159,14 @@ end
         @test EMRP.water_resource(gen_up) == water
         @test all(EMRP.power_level(EMRP.pq_curve(gen_up)) == [0.0, 0.5, 1.0])
         @test all(EMRP.discharge_level(EMRP.pq_curve(gen_up)) == [0.0, 0.0018, 0.00396])
+
+        # Extract the schedule constraint and check the provided data
+        schedule_data = EMRP.constraint_data(gen_up)[1]
+        @test isa(schedule_data, ScheduleConstraint{MaxSchedule})
+        @test EMRP.resource(schedule_data) == power
+        @test all(EMRP.value(schedule_data, t) ≈ 1 for t ∈ 𝒯)
+        @test all(EMRP.penalty(schedule_data, t) ≈ 100 for t ∈ 𝒯)
+        @test all(EMRP.has_penalty(schedule_data, t) for t ∈ 𝒯)
     end
 
     @testset "HydroPump" begin
@@ -167,6 +183,14 @@ end
         @test EMRP.water_resource(pump) == water
         @test all(EMRP.power_level(EMRP.pq_curve(pump)) == [0.0, 0.5, 1.0])
         @test all(EMRP.discharge_level(EMRP.pq_curve(pump)) == [0.0, 0.0014, 0.0024])
+
+        # Extract the schedule constraint and check the provided data
+        schedule_data = EMRP.constraint_data(pump)[1]
+        @test isa(schedule_data, ScheduleConstraint{EqualSchedule})
+        @test EMRP.resource(schedule_data) == power
+        @test all(EMRP.value(schedule_data, t) ≈ 1 for t ∈ 𝒯)
+        @test all(EMRP.penalty(schedule_data, t) ≈ 100 for t ∈ 𝒯)
+        @test all(!EMRP.has_penalty(schedule_data, t) for t ∈ 𝒯)
     end
 
     @testset "HydroGate" begin

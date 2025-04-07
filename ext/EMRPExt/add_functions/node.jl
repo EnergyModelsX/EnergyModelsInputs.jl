@@ -212,7 +212,7 @@ function INP.create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
-    # Extract specifc data from the case
+    # Extract specific data from the case
     𝒯 = INP.time_structure(casedata)
     𝒫 = INP.products(casedata)
 
@@ -267,7 +267,7 @@ function INP.create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
-    # Extract specifc data from the case
+    # Extract specific data from the case
     𝒯 = INP.time_structure(casedata)
     𝒫 = INP.products(casedata)
 
@@ -345,7 +345,7 @@ function get_battery_life(
     modeltype,
     casetype,
 )
-    # Extract specifc data from the case
+    # Extract specific data from the case
     𝒯 = INP.time_structure(casedata)
 
     return CycleLife(

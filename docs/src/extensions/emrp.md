@@ -250,6 +250,30 @@ The following parameters are required for the PQ curve calculation.
 - **`pq_power_level`**-(*`power_levels`*) is the power level of the generator or pump.
 - **`pq_discharge_level`**-(*`discharge_levels`*) is the discharge level of the generator or pump.
 
+### [Scheduling constraints](@id ext-EMRP-det_hydro_power-sched-con)
+
+Scheduling constraints are added through the data field.
+It is hence necessary that you add `ScheduleConstraint` to the `additional_data` field of the input data.
+The description of the different approaches for a `ScheduleConstraint` data type are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-det_hydro_power-phil-con)*.
+
+- **`schedule_type`**-(*`-`*) is the used type of the scheduling constraints.
+  They are defined in `SCHEDULE_MAP`.\
+  The currently implemented strings are
+  [`MinSchedule`](@extref EnergyModelsRenewableProducers.MinSchedule),
+  [`MaxSchedule`](@extref EnergyModelsRenewableProducers.MaxSchedule), and
+  [`EqualSchedule`](@extref EnergyModelsRenewableProducers.EqualSchedule).
+- **`schedule_resource`**-(*`resource`*) is the chosen resource type for the scheduling constraints.
+  It must be given by either the `electricity_resource` (`HydroPump` and `HydroGenerator` nodes) or `water_resource` (all detailed hydropower nodes).
+- **`schedule_value`**-(*`value`*) is the specified value *relative* to the capacity.\
+  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`schedule_flag`**-(*`flag`*) is a flag saying whether the constraints should be active in a given operational period or not.\
+  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  !!! warning "Values"
+      The flag **must** be provided as boolean.
+      This implies that it must be either `true` or `false`.
+- **`schedule_penalty`**-(*`penalty`*) is the penalty for violating the constraints.\
+  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+
 ## [[Battery nodes](@extref EnergyModelsRenewableProducers nodes-battery)](@id ext-EMRP-battery)
 
 ### [Battery](@id ext-EMRP-battery-battery)

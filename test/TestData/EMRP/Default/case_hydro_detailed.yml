@@ -14,6 +14,13 @@ techs:
     level_capacity: 10
     level_inflow: 0.036
     stored_resource: Water
+    additional_data: [ScheduleConstraint]
+
+    schedule_type: "MinSchedule"
+    schedule_resource: Water
+    schedule_value: 0
+    schedule_flag: true
+    schedule_penalty: 100
 
   reservoir_down:
     type: HydroReservoir
@@ -33,6 +40,13 @@ techs:
     water_resource: Water
     pq_power_level: [0.0, 0.5, 1.0]
     pq_discharge_level: [0.0, 0.0018, 0.00396]
+    additional_data: [ScheduleConstraint]
+
+    schedule_type: "MaxSchedule"
+    schedule_resource: Power
+    schedule_value: 1
+    schedule_flag: true
+    schedule_penalty: 100
 
   hydro_gen_down:
     type: HydroGenerator
@@ -55,6 +69,13 @@ techs:
     pq_type: PqPoints
     pq_power_level: [0.0, 0.5, 1.0]
     pq_discharge_level: [0.0, 0.0014, 0.0024]
+    additional_data: [ScheduleConstraint]
+
+    schedule_type: "EqualSchedule"
+    schedule_resource: Power
+    schedule_value: 1
+    schedule_flag: false
+    schedule_penalty: 100
 
   hydro_gate:
     type: HydroGate
