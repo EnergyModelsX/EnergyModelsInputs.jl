@@ -44,7 +44,7 @@ The individual fields of a `RefSource` node are described in more detail in the 
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`output`**-(*`output`*) are the generated `Resource`s and corresponding conversion values.
+- **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
@@ -61,8 +61,8 @@ The individual fields of a `RefNetworkNode` node are described in more detail in
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`input`**-(*`input`*) are the input `Resource`s and corresponding conversion values.
-- **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
+- **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
+- **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
@@ -92,6 +92,10 @@ The individual fields of a `RefStorage` node are described in more detail in the
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar), and
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
 - **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`input`**-(*`input`*) are the ids of the input `Resource`s and corresponding conversion values.
+  The conversion value for the stored `Resource` is not considered.
+- **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
+  The conversion values for all `Resource`s are not considered.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
@@ -106,11 +110,11 @@ The following parameters are optional and depend on the chosen `level_parameters
 - **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*). for the storage charge capacity.
+  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*). for the level capacity.
+  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
 
 #### [[RefSink](@extref EnergyModelsBase EnergyModelsBase.RefSink)](@id man-field_info-emb-node-RefSink)
 
@@ -123,7 +127,7 @@ The individual fields of a `RefSink` node are described in more detail in the *[
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`penalty_deficit`**-(*`penalty: :deficit`*) is the penalty for the deficit to the sink, that is a too low delivery of a `Resource`.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`input`**-(*`input`*) are the input `Resource`s and corresponding conversion values.
+- **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
   The currently implemented string is `InvestmentData` (if `EnergyModelsInvestments` is loaded).

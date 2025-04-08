@@ -27,6 +27,7 @@ Pages = [
     "extensions/general.md",
     "extensions/emrp.md",
     "extensions/emco2.md",
+    "extensions/emh2.md",
 ]
 Depth = 1
 ```
