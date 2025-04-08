@@ -1,0 +1,31 @@
+function INP.create_single_node(
+    nodetype::Type{HeatPump},
+    casedata,
+    node,
+    i,
+    storyline::AbstractStoryline,
+    modeltype::EnergyModel,
+    casetype,
+)
+    # Extract the time structure and the resources
+    𝒯 = INP.time_structure(casedata)
+    𝒫 = INP.products(casedata)
+
+    # Create the node
+    tmp = nodetype(
+        i,
+        time_profile(node["capacity"], 𝒯),
+        node["minimum_load"],
+        time_profile(node["temperature_source"], 𝒯),
+        time_profile(node["temperature_sink"], 𝒯),
+        time_profile(node["carnot_efficiency"], 𝒯),
+        resource_match(node["input_heat"], 𝒫),
+        resource_match(node["input_driving_force"], 𝒫),
+        time_profile(node["OPEX_variable"], 𝒯),
+        time_profile(node["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node["output"]), 𝒫),
+        INP.create_extradatas(node, nodetype, modeltype, casedata),
+    )
+
+    return tmp
+end

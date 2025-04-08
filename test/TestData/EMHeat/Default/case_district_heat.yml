@@ -1,0 +1,54 @@
+techs: 
+  electricity_source:
+    type: RefSource
+    capacity: 30
+    OPEX_variable: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","EMHeat","Default","time_series","el_price.csv")'
+    OPEX_fixed: 0
+    output: 
+      power: 1
+    additional_data: []
+  lt_heat_source:
+    type: RefSource
+    capacity: 50
+    OPEX_variable: 10
+    OPEX_fixed: 0
+    output: 
+      heat_lt: 1
+    additional_data: []
+  heat_pump:
+    type: HeatPump
+    capacity: 30
+    minimum_load: 0.0
+    temperature_source: 30
+    temperature_sink: 80
+    carnot_efficiency: 0.5
+    OPEX_variable: 0
+    OPEX_fixed: 5
+    input_heat: heat_lt
+    input_driving_force: power
+    output:
+      heat_ht: 1
+    additional_data: []
+  ht_heat_demand:
+    type: RefSink
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","EMHeat","Default","time_series","heat_demand.csv")'
+    penalty_surplus: 100
+    penalty_deficit: 100
+    input: 
+      heat_ht: 1
+    additional_data: []
+
+links:
+  electricity_source-heat_pump:
+    <<: *default_direct
+    from: electricity_source
+    to: heat_pump
+  lt_heat_source-heat_pump:
+    <<: *default_direct
+    from: lt_heat_source
+    to: heat_pump
+  heat_pump-ht_heat_demand:
+    <<: *default_direct
+    from: heat_pump
+    to: ht_heat_demand
+  
