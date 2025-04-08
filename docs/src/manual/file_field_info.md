@@ -107,7 +107,7 @@ The following parameters are optional and depend on the chosen `level_parameters
 
 - **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, power or mass flow.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
+- **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.

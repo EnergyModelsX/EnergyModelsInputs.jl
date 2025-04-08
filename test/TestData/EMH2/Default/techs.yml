@@ -31,6 +31,18 @@ electrolyzer: &default_electrolyzer
   minimum_load: 0.0
   maximum_load: 1.0
 
+h2_storage: &default_h2_storage
+  type: SimpleHydrogenStorage
+  storage_behavior: CyclicStrategic
+  charge_parameters_type: StorCap
+  level_parameters_type: StorCap
+  level_capacity: 200
+  charge_capacity: 10
+  stored_resource: H2
+  discharge_to_charge: 2.0
+  level_to_charge: 20.0
+  additional_data: []
+
 h2_demand: &default_h2_demand
   type: RefSink
   capacity: 50

@@ -28,6 +28,90 @@ function INP.create_single_node(
 
     return tmp
 end
+function INP.create_single_node(
+    nodetype::Type{SimpleHydrogenStorage},
+    casedata,
+    node,
+    i,
+    storyline::AbstractStoryline,
+    modeltype::EnergyModel,
+    casetype,
+)
+    # Extract the resources
+    𝒫 = INP.products(casedata)
+
+    # Create the node
+    tmp = SimpleHydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node["storage_behavior"]]}(
+        i,
+        INP.get_charge_parameters(
+            INP.STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
+            casedata,
+            node,
+            storyline,
+            modeltype,
+            casetype,
+        ),
+        INP.get_level_parameters(
+            INP.STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
+            casedata,
+            node,
+            storyline,
+            modeltype,
+            casetype,
+        ),
+        resource_match(node["stored_resource"], 𝒫),
+        resource_dict(Dict(node["input"]), 𝒫),
+        resource_dict(Dict(node["output"]), 𝒫),
+        INP.create_extradatas(node, nodetype, modeltype, casedata),
+        node["discharge_to_charge"],
+        node["level_to_charge"],
+    )
+
+    return tmp
+end
+function INP.create_single_node(
+    nodetype::Type{HydrogenStorage},
+    casedata,
+    node,
+    i,
+    storyline::AbstractStoryline,
+    modeltype::EnergyModel,
+    casetype,
+)
+    # Extract the resources
+    𝒫 = INP.products(casedata)
+
+    # Create the node
+    tmp = HydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node["storage_behavior"]]}(
+        i,
+        INP.get_charge_parameters(
+            INP.STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
+            casedata,
+            node,
+            storyline,
+            modeltype,
+            casetype,
+        ),
+        INP.get_level_parameters(
+            INP.STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
+            casedata,
+            node,
+            storyline,
+            modeltype,
+            casetype,
+        ),
+        resource_match(node["stored_resource"], 𝒫),
+        resource_match(node["electricity_resource"], 𝒫),
+        INP.create_extradatas(node, nodetype, modeltype, casedata),
+        node["discharge_to_charge"],
+        node["level_to_charge"],
+        node["pressure_minimum"],
+        node["pressure_charge"],
+        node["pressure_maximum"],
+    )
+
+    return tmp
+end
 
 function get_load_limits(
     node,
