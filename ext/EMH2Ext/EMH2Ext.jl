@@ -23,6 +23,12 @@ function __init__()
     INP.NODE_MAP["Electrolyzer"] = Electrolyzer
     INP.NODE_MAP["SimpleHydrogenStorage"] = SimpleHydrogenStorage
     INP.NODE_MAP["HydrogenStorage"] = HydrogenStorage
+    INP.NODE_MAP["Reformer"] = Reformer
+
+    RAMP_MAP["RampBi"] = RampBi
+    RAMP_MAP["RampUp"] = RampUp
+    RAMP_MAP["RampDown"] = RampDown
+    RAMP_MAP["RampNone"] = RampNone
 end
 
 end

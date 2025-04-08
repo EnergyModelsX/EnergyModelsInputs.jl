@@ -111,3 +111,117 @@ end
         @test EMH2.p_max(h2_stor) == 100
     end
 end
+
+@testset "Reformer" begin
+    # Create a sample test case for the system
+    # The test case is based on the example from the package
+    𝒯 = TwoLevel(4, 4, SimpleTimes(25, 2); op_per_strat=8760)
+    casetype = BaseCase()
+    type_of_model = OperationalModel
+
+    # Test of the reformer case
+    m, case = test_case_hydrogen("case_reformer", 𝒯)
+    set_optimizer(m, optimizer_scip)
+    optimize!(m)
+
+    # Extract the required resource
+    𝒫 = case[:products]
+    𝒩 = case[:nodes]
+    ng = filter(x -> x.id == "ng", 𝒫)[1]
+    co2 = filter(x -> x.id == "CO2", 𝒫)[1]
+    power = filter(x -> x.id == "power", 𝒫)[1]
+    h2 = filter(x -> x.id == "H2", 𝒫)[1]
+
+    # Extract the node and check its type
+    ref_bi_a = filter(x -> x.id == "reformer_bi_a", 𝒩)[1]
+
+    # Check data transformation and values in the node
+    @testset "General testset" begin
+        @test capacity(ref_bi_a) == FixedProfile(50)
+        @test opex_var(ref_bi_a) == FixedProfile(5)
+        @test opex_fixed(ref_bi_a) == FixedProfile(0)
+        @test isempty(setdiff(inputs(ref_bi_a), Resource[ng, power]))
+        @test isempty(setdiff(Resource[ng, power], inputs(ref_bi_a)))
+        @test inputs(ref_bi_a, ng) == 1.25
+        @test inputs(ref_bi_a, power) == 0.11
+        @test isempty(setdiff(outputs(ref_bi_a), Resource[h2, co2]))
+        @test isempty(setdiff(Resource[h2, co2], outputs(ref_bi_a)))
+        @test outputs(ref_bi_a, h2) == 1.0
+        @test outputs(ref_bi_a, co2) == 0.0
+        @test isa(node_data(ref_bi_a)[1], CaptureEnergyEmissions)
+        @test co2_capture(node_data(ref_bi_a)[1]) == 0.92
+        @test EMH2.min_load(ref_bi_a) == FixedProfile(0.2)
+        @test EMH2.max_load(ref_bi_a) == FixedProfile(1.0)
+        @test EMH2.opex_startup(ref_bi_a) == FixedProfile(0.2)
+        @test EMH2.time_startup(ref_bi_a) == FixedProfile(5)
+        @test EMH2.opex_shutdown(ref_bi_a) == FixedProfile(0.2)
+        @test EMH2.time_shutdown(ref_bi_a) == FixedProfile(5)
+        @test EMH2.opex_off(ref_bi_a) == FixedProfile(0.02)
+        @test EMH2.time_off(ref_bi_a) == FixedProfile(10)
+    end
+
+    @testset "RampBi" begin
+        # Check the ramping parameters
+        @test isa(EMH2.ramp_limit(ref_bi_a), RampBi)
+        @test EMH2.ramp_up(ref_bi_a) == FixedProfile(0.1)
+        @test EMH2.ramp_down(ref_bi_a) == FixedProfile(0.1)
+
+        # Extract the second node
+        ref_bi_b = filter(x -> x.id == "reformer_bi_b", 𝒩)[1]
+        @test isa(ref_bi_b, Reformer)
+
+        # Check the ramping parameters
+        @test isa(EMH2.ramp_limit(ref_bi_b), RampBi)
+        @test EMH2.ramp_up(ref_bi_b) == FixedProfile(0.09)
+        @test EMH2.ramp_down(ref_bi_b) == FixedProfile(0.11)
+    end
+    @testset "RampUp" begin
+        # Extract the first node
+        ref_up_a = filter(x -> x.id == "reformer_up_a", 𝒩)[1]
+        @test isa(ref_up_a, Reformer)
+
+        # Check the ramping parameters
+        @test isa(EMH2.ramp_limit(ref_up_a), RampUp)
+        @test EMH2.ramp_up(ref_up_a) == FixedProfile(0.1)
+
+        # Extract the second node
+        ref_up_b = filter(x -> x.id == "reformer_up_b", 𝒩)[1]
+        @test isa(ref_up_b, Reformer)
+
+        # Check the ramping parameters
+        @test isa(EMH2.ramp_limit(ref_up_b), RampUp)
+        @test EMH2.ramp_up(ref_up_b) == FixedProfile(0.09)
+    end
+    @testset "RampDown" begin
+        # Extract and test the first node
+        ref_down_a = filter(x -> x.id == "reformer_down_a", 𝒩)[1]
+        @test isa(ref_down_a, Reformer)
+
+        # Check the ramping parameters
+        @test isa(EMH2.ramp_limit(ref_down_a), RampDown)
+        @test EMH2.ramp_down(ref_down_a) == FixedProfile(0.1)
+
+        # Extract the second node
+        ref_down_b = filter(x -> x.id == "reformer_down_b", 𝒩)[1]
+        @test isa(ref_down_b, Reformer)
+
+        # Check the ramping parameters
+        @test isa(EMH2.ramp_limit(ref_down_b), RampDown)
+        @test EMH2.ramp_down(ref_down_b) == FixedProfile(0.11)
+    end
+    @testset "RampNone" begin
+        # Extract and test the first node
+        ref_none_a = filter(x -> x.id == "reformer_none_a", 𝒩)[1]
+        @test isa(ref_none_a, Reformer)
+
+        # Check the ramping parameters
+        @test isa(EMH2.ramp_limit(ref_none_a), RampNone)
+
+        # Extract the second node
+        ref_none_b = filter(x -> x.id == "reformer_none_b", 𝒩)[1]
+        @test isa(ref_none_b, Reformer)
+
+        # Check the ramping parameters
+        @test isa(EMH2.ramp_limit(ref_none_b), RampNone)
+    end
+end

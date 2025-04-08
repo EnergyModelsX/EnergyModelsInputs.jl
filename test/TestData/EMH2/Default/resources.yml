@@ -4,6 +4,9 @@ H2:
 power: 
   type : ResourceCarrier
   co2_intensity : 0.0
+ng: 
+  type : ResourceCarrier
+  co2_intensity : 0.2
 CO2:
   type : ResourceEmit
   co2_intensity : 1.0
