@@ -12,6 +12,30 @@ The individual fields of a [`ResourceHeat`](@extref EnergyModelsHeat.ResourceHea
 - **`temperature_return`**-(*`t_return`*) is the the return tempreature of the heat resource.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
+## [[DHPipe](@extref EnergyModelsHeat links-DHPipe)](@id ext-EMHeat-links-DHPipe)
+
+The individual fields of a [`DHPipe`](@extref EnergyModelsHeat.DHPipe) node are described in more detail in the *[documentation of `EnergyModelsHeat`](@extref EnergyModelsHeat links-DHPipe)*.
+
+- **`type`**-(*`-`*) is the used type of `Link` with the composite type name, here `DHPipe`.
+- **`from`**-(*`from`*) is the id of the `Node` in which the `DHPipe` is originating.
+- **`to`**-(*`from`*) is the id of the `Node` in which the `DHPipe` is ending.
+- **`capacity`**-(*`cap`*) is the installed capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`pipeline_length`**-(*`pipe_length`*) is the length of the `DHPipe` segment.
+- **`pipeline_loss_factor`**-(*`pipe_loss_factor`*) is the loss factor of the `DHPipe`.
+- **`temperature_ground`**-(*`t_ground`*) is the temperature of the ground.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`resource_heat`**-(*`resource_heat`*) is id of the heat resource.
+- **`formulation`**-(*`formulation`*) is chosen formulation for the link.
+  They are defined in `LINK_MAP`.\
+  The currently implemented string is
+  [`Linear`](@extref EnergyModelsBase.Linear),
+- **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
+  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
+  Emission data is not allowed for this node type.\
+  The currently implemented string is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
+
 ## [[HeatPump](@extref EnergyModelsHeat nodes-HeatPump)](@id ext-EMHeat-nodes-HeatPump)
 
 The individual fields of [`HeatPump`](@extref EnergyModelsHeat.HeatPump) nodes are described in more detail in the *[documentation of `EnergyModelsHeat`](@extref EnergyModelsHeat nodes-HeatPump)*.
