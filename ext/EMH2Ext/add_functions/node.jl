@@ -1,5 +1,5 @@
 function INP.create_single_node(
-    nodetype::Union{Type{SimpleElectrolyzer}, Type{Electrolyzer}},
+    nodetype::Union{Type{SimpleElectrolyzer},Type{Electrolyzer}},
     casedata,
     node,
     i,
@@ -153,9 +153,8 @@ function get_load_limits(
     node,
     storyline::AbstractStoryline,
     _::Type{LoadLimits},
-    𝒯::TimeStructure
+    𝒯::TimeStructure,
 )
-
     return LoadLimits(
         node["minimum_load"],
         node["maximum_load"],
@@ -166,7 +165,7 @@ function get_ramp_parameters(
     node,
     storyline::AbstractStoryline,
     _::Type{RampBi},
-    𝒯::TimeStructure
+    𝒯::TimeStructure,
 )
     bool_ramp = haskey(node, "ramp_limit")
     bool_up = haskey(node, "ramp_limit_up")
@@ -203,7 +202,7 @@ function get_ramp_parameters(
     storyline::AbstractStoryline,
     _::Type{RampDown},
     𝒯::TimeStructure,
-    )
+)
     bool_ramp = haskey(node, "ramp_limit")
     bool_down = haskey(node, "ramp_limit_down")
     if bool_ramp && !bool_down
@@ -228,10 +227,10 @@ function get_commit_parameters(
     node,
     storyline::AbstractStoryline,
     str::String,
-    𝒯::TimeStructure
+    𝒯::TimeStructure,
 )
     return CommitParameters(
-        time_profile(node["commit_" * str * "_OPEX"], 𝒯),
-        time_profile(node["commit_" * str * "_time"], 𝒯),
+        time_profile(node["commit_"*str*"_OPEX"], 𝒯),
+        time_profile(node["commit_"*str*"_time"], 𝒯),
     )
 end

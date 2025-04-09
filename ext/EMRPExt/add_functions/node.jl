@@ -165,7 +165,7 @@ function INP.create_single_node(
             node,
             storyline,
             modeltype,
-            casetype
+            casetype,
         ),
         time_profile(node["OPEX_variable"], INP.time_structure(casedata)),
         time_profile(node["OPEX_fixed"], INP.time_structure(casedata)),
@@ -193,7 +193,7 @@ function INP.create_single_node(
             node,
             storyline,
             modeltype,
-            casetype
+            casetype,
         ),
         time_profile(node["OPEX_variable"], INP.time_structure(casedata)),
         time_profile(node["OPEX_fixed"], INP.time_structure(casedata)),
@@ -251,7 +251,7 @@ function INP.create_single_node(
             node,
             storyline,
             modeltype,
-            casetype
+            casetype,
         ),
         INP.create_extradatas(node, nodetype, modeltype, casedata),
     )
@@ -306,7 +306,7 @@ function INP.create_single_node(
             node,
             storyline,
             modeltype,
-            casetype
+            casetype,
         ),
         ResourceCarrier[resource_match(p, 𝒫) for p ∈ node["reserve_up"]],
         ResourceCarrier[resource_match(p, 𝒫) for p ∈ node["reserve_down"]],

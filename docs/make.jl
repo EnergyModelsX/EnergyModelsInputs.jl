@@ -47,10 +47,10 @@ makedocs(
             "Release notes"=>"manual/NEWS.md",
         ],
         "Extensions" => Any[
-            "Information" => "extensions/general.md",
-            "RenewableProducers" => "extensions/emrp.md",
-            "CO₂" => "extensions/emco2.md",
-            "Hydrogen" => "extensions/emh2.md",
+            "Information"=>"extensions/general.md",
+            "RenewableProducers"=>"extensions/emrp.md",
+            "CO₂"=>"extensions/emco2.md",
+            "Hydrogen"=>"extensions/emh2.md",
         ],
         "Library" => Any[
             "Public"=>"library/public.md",

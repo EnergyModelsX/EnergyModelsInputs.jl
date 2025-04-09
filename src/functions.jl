@@ -255,7 +255,6 @@ end
 This function creates nodes based on the casedata read from the merged input file.
 """
 function create_nodes(casedata, modeltype::EnergyModel)
-
     nodes = EMB.Node[]
 
     for (id, tech) ∈ techs(casedata)
@@ -275,7 +274,7 @@ function create_nodes(casedata, modeltype::EnergyModel)
     if isempty(filter(n -> isa(n, Availability), nodes))
         push!(
             nodes,
-            GenAvailability("Availability", products(casedata))
+            GenAvailability("Availability", products(casedata)),
         )
     end
     return nodes

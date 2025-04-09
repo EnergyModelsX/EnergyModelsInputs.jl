@@ -191,7 +191,7 @@ update_dict(dict, paths)  # returns Dict("key1" => Dict("subkey1" => "new_value1
 function update_dict(dict::Dict, paths::Array)
     for path ∈ paths
         sub_dict = dict
-        for i ∈ 1:length(path)-2
+        for i ∈ 1:(length(path)-2)
             key = path[i]
             if haskey(sub_dict, key)
                 sub_dict = sub_dict[key]
@@ -269,7 +269,7 @@ function re_add_tags(merged, tags, tags_star, file_out)
     merged_txt = replace.(merged_txt, r" ~$" => "")
     for (k, v) ∈ tags_star
         #i = findfirst(x->occursin(k,x), merged_txt)
-        i = findfirst(x -> k[1:end-1] == get_path(merged_txt, x), eachindex(merged_txt)) # the last element of k is the tag to be added
+        i = findfirst(x -> k[1:(end-1)] == get_path(merged_txt, x), eachindex(merged_txt)) # the last element of k is the tag to be added
         #finds " ~" at ends of string
         if i != length(merged_txt)
             insert!(merged_txt, i + 1, v)

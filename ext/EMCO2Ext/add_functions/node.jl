@@ -64,7 +64,7 @@ function INP.create_single_node(
 end
 
 function INP.create_single_node(
-    nodetype::Union{Type{RefNetworkNodeRetrofit}, Type{CCSRetroFit}},
+    nodetype::Union{Type{RefNetworkNodeRetrofit},Type{CCSRetroFit}},
     casedata,
     node,
     i,

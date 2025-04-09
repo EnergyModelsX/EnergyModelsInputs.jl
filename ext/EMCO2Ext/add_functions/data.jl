@@ -13,7 +13,7 @@ function INP.create_single_emissionsdata(
     if "emissions_process" ∈ keys(nodedata)
         tmp = CaptureFlueGas(
             Dict{ResourceEmit,TimeProfile}(
-                resource_dict( Dict(nodedata["emissions_process"]), 𝒫, 𝒯),
+                resource_dict(Dict(nodedata["emissions_process"]), 𝒫, 𝒯),
             ),
             nodedata["emissions_CO2_capture"],
         )
