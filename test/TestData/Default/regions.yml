@@ -1,16 +1,16 @@
 default_region: &default_region
   Source1: 
-    <<: *default_NGSource
+    <<: *default_source_ng
 
   Test1:
-    <<: *Default_NG_PowerPlant
+    <<: *default_ccgt_ccs
 
   Test4:
-    <<: *Default_NG_PowerPlant
+    <<: *default_ccgt_ccs
     capacity: [10,15,20,30]
     OPEX_fixed: 0
     input:
-      NG: 1.5
+      ng: 1.5
     emissions_type: EmissionsEnergy
     invest_capacity_CAPEX: 600
     invest_capacity_max_installed: 200
@@ -20,7 +20,7 @@ default_region: &default_region
     invest_capacity_initial: null
 
   Sink1:
-    <<: *default_ElDemand
+    <<: *default_demand_el
     capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
@@ -31,17 +31,17 @@ default_region: &default_region
 
 default_region2: &default_region2_techs
   Source1: 
-    <<: *default_NGSource
+    <<: *default_source_ng
 
   Test1:
-    <<: *Default_NG_PowerPlant
+    <<: *default_ccgt_ccs
 
   Test4:
-    <<: *Default_NG_PowerPlant
+    <<: *default_ccgt_ccs
     capacity: [10,15,20,30]
     OPEX_fixed: 0
     input:
-      NG: 1.5
+      ng: 1.5
     emissions_type: EmissionsEnergy
     invest_capacity_CAPEX: 600
     invest_capacity_max_installed: 200
@@ -51,7 +51,7 @@ default_region2: &default_region2_techs
     invest_capacity_initial: null
 
   Sink1:
-    <<: *default_ElDemand
+    <<: *default_demand_el
     capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
@@ -62,7 +62,7 @@ default_region2: &default_region2_techs
     OPEX_variable: 1
     OPEX_fixed: 0
     output: 
-      Coal: 1
+      coal: 1
     additional_data:
 
   Sink2:
@@ -71,7 +71,7 @@ default_region2: &default_region2_techs
     penalty_surplus: 0
     penalty_deficit: 1e6
     input: 
-      Coal: 1
+      coal: 1
     additional_data:
 
 default_region2_link: &default_region2_links

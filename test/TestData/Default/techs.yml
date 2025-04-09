@@ -1,10 +1,10 @@
-NGSource: &default_NGSource
+NGSource: &default_source_ng
   type: RefSource
   capacity: 1e12
   OPEX_variable: 30
   OPEX_fixed: 0
   output: 
-    NG: 1
+    ng: 1
   additional_data: [InvestmentData]
   invest_capacity_CAPEX: 600
   invest_capacity_max_installed: 1e12
@@ -16,24 +16,33 @@ NGSource: &default_NGSource
   invest_capacity_lifetime_mode: Rolling
   invest_capacity_lifetime: 15
 
-ElDemand: &default_ElDemand
+default_demand_el: &default_demand_el
   type: RefSink
   capacity: 100
   penalty_surplus: 0
   penalty_deficit: 1e6
   input: 
-    Power: 1
+    power: 1
+  additional_data:
+
+default_co2_storage: &default_co2_storage
+  type: RefSink
+  capacity: 0
+  penalty_surplus: 9.6
+  penalty_deficit: 100
+  input: 
+    CO2: 1
   additional_data:
   
-Default_NG_PowerPlant: &Default_NG_PowerPlant
+default_ccgt_ccs: &default_ccgt_ccs
   type: RefNetworkNode
   capacity: 25
   OPEX_variable: 5.5
   OPEX_fixed: 0.5
   input:
-    NG: 2
+    ng: 2
   output:
-    Power: 1
+    power: 1
     CO2: 1
   additional_data: [EmissionsData,InvestmentData]
   emissions_type: CaptureEnergyEmissions
@@ -48,7 +57,7 @@ Default_NG_PowerPlant: &Default_NG_PowerPlant
   invest_capacity_lifetime_mode: null
   invest_capacity_lifetime: null
 
-Stor1: &Default_Battery
+default_battery: &default_battery
   type: RefStorage
   storage_behavior: CyclicStrategic
   charge_parameters_type: StorCapOpexVar
@@ -57,11 +66,11 @@ Stor1: &Default_Battery
   level_capacity: 30
   charge_OPEX_variable: 0.1
   level_OPEX_fixed: 2
-  stored_resource: Power
+  stored_resource: power
   input: 
-    Power: 1
+    power: 1
   output:
-    Power: 0.95
+    power: 0.95
   additional_data: [StorageInvestmentData]
   invest_charge_CAPEX: 600
   invest_charge_max_installed: 200

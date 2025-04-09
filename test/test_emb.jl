@@ -13,9 +13,9 @@ optimize!(m)
 
 @testset "Reading Data" begin
     # test of the resources
-    Coal = filter(x -> x.id == "Coal", case[:products])[1]
-    Power = filter(x -> x.id == "Power", case[:products])[1]
-    NG = filter(x -> x.id == "NG", case[:products])[1]
+    Coal = filter(x -> x.id == "coal", case[:products])[1]
+    Power = filter(x -> x.id == "power", case[:products])[1]
+    NG = filter(x -> x.id == "ng", case[:products])[1]
     CO2 = filter(x -> x.id == "CO2", case[:products])[1]
 
     @test Coal isa ResourceCarrier
@@ -24,16 +24,16 @@ optimize!(m)
     @test CO2 isa ResourceEmit
 
     Av = filter(x -> x.id == "Availability", case[:nodes])[1]
-    Source1 = filter(x -> x.id == "Source1", case[:nodes])[1]
-    Test1 = filter(x -> x.id == "Test1", case[:nodes])[1]
-    Test4 = filter(x -> x.id == "Test4", case[:nodes])[1]
-    Sink1 = filter(x -> x.id == "Sink1", case[:nodes])[1]
-    Stor1 = filter(x -> x.id == "Stor1", case[:nodes])[1]
-    Test2 = filter(x -> x.id == "Test2", case[:nodes])[1]
-    Test3 = filter(x -> x.id == "Test3", case[:nodes])[1]
-    Test5 = filter(x -> x.id == "Test5", case[:nodes])[1]
-    Source2 = filter(x -> x.id == "Source2", case[:nodes])[1]
-    Sink2 = filter(x -> x.id == "Sink2", case[:nodes])[1]
+    Source1 = filter(x -> x.id == "source_ng", case[:nodes])[1]
+    Test1 = filter(x -> x.id == "ng_ccgt_a", case[:nodes])[1]
+    Test4 = filter(x -> x.id == "ng_ccgt_b", case[:nodes])[1]
+    Sink1 = filter(x -> x.id == "demand_el", case[:nodes])[1]
+    Stor1 = filter(x -> x.id == "battery", case[:nodes])[1]
+    Test2 = filter(x -> x.id == "ng_ccgt_c", case[:nodes])[1]
+    Test3 = filter(x -> x.id == "ng_ccgt_d", case[:nodes])[1]
+    Test5 = filter(x -> x.id == "ng_ccgt_e", case[:nodes])[1]
+    Source2 = filter(x -> x.id == "source_coal", case[:nodes])[1]
+    Sink2 = filter(x -> x.id == "demand_coal", case[:nodes])[1]
 
     # General tests of proper type attribution
     @test Source1 isa RefSource
@@ -97,11 +97,11 @@ optimize!(m)
     @test Stor1.output == Dict(Power => 0.95)
 
     # Check links
-    @test length(case[:links]) == 15
+    @test length(case[:links]) == 16
     @test sum(case[:links][n] isa Direct for n ∈ 1:length(case[:links])) ==
           length(case[:links])
 
-    @test length(findall(x -> x.to == Av || x.from == Av, case[:links])) == 14
+    @test length(findall(x -> x.to == Av || x.from == Av, case[:links])) == 15
     @test length(findall(x -> x.to == Source1 || x.from == Source1, case[:links])) == 1
     @test length(findall(x -> x.to == Test1 || x.from == Test1, case[:links])) == 2
     @test length(findall(x -> x.to == Test4 || x.from == Test4, case[:links])) == 2
@@ -114,13 +114,13 @@ optimize!(m)
     @test length(findall(x -> x.to == Sink2 || x.from == Sink2, case[:links])) == 1
 
     # Check global data
-    @test "NG" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
+    @test "ng" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
     @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
     @test case[:global_data]["emission_limit"][NG].val == Int(1e6)
     @test [x.val for x ∈ case[:global_data]["emission_limit"][CO2].vals] ==
           [450, 400, 350, 300]
 
-    @test "NG" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
+    @test "ng" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
     @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
     @test case[:global_data]["emission_price"][NG].val == Int(0)
     @test [x.val for x ∈ case[:global_data]["emission_price"][CO2].vals] ==

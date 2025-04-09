@@ -1,11 +1,9 @@
 techs: 
-  Test4:
-    OPEX_fixed: 10
-
-  Test3:
+  ng_ccgt_d:
     emissions_process:
       CO2: 0.6
-
-  Sink1:
+  ng_ccgt_b:
+    OPEX_fixed: 10
+  demand_el:
     capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
 

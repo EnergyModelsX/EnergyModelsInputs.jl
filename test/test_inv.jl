@@ -13,14 +13,14 @@ optimize!(m)
 @test termination_status(m) == MOI.OPTIMAL
 
 @testset "Investment Data" begin
-    Source1 = filter(x -> x.id == "Source1", case[:nodes])[1]
-    Test1 = filter(x -> x.id == "Test1", case[:nodes])[1]
-    Test4 = filter(x -> x.id == "Test4", case[:nodes])[1]
-    Sink1 = filter(x -> x.id == "Sink1", case[:nodes])[1]
-    Stor1 = filter(x -> x.id == "Stor1", case[:nodes])[1]
-    Test2 = filter(x -> x.id == "Test2", case[:nodes])[1]
-    Test3 = filter(x -> x.id == "Test3", case[:nodes])[1]
-    Test5 = filter(x -> x.id == "Test5", case[:nodes])[1]
+    Source1 = filter(x -> x.id == "source_ng", case[:nodes])[1]
+    Test1 = filter(x -> x.id == "ng_ccgt_a", case[:nodes])[1]
+    Test4 = filter(x -> x.id == "ng_ccgt_b", case[:nodes])[1]
+    Sink1 = filter(x -> x.id == "demand_el", case[:nodes])[1]
+    Stor1 = filter(x -> x.id == "battery", case[:nodes])[1]
+    Test2 = filter(x -> x.id == "ng_ccgt_c", case[:nodes])[1]
+    Test3 = filter(x -> x.id == "ng_ccgt_d", case[:nodes])[1]
+    Test5 = filter(x -> x.id == "ng_ccgt_e", case[:nodes])[1]
 
     #InvData Source1
     inv_data = filter(x -> isa(x, InvestmentData), Source1.data)[1]

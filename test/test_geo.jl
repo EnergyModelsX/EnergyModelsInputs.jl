@@ -12,9 +12,9 @@ optimize!(m)
 @test termination_status(m) == MOI.OPTIMAL
 
 @testset "Geography Data" begin
-    Coal = filter(x -> x.id == "Coal", case[:products])[1]
-    Power = filter(x -> x.id == "Power", case[:products])[1]
-    NG = filter(x -> x.id == "NG", case[:products])[1]
+    Coal = filter(x -> x.id == "coal", case[:products])[1]
+    Power = filter(x -> x.id == "power", case[:products])[1]
+    NG = filter(x -> x.id == "ng", case[:products])[1]
     CO2 = filter(x -> x.id == "CO2", case[:products])[1]
 
     @test length(case[:areas]) == 3

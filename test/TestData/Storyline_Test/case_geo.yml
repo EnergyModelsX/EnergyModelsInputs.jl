@@ -1,7 +1,7 @@
 Areas:
   Oslo:
     exchange_limit:
-      Power: [300,300,300,300]
+      power: [300,300,300,300]
 
 Transmissions: 
   Osl-Ber:

@@ -4,8 +4,8 @@ Areas:
     longitude: 59.921
     type: LimitedExchangeArea
     exchange_limit:
-      Power: [100,100,100,100]
-      NG: [200,200,200,200]
+      power: [100,100,100,100]
+      ng: [200,200,200,200]
     techs:
       <<: *default_region2_techs
     links:

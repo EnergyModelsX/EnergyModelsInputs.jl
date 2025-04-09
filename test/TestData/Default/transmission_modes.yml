@@ -1,7 +1,7 @@
 OverheadLine_50MW: &default_overhead
   type: RefStatic 
   name: Powerline_50
-  resource: Power
+  resource: power
   capacity: 50
   loss: 0.0001
   OPEX_variable: 0
@@ -21,7 +21,7 @@ OverheadLine_50MW: &default_overhead
 LNG_Ship: &default_lng_ship
   type: RefDynamic 
   name: LNG_Ship_100MW
-  resource: NG
+  resource: ng
   capacity: 100
   loss: 0.05
   OPEX_variable: 0
@@ -41,9 +41,9 @@ LNG_Ship: &default_lng_ship
 NG_Pipeline: &default_NG_pipeline
   type: PipeSimple 
   name: NG_Pipeline_35MW
-  inlet: NG
-  outlet: NG
-  consuming: NG
+  inlet: ng
+  outlet: ng
+  consuming: ng
   consumption_rate: 0.01
   capacity: 35
   loss: 0.01
