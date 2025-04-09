@@ -18,6 +18,7 @@ function __init__()
     INP.RESOURCE_MAP["ResourceHeat"] = ResourceHeat
 
     INP.NODE_MAP["HeatPump"] = HeatPump
+    INP.NODE_MAP["ThermalEnergyStorage"] = ThermalEnergyStorage
 end
 
 end

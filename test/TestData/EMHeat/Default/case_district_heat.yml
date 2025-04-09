@@ -29,6 +29,20 @@ techs:
     output:
       heat_ht: 1
     additional_data: []
+  thermal_storage:
+    type: ThermalEnergyStorage
+    storage_behavior: CyclicStrategic
+    charge_parameters_type: StorCap
+    level_parameters_type: StorCap
+    level_capacity: 200
+    charge_capacity: 10
+    stored_resource: heat_ht
+    heat_loss_factor: 0.02
+    input: 
+      heat_ht: 1
+    output: 
+      heat_ht: 1
+    additional_data: []
   ht_heat_demand:
     type: RefSink
     capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","EMHeat","Default","time_series","heat_demand.csv")'
@@ -47,8 +61,16 @@ links:
     <<: *default_direct
     from: lt_heat_source
     to: heat_pump
+  heat_pump-thermal_storage:
+    <<: *default_direct
+    from: heat_pump
+    to: thermal_storage
   heat_pump-ht_heat_demand:
     <<: *default_direct
     from: heat_pump
+    to: ht_heat_demand
+  thermal_storage-ht_heat_demand:
+    <<: *default_direct
+    from: thermal_storage
     to: ht_heat_demand
   

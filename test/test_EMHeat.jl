@@ -49,3 +49,23 @@ end
     @test EMHeat.heat_in_resource(hp) == heat_lt
     @test EMHeat.driving_force_resource(hp) == power
 end
+
+# Testset for the introduced ThermalEnergyStorage node
+@testset "ThermalEnergyStorage" begin
+    # Extract the node and check its type
+    ts = filter(x -> x.id == "thermal_storage", 𝒩)[1]
+    @test isa(ts, ThermalEnergyStorage{CyclicStrategic})
+    @test isa(charge(ts), StorCap)
+    @test isa(level(ts), StorCap)
+
+    # Check data transformation and values in node
+    @test capacity(charge(ts)) == FixedProfile(10)
+    @test capacity(level(ts)) == FixedProfile(200)
+    @test storage_resource(ts) == heat_ht
+    @test inputs(ts) == Resource[heat_ht]
+    @test inputs(ts, heat_ht) == 1
+    @test outputs(ts) == Resource[heat_ht]
+    @test outputs(ts, heat_ht) == 1
+
+    @test EMHeat.heat_loss_factor(ts) == 0.02
+end
