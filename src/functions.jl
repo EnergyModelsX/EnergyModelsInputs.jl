@@ -191,9 +191,11 @@ function create_links(nodes, casedesc, casedata, modeltype)
         end
     end
 
-    remaining_nodes = setdiff(nodes[2:end], linked_nodes)
+    avail = filter(n -> isa(n, Availability), nodes)[1]
+    remaining_nodes = setdiff(nodes, vcat(linked_nodes, EMB.Node[avail]))
     for node ∈ remaining_nodes
-        append!(new_links, create_single_link(Direct, node, nodes, Linear, case(casedata)))
+        append!(new_links, create_single_link(Direct, node, avail, Linear, case(casedata)))
+        append!(new_links, create_single_link(Direct, avail, node, Linear, case(casedata)))
     end
 
     return new_links
@@ -253,9 +255,8 @@ end
 This function creates nodes based on the casedata read from the merged input file.
 """
 function create_nodes(casedata, modeltype::EnergyModel)
-    nodes = Array{EMB.Node}([
-        GenAvailability("Availability", products(casedata), products(casedata)),
-    ])
+
+    nodes = EMB.Node[]
 
     for (id, tech) ∈ techs(casedata)
         push!(
@@ -271,7 +272,12 @@ function create_nodes(casedata, modeltype::EnergyModel)
             ),
         )
     end
-
+    if isempty(filter(n -> isa(n, Availability), nodes))
+        push!(
+            nodes,
+            GenAvailability("Availability", products(casedata))
+        )
+    end
     return nodes
 end
 

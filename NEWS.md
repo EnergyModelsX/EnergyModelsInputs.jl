@@ -12,6 +12,7 @@
 * `EnergyModelsRenewableProducers`:
   * 0.6.2 -> 0.6.5
   * No changes required, except for increase in the version number.
+  * Added support for `HydroReservoir`, `HydroGate`, `HydroGenerator`, `HydroPump`, `Battery`, and `ReserveBattery`.
 * `EnergyModelsGeography`:
   * 0.10 -> 0.11
   * Inclusion of checks required adjustment of the input data set for the tests.

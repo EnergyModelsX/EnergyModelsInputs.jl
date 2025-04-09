@@ -13,6 +13,7 @@ using TimeStruct
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
 const EMI = EnergyModelsInvestments
+const EMRP = EnergyModelsRenewableProducers
 
 const datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "TestData")
 const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)

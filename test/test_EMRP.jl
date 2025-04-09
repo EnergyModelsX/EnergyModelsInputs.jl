@@ -1,73 +1,280 @@
-T = TwoLevel(4, 1, SimpleTimes(24, 2))
-casetype = BaseCase()
-type_of_model = OperationalModel
-casename = "case_EMRP"
+@testset "NonDisRes and HydroStorage" begin
+    # Create a sample test case for the system
+    T = TwoLevel(4, 1, SimpleTimes(24, 2))
+    casetype = BaseCase()
+    type_of_model = OperationalModel
+    casename = "case_hydro_simple"
+    m, case = setup_case_model(
+        joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMRP"),
+        type_of_model,
+        casename,
+        T,
+        casetype
+    )
 
-m, case = setup_case_model(datafolder, type_of_model, casename, T, casetype)
+    # Run and solve the model
+    set_optimizer(m, optimizer)
+    optimize!(m)
 
-set_optimizer(m, optimizer)
-optimize!(m)
+    # Test for solving the model
+    @test termination_status(m) == MOI.OPTIMAL
 
-# Test for solving the model
-@test termination_status(m) == MOI.OPTIMAL
+    # Extract the required resource
+    𝒯 = case[:T]
+    𝒫 = case[:products]
+    𝒩 = case[:nodes]
+    power = filter(x -> x.id == "Power", 𝒫)[1]
+    init_prof = StrategicProfile([20, 25, 30, 20])
+    min_prof = StrategicProfile([0.1, 0.2, 0.05, 0.1])
 
-@testset "Reading Data" begin
-    # test of the resources
-    Power = filter(x -> x.id == "Power", case[:products])[1]
+    @testset "NonDisRES" begin
+        # Extract the node and check its type
+        wind_power = filter(x -> x.id == "wind_power", 𝒩)[1]
+        @test isa(wind_power, NonDisRES)
 
-    @test Power isa ResourceCarrier
+        # Check data transformation and values in node
+        @test capacity(wind_power) == FixedProfile(Int64(2))
+        @test opex_var(wind_power) == FixedProfile(10)
+        @test opex_fixed(wind_power) == FixedProfile(10)
+        @test outputs(wind_power) == Resource[power]
+        @test outputs(wind_power, power) == 1
+    end
 
-    NonDisRES1 = filter(x -> x.id == "NonDisRES1", case[:nodes])[1]
-    HydroStor1 = filter(x -> x.id == "HydroStor1", case[:nodes])[1]
-    PumpedHydroStor1 = filter(x -> x.id == "PumpedHydroStor1", case[:nodes])[1]
+    @testset "HydroStor" begin
+        # Extract the node and check its type
+        hydro = filter(x -> x.id == "hydro", 𝒩)[1]
+        @test isa(hydro, HydroStor{CyclicStrategic})
 
-    # General tests of proper type attribution
-    @test NonDisRES1 isa NonDisRES
-    @test HydroStor1 isa HydroStor
-    @test PumpedHydroStor1 isa PumpedHydroStor
+        # Check the proper inclusion of the storage parameters
+        @test isa(level(hydro), StorCapOpexFixed)
+        @test isa(discharge(hydro), StorCapOpexVar)
 
-    # Check data transformation and values in nodes
-    @test NonDisRES1.cap == FixedProfile(Int64(2))
-    @test NonDisRES1.opex_var == FixedProfile(10)
-    @test NonDisRES1.opex_fixed == FixedProfile(10)
-    @test NonDisRES1.output == Dict(Power => 1)
+        # Check data transformation and values in node
+        @test capacity(discharge(hydro)) == FixedProfile(2)
+        @test capacity(level(hydro)) == FixedProfile(40)
+        @test opex_var(discharge(hydro)) == FixedProfile(10)
+        @test opex_fixed(level(hydro)) == FixedProfile(11)
+        @test all(EMRP.level_init(hydro, t) ≈ init_prof[t] for t ∈ 𝒯)
+        @test EMRP.level_inflow(hydro) == FixedProfile(12)
+        @test all(EMRP.level_min(hydro, t) ≈ min_prof[t] for t ∈ 𝒯)
+        @test storage_resource(hydro) == power
+        @test inputs(hydro) == Resource[power]
+        @test inputs(hydro, power) == 0.9
+        @test outputs(hydro) == Resource[power]
+        @test outputs(hydro, power) == 1
+    end
 
-    @test capacity(discharge(HydroStor1)) == FixedProfile(Int64(2))
-    @test capacity(level(HydroStor1)) == FixedProfile(Int64(40))
-    @test opex_var(discharge(HydroStor1)) == FixedProfile(10)
-    @test opex_fixed(level(HydroStor1)) == FixedProfile(11)
-    @test sum(
-        HydroStor1.level_init[t] == StrategicProfile([FixedProfile(20), FixedProfile(25),
-            FixedProfile(30), FixedProfile(20)])[t] for t ∈ case[:T]
-    ) == length(case[:T])
-    @test HydroStor1.level_inflow == FixedProfile(12)
-    @test sum(
-        HydroStor1.level_min[t] == StrategicProfile([FixedProfile(0.1), FixedProfile(0.2),
-            FixedProfile(0.05), FixedProfile(0.1)])[t] for t ∈ case[:T]
-    ) == length(case[:T])
-    @test HydroStor1.stor_res == Power
-    @test HydroStor1.input == Dict(Power => 0.9)
-    @test HydroStor1.output == Dict(Power => 1)
+    @testset "PumpedHydroStor" begin
+        # Extract the node and check its type
+        pumped_hydro = filter(x -> x.id == "pumped_hydro", 𝒩)[1]
+        @test isa(pumped_hydro, PumpedHydroStor{CyclicStrategic})
 
-    @test capacity(discharge(PumpedHydroStor1)) == FixedProfile(Int64(3))
-    @test capacity(charge(PumpedHydroStor1)) == FixedProfile(Int64(3))
-    @test capacity(level(PumpedHydroStor1)) == FixedProfile(Int64(45))
-    @test opex_var(charge(PumpedHydroStor1)) == FixedProfile(6)
-    @test opex_var(discharge(PumpedHydroStor1)) == FixedProfile(7)
-    @test opex_fixed(level(PumpedHydroStor1)) == FixedProfile(10)
-    @test sum(
-        PumpedHydroStor1.level_init[t] ==
-        StrategicProfile([FixedProfile(20 * 0.7), FixedProfile(25 * 0.7),
-            FixedProfile(30 * 0.7), FixedProfile(20 * 0.7)])[t] for t ∈ case[:T]
-    ) == length(case[:T])
-    @test PumpedHydroStor1.level_inflow == FixedProfile(8)
-    @test sum(
-        PumpedHydroStor1.level_min[t] ==
-        StrategicProfile([FixedProfile(0.07), FixedProfile(0.14),
-            FixedProfile(0.035), FixedProfile(0.07)])[t] for t ∈ case[:T]
-    ) == length(case[:T])
-    @test PumpedHydroStor1.stor_res == Power
-    @test PumpedHydroStor1.input == Dict(Power => 0.9)
-    @test PumpedHydroStor1.output == Dict(Power => 1)
+        # Check the proper inclusion of the storage parameters
+        @test isa(charge(pumped_hydro), StorCapOpexVar)
+        @test isa(level(pumped_hydro), StorCapOpexFixed)
+        @test isa(discharge(pumped_hydro), StorCapOpexVar)
 
-end;
+        # Check data transformation and values in node
+        @test capacity(discharge(pumped_hydro)) == FixedProfile(3)
+        @test capacity(charge(pumped_hydro)) == FixedProfile(3)
+        @test capacity(level(pumped_hydro)) == FixedProfile(45)
+        @test opex_var(charge(pumped_hydro)) == FixedProfile(6)
+        @test opex_var(discharge(pumped_hydro)) == FixedProfile(7)
+        @test opex_fixed(level(pumped_hydro)) == FixedProfile(10)
+        @test all(EMRP.level_init(pumped_hydro, t) ≈ init_prof[t] * 0.7 for t ∈ 𝒯)
+        @test EMRP.level_inflow(pumped_hydro) == FixedProfile(8)
+        @test all(EMRP.level_min(pumped_hydro, t) ≈ min_prof[t] * 0.7 for t ∈ 𝒯)
+        @test storage_resource(pumped_hydro) == power
+        @test inputs(pumped_hydro) == Resource[power]
+        @test inputs(pumped_hydro, power) == 0.9
+        @test outputs(pumped_hydro) == Resource[power]
+        @test outputs(pumped_hydro, power) == 1
+    end
+end
+
+# The example is based on the example within the package
+@testset "Detailed hydropower" begin
+    # Variables for the individual entries of the time structure
+    op_duration = [1, 1, 2, 3] .* 24 # Operational period duration
+    op_number = length(op_duration)   # Number of operational periods
+    operational_periods = SimpleTimes(op_number, op_duration)
+
+    # Create the time structure and global data
+    T = TwoLevel(4, 1, operational_periods; op_per_strat=168)
+    casetype = BaseCase()
+    type_of_model = OperationalModel
+    casename = "case_hydro_detailed"
+    m, case = setup_case_model(
+        joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMRP"),
+        type_of_model,
+        casename,
+        T,
+        casetype
+    )
+
+    set_optimizer(m, optimizer)
+    optimize!(m)
+
+    # Test for solving the model
+    @test termination_status(m) == MOI.OPTIMAL
+
+    # Extract the required resource
+    𝒯 = case[:T]
+    𝒫 = case[:products]
+    𝒩 = case[:nodes]
+    power = filter(x -> x.id == "Power", 𝒫)[1]
+    water = filter(x -> x.id == "Water", 𝒫)[1]
+
+    @testset "HydroReservoir" begin
+        # Extract the node and check its type
+        res_up = filter(x -> x.id == "reservoir_up", 𝒩)[1]
+        @test isa(res_up, HydroReservoir{CyclicStrategic})
+        @test isa(level(res_up), StorCap)
+
+        # Check data transformation and values in the node
+        @test capacity(level(res_up)) == FixedProfile(10)
+        @test EMRP.vol_inflow(res_up) == FixedProfile(0.036)
+        @test storage_resource(res_up) == water
+
+        # Extract the schedule constraint and check the provided data
+        schedule_data = EMRP.constraint_data(res_up)[1]
+        @test isa(schedule_data, ScheduleConstraint{MinSchedule})
+        @test EMRP.resource(schedule_data) == water
+        @test all(EMRP.value(schedule_data, t) ≈ 0 for t ∈ 𝒯)
+        @test all(EMRP.penalty(schedule_data, t) ≈ 100 for t ∈ 𝒯)
+        @test all(EMRP.has_penalty(schedule_data, t) for t ∈ 𝒯)
+    end
+
+    @testset "HydroGenerator" begin
+        # Extract the node and check its type
+        gen_up = filter(x -> x.id == "hydro_gen_up", 𝒩)[1]
+        @test isa(gen_up, HydroGenerator)
+        @test isa(EMRP.pq_curve(gen_up), PqPoints)
+
+        # Check data transformation and values in the node
+        @test capacity(gen_up) == FixedProfile(20)
+        @test opex_var(gen_up) == FixedProfile(0)
+        @test opex_fixed(gen_up) == FixedProfile(0)
+        @test EMRP.electricity_resource(gen_up) == power
+        @test EMRP.water_resource(gen_up) == water
+        @test all(EMRP.power_level(EMRP.pq_curve(gen_up)) == [0.0, 0.5, 1.0])
+        @test all(EMRP.discharge_level(EMRP.pq_curve(gen_up)) == [0.0, 0.0018, 0.00396])
+
+        # Extract the schedule constraint and check the provided data
+        schedule_data = EMRP.constraint_data(gen_up)[1]
+        @test isa(schedule_data, ScheduleConstraint{MaxSchedule})
+        @test EMRP.resource(schedule_data) == power
+        @test all(EMRP.value(schedule_data, t) ≈ 1 for t ∈ 𝒯)
+        @test all(EMRP.penalty(schedule_data, t) ≈ 100 for t ∈ 𝒯)
+        @test all(EMRP.has_penalty(schedule_data, t) for t ∈ 𝒯)
+    end
+
+    @testset "HydroPump" begin
+        # Extract the node and check its type
+        pump = filter(x -> x.id == "hydro_pump", 𝒩)[1]
+        @test isa(pump, HydroPump)
+        @test isa(EMRP.pq_curve(pump), PqPoints)
+
+        # Check data transformation and values in the node
+        @test capacity(pump) == FixedProfile(30)
+        @test opex_var(pump) == FixedProfile(0)
+        @test opex_fixed(pump) == FixedProfile(0)
+        @test EMRP.electricity_resource(pump) == power
+        @test EMRP.water_resource(pump) == water
+        @test all(EMRP.power_level(EMRP.pq_curve(pump)) == [0.0, 0.5, 1.0])
+        @test all(EMRP.discharge_level(EMRP.pq_curve(pump)) == [0.0, 0.0014, 0.0024])
+
+        # Extract the schedule constraint and check the provided data
+        schedule_data = EMRP.constraint_data(pump)[1]
+        @test isa(schedule_data, ScheduleConstraint{EqualSchedule})
+        @test EMRP.resource(schedule_data) == power
+        @test all(EMRP.value(schedule_data, t) ≈ 1 for t ∈ 𝒯)
+        @test all(EMRP.penalty(schedule_data, t) ≈ 100 for t ∈ 𝒯)
+        @test all(!EMRP.has_penalty(schedule_data, t) for t ∈ 𝒯)
+    end
+
+    @testset "HydroGate" begin
+        # Extract the node and check its type
+        gate = filter(x -> x.id == "hydro_gate", 𝒩)[1]
+        @test isa(gate, HydroGate)
+
+        # Check data transformation and values in the node
+        @test capacity(gate) == FixedProfile(0.072)
+        @test opex_var(gate) == FixedProfile(0)
+        @test opex_fixed(gate) == FixedProfile(0)
+        @test gate.resource == water
+    end
+end
+
+
+@testset "Battery types" begin
+    # Create a sample test case for the system
+    T = TwoLevel(4, 1, SimpleTimes(24, 2); op_per_strat = 8760)
+    casetype = BaseCase()
+    type_of_model = OperationalModel
+    casename = "case_battery"
+    m, case = setup_case_model(
+        joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMRP"),
+        type_of_model,
+        casename,
+        T,
+        casetype
+    )
+
+    # Run and solve the model
+    set_optimizer(m, optimizer)
+    optimize!(m)
+
+    # Extract the required resource
+    𝒯 = case[:T]
+    𝒫 = case[:products]
+    𝒩 = case[:nodes]
+    power = filter(x -> x.id == "Power", 𝒫)[1]
+    res_up = filter(x -> x.id == "reserve_up", 𝒫)[1]
+    res_down = filter(x -> x.id == "reserve_down", 𝒫)[1]
+
+    @testset "Battery" begin
+        # Extract the node and check its type
+        bat = filter(x -> x.id == "battery", 𝒩)[1]
+        @test isa(bat, Battery{CyclicStrategic})
+        @test isa(charge(bat), StorCap)
+        @test isa(level(bat), StorCap)
+        @test isa(discharge(bat), StorCap)
+        @test isa(EMRP.battery_life(bat), InfLife)
+
+        # Check data transformation and values in the node
+        @test capacity(charge(bat)) == FixedProfile(50)
+        @test capacity(level(bat)) == FixedProfile(100)
+        @test capacity(discharge(bat)) == FixedProfile(50)
+        @test storage_resource(bat) == power
+        @test inputs(bat) == Resource[power]
+        @test inputs(bat, power) == 0.9
+        @test outputs(bat) == Resource[power]
+        @test outputs(bat, power) == 0.95
+    end
+
+    @testset "ReserveBattery" begin
+        # Extract the node and check its type
+        res_bat = filter(x -> x.id == "reserve_battery", 𝒩)[1]
+        @test isa(res_bat, ReserveBattery{CyclicStrategic})
+        @test isa(charge(res_bat), StorCap)
+        @test isa(level(res_bat), StorCap)
+        @test isa(discharge(res_bat), StorCap)
+        @test isa(EMRP.battery_life(res_bat), CycleLife)
+
+        # Check data transformation and values in the node
+        @test capacity(charge(res_bat)) == FixedProfile(50)
+        @test capacity(level(res_bat)) == FixedProfile(100)
+        @test capacity(discharge(res_bat)) == FixedProfile(50)
+        @test storage_resource(res_bat) == power
+        @test inputs(res_bat) == Resource[power]
+        @test inputs(res_bat, power) == 0.9
+        @test outputs(res_bat) == Resource[power, res_up, res_down]
+        @test outputs(res_bat, power) == 0.95
+        @test outputs(res_bat, res_up) == 0
+        @test outputs(res_bat, res_down) == 0
+        @test EMRP.cycles(res_bat) == 900
+        @test EMRP.degradation(res_bat) == 0.2
+        @test EMRP.stack_cost(res_bat) == FixedProfile(2e5)
+    end
+end

@@ -14,7 +14,7 @@ The individual fields of a [`CO2Source`](@extref EnergyModelsCO2.CO2Source) node
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion value
+- **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
@@ -52,8 +52,8 @@ The individual fields of a [`CO2Storage`](@extref EnergyModelsCO2.CO2Storage) no
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
   It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
-- **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion value
-- **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion value
+- **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
+- **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.

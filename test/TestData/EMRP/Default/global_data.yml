@@ -1,0 +1,7 @@
+emission_limit: 
+  CO2 : [450,400,350,300]
+  NG : 1e6
+emission_price: 
+  CO2 : [30,60,100,150]
+  NG : 0
+discount_rate: 0.07
