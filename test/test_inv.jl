@@ -1,113 +1,150 @@
-storyline = RefStoryline("Default")
-T = TwoLevel(4, 1, SimpleTimes(24, 1))
-casetype = BaseCase()
-type_of_model = InvestmentModel
-casename = "case_base"
+# Create a sample test case for the system
+𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
+𝒯ᴵⁿᵛ = strategic_periods(𝒯)
+m, case = setup_case_model(datafolder, InvestmentModel, "case_base", 𝒯, BaseCase())
 
-m, case = setup_case_model(datafolder, type_of_model, casename, T, storyline, casetype)
-
+# Run and solve the model
 set_optimizer(m, optimizer)
 optimize!(m)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL
 
-@testset "Investment Data" begin
-    Source1 = filter(x -> x.id == "source_ng", case[:nodes])[1]
-    Test1 = filter(x -> x.id == "ng_ccgt_a", case[:nodes])[1]
-    Test4 = filter(x -> x.id == "ng_ccgt_b", case[:nodes])[1]
-    Sink1 = filter(x -> x.id == "demand_el", case[:nodes])[1]
-    Stor1 = filter(x -> x.id == "battery_a", case[:nodes])[1]
-    Test2 = filter(x -> x.id == "ng_ccgt_c", case[:nodes])[1]
-    Test3 = filter(x -> x.id == "ng_ccgt_d", case[:nodes])[1]
-    Test5 = filter(x -> x.id == "ng_ccgt_e", case[:nodes])[1]
+# Extract the required values fom the model
+𝒫 = case[:products]
+𝒩 = case[:nodes]
+ℒ = case[:links]
 
-    #InvData Source1
-    inv_data = filter(x -> isa(x, InvestmentData), Source1.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == StartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(600)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(1e12)
-    @test inv_data.cap.initial == FixedProfile(20)
-    @test inv_data.cap.inv_mode == DiscreteInvestment(FixedProfile(5))
-    @test inv_data.cap.life_mode == RollingLife(FixedProfile(15))
+# Extract the individual nodes
+source_ng = filter(n -> n.id == "source_ng", 𝒩)[1]
+ng_ccgt_a = filter(n -> n.id == "ng_ccgt_a", 𝒩)[1]
+ng_ccgt_b = filter(n -> n.id == "ng_ccgt_b", 𝒩)[1]
+ng_ccgt_c = filter(n -> n.id == "ng_ccgt_c", 𝒩)[1]
+ng_ccgt_d = filter(n -> n.id == "ng_ccgt_d", 𝒩)[1]
+ng_ccgt_e = filter(n -> n.id == "ng_ccgt_e", 𝒩)[1]
+bat_a = filter(n -> n.id == "battery_a", 𝒩)[1]
+bat_b = filter(n -> n.id == "battery_b", 𝒩)[1]
 
-    #InvData Test1
-    inv_data = filter(x -> isa(x, InvestmentData), Test1.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == StartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(400)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(50)
-    @test inv_data.cap.inv_mode == ContinuousInvestment(FixedProfile(0), FixedProfile(10))
-    @test inv_data.cap.initial == FixedProfile(20)
-    @test inv_data.cap.life_mode == UnlimitedLife()
+@testset "SingleInvData" begin
+    # StartInvData, DiscreteInvestment, RollingLife
+    inv_data = investment_data(source_ng)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, StartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(600)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(1e12)
+    @test all(EMI.start_cap(source_ng, t_inv, emi_inv_data, :cap) == 20 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) == DiscreteInvestment(FixedProfile(5))
+    @test EMI.lifetime_mode(emi_inv_data) == RollingLife(FixedProfile(15))
 
-    #InvData Test4
-    inv_data = filter(x -> isa(x, InvestmentData), Test4.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == NoStartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(600)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(200)
-    @test EMI.max_add(inv_data.cap) == FixedProfile(200)
-    @test EMI.min_add(inv_data.cap) == FixedProfile(10)
-    @test inv_data.cap.inv_mode ==
+    # StartInvData, ContinuousInvestment, UnlimitedLife
+    inv_data = investment_data(ng_ccgt_a)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, StartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(400)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(50)
+    @test all(EMI.start_cap(ng_ccgt_a, t_inv, emi_inv_data, :cap) == 20 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) ==
+          ContinuousInvestment(FixedProfile(0), FixedProfile(10))
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
+
+    # NoStartInvData, SemiContinuous, UnlimitedLife
+    inv_data = investment_data(ng_ccgt_b)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, NoStartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(600)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(200)
+    prof = StrategicProfile([10, 15, 20, 30])
+    @test all(
+        EMI.start_cap(ng_ccgt_b, t_inv, emi_inv_data, :cap) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
+    )
+    @test EMI.investment_mode(emi_inv_data) ==
           SemiContinuousInvestment(FixedProfile(10), FixedProfile(200))
-    @test inv_data.cap.life_mode == UnlimitedLife()
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 
-    #InvData Stor1
-    inv_data = filter(x -> isa(x, InvestmentData), Stor1.data)[1]
-    @test_skip typeof(inv_data) <: EMB.StorageInvData
-    @test typeof(inv_data.charge) == NoStartInvData
-    @test typeof(inv_data.level) == NoStartInvData
-    @test EMI.capex(inv_data.charge) == FixedProfile(600)
-    @test EMI.max_installed(inv_data.charge) == FixedProfile(200)
-    @test EMI.max_add(inv_data.charge) == FixedProfile(200)
-    @test EMI.min_add(inv_data.charge) == FixedProfile(10)
-    @test EMI.capex(inv_data.level) == FixedProfile(50)
-    @test EMI.max_installed(inv_data.level) == FixedProfile(200)
-    @test EMI.max_add(inv_data.level) == FixedProfile(200)
-    @test EMI.min_add(inv_data.level) == FixedProfile(0)
-    @test inv_data.charge.inv_mode ==
-          ContinuousInvestment(FixedProfile(10), FixedProfile(200))
-    @test inv_data.level.inv_mode ==
-          ContinuousInvestment(FixedProfile(0), FixedProfile(200))
-    @test inv_data.charge.life_mode == UnlimitedLife()
-    @test inv_data.level.life_mode == UnlimitedLife()
+    # StartInvData, BinaryInvestment, PeriodLife
+    inv_data = investment_data(ng_ccgt_c)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, StartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(300)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(150)
+    @test all(EMI.start_cap(ng_ccgt_c, t_inv, emi_inv_data, :cap) == 0 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) == BinaryInvestment(FixedProfile(25))
+    @test EMI.lifetime_mode(emi_inv_data) == PeriodLife(FixedProfile(15))
 
-    #InvData Test2
-    inv_data = filter(x -> isa(x, InvestmentData), Test2.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == NoStartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(300)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(150)
-    @test inv_data.cap.inv_mode == BinaryInvestment(FixedProfile(25))
-    @test inv_data.cap.life_mode == PeriodLife(FixedProfile(15))
+    # StartInvData, BinaryInvestment, PeriodLife
+    inv_data = investment_data(ng_ccgt_d)
+    emi_inv_data = inv_data.cap
+    inv_mode = EMI.investment_mode(emi_inv_data)
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, StartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(450)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(35)
+    @test all(EMI.start_cap(ng_ccgt_d, t_inv, emi_inv_data, :cap) == 0 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test isa(inv_mode, FixedInvestment)
+    prof = StrategicProfile([25, 30, 35, 35])
+    @test all(inv_mode.cap[t_inv] == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.lifetime_mode(emi_inv_data) == StudyLife(FixedProfile(15))
 
-    #InvData Test3
-    inv_data = filter(x -> isa(x, InvestmentData), Test3.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == NoStartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(450)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(35)
-    @test inv_data.cap.inv_mode isa FixedInvestment
-    @test inv_data.cap.inv_mode.cap isa StrategicProfile
-    @test inv_data.cap.inv_mode.cap[first(strategic_periods(T))] == 25
-    @test inv_data.cap.inv_mode.cap[last(strategic_periods(T))] == 35
-    @test inv_data.cap.life_mode == StudyLife(FixedProfile(15))
-
-    #InvData Test5
-    inv_data = filter(x -> isa(x, InvestmentData), Test5.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == NoStartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(450)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(35)
-    @test EMI.max_add(inv_data.cap) == FixedProfile(200)
-    @test EMI.min_add(inv_data.cap) == FixedProfile(0)
-    @test inv_data.cap.inv_mode == SemiContinuousOffsetInvestment(
+    # NoStartInvData, BinaryInvestment, PeriodLife
+    inv_data = investment_data(ng_ccgt_e)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, NoStartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(450)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(35)
+    @test all(EMI.start_cap(ng_ccgt_e, t_inv, emi_inv_data, :cap) == 25 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) ==
+          SemiContinuousOffsetInvestment(
         FixedProfile(0),
         FixedProfile(200),
         FixedProfile(65),
     )
-    @test inv_data.cap.life_mode == UnlimitedLife()
-    @test EMI.capex_offset(inv_data.cap) == FixedProfile(65)
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 end;
+
+@testset "StorageInvData" begin
+    # Node with both charge and level capacity
+    inv_data = investment_data(bat_a)
+    @test isa(inv_data, StorageInvData)
+    @test isnothing(inv_data.discharge)
+
+    # Charge: NoStartInvData, ContinuousInvestment, UnlimitedLife
+    @test isa(inv_data.charge, NoStartInvData)
+    @test EMI.capex(inv_data.charge) == FixedProfile(600)
+    @test EMI.max_installed(inv_data.charge) == FixedProfile(200)
+    @test EMI.max_add(inv_data.charge) == FixedProfile(200)
+    @test EMI.min_add(inv_data.charge) == FixedProfile(10)
+    @test EMI.investment_mode(inv_data.charge) ==
+          ContinuousInvestment(FixedProfile(10), FixedProfile(200))
+    @test EMI.lifetime_mode(inv_data.charge) == UnlimitedLife()
+
+    # Level: NoStartInvData, ContinuousInvestment, UnlimitedLife
+    @test isa(inv_data.level, NoStartInvData)
+    @test EMI.capex(inv_data.level) == FixedProfile(50)
+    @test EMI.max_installed(inv_data.level) == FixedProfile(200)
+    @test EMI.max_add(inv_data.level) == FixedProfile(200)
+    @test EMI.min_add(inv_data.level) == FixedProfile(0)
+    @test EMI.investment_mode(inv_data.level) ==
+          ContinuousInvestment(FixedProfile(0), FixedProfile(200))
+    @test EMI.lifetime_mode(inv_data.level) == UnlimitedLife()
+
+    # Node with only level capacity
+    inv_data = investment_data(bat_b)
+    @test isa(inv_data, StorageInvData)
+    @test isnothing(inv_data.charge)
+    @test isnothing(inv_data.discharge)
+
+    # Level: NoStartInvData, ContinuousInvestment, UnlimitedLife
+    @test isa(inv_data.level, NoStartInvData)
+    @test EMI.capex(inv_data.level) == FixedProfile(50)
+    @test EMI.max_installed(inv_data.level) == FixedProfile(200)
+    @test EMI.max_add(inv_data.level) == FixedProfile(200)
+    @test EMI.min_add(inv_data.level) == FixedProfile(0)
+    @test EMI.investment_mode(inv_data.level) ==
+          ContinuousInvestment(FixedProfile(0), FixedProfile(200))
+    @test EMI.lifetime_mode(inv_data.level) == UnlimitedLife()
+end

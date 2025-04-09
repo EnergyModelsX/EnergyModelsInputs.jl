@@ -93,7 +93,7 @@ function get_invdata_input(nodedata_inv, T, nodetype; str = nothing)
     push!(invdata_input, time_profile(get_max_inst(nodedata_inv, nodetype; str), T)) # max_inst
 
     start_cap = get_start_cap(nodedata_inv, nodetype; str)
-    if !isnothing(start_cap) && start_cap != 0
+    if !isnothing(start_cap)
         b_start_cap = true
         push!(invdata_input, time_profile(init_capstart(start_cap), T)) # initial
     end
