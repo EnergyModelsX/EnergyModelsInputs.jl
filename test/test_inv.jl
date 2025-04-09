@@ -17,7 +17,7 @@ optimize!(m)
     Test1 = filter(x -> x.id == "ng_ccgt_a", case[:nodes])[1]
     Test4 = filter(x -> x.id == "ng_ccgt_b", case[:nodes])[1]
     Sink1 = filter(x -> x.id == "demand_el", case[:nodes])[1]
-    Stor1 = filter(x -> x.id == "battery", case[:nodes])[1]
+    Stor1 = filter(x -> x.id == "battery_a", case[:nodes])[1]
     Test2 = filter(x -> x.id == "ng_ccgt_c", case[:nodes])[1]
     Test3 = filter(x -> x.id == "ng_ccgt_d", case[:nodes])[1]
     Test5 = filter(x -> x.id == "ng_ccgt_e", case[:nodes])[1]

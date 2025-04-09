@@ -67,6 +67,16 @@ techs:
 
   battery_a:
     <<: *default_battery
+    charge_parameters_type: StorCapOpexVar
+    invest_charge_CAPEX: 600
+    invest_charge_max_installed: 200
+    invest_charge_max_add: 200
+    invest_charge_min_add: 10
+    invest_charge_investment_mode: Continuous
+    invest_charge_initial: null
+    invest_charge_increment: null
+    invest_charge_lifetime_mode: null
+    invest_charge_lifetime: null
   battery_b:
     <<: *default_battery
     storage_behavior: CyclicRepresentative

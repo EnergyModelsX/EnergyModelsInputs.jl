@@ -68,7 +68,7 @@ default_ccgt_ccs: &default_ccgt_ccs
 default_battery: &default_battery
   type: RefStorage
   storage_behavior: CyclicStrategic
-  charge_parameters_type: StorCapOpexVar
+  charge_parameters_type: StorOpexVar
   level_parameters_type: StorCapOpexFixed
   charge_capacity: 15
   level_capacity: 30
@@ -81,15 +81,6 @@ default_battery: &default_battery
   output:
     power: 0.95
   additional_data: [StorageInvestmentData]
-  invest_charge_CAPEX: 600
-  invest_charge_max_installed: 200
-  invest_charge_max_add: 200
-  invest_charge_min_add: 10
-  invest_charge_investment_mode: Continuous
-  invest_charge_initial: null
-  invest_charge_increment: null
-  invest_charge_lifetime_mode: null
-  invest_charge_lifetime: null
   invest_level_CAPEX: 50
   invest_level_max_installed: 200
   invest_level_max_add: 200
