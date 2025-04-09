@@ -1,141 +1,220 @@
+# Create a sample test case for the system
+𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
 storyline = RefStoryline("Storyline_Test")
-T = TwoLevel(4, 1, SimpleTimes(24, 1))
-casetype = BaseCase()
-type_of_model = OperationalModel
-casename = "case_base"
+𝒯ᴵⁿᵛ = strategic_periods(𝒯)
+m, case =
+    setup_case_model(datafolder, OperationalModel, "case_base", 𝒯, storyline, BaseCase())
 
-m, case = setup_case_model(datafolder, type_of_model, casename, T, storyline, casetype)
-
+# Run and solve the model
 set_optimizer(m, optimizer)
 optimize!(m)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL
 
-@testset "Reading Data" begin
-    # test of the resources
-    Coal = filter(x -> x.id == "coal", case[:products])[1]
-    Power = filter(x -> x.id == "power", case[:products])[1]
-    NG = filter(x -> x.id == "ng", case[:products])[1]
-    CO2 = filter(x -> x.id == "CO2", case[:products])[1]
+# Extract the required values fom the model
+𝒫 = case[:products]
+𝒩 = case[:nodes]
+ℒ = case[:links]
+coal = filter(p -> p.id == "coal", 𝒫)[1]
+power = filter(p -> p.id == "power", 𝒫)[1]
+ng = filter(p -> p.id == "ng", 𝒫)[1]
+co2 = filter(p -> p.id == "CO2", 𝒫)[1]
 
-    @test Coal isa ResourceCarrier
-    @test Power isa ResourceCarrier
-    @test NG isa ResourceEmit
-    @test CO2 isa ResourceEmit
+# Extract the individual nodes
+avail = filter(n -> n.id == "Availability", 𝒩)[1]
+source_ng = filter(n -> n.id == "source_ng", 𝒩)[1]
+ng_ccgt_a = filter(n -> n.id == "ng_ccgt_a", 𝒩)[1]
+ng_ccgt_b = filter(n -> n.id == "ng_ccgt_b", 𝒩)[1]
+ng_ccgt_c = filter(n -> n.id == "ng_ccgt_c", 𝒩)[1]
+ng_ccgt_d = filter(n -> n.id == "ng_ccgt_d", 𝒩)[1]
+ng_ccgt_e = filter(n -> n.id == "ng_ccgt_e", 𝒩)[1]
+bat_a = filter(n -> n.id == "battery_a", 𝒩)[1]
+bat_b = filter(n -> n.id == "battery_b", 𝒩)[1]
+demand_el = filter(n -> n.id == "demand_el", 𝒩)[1]
+source_coal = filter(n -> n.id == "source_coal", 𝒩)[1]
+demand_coal = filter(n -> n.id == "demand_coal", 𝒩)[1]
+co2_storage = filter(n -> n.id == "co2_storage", 𝒩)[1]
 
-    Av = filter(x -> x.id == "Availability", case[:nodes])[1]
-    Source1 = filter(x -> x.id == "source_ng", case[:nodes])[1]
-    Test1 = filter(x -> x.id == "ng_ccgt_a", case[:nodes])[1]
-    Test4 = filter(x -> x.id == "ng_ccgt_b", case[:nodes])[1]
-    Sink1 = filter(x -> x.id == "demand_el", case[:nodes])[1]
-    Stor1 = filter(x -> x.id == "battery_a", case[:nodes])[1]
-    Test2 = filter(x -> x.id == "ng_ccgt_c", case[:nodes])[1]
-    Test3 = filter(x -> x.id == "ng_ccgt_d", case[:nodes])[1]
-    Test5 = filter(x -> x.id == "ng_ccgt_e", case[:nodes])[1]
-    Source2 = filter(x -> x.id == "source_coal", case[:nodes])[1]
-    Sink2 = filter(x -> x.id == "demand_coal", case[:nodes])[1]
+@testset "Original data" begin
+    @testset "Resource" begin
+        # Check the type of the resources
+        @test isa(coal, ResourceCarrier)
+        @test isa(power, ResourceCarrier)
+        @test isa(ng, ResourceEmit)
+        @test isa(co2, ResourceEmit)
 
-    # General tests of proper type attribution
-    @test Source1 isa RefSource
-    @test Test1 isa RefNetworkNode
-    @test Test4 isa RefNetworkNode
-    @test Sink1 isa RefSink
-    @test Stor1 isa RefStorage
-    @test Test2 isa RefNetworkNode
-    @test Test3 isa RefNetworkNode
-    @test Test5 isa RefNetworkNode
+        # Check data transformation and values in resources
+        @test co2_int(coal) == 0.35
+        @test co2_int(power) == 0.0
+        @test co2_int(ng) == 0.2
+        @test co2_int(co2) == 1.0
+    end
+    @testset "RefSource" begin
+        # Check its type
+        @test isa(source_ng, RefSource)
 
-    # Check data transformation and values in nodes
-    @test Source1.cap == FixedProfile(Float64(1e6))
-    @test Source1.opex_var == FixedProfile(Int64(30))
-    @test Source1.opex_fixed == FixedProfile(Int64(0))
-    @test Source1.output == Dict(NG => 1)
+        # Check data transformation and values in node
+        # @test capacity(source_ng) == FixedProfile(1e12)
+        @test opex_var(source_ng) == FixedProfile(30)
+        @test opex_fixed(source_ng) == FixedProfile(0)
+        @test outputs(source_ng) == Resource[ng]
+        @test outputs(source_ng, ng) == 1
+    end
 
-    @test Test1.cap == FixedProfile(Int64(25))
-    @test Test1.opex_var == FixedProfile(5.5)
-    @test Test1.opex_fixed == FixedProfile(0.5)
-    @test Test1.input == Dict(NG => 2)
-    @test Test1.output == Dict(Power => 1, CO2 => 1)
+    @testset "RefNetworkNode and EmissionsData" begin
+        # Check the types
+        @test isa(ng_ccgt_a, RefNetworkNode)
+        @test isa(ng_ccgt_b, RefNetworkNode)
+        @test isa(ng_ccgt_c, RefNetworkNode)
+        @test isa(ng_ccgt_d, RefNetworkNode)
+        @test isa(ng_ccgt_e, RefNetworkNode)
 
-    @test sum(Test4.cap[t] == StrategicProfile([10, 15, 20, 30])[t] for t ∈ case[:T]) ==
-          length(case[:T])
-    @test Test4.opex_var == FixedProfile(5.5)
-    @test Test4.opex_fixed == FixedProfile(10)
-    @test Test4.input == Dict(NG => 1.5)
-    @test Test4.output == Dict(Power => 1, CO2 => 1)
+        # Check data transformation and values in node ng_ccgt_a
+        @test capacity(ng_ccgt_a) == FixedProfile(25)
+        @test opex_var(ng_ccgt_a) == FixedProfile(5.5)
+        @test opex_fixed(ng_ccgt_a) == FixedProfile(0.5)
+        @test inputs(ng_ccgt_a) == Resource[ng]
+        @test inputs(ng_ccgt_a, ng) == 2
+        @test isempty(setdiff(outputs(ng_ccgt_a), Resource[power, co2]))
+        @test isempty(setdiff(Resource[power, co2], outputs(ng_ccgt_a)))
+        @test outputs(ng_ccgt_a, power) == 1
+        @test outputs(ng_ccgt_a, co2) == 1
+        em_data = filter(data -> isa(data, EmissionsData), node_data(ng_ccgt_a))[1]
+        @test isa(em_data, CaptureEnergyEmissions)
+        @test co2_capture(em_data) == 0.9
 
-    @test sum(
-        Sink1.cap[t] == StrategicProfile([
-            OperationalProfile([
-                20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 60, 30, 35,
-                30, 25, 20, 20, 20,
-            ]),
-            OperationalProfile([
-                20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 60, 30, 35,
-                30, 25, 20, 20, 20,
-            ]),
-            OperationalProfile([
-                20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 60, 30, 35,
-                30, 25, 20, 20, 20,
-            ]),
-            OperationalProfile([
-                20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40, 40, 35, 35, 30, 60, 30, 35,
-                30, 25, 20, 20, 20,
-            ])])[t] for t ∈ case[:T]
-    ) == length(case[:T])
-    @test Sink1.penalty[:surplus].val == 20
-    @test Sink1.penalty[:deficit].val == 1e6
-    @test Sink1.input == Dict(Power => 1)
+        # Check data transformation and values in node ng_ccgt_b
+        prof = StrategicProfile([10, 15, 20, 30])
+        @test all(capacity(ng_ccgt_b, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
+        em_data = filter(data -> isa(data, EmissionsData), node_data(ng_ccgt_b))[1]
+        @test isa(em_data, EmissionsEnergy)
 
-    @test capacity(charge(Stor1)) == FixedProfile(Int64(15))
-    @test capacity(level(Stor1)) == FixedProfile(Int64(30))
-    @test opex_var(charge(Stor1)) == FixedProfile(0.1)
-    @test opex_fixed(level(Stor1)) == FixedProfile(2)
-    @test Stor1.stor_res == Power
-    @test Stor1.input == Dict(Power => 1)
-    @test Stor1.output == Dict(Power => 0.95)
+        # Check data transformation and values in node ng_ccgt_c
+        em_data = filter(data -> isa(data, EmissionsData), node_data(ng_ccgt_c))[1]
+        @test isa(em_data, CaptureProcessEnergyEmissions)
+        @test co2_capture(em_data) == 0.9
+        @test process_emissions(em_data, co2) == FixedProfile(1)
 
-    # Check links
-    @test length(case[:links]) == 19
-    @test sum(case[:links][n] isa Direct for n ∈ 1:length(case[:links])) ==
-          length(case[:links])
+        # Check data transformation and values in node ng_ccgt_d
+        em_data = filter(data -> isa(data, EmissionsData), node_data(ng_ccgt_d))[1]
+        @test isa(em_data, CaptureProcessEmissions)
+        @test co2_capture(em_data) == 0.9
+        # @test process_emissions(em_data, co2) == FixedProfile(0.5)
 
-    @test length(findall(x -> x.to == Av || x.from == Av, case[:links])) == 18
-    @test length(findall(x -> x.to == Source1 || x.from == Source1, case[:links])) == 1
-    @test length(findall(x -> x.to == Test1 || x.from == Test1, case[:links])) == 2
-    @test length(findall(x -> x.to == Test4 || x.from == Test4, case[:links])) == 2
-    @test length(findall(x -> x.to == Sink1 || x.from == Sink1, case[:links])) == 1
-    @test length(findall(x -> x.to == Stor1 || x.from == Stor1, case[:links])) == 2
-    @test length(findall(x -> x.to == Test2 || x.from == Test2, case[:links])) == 2
-    @test length(findall(x -> x.to == Test3 || x.from == Test3, case[:links])) == 2
-    @test length(findall(x -> x.to == Test5 || x.from == Test5, case[:links])) == 2
-    @test length(findall(x -> x.to == Source2 || x.from == Source2, case[:links])) == 1
-    @test length(findall(x -> x.to == Sink2 || x.from == Sink2, case[:links])) == 1
+        # Check data transformation and values in node ng_ccgt_e
+        em_data = filter(data -> isa(data, EmissionsData), node_data(ng_ccgt_e))[1]
+        @test isa(em_data, EmissionsProcess)
+        @test process_emissions(em_data, co2) == FixedProfile(0.5)
+    end
 
-    # Check global data
-    @test "ng" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
-    @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["emission_limit"])]
-    @test case[:global_data]["emission_limit"][NG].val == Int(1e6)
-    @test [x.val for x ∈ case[:global_data]["emission_limit"][CO2].vals] ==
-          [450, 400, 350, 300]
+    @testset "RefStorage" begin
+        # Check the types
+        @test isa(bat_a, RefStorage{CyclicStrategic})
+        @test isa(charge(bat_a), StorCapOpexVar)
+        @test isa(level(bat_a), StorCapOpexFixed)
+        @test isa(bat_b, RefStorage{CyclicRepresentative})
+        @test isa(charge(bat_b), StorOpexVar)
+        @test isa(level(bat_b), StorCap)
+        @test isa(co2_storage, RefStorage{AccumulatingEmissions})
+        @test isa(charge(co2_storage), StorCapOpex)
+        @test isa(level(co2_storage), StorCap)
 
-    @test "ng" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
-    @test "CO2" ∈ [x.id for x ∈ keys(case[:global_data]["emission_price"])]
-    @test case[:global_data]["emission_price"][NG].val == Int(0)
-    @test [x.val for x ∈ case[:global_data]["emission_price"][CO2].vals] ==
-          [30, 60, 100, 150]
+        # Check data transformation and values in node bat_a
+        @test capacity(charge(bat_a)) == FixedProfile(15)
+        @test capacity(level(bat_a)) == FixedProfile(30)
+        @test opex_var(charge(bat_a)) == FixedProfile(0.1)
+        @test opex_fixed(level(bat_a)) == FixedProfile(2)
+        @test storage_resource(bat_a) == power
+        @test inputs(bat_a) == Resource[power]
+        @test inputs(bat_a, power) == 1
+        @test outputs(bat_a) == Resource[power]
+        @test outputs(bat_a, power) == 0.95
+    end
 
-    # Check emission data
-    CO2 = CO2
-    @test filter(x -> isa(x, EmissionsData), Test1.data)[1].co2_capture == 0.9
-    @test filter(x -> isa(x, EmissionsData), Test3.data)[1].emissions[CO2].val == 0.6
-    @test isa((filter(x -> isa(x, EmissionsData), Test1.data)[1]), CaptureEnergyEmissions)
-    @test isa((filter(x -> isa(x, EmissionsData), Test4.data)[1]), EmissionsEnergy)
-    @test isa(
-        (filter(x -> isa(x, EmissionsData), Test2.data)[1]),
-        CaptureProcessEnergyEmissions,
-    )
-    @test isa((filter(x -> isa(x, EmissionsData), Test3.data)[1]), CaptureProcessEmissions)
-    @test isa((filter(x -> isa(x, EmissionsData), Test5.data)[1]), EmissionsProcess)
-end;
+    @testset "RefSink" begin
+        # Check the types
+        @test isa(demand_el, RefSink)
+
+        # Check data transformation and values in node demand_el
+        # prof = OperationalProfile([
+        #     20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40,
+        #     40, 35, 35, 30, 25, 30, 35, 30, 25, 20, 20, 20,
+        # ])
+        # @test all(capacity(demand_el, t) == prof[t] for t ∈ 𝒯)
+        @test surplus_penalty(demand_el) == FixedProfile(20)
+        @test deficit_penalty(demand_el) == FixedProfile(1e6)
+        @test inputs(demand_el) == Resource[power]
+        @test inputs(demand_el, power) == 1
+    end
+
+    @testset "Links" begin
+        # Check the number of links and their types
+        @test length(ℒ) == 19
+        @test all(isa(l, Direct) for l ∈ ℒ)
+        @test all(isa(formulation(l), Linear) for l ∈ ℒ)
+
+        # Test the link connections
+        @test length(findall(x -> x.to == avail || x.from == avail, ℒ)) == 18
+        @test length(findall(x -> x.to == source_ng || x.from == source_ng, ℒ)) == 1
+        @test length(findall(x -> x.to == ng_ccgt_a || x.from == ng_ccgt_a, ℒ)) == 2
+        @test length(findall(x -> x.to == ng_ccgt_b || x.from == ng_ccgt_b, ℒ)) == 2
+        @test length(findall(x -> x.to == demand_el || x.from == demand_el, ℒ)) == 1
+        @test length(findall(x -> x.to == bat_a || x.from == bat_a, ℒ)) == 2
+        @test length(findall(x -> x.to == bat_b || x.from == bat_b, ℒ)) == 2
+        @test length(findall(x -> x.to == ng_ccgt_c || x.from == ng_ccgt_c, ℒ)) == 2
+        @test length(findall(x -> x.to == ng_ccgt_d || x.from == ng_ccgt_d, ℒ)) == 2
+        @test length(findall(x -> x.to == ng_ccgt_e || x.from == ng_ccgt_e, ℒ)) == 2
+        @test length(findall(x -> x.to == source_coal || x.from == source_coal, ℒ)) == 1
+        @test length(findall(x -> x.to == demand_coal || x.from == demand_coal, ℒ)) == 1
+        @test length(findall(x -> x.to == co2_storage || x.from == co2_storage, ℒ)) == 2
+    end
+    @testset "Global data" begin
+        # Check global data
+        @test isempty(setdiff([ng, co2], keys(case[:global_data]["emission_limit"])))
+        @test isempty(setdiff(keys(case[:global_data]["emission_limit"]), [ng, co2]))
+        @test case[:global_data]["emission_limit"][ng].val == 1e6
+        prof = StrategicProfile([450, 400, 350, 300])
+        @test all(
+            case[:global_data]["emission_limit"][co2][t_inv] == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
+        )
+
+        @test isempty(setdiff([ng, co2], keys(case[:global_data]["emission_price"])))
+        @test isempty(setdiff(keys(case[:global_data]["emission_price"]), [ng, co2]))
+        @test case[:global_data]["emission_price"][ng].val == 0
+        prof = StrategicProfile([30, 60, 100, 150])
+        @test all(
+            case[:global_data]["emission_price"][co2][t_inv] == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
+        )
+    end
+end
+
+@testset "Updated data" begin
+    @testset "RefSource" begin
+        # Check data transformation and values in node
+        @test capacity(source_ng) == FixedProfile(1e6)
+    end
+
+    @testset "RefNetworkNode and EmissionsData" begin
+        # Check data transformation and values in node ng_ccgt_b
+        @test opex_fixed(ng_ccgt_b) == FixedProfile(10)
+
+        # Check data transformation and values in node ng_ccgt_d
+        em_data = filter(data -> isa(data, EmissionsData), node_data(ng_ccgt_d))[1]
+        @test isa(em_data, CaptureProcessEmissions)
+        @test co2_capture(em_data) == 0.9
+        @test process_emissions(em_data, co2) == FixedProfile(0.6)
+    end
+
+    @testset "RefSink" begin
+        # Check the types
+        @test isa(demand_el, RefSink)
+
+        # Check data transformation and values in node demand_el
+        prof = OperationalProfile([
+            20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40,
+            40, 35, 35, 30, 60, 30, 35, 30, 25, 20, 20, 20,
+        ])
+        @test all(capacity(demand_el, t) == prof[t] for t ∈ 𝒯)
+    end
+end

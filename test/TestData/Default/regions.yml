@@ -21,7 +21,7 @@ default_region: &default_region
 
   Sink1:
     <<: *default_demand_el
-    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","demand_el_cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
     #capacity: [[20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
@@ -52,7 +52,7 @@ default_region2: &default_region2_techs
 
   Sink1:
     <<: *default_demand_el
-    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","Sink1_Cap.csv")'
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","demand_el_cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
 
