@@ -58,9 +58,16 @@ links:
     from: electricity_source
     to: heat_pump
   lt_heat_source-heat_pump:
-    <<: *default_direct
+    type: DHPipe
+    formulation: Linear
     from: lt_heat_source
     to: heat_pump
+    capacity: 50
+    pipeline_length: 2000000.0
+    pipeline_loss_factor: 2.5e-8
+    temperature_ground: 10
+    resource_heat: heat_lt
+    additional_data: []
   heat_pump-thermal_storage:
     <<: *default_direct
     from: heat_pump

@@ -107,21 +107,21 @@ function create_case(modeltype, casedata)
 end
 
 """
-    create_extradatas(node, nodetype, modeltype::EnergyModel, case)
+    create_extradatas(element, nodetype, modeltype::EnergyModel, case)
 
-The function is used to create the empty extra data array of a node and filling it with the
+The function is used to create the empty extra data array of a element and filling it with the
 correct data when using additional packages.
 """
-function create_extradatas(node, nodetype, modeltype::EnergyModel, casedata)
+function create_extradatas(element, elementtype, modeltype::EnergyModel, casedata)
     extra_data = Data[]
-    if "additional_data" ∈ keys(node) && !isnothing(node["additional_data"])
-        for key ∈ node["additional_data"]
+    if "additional_data" ∈ keys(element) && !isnothing(element["additional_data"])
+        for key ∈ element["additional_data"]
             if key ∈ keys(EXTRADATA_MAP)
                 extra_data = create_single_extradata(
                     extra_data,
                     casedata,
-                    node,
-                    nodetype,
+                    element,
+                    elementtype,
                     modeltype,
                     EXTRADATA_MAP[key],
                     case(casedata),
@@ -180,10 +180,13 @@ function create_links(nodes, casedesc, casedata, modeltype)
             append!(
                 new_links,
                 create_single_link(
-                    LINK_MAP[link["type"]],
                     from,
                     to,
+                    LINK_MAP[link["type"]],
+                    casedata,
+                    link,
                     LINK_MAP[link["formulation"]],
+                    modeltype,
                     case(casedata),
                 ),
             )
@@ -194,8 +197,8 @@ function create_links(nodes, casedesc, casedata, modeltype)
     avail = filter(n -> isa(n, Availability), nodes)[1]
     remaining_nodes = setdiff(nodes, vcat(linked_nodes, EMB.Node[avail]))
     for node ∈ remaining_nodes
-        append!(new_links, create_single_link(Direct, node, avail, Linear, case(casedata)))
-        append!(new_links, create_single_link(Direct, avail, node, Linear, case(casedata)))
+        append!(new_links, create_single_link(node, avail, case(casedata)))
+        append!(new_links, create_single_link(avail, node, case(casedata)))
     end
 
     return new_links

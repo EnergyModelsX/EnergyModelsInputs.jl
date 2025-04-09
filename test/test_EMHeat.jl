@@ -18,6 +18,7 @@ optimize!(m)
 # Extract the required resource
 𝒫 = case[:products]
 𝒩 = case[:nodes]
+ℒ = case[:links]
 heat_lt = filter(x -> x.id == "heat_lt", 𝒫)[1]
 heat_ht = filter(x -> x.id == "heat_ht", 𝒫)[1]
 power = filter(x -> x.id == "power", 𝒫)[1]
@@ -68,4 +69,20 @@ end
     @test outputs(ts, heat_ht) == 1
 
     @test EMHeat.heat_loss_factor(ts) == 0.02
+end
+
+# Testset for the introduced DHPipe link
+@testset "DHPipe" begin
+    # Extract the node and check its type
+    dh_pipe = filter(x -> x.id == "lt_heat_source-heat_pump", ℒ)[1]
+    @test isa(dh_pipe, DHPipe)
+
+    # Check data transformation and values in node
+    @test capacity(dh_pipe) == FixedProfile(50)
+
+    @test EMHeat.resource_heat(dh_pipe) == heat_lt
+    @test EMHeat.pipe_length(dh_pipe) == 2000000.0
+    @test EMHeat.pipe_loss_factor(dh_pipe) == 2.5e-8
+    @test EMHeat.t_ground(dh_pipe) == FixedProfile(10)
+    @test isempty(link_data(dh_pipe))
 end
