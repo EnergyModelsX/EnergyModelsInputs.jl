@@ -41,10 +41,12 @@ ng_ccgt_b = filter(n -> n.id == "ng_ccgt_b", 𝒩)[1]
 ng_ccgt_c = filter(n -> n.id == "ng_ccgt_c", 𝒩)[1]
 ng_ccgt_d = filter(n -> n.id == "ng_ccgt_d", 𝒩)[1]
 ng_ccgt_e = filter(n -> n.id == "ng_ccgt_e", 𝒩)[1]
-battery = filter(n -> n.id == "battery", 𝒩)[1]
+bat_a = filter(n -> n.id == "battery_a", 𝒩)[1]
+bat_b = filter(n -> n.id == "battery_b", 𝒩)[1]
 demand_el = filter(n -> n.id == "demand_el", 𝒩)[1]
 source_coal = filter(n -> n.id == "source_coal", 𝒩)[1]
 demand_coal = filter(n -> n.id == "demand_coal", 𝒩)[1]
+co2_storage = filter(n -> n.id == "co2_storage", 𝒩)[1]
 
 @testset "RefSource" begin
     # Check its type
@@ -106,27 +108,33 @@ end
 
 @testset "RefStorage" begin
     # Check the types
-    @test isa(battery, RefStorage{CyclicStrategic})
-    @test isa(charge(battery), StorCapOpexVar)
-    @test isa(level(battery), StorCapOpexFixed)
+    @test isa(bat_a, RefStorage{CyclicStrategic})
+    @test isa(charge(bat_a), StorCapOpexVar)
+    @test isa(level(bat_a), StorCapOpexFixed)
+    @test isa(bat_b, RefStorage{CyclicRepresentative})
+    @test isa(charge(bat_b), StorOpexVar)
+    @test isa(level(bat_b), StorCap)
+    @test isa(co2_storage, RefStorage{AccumulatingEmissions})
+    @test isa(charge(co2_storage), StorCapOpex)
+    @test isa(level(co2_storage), StorCap)
 
-    # Check data transformation and values in node battery
-    @test capacity(charge(battery)) == FixedProfile(15)
-    @test capacity(level(battery)) == FixedProfile(30)
-    @test opex_var(charge(battery)) == FixedProfile(0.1)
-    @test opex_fixed(level(battery)) == FixedProfile(2)
-    @test storage_resource(battery) == power
-    @test inputs(battery) == Resource[power]
-    @test inputs(battery, power) == 1
-    @test outputs(battery) == Resource[power]
-    @test outputs(battery, power) == 0.95
+    # Check data transformation and values in node bat_a
+    @test capacity(charge(bat_a)) == FixedProfile(15)
+    @test capacity(level(bat_a)) == FixedProfile(30)
+    @test opex_var(charge(bat_a)) == FixedProfile(0.1)
+    @test opex_fixed(level(bat_a)) == FixedProfile(2)
+    @test storage_resource(bat_a) == power
+    @test inputs(bat_a) == Resource[power]
+    @test inputs(bat_a, power) == 1
+    @test outputs(bat_a) == Resource[power]
+    @test outputs(bat_a, power) == 0.95
 end
 
 @testset "RefSink" begin
     # Check the types
     @test isa(demand_el, RefSink)
 
-    # Check data transformation and values in node battery
+    # Check data transformation and values in node demand_el
     prof = OperationalProfile([
         20, 20, 20, 20, 25, 30, 35, 35, 40, 40, 40, 40,
         40, 35, 35, 30, 25, 30, 35, 30, 25, 20, 20, 20,
@@ -140,22 +148,24 @@ end
 
 @testset "Links" begin
     # Check the number of links and their types
-    @test length(ℒ) == 16
+    @test length(ℒ) == 19
     @test all(isa(l, Direct) for l ∈ ℒ)
     @test all(isa(formulation(l), Linear) for l ∈ ℒ)
 
     # Test the link connections
-    @test length(findall(x -> x.to == avail || x.from == avail, ℒ)) == 15
+    @test length(findall(x -> x.to == avail || x.from == avail, ℒ)) == 18
     @test length(findall(x -> x.to == source_ng || x.from == source_ng, ℒ)) == 1
     @test length(findall(x -> x.to == ng_ccgt_a || x.from == ng_ccgt_a, ℒ)) == 2
     @test length(findall(x -> x.to == ng_ccgt_b || x.from == ng_ccgt_b, ℒ)) == 2
     @test length(findall(x -> x.to == demand_el || x.from == demand_el, ℒ)) == 1
-    @test length(findall(x -> x.to == battery || x.from == battery, ℒ)) == 2
+    @test length(findall(x -> x.to == bat_a || x.from == bat_a, ℒ)) == 2
+    @test length(findall(x -> x.to == bat_b || x.from == bat_b, ℒ)) == 2
     @test length(findall(x -> x.to == ng_ccgt_c || x.from == ng_ccgt_c, ℒ)) == 2
     @test length(findall(x -> x.to == ng_ccgt_d || x.from == ng_ccgt_d, ℒ)) == 2
     @test length(findall(x -> x.to == ng_ccgt_e || x.from == ng_ccgt_e, ℒ)) == 2
     @test length(findall(x -> x.to == source_coal || x.from == source_coal, ℒ)) == 1
     @test length(findall(x -> x.to == demand_coal || x.from == demand_coal, ℒ)) == 1
+    @test length(findall(x -> x.to == co2_storage || x.from == co2_storage, ℒ)) == 2
 end
 @testset "Global data" begin
     # Check global data

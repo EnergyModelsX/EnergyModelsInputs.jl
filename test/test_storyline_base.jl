@@ -29,7 +29,7 @@ optimize!(m)
     Test1 = filter(x -> x.id == "ng_ccgt_a", case[:nodes])[1]
     Test4 = filter(x -> x.id == "ng_ccgt_b", case[:nodes])[1]
     Sink1 = filter(x -> x.id == "demand_el", case[:nodes])[1]
-    Stor1 = filter(x -> x.id == "battery", case[:nodes])[1]
+    Stor1 = filter(x -> x.id == "battery_a", case[:nodes])[1]
     Test2 = filter(x -> x.id == "ng_ccgt_c", case[:nodes])[1]
     Test3 = filter(x -> x.id == "ng_ccgt_d", case[:nodes])[1]
     Test5 = filter(x -> x.id == "ng_ccgt_e", case[:nodes])[1]
@@ -97,11 +97,11 @@ optimize!(m)
     @test Stor1.output == Dict(Power => 0.95)
 
     # Check links
-    @test length(case[:links]) == 16
+    @test length(case[:links]) == 19
     @test sum(case[:links][n] isa Direct for n ∈ 1:length(case[:links])) ==
           length(case[:links])
 
-    @test length(findall(x -> x.to == Av || x.from == Av, case[:links])) == 15
+    @test length(findall(x -> x.to == Av || x.from == Av, case[:links])) == 18
     @test length(findall(x -> x.to == Source1 || x.from == Source1, case[:links])) == 1
     @test length(findall(x -> x.to == Test1 || x.from == Test1, case[:links])) == 2
     @test length(findall(x -> x.to == Test4 || x.from == Test4, case[:links])) == 2

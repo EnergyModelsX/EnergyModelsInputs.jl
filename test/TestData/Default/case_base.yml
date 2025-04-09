@@ -64,9 +64,14 @@ techs:
             [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20]]
     penalty_surplus: 20
     penalty_deficit: 1e6
-    
-  battery:
+
+  battery_a:
     <<: *default_battery
+  battery_b:
+    <<: *default_battery
+    storage_behavior: CyclicRepresentative
+    charge_parameters_type: StorOpexVar
+    level_parameters_type: StorCap
 
   co2_storage:
     <<: *default_co2_storage

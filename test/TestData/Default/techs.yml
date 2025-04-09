@@ -26,12 +26,20 @@ default_demand_el: &default_demand_el
   additional_data:
 
 default_co2_storage: &default_co2_storage
-  type: RefSink
-  capacity: 0
-  penalty_surplus: 9.6
-  penalty_deficit: 100
+  type: RefStorage
+  storage_behavior: AccumulatingEmissions
+  charge_parameters_type: StorCapOpex
+  level_parameters_type: StorCap
+  charge_capacity: 15
+  charge_OPEX_variable: 9.1
+  charge_OPEX_fixed: 0
+  level_capacity: 600
+  stored_resource: CO2
   input: 
     CO2: 1
+    power: 0.02
+  output:
+    CO2: 0.95
   additional_data:
   
 default_ccgt_ccs: &default_ccgt_ccs
@@ -65,6 +73,7 @@ default_battery: &default_battery
   charge_capacity: 15
   level_capacity: 30
   charge_OPEX_variable: 0.1
+  charge_OPEX_fixed: 0.1
   level_OPEX_fixed: 2
   stored_resource: power
   input: 
