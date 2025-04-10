@@ -1,87 +1,112 @@
-storyline = RefStoryline("Default")
-T = TwoLevel(4, 1, SimpleTimes(24, 1))
-casetype = GeoBaseCase()
-type_of_model = InvestmentModel
-casename = "case_geo"
+# Create a sample test case for the system
+𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
+𝒯ᴵⁿᵛ = strategic_periods(𝒯)
+m, case = setup_case_model(datafolder, InvestmentModel, "case_geo", 𝒯, GeoBaseCase())
 
-m, case = setup_case_model(datafolder, type_of_model, casename, T, storyline, casetype)
-
+# Run and solve the model
 set_optimizer(m, optimizer)
 optimize!(m)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL
 
-Bergen = filter(x -> x.name == "Bergen", case[:areas])[1]
-Trondheim = filter(x -> x.name == "Trondheim", case[:areas])[1]
-Oslo = filter(x -> x.name == "Oslo", case[:areas])[1]
+# Extract the required values fom the model
+𝒫 = case[:products]
+𝒩 = case[:nodes]
+ℒ = case[:links]
+𝒜 = case[:areas]
+ℒᵗʳᵃⁿˢ = case[:transmission]
+ℳ = modes(ℒᵗʳᵃⁿˢ)
+coal = filter(p -> p.id == "coal", 𝒫)[1]
+power = filter(p -> p.id == "power", 𝒫)[1]
+ng = filter(p -> p.id == "ng", 𝒫)[1]
+co2 = filter(p -> p.id == "CO2", 𝒫)[1]
 
-Osl_Tro = filter(x -> (x.from == Oslo) && (x.to == Trondheim), case[:transmission])[1]
-Osl_Ber = filter(x -> (x.from == Oslo) && (x.to == Bergen), case[:transmission])[1]
-Ber_Tro = filter(x -> (x.from == Bergen) && (x.to == Trondheim), case[:transmission])[1]
+Bergen = filter(a -> a.name == "Bergen", 𝒜)[1]
+Trondheim = filter(a -> a.name == "Trondheim", 𝒜)[1]
+Oslo = filter(a -> a.name == "Oslo", 𝒜)[1]
 
-@testset "Inv Geography Data" begin
-    mode1 = filter(x -> (x.id == "powerline_osl_bgo_Oslo_Bergen"), Osl_Ber.modes)[1]
-    inv_data = filter(x -> isa(x, InvestmentData), mode1.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == NoStartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(500) * 10 # distance set to 10
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(1000)
-    @test EMI.max_add(inv_data.cap) == FixedProfile(1000)
-    @test EMI.min_add(inv_data.cap) == FixedProfile(0)
-    @test inv_data.cap.inv_mode == ContinuousInvestment(FixedProfile(0), FixedProfile(1000))
+osl_trd = filter(l -> (l.from == Oslo) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
+osl_bgo = filter(l -> (l.from == Oslo) && (l.to == Bergen), ℒᵗʳᵃⁿˢ)[1]
+bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
 
-    mode2 = filter(x -> (x.id == "lng_ship_100_Oslo_Bergen"), Osl_Ber.modes)[1]
-    inv_data = filter(x -> isa(x, InvestmentData), mode2.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == StartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(200)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(500)
-    @test inv_data.cap.inv_mode == DiscreteInvestment(FixedProfile(20))
+@testset "SingleInvData" begin
+    # NoStartInvData, ContinuousInvestment, UnlimitedLife
+    mode = filter(tm -> (tm.id == "powerline_osl_bgo_Oslo_Bergen"), ℳ)[1]
+    inv_data = investment_data(mode)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, NoStartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(500)*10
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(1000)
+    @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 50 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) ==
+          ContinuousInvestment(FixedProfile(0), FixedProfile(1000))
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 
-    mode1 = filter(x -> (x.id == "ng_pipe_35_Oslo_Trondheim"), Osl_Tro.modes)[1]
-    inv_data = filter(x -> isa(x, InvestmentData), mode1.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == StartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(250)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(550)
-    @test EMI.max_add(inv_data.cap) == FixedProfile(150)
-    @test EMI.min_add(inv_data.cap) == FixedProfile(25)
-    @test inv_data.cap.inv_mode ==
+    # NoStartInvData, ContinuousInvestment, UnlimitedLife
+    mode = filter(tm -> (tm.id == "power_line_50_Bergen_Trondheim"), ℳ)[1]
+    inv_data = investment_data(mode)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, NoStartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(500) * 430.1502
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(1000)
+    @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 50 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) ==
+          ContinuousInvestment(FixedProfile(0), FixedProfile(1000))
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
+
+    # StartInvData, DiscreteInvestment, UnlimitedLife
+    mode = filter(tm -> (tm.id == "lng_ship_100_Oslo_Bergen"), ℳ)[1]
+    inv_data = investment_data(mode)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, StartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(200)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(500)
+    @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 0 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) == DiscreteInvestment(FixedProfile(20))
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
+
+    # StartInvData, DiscreteInvestment, UnlimitedLife
+    mode = filter(tm -> (tm.id == "lng_ship_100_Bergen_Trondheim"), ℳ)[1]
+    inv_data = investment_data(mode)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, StartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(200)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(500)
+    @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 0 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) == DiscreteInvestment(FixedProfile(20))
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
+
+    # StartInvData, SemiContinuousInvestment, UnlimitedLife
+    mode = filter(tm -> (tm.id == "ng_pipe_35_Oslo_Trondheim"), ℳ)[1]
+    inv_data = investment_data(mode)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, StartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(250)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(550)
+    @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 25 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) ==
           SemiContinuousInvestment(FixedProfile(25), FixedProfile(150))
-    @test inv_data.cap.initial == FixedProfile(25)
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 
-    mode2 = filter(x -> (x.id == "ng_pipe_linepack_Oslo_Trondheim"), Osl_Tro.modes)[1]
-    inv_data = filter(x -> isa(x, InvestmentData), mode2.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == StartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(250)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(550)
-    @test EMI.max_add(inv_data.cap) == FixedProfile(150)
-    @test EMI.min_add(inv_data.cap) == FixedProfile(25)
-    @test EMI.capex_offset(inv_data.cap) == FixedProfile(50)
-    @test inv_data.cap.inv_mode == SemiContinuousOffsetInvestment(
+    # StartInvData, SemiContinuousInvestment, UnlimitedLife
+    mode = filter(tm -> (tm.id == "ng_pipe_linepack_Oslo_Trondheim"), ℳ)[1]
+    inv_data = investment_data(mode)
+    emi_inv_data = inv_data.cap
+    @test isa(inv_data, SingleInvData)
+    @test isa(emi_inv_data, StartInvData)
+    @test EMI.capex(emi_inv_data) == FixedProfile(250)
+    @test EMI.max_installed(emi_inv_data) == FixedProfile(550)
+    @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 25 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test EMI.investment_mode(emi_inv_data) == SemiContinuousOffsetInvestment(
         FixedProfile(25),
         FixedProfile(150),
         FixedProfile(50),
     )
-    @test inv_data.cap.initial == FixedProfile(25)
-
-    mode1 = filter(x -> (x.id == "power_line_50_Bergen_Trondheim"), Ber_Tro.modes)[1]
-    inv_data = filter(x -> isa(x, InvestmentData), mode1.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == NoStartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(500) * 430.1502 #distance Bergen - Trondheim
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(1000)
-    @test EMI.max_add(inv_data.cap) == FixedProfile(1000)
-    @test EMI.min_add(inv_data.cap) == FixedProfile(0)
-    @test inv_data.cap.inv_mode == ContinuousInvestment(FixedProfile(0), FixedProfile(1000))
-
-    mode2 = filter(x -> (x.id == "lng_ship_100_Bergen_Trondheim"), Ber_Tro.modes)[1]
-    inv_data = filter(x -> isa(x, InvestmentData), mode2.data)[1]
-    @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == StartInvData
-    @test EMI.capex(inv_data.cap) == FixedProfile(200)
-    @test EMI.max_installed(inv_data.cap) == FixedProfile(500)
-    @test inv_data.cap.inv_mode == DiscreteInvestment(FixedProfile(20))
+    @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 end;
