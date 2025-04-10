@@ -12,5 +12,5 @@ Transmissions:
   osl-trd:
     modes:
       ng_pipeline_linepack:
-        capacity: 0
+        capacity: 20
         energy_share: 0.1
