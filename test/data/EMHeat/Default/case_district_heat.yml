@@ -2,7 +2,7 @@ techs:
   electricity_source:
     type: RefSource
     capacity: 30
-    OPEX_variable: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","EMHeat","Default","time_series","el_price.csv")'
+    OPEX_variable: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMHeat","Default","time_series","el_price.csv")'
     OPEX_fixed: 0
     output: 
       power: 1
@@ -45,7 +45,7 @@ techs:
     additional_data: []
   ht_heat_demand:
     type: RefSink
-    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","EMHeat","Default","time_series","heat_demand.csv")'
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMHeat","Default","time_series","heat_demand.csv")'
     penalty_surplus: 100
     penalty_deficit: 100
     input: 

@@ -1,6 +1,6 @@
 # Create a sample test case for the system
 𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
-storyline = RefStoryline("Storyline_Test")
+storyline = RefStoryline("storyline")
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
 m, case =
     setup_case_model(datafolder, OperationalModel, "case_base", 𝒯, storyline, BaseCase())

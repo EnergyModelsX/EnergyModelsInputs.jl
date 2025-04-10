@@ -20,7 +20,7 @@ const EMH2 = EnergyModelsHydrogen
 const EMI = EnergyModelsInvestments
 const EMRP = EnergyModelsRenewableProducers
 
-const datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "TestData")
+const datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "data")
 const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 const optimizer_scip = optimizer_with_attributes(
     SCIP.Optimizer,

@@ -18,7 +18,7 @@ default_region_a_techs: &default_region_a_techs
     invest_capacity_initial: null
   demand_el:
     <<: *default_demand_el
-    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","demand_el_cap.csv")'
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","storyline","time_series","demand_el_cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
 
@@ -42,7 +42,7 @@ default_region_b_techs: &default_region_b_techs
     invest_capacity_initial: null
   demand_el:
     <<: *default_demand_el
-    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","demand_el_cap.csv")'
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","storyline","time_series","demand_el_cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
 
