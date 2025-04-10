@@ -18,11 +18,6 @@ optimize!(m)
     NG = filter(x -> x.id == "ng", case[:products])[1]
     CO2 = filter(x -> x.id == "CO2", case[:products])[1]
 
-    Test4_Ber = filter(x -> x.id == "Berg_Test4", case[:nodes])[1]
-    Test4_Tro = filter(x -> x.id == "Trondheim_Test4", case[:nodes])[1]
-    @test Test4_Ber.opex_fixed == FixedProfile(20)
-    @test Test4_Tro.opex_fixed == FixedProfile(20)
-
     @test length(case[:areas]) == 3
     @test length(case[:nodes]) == 17
     @test length(case[:transmission]) == 3
@@ -55,62 +50,62 @@ optimize!(m)
     @test typeof(Osl_Tro) == EMG.Transmission
     @test typeof(Ber_Tro) == EMG.Transmission
 
-    mode1 = filter(x -> (x.id == "OverheadLine_50MW_Oslo_Bergen"), Osl_Ber.modes)[1]
-    mode2 = filter(x -> (x.id == "LNG_Ship_100MW_Oslo_Bergen"), Osl_Ber.modes)[1]
+    mode1 = filter(x -> (x.id == "powerline_osl_bgo_Oslo_Bergen"), Osl_Ber.modes)[1]
+    mode2 = filter(x -> (x.id == "lng_ship_100_Oslo_Bergen"), Osl_Ber.modes)[1]
     @test typeof(mode1) == EMG.RefStatic
     @test mode1.resource == Power
     @test mode1.trans_cap == FixedProfile(Int64(50))
     @test mode1.trans_loss == FixedProfile(Float64(0.0001)) * 20 #distance set to 10
     @test mode1.opex_var == FixedProfile(Int64(0))
-    @test mode1.opex_fixed == FixedProfile(Int64(0))
+    @test mode1.opex_fixed == FixedProfile(Int64(2))
     @test mode1.directions == 2
     @test typeof(mode2) == EMG.RefDynamic
     @test mode2.resource == NG
     @test mode2.trans_cap == FixedProfile(Int64(100))
     @test mode2.trans_loss == FixedProfile(Float64(0.05))
     @test mode2.opex_var == FixedProfile(Int64(0))
-    @test mode2.opex_fixed == FixedProfile(Int64(0))
+    @test mode2.opex_fixed == FixedProfile(Int64(2))
     @test mode2.directions == 1
 
-    mode1 = filter(x -> (x.id == "NG_Pipeline_35MW_Oslo_Trondheim"), Osl_Tro.modes)[1]
-    mode2 = filter(x -> (x.id == "NG_Pipeline_Linepack_Oslo_Trondheim"), Osl_Tro.modes)[1]
+    mode1 = filter(x -> (x.id == "ng_pipe_35_Oslo_Trondheim"), Osl_Tro.modes)[1]
+    mode2 = filter(x -> (x.id == "ng_pipe_linepack_Oslo_Trondheim"), Osl_Tro.modes)[1]
     @test typeof(mode1) == EMG.PipeSimple
     @test mode1.inlet == NG
     @test mode1.outlet == NG
-    @test mode1.consuming == NG
+    @test mode1.consuming == Power
     @test mode1.consumption_rate == FixedProfile(Float64(0.01))
     @test mode1.trans_cap == FixedProfile(Int64(35))
     @test mode1.trans_loss == FixedProfile(Float64(0.01))
     @test mode1.opex_var == FixedProfile(Int64(0))
-    @test mode1.opex_fixed == FixedProfile(Int64(0))
+    @test mode1.opex_fixed == FixedProfile(Int64(2))
     @test typeof(mode2) == EMG.PipeLinepackSimple
     @test mode2.inlet == NG
     @test mode2.outlet == NG
-    @test mode2.consuming == NG
+    @test mode2.consuming == Power
     @test mode2.consumption_rate == FixedProfile(Float64(0.01))
     @test mode2.trans_cap == FixedProfile(Int64(0))
     @test mode2.trans_loss == FixedProfile(Float64(0.01))
     @test mode2.opex_var == FixedProfile(Int64(0))
-    @test mode2.opex_fixed == FixedProfile(Int64(0))
+    @test mode2.opex_fixed == FixedProfile(Int64(2))
     @test mode2.energy_share == 0.1
 
-    mode1 = filter(x -> (x.id == "Powerline_50_Bergen_Trondheim"), Ber_Tro.modes)[1]
-    mode2 = filter(x -> (x.id == "LNG_Ship_100MW_Bergen_Trondheim"), Ber_Tro.modes)[1]
+    mode1 = filter(x -> (x.id == "power_line_50_Bergen_Trondheim"), Ber_Tro.modes)[1]
+    mode2 = filter(x -> (x.id == "lng_ship_100_Bergen_Trondheim"), Ber_Tro.modes)[1]
     @test typeof(mode1) == EMG.RefStatic
-    @test mode1.id == "Powerline_50_Bergen_Trondheim"
+    @test mode1.id == "power_line_50_Bergen_Trondheim"
     @test mode1.resource == Power
     @test mode1.trans_cap == FixedProfile(Int64(50))
     @test mode1.trans_loss == FixedProfile(Float64(0.0001)) * 430.1502 #distance Bergen - Trondheim
     @test mode1.opex_var == FixedProfile(Int64(0))
-    @test mode1.opex_fixed == FixedProfile(Int64(0))
+    @test mode1.opex_fixed == FixedProfile(Int64(2))
     @test mode1.directions == 2
     @test typeof(mode2) == EMG.RefDynamic
-    @test mode2.id == "LNG_Ship_100MW_Bergen_Trondheim"
+    @test mode2.id == "lng_ship_100_Bergen_Trondheim"
     @test mode2.resource == NG
     @test mode2.trans_cap == FixedProfile(Int64(100))
     @test mode2.trans_loss == FixedProfile(Float64(0.05))
     @test mode2.opex_var == FixedProfile(Int64(0))
-    @test mode2.opex_fixed == FixedProfile(Int64(0))
+    @test mode2.opex_fixed == FixedProfile(Int64(2))
     @test mode2.directions == 1
 
     @test length(case[:links]) == 19

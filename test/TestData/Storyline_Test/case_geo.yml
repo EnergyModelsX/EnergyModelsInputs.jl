@@ -4,13 +4,13 @@ Areas:
       power: [300,300,300,300]
 
 Transmissions: 
-  Osl-Ber:
+  osl-bgo:
     modes: 
       powerline:
         distance: 20
 
-  Osl-Tro:
+  osl-trd:
     modes:
-      NG_pipeline_linepack:
+      ng_pipeline_linepack:
         capacity: 0
         energy_share: 0.1

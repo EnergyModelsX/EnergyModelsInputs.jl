@@ -1,11 +1,9 @@
-default_region: &default_region
-  Source1: 
+default_region_a_techs: &default_region_a_techs
+  source_ng: 
     <<: *default_source_ng
-
-  Test1:
+  ng_ccgt_a:
     <<: *default_ccgt_ccs
-
-  Test4:
+  ng_ccgt_b:
     <<: *default_ccgt_ccs
     capacity: [10,15,20,30]
     OPEX_fixed: 0
@@ -18,25 +16,18 @@ default_region: &default_region
     invest_capacity_min_add: 10
     invest_capacity_investment_mode: SemiContinuous
     invest_capacity_initial: null
-
-  Sink1:
+  demand_el:
     <<: *default_demand_el
     capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","demand_el_cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
-    #capacity: [[20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
-    #        [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
-    #        [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
-    #        [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20]]
 
-default_region2: &default_region2_techs
-  Source1: 
+default_region_b_techs: &default_region_b_techs
+  source_ng: 
     <<: *default_source_ng
-
-  Test1:
+  ng_ccgt_a:
     <<: *default_ccgt_ccs
-
-  Test4:
+  ng_ccgt_b:
     <<: *default_ccgt_ccs
     capacity: [10,15,20,30]
     OPEX_fixed: 0
@@ -49,14 +40,13 @@ default_region2: &default_region2_techs
     invest_capacity_min_add: 10
     invest_capacity_investment_mode: SemiContinuous
     invest_capacity_initial: null
-
-  Sink1:
+  demand_el:
     <<: *default_demand_el
     capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","Storyline_Test","Timeseries","demand_el_cap.csv")'
     penalty_surplus: 20
     penalty_deficit: 1e6
 
-  Source2:
+  source_coal:
     type: RefSource
     capacity: 40
     OPEX_variable: 1
@@ -64,8 +54,7 @@ default_region2: &default_region2_techs
     output: 
       coal: 1
     additional_data:
-
-  Sink2:
+  demand_coal:
     type: RefSink
     capacity: 35
     penalty_surplus: 0
@@ -74,9 +63,8 @@ default_region2: &default_region2_techs
       coal: 1
     additional_data:
 
-default_region2_link: &default_region2_links
-  Source2-Sink2:
+default_region_b_links: &default_region_b_links
+  source_coal-demand_coal:
     <<: *default_direct
-    from: Source2
-    to: Sink2
-    formulation: Linear
+    from: source_coal
+    to: demand_coal

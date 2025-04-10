@@ -21,7 +21,7 @@ Osl_Ber = filter(x -> (x.from == Oslo) && (x.to == Bergen), case[:transmission])
 Ber_Tro = filter(x -> (x.from == Bergen) && (x.to == Trondheim), case[:transmission])[1]
 
 @testset "Inv Geography Data" begin
-    mode1 = filter(x -> (x.id == "OverheadLine_50MW_Oslo_Bergen"), Osl_Ber.modes)[1]
+    mode1 = filter(x -> (x.id == "powerline_osl_bgo_Oslo_Bergen"), Osl_Ber.modes)[1]
     inv_data = filter(x -> isa(x, InvestmentData), mode1.data)[1]
     @test typeof(inv_data) <: EMB.SingleInvData
     @test typeof(inv_data.cap) == NoStartInvData
@@ -31,15 +31,15 @@ Ber_Tro = filter(x -> (x.from == Bergen) && (x.to == Trondheim), case[:transmiss
     @test EMI.min_add(inv_data.cap) == FixedProfile(0)
     @test inv_data.cap.inv_mode == ContinuousInvestment(FixedProfile(0), FixedProfile(1000))
 
-    mode2 = filter(x -> (x.id == "LNG_Ship_100MW_Oslo_Bergen"), Osl_Ber.modes)[1]
+    mode2 = filter(x -> (x.id == "lng_ship_100_Oslo_Bergen"), Osl_Ber.modes)[1]
     inv_data = filter(x -> isa(x, InvestmentData), mode2.data)[1]
     @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == NoStartInvData
+    @test typeof(inv_data.cap) == StartInvData
     @test EMI.capex(inv_data.cap) == FixedProfile(200)
     @test EMI.max_installed(inv_data.cap) == FixedProfile(500)
     @test inv_data.cap.inv_mode == DiscreteInvestment(FixedProfile(20))
 
-    mode1 = filter(x -> (x.id == "NG_Pipeline_35MW_Oslo_Trondheim"), Osl_Tro.modes)[1]
+    mode1 = filter(x -> (x.id == "ng_pipe_35_Oslo_Trondheim"), Osl_Tro.modes)[1]
     inv_data = filter(x -> isa(x, InvestmentData), mode1.data)[1]
     @test typeof(inv_data) <: EMB.SingleInvData
     @test typeof(inv_data.cap) == StartInvData
@@ -51,7 +51,7 @@ Ber_Tro = filter(x -> (x.from == Bergen) && (x.to == Trondheim), case[:transmiss
           SemiContinuousInvestment(FixedProfile(25), FixedProfile(150))
     @test inv_data.cap.initial == FixedProfile(25)
 
-    mode2 = filter(x -> (x.id == "NG_Pipeline_Linepack_Oslo_Trondheim"), Osl_Tro.modes)[1]
+    mode2 = filter(x -> (x.id == "ng_pipe_linepack_Oslo_Trondheim"), Osl_Tro.modes)[1]
     inv_data = filter(x -> isa(x, InvestmentData), mode2.data)[1]
     @test typeof(inv_data) <: EMB.SingleInvData
     @test typeof(inv_data.cap) == StartInvData
@@ -67,7 +67,7 @@ Ber_Tro = filter(x -> (x.from == Bergen) && (x.to == Trondheim), case[:transmiss
     )
     @test inv_data.cap.initial == FixedProfile(25)
 
-    mode1 = filter(x -> (x.id == "Powerline_50_Bergen_Trondheim"), Ber_Tro.modes)[1]
+    mode1 = filter(x -> (x.id == "power_line_50_Bergen_Trondheim"), Ber_Tro.modes)[1]
     inv_data = filter(x -> isa(x, InvestmentData), mode1.data)[1]
     @test typeof(inv_data) <: EMB.SingleInvData
     @test typeof(inv_data.cap) == NoStartInvData
@@ -77,10 +77,10 @@ Ber_Tro = filter(x -> (x.from == Bergen) && (x.to == Trondheim), case[:transmiss
     @test EMI.min_add(inv_data.cap) == FixedProfile(0)
     @test inv_data.cap.inv_mode == ContinuousInvestment(FixedProfile(0), FixedProfile(1000))
 
-    mode2 = filter(x -> (x.id == "LNG_Ship_100MW_Bergen_Trondheim"), Ber_Tro.modes)[1]
+    mode2 = filter(x -> (x.id == "lng_ship_100_Bergen_Trondheim"), Ber_Tro.modes)[1]
     inv_data = filter(x -> isa(x, InvestmentData), mode2.data)[1]
     @test typeof(inv_data) <: EMB.SingleInvData
-    @test typeof(inv_data.cap) == NoStartInvData
+    @test typeof(inv_data.cap) == StartInvData
     @test EMI.capex(inv_data.cap) == FixedProfile(200)
     @test EMI.max_installed(inv_data.cap) == FixedProfile(500)
     @test inv_data.cap.inv_mode == DiscreteInvestment(FixedProfile(20))

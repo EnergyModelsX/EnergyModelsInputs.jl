@@ -7,9 +7,9 @@ Areas:
       power: [100,100,100,100]
       ng: [200,200,200,200]
     techs:
-      <<: *default_region2_techs
+      <<: *default_region_b_techs
     links:
-      <<: *default_region2_links
+      <<: *default_region_b_links
   Berg:
     name: Bergen
     id: BGO
@@ -17,44 +17,45 @@ Areas:
     longitude: 60.389
     type: RefArea
     techs:
-      <<: *default_region
+      <<: *default_region_a_techs
   Trondheim:
     latitude: 10.398
     longitude: 63.437
     type: RefArea
     techs:
-      <<: *default_region
+      <<: *default_region_a_techs
 
 Transmissions: 
-  Osl-Ber:
+  osl-bgo:
     from: Oslo
     to: Bergen
     modes: 
       powerline:
-        <<: *default_overhead
-        name: OverheadLine_50MW
+        <<: *default_power_line
+        name: powerline_osl_bgo
         distance: 10
-      LNG_ship:
+      lng_ship:
         <<: *default_lng_ship
-  Osl-Tro:
+        distance: 1000
+  osl-trd:
     from: Oslo
     to: Trondheim
     modes:
-      NG_pipeline:
-        <<: *default_NG_pipeline
-      NG_pipeline_linepack:
-        <<: *default_NG_pipeline
+      ng_pipeline:
+        <<: *default_ng_pipeline
+      ng_pipeline_linepack:
+        <<: *default_ng_pipeline
         type: PipeLinepackSimple
-        name: NG_Pipeline_Linepack
+        name: ng_pipe_linepack
         capacity: 0
         energy_share: 0.05
         invest_capacity_investment_mode: SemiContinuousOffset
         invest_capacity_CAPEX_offset: 50
-  Ber-Tro:
+  bgo-trd:
     from: Bergen
     to: Trondheim
     modes: 
       powerline:
-        <<: *default_overhead
-      LNG_ship:
+        <<: *default_power_line
+      lng_ship:
         <<: *default_lng_ship
