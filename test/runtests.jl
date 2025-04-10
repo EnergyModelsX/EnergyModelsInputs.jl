@@ -3,15 +3,17 @@ using JuMP
 using SCIP
 using Test
 
+using TimeStruct
 using EnergyModelsBase
 using EnergyModelsGeography
+using EnergyModelsInvestments
+
+using EnergyModelsCO2
 using EnergyModelsHeat
 using EnergyModelsHydrogen
-using EnergyModelsInvestments
 using EnergyModelsRenewableProducers
-using EnergyModelsCO2
+
 using EnergyModelsInputs
-using TimeStruct
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
@@ -29,32 +31,43 @@ const optimizer_scip = optimizer_with_attributes(
 )
 
 @testset "Input Processing" begin
-    include("test_emb.jl")
-    @testset "w/ Investments" begin
-        include("test_inv.jl")
+    @testset "Input | Base" begin
+        @testset "Standard" begin
+            include("test_EMB_base.jl")
+        end
+        @testset "Storyline" begin
+            include("test_EMB_storyline.jl")
+        end
+        @testset "Investments" begin
+            include("test_EMB_EMI.jl")
+        end
     end
-    @testset "w/ Geography" begin
-        include("test_geo.jl")
+
+    @testset "Input | Geography" begin
+        @testset "Standard" begin
+            include("test_EMG_base.jl")
+        end
+        @testset "Storyline" begin
+            include("test_EMG_storyline.jl")
+        end
+        @testset "Investments" begin
+            include("test_EMG_EMI.jl")
+        end
     end
-    @testset "w/ Geography and Investments" begin
-        include("test_geoinv.jl")
-    end
-    @testset "w/ Storyline base" begin
-        include("test_storyline_base.jl")
-    end
-    @testset "w/ Storyline geography" begin
-        include("test_storyline_geo.jl")
-    end
-    @testset "w/ Renewable Producers" begin
-        include("test_EMRP.jl")
-    end
-    @testset "w/ CO₂" begin
+
+    @testset "Input | CO₂" begin
         include("test_EMCO2.jl")
     end
-    @testset "w/ Hydrogen" begin
-        include("test_EMH2.jl")
-    end
-    @testset "w/ Heat" begin
+
+    @testset "Input | Heat" begin
         include("test_EMHeat.jl")
     end
-end;
+
+    @testset "Input | Hydrogen" begin
+        include("test_EMH2.jl")
+    end
+
+    @testset "Input | Renewable Producers" begin
+        include("test_EMRP.jl")
+    end
+end
