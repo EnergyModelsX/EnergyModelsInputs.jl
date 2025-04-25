@@ -143,7 +143,7 @@ function INP.create_nodes(i, casedata::CaseDataGeo, data, modeltype::EnergyModel
     if isempty(filter(n -> isa(n, Availability), 𝒩))
         push!(
             𝒩,
-            GeoAvailability("$(i)_GeoAvailability", INP.products(casedata))
+            GeoAvailability("$(i)_GeoAvailability", INP.products(casedata)),
         )
     end
 

@@ -4,6 +4,14 @@
 
 * Errros due to YAML changes with respect to keys, to be adjusted in another PR.
 
+### Included new packages
+
+* Add extension for support of `EnergyModelsHydrogen`:
+* This includes
+  * incorporation of all required types,
+  * tests and test data for the extension, and
+  * documentation for the extension.
+
 ### Added support for the latest versions of the included package
 
 * `EnergyModelsBase`:
@@ -23,12 +31,12 @@
 ## Version 0.5.1 (2024-12-04)
 
 * Add extension for support of `EnergyModelsCO2`:
-  * Tests and test data for the extension
-  * Documentation for the extension
-  * Restructured the documentation for the extension
+  * Tests and test data for the extension.
+  * Documentation for the extension.
+  * Restructured the documentation for the extension.
 * Add extension for support of `EnergyModelsRenewableProducers`:
-  * Tests and test data for the extension
-  * Documentation for the extension
+  * Tests and test data for the extension.
+  * Documentation for the extension.
 * Remove duplicated `time_profile` from exports
 
 ## Version 0.5.0 (2024-10-29)

@@ -14,6 +14,7 @@ links = InterLinks(
     "TimeStruct" => "https://sintefore.github.io/TimeStruct.jl/stable/",
     "EnergyModelsBase" => "https://energymodelsx.github.io/EnergyModelsBase.jl/stable/",
     "EnergyModelsGeography" => "https://energymodelsx.github.io/EnergyModelsGeography.jl/stable/",
+    "EnergyModelsHydrogen" => "https://energymodelsx.github.io/EnergyModelsHydrogen.jl/stable/",
     "EnergyModelsInvestments" => "https://energymodelsx.github.io/EnergyModelsInvestments.jl/stable/",
     "EnergyModelsRenewableProducers" => "https://energymodelsx.github.io/EnergyModelsRenewableProducers.jl/stable/",
     "EnergyModelsCO2" => "https://energymodelsx.github.io/EnergyModelsCO2.jl/stable/",
@@ -46,9 +47,10 @@ makedocs(
             "Release notes"=>"manual/NEWS.md",
         ],
         "Extensions" => Any[
-            "Information" => "extensions/general.md",
-            "RenewableProducers" => "extensions/emrp.md",
-            "CO₂" => "extensions/emco2.md",
+            "Information"=>"extensions/general.md",
+            "RenewableProducers"=>"extensions/emrp.md",
+            "CO₂"=>"extensions/emco2.md",
+            "Hydrogen"=>"extensions/emh2.md",
         ],
         "Library" => Any[
             "Public"=>"library/public.md",

@@ -1,0 +1,29 @@
+techs: 
+  electricity_source:
+    <<: *default_el_source
+  h2_source:
+    type: RefSource
+    capacity: 40
+    OPEX_variable: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","EMH2","Default","time_series","h2_price.csv")'
+    OPEX_fixed: 0
+    output: 
+      H2: 1
+    additional_data: []
+  h2_storage_simple:
+    <<: *default_h2_storage
+    input:
+      H2: 1.0
+      power: 0.01
+    output:
+      H2: 1.0
+  h2_storage:
+    <<: *default_h2_storage
+    type: HydrogenStorage
+    electricity_resource: power
+    pressure_minimum: 30
+    pressure_charge: 45
+    pressure_maximum: 100
+  h2_demand:
+    <<: *default_h2_demand
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","TestData","EMH2","Default","time_series","h2_demand.csv")'
+    penalty_deficit: 200

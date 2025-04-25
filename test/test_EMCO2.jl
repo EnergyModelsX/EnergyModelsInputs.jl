@@ -1,5 +1,5 @@
 # Create the case and run the case study
-T = TwoLevel(4, 1, SimpleTimes(12, 2); op_per_strat=8760.0)
+T = TwoLevel(4, 1, SimpleTimes(12, 2); op_per_strat = 8760.0)
 casetype = BaseCase()
 type_of_model = OperationalModel
 casename = "case"
@@ -9,7 +9,7 @@ m, case = setup_case_model(
     type_of_model,
     casename,
     T,
-    casetype
+    casetype,
 )
 
 # Extract the individual resources

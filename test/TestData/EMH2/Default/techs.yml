@@ -1,0 +1,99 @@
+direct_link: &default_direct
+  type: Direct 
+  formulation: Linear
+  to:
+  from: 
+
+el_source: &default_el_source
+  type: RefSource
+  capacity: 100
+  OPEX_variable: 30
+  OPEX_fixed: 0
+  output: 
+    power: 1
+  additional_data: []
+  
+ng_source: &default_ng_source
+  type: RefSource
+  capacity: 100
+  OPEX_variable: 9
+  OPEX_fixed: 0
+  output: 
+    ng: 1
+  additional_data: []
+
+electrolyzer: &default_electrolyzer
+  type: SimpleElectrolyzer
+  load_limits_type: LoadLimits
+  capacity: 100
+  OPEX_variable: 5
+  OPEX_fixed: 0
+  input:
+    power: 1
+  output:
+    H2: 0.69
+  degradation_rate: 0.1
+  stack_replacement_cost: 1.5e5
+  stack_lifetime: 65000
+  additional_data: []
+
+  minimum_load: 0.0
+  maximum_load: 1.0
+
+reformer: &default_reformer
+  type: Reformer
+  load_limits_type: LoadLimits
+  emissions_type: CaptureEnergyEmissions
+  capacity: 50
+  OPEX_variable: 5
+  OPEX_fixed: 0
+  input:
+    ng: 1.25
+    power: 0.11
+  output:
+    H2: 1.0
+    CO2: 0.0
+  additional_data: [EmissionsData]
+  emissions_CO2_capture: 0.92
+
+  minimum_load: 0.2
+  maximum_load: 1.0
+
+  commit_startup_OPEX: 0.2
+  commit_startup_time: 5
+
+  commit_shutdown_OPEX: 0.2
+  commit_shutdown_time: 5
+
+  commit_offline_OPEX: 0.02
+  commit_offline_time: 10
+
+h2_storage: &default_h2_storage
+  type: SimpleHydrogenStorage
+  storage_behavior: CyclicStrategic
+  charge_parameters_type: StorCap
+  level_parameters_type: StorCap
+  level_capacity: 200
+  charge_capacity: 10
+  stored_resource: H2
+  discharge_to_charge: 2.0
+  level_to_charge: 20.0
+  additional_data: []
+
+h2_demand: &default_h2_demand
+  type: RefSink
+  capacity: 50
+  penalty_surplus: 0
+  penalty_deficit: 100
+  input: 
+    H2: 1
+  additional_data: []
+  
+co2_storage: &default_co2_storage
+  type: RefSink
+  capacity: 0
+  penalty_surplus: 9.1
+  penalty_deficit: 20
+  input: 
+    CO2: 1
+  additional_data: []

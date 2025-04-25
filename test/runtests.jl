@@ -1,9 +1,11 @@
 using HiGHS
 using JuMP
+using SCIP
 using Test
 
 using EnergyModelsBase
 using EnergyModelsGeography
+using EnergyModelsHydrogen
 using EnergyModelsInvestments
 using EnergyModelsRenewableProducers
 using EnergyModelsCO2
@@ -12,11 +14,17 @@ using TimeStruct
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
+const EMH2 = EnergyModelsHydrogen
 const EMI = EnergyModelsInvestments
 const EMRP = EnergyModelsRenewableProducers
 
 const datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "TestData")
 const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
+const optimizer_scip = optimizer_with_attributes(
+    SCIP.Optimizer,
+    "limits/gap" => 1e-4,
+    MOI.Silent() => true,
+)
 
 @testset "Input Processing" begin
     include("test_emb.jl")
@@ -40,5 +48,8 @@ const optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => tru
     end
     @testset "w/ CO₂" begin
         include("test_EMCO2.jl")
+    end
+    @testset "w/ Hydrogen" begin
+        include("test_EMH2.jl")
     end
 end;

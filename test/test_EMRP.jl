@@ -9,7 +9,7 @@
         type_of_model,
         casename,
         T,
-        casetype
+        casetype,
     )
 
     # Run and solve the model
@@ -100,7 +100,7 @@ end
     operational_periods = SimpleTimes(op_number, op_duration)
 
     # Create the time structure and global data
-    T = TwoLevel(4, 1, operational_periods; op_per_strat=168)
+    T = TwoLevel(4, 1, operational_periods; op_per_strat = 168)
     casetype = BaseCase()
     type_of_model = OperationalModel
     casename = "case_hydro_detailed"
@@ -109,7 +109,7 @@ end
         type_of_model,
         casename,
         T,
-        casetype
+        casetype,
     )
 
     set_optimizer(m, optimizer)
@@ -206,7 +206,6 @@ end
     end
 end
 
-
 @testset "Battery types" begin
     # Create a sample test case for the system
     T = TwoLevel(4, 1, SimpleTimes(24, 2); op_per_strat = 8760)
@@ -218,7 +217,7 @@ end
         type_of_model,
         casename,
         T,
-        casetype
+        casetype,
     )
 
     # Run and solve the model
