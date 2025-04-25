@@ -6,7 +6,7 @@ The field information for those types are given below.
 ## [[Electrolyzer nodes](@extref EnergyModelsHydrogen nodes-elec)](@id ext-EMH2-nodes-elec)
 
 The individual fields of [`Electrolyzer`](@extref EnergyModelsHydrogen.Electrolyzer) and [`SimpleElectrolyzer`](@extref EnergyModelsHydrogen.SimpleElectrolyzer) nodes are described in more detail in the *[documentation of `EnergyModelsHydrogen`](@extref EnergyModelsHydrogen nodes-elec)*.
-These fields are identiccal.
+These fields are identical.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `SimpleElectrolyzer` or `Electrolyzer`.
 - **`load_limits_type`**-(*`-`*) is the used type for the load limits.
@@ -14,11 +14,11 @@ These fields are identiccal.
   The currently implemented string is
   [`LoadLimits`](@extref EnergyModelsHydrogen.LoadLimits) corresponding to both an upper and a lower limit.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
@@ -71,9 +71,9 @@ The individual fields of a [`SimpleHydrogenStorage`](@extref EnergyModelsHydroge
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, power or mass flow.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_to_charge`**-(*`discharge_charge`*) is the ratio between the charge capacity and the discharge usage.
 - **`level_to_charge`**-(*`level_charge`*) is ratio between the maximum installed level and the charge capacities.
   It is used for checking the node or, if investments, are included, to provide an upper bound on the potential investments in the charge capacity.
@@ -81,13 +81,13 @@ The individual fields of a [`SimpleHydrogenStorage`](@extref EnergyModelsHydroge
 The following parameters are optional and depend on the chosen `level_parameters_type` and `charge_parameters_type`.
 
 - **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
 
 ### [HydrogenStorage](@id ext-EMH2-nodes-h2_storage-HydrogenStorage)
 
@@ -121,9 +121,9 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, power or mass flow.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_to_charge`**-(*`discharge_charge`*) is the ratio between the charge capacity and the discharge usage.
 - **`level_to_charge`**-(*`level_charge`*) is ratio between the maximum installed level and the charge capacities.
   It is used for checking the node or, if investments, are included, to provide an upper bound on the potential investments in the charge capacity.
@@ -134,17 +134,17 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
 The following parameters are optional and depend on the chosen `level_parameters_type` and `charge_parameters_type`.
 
 - **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
 
 ## [[Reformer](@extref EnergyModelsHydrogen nodes-ref)](@id ext-EMH2-nodes-ref)
 
-The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer)  node are described in more detail in the *[documentation of `EnergyModelsHydrogen`](@extref EnergyModelsHydrogen nodes-ref-fields)*.
+The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer) node are described in more detail in the *[documentation of `EnergyModelsHydrogen`](@extref EnergyModelsHydrogen nodes-ref-fields)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here  `Reformer`.
 - **`load_limits_type`**-(*`-`*) is the used type for the load limits.
@@ -161,11 +161,11 @@ The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer)  
   If the value is not specified, it is assumed that no ramping constraints are included.
   This is also explained in the *[documentation](@extref EnergyModelsHydrogen lib-pub-add-ramping)*
 - **`capacity`**-(*`cap`*) is the installed capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
@@ -176,22 +176,22 @@ The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer)  
   As an alternative, the electrolyzer can also be turned off entirely.
 - **`maximum_load`**-(*`max`* of the `LoadLimit` type) is the maximum load at which the electrolyzer unit can operate.
 - **`commit_startup_OPEX`**-(*`opex`* of the `CommitParameters` type) is the fixed operating expense when the reformer is starting up.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`commit_startup_time`**-(*`opex`* of the `CommitParameters` type) is the required time for starting the process.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`commit_shutdown_OPEX`**-(*`opex`* of the `CommitParameters` type) is the fixed operating expense when the reformer is shutting down.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`commit_shutdown_time`**-(*`opex`* of the `CommitParameters` type) is the required time for shutting the process down.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`commit_offline_OPEX`**-(*`opex`* of the `CommitParameters` type) is the fixed operating expense when the reformer is offline.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`commit_offline_time`**-(*`opex`* of the `CommitParameters` type) is the minimum required time in offline state.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 Depending on the the chosen ramp `ramp_parameter_type`, you can also specify:
 
-- **`ramp_limit_up`**-(*`up`* of the `AbstractRampParameters` type) is the relative value for increasing the capacity utilization.
-- **`ramp_limit_down`**-(*`down`* of the `AbstractRampParameters` type) is the relative value for decreasing the capacity utilization.
-- **`ramp_limit`**-(*`up`* and *`down`* of the `AbstractRampParameters` type) is the input of you want to specify a single value for both up and down ramping constraints.
+- **`ramp_limit_up`**-(*`up`* of the `AbstractRampParameters` type) is the limit for a relative increase in capacity utilization.
+- **`ramp_limit_down`**-(*`down`* of the `AbstractRampParameters` type) is the limit for a relative decrease in capacity utilization.
+- **`ramp_limit`**-(*`up`* and *`down`* of the `AbstractRampParameters` type) is the input of you want to specify a single limit for both up and down ramping.
 
 !!! warning "Specifying ramping parameters"
     It is always possible to specify `ramp_limit` and not the other two parameters.
