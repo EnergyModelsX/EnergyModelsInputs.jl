@@ -21,7 +21,7 @@ function INP.create_single_link(
         link["pipeline_length"],
         link["pipeline_loss_factor"],
         time_profile(link["temperature_ground"], 𝒯),
-        resource_match(link["resource_heat"], 𝒫),
+        resource_match(link["heat_resource"], 𝒫),
         formulation(),
         INP.create_extradatas(link, linktype, modeltype, casedata),
     )]

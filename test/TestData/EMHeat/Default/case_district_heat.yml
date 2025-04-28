@@ -24,8 +24,8 @@ techs:
     carnot_efficiency: 0.5
     OPEX_variable: 0
     OPEX_fixed: 5
-    input_heat: heat_lt
-    input_driving_force: power
+    heat_resource: heat_lt
+    driving_force_resource: power
     output:
       heat_ht: 1
     additional_data: []
@@ -66,7 +66,7 @@ links:
     pipeline_length: 2000000.0
     pipeline_loss_factor: 2.5e-8
     temperature_ground: 10
-    resource_heat: heat_lt
+    heat_resource: heat_lt
     additional_data: []
   heat_pump-thermal_storage:
     <<: *default_direct

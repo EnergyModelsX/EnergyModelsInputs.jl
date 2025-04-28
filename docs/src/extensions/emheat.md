@@ -25,7 +25,7 @@ The individual fields of a [`DHPipe`](@extref EnergyModelsHeat.DHPipe) node are 
 - **`pipeline_loss_factor`**-(*`pipe_loss_factor`*) is the loss factor of the `DHPipe`.
 - **`temperature_ground`**-(*`t_ground`*) is the temperature of the ground.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`resource_heat`**-(*`resource_heat`*) is id of the heat resource.
+- **`heat_resource`**-(*`resource_heat`*) is id of the heat resource.
 - **`formulation`**-(*`formulation`*) is chosen formulation for the link.
   They are defined in `LINK_MAP`.\
   The currently implemented string is
@@ -45,14 +45,14 @@ The individual fields of [`HeatPump`](@extref EnergyModelsHeat.HeatPump) nodes a
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`minimum_load`**-(*`cap_lower_bound`*) is the minimum load at which the heat pump unit must operate.
   It cannot be turned off, if specified with a value larger than 0.
-- **`temperature_source`**-(*`t_source`*) is the temperature of the source of the heat pump as specified by `input_heat`.\
+- **`temperature_source`**-(*`t_source`*) is the temperature of the source of the heat pump as specified by `heat_resource`.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`temperature_sink`**-(*`t_sink`*) is the temperature of the sink of the heat pump as specified by `output`.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`carnot_efficiency`**-(*`eff_carnot`*) is the Carnot efficiency of the process.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`input_heat`**-(*`input_heat`*) is the id of the input heat `Resource`.
-- **`input_driving_force`**-(*`driving_force`*) is the id of the driving force `Resource`.
+- **`heat_resource`**-(*`input_heat`*) is the id of the input heat `Resource`.
+- **`driving_force_resource`**-(*`driving_force`*) is the id of the driving force `Resource`.
   In general, the driving force corresponds to electricity.
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
