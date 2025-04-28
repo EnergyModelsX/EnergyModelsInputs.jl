@@ -6,7 +6,7 @@
 
 ### Included new packages
 
-* Add extension for support of `EnergyModelsHydrogen`:
+* Add extensions for support of `EnergyModelsHydrogen` and `EnergyModelsHeat`:
 * This includes
   * incorporation of all required types,
   * tests and test data for the extension, and

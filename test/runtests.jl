@@ -5,6 +5,7 @@ using Test
 
 using EnergyModelsBase
 using EnergyModelsGeography
+using EnergyModelsHeat
 using EnergyModelsHydrogen
 using EnergyModelsInvestments
 using EnergyModelsRenewableProducers
@@ -14,6 +15,7 @@ using TimeStruct
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
+const EMHeat = EnergyModelsHeat
 const EMH2 = EnergyModelsHydrogen
 const EMI = EnergyModelsInvestments
 const EMRP = EnergyModelsRenewableProducers
@@ -51,5 +53,8 @@ const optimizer_scip = optimizer_with_attributes(
     end
     @testset "w/ Hydrogen" begin
         include("test_EMH2.jl")
+    end
+    @testset "w/ Heat" begin
+        include("test_EMHeat.jl")
     end
 end;
