@@ -82,7 +82,7 @@ function _time_profile(df::DataFrame, ts::RepresentativePeriods)
     if any("rp" .== names(df))
         profile = []
         for t_rp ∈ 𝒯ʳᵖ
-            df_rp = select(df[in.(df.rp, t_rp.rper), :], Not(:rp))
+            df_rp = select(df[in.(df.rp, t_rp.rp), :], Not(:rp))
             push!(profile, _time_profile(df_rp, t_rp.operational))
         end
         profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
@@ -96,7 +96,6 @@ function _time_profile(df::DataFrame, ts::OperationalScenarios)
     if any("scp" .== names(df))
         profile = []
         for t_scp ∈ 𝒯ˢᶜ
-            println(t_scp)
             df_scp = select(df[in.(df.scp, t_scp.scen), :], Not(:scp))
             push!(profile, _time_profile(df_scp, t_scp.operational))
         end

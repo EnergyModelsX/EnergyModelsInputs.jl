@@ -1,3 +1,5 @@
+using CSV
+using DataFrames
 using HiGHS
 using JuMP
 using SCIP
@@ -19,6 +21,7 @@ const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
 const EMHeat = EnergyModelsHeat
 const EMH2 = EnergyModelsHydrogen
+const EMInp = EnergyModelsInputs
 const EMI = EnergyModelsInvestments
 const EMRP = EnergyModelsRenewableProducers
 
@@ -31,6 +34,10 @@ const optimizer_scip = optimizer_with_attributes(
 )
 
 @testset "Input Processing" begin
+    @testset "Input | Utilities" begin
+        include("test_utilities.jl")
+    end
+
     @testset "Input | Base" begin
         @testset "Standard" begin
             include("test_EMB_base.jl")
