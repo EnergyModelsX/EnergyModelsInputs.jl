@@ -1,0 +1,163 @@
+techs: 
+  water_source:
+    type: RefSource
+    capacity: 0
+    OPEX_variable: 0
+    OPEX_fixed: 0
+    output: 
+      Water: 1
+
+  reservoir_up:
+    type: HydroReservoir
+    storage_behavior: CyclicStrategic
+    level_parameters_type: StorCap
+    level_capacity: 10
+    level_inflow: 0.036
+    stored_resource: Water
+    additional_data: [ScheduleConstraint]
+
+    schedule_type: "MinSchedule"
+    schedule_resource: Water
+    schedule_value: 0
+    schedule_flag: true
+    schedule_penalty: 100
+
+  reservoir_down:
+    type: HydroReservoir
+    storage_behavior: CyclicStrategic
+    level_parameters_type: StorCap
+    level_capacity: 10
+    level_inflow: 0.0
+    stored_resource: Water
+
+  hydro_gen_up:
+    type: HydroGenerator
+    pq_type: PqPoints
+    capacity: 20
+    OPEX_variable: 0
+    OPEX_fixed: 0
+    electricity_resource: Power
+    water_resource: Water
+    pq_power_level: [0.0, 0.5, 1.0]
+    pq_discharge_level: [0.0, 0.0018, 0.00396]
+    additional_data: [ScheduleConstraint]
+
+    schedule_type: "MaxSchedule"
+    schedule_resource: Power
+    schedule_value: 1
+    schedule_flag: true
+    schedule_penalty: 100
+
+  hydro_gen_down:
+    type: HydroGenerator
+    pq_type: PqPoints
+    capacity: 20
+    OPEX_variable: 0
+    OPEX_fixed: 0
+    electricity_resource: Power
+    water_resource: Water
+    pq_power_level: [0.0, 0.5, 1.0]
+    pq_discharge_level: [0.0, 0.0018, 0.00396]
+
+  hydro_pump:
+    type: HydroPump
+    capacity: 30
+    OPEX_variable: 0
+    OPEX_fixed: 0
+    electricity_resource: Power
+    water_resource: Water
+    pq_type: PqPoints
+    pq_power_level: [0.0, 0.5, 1.0]
+    pq_discharge_level: [0.0, 0.0014, 0.0024]
+    additional_data: [ScheduleConstraint]
+
+    schedule_type: "EqualSchedule"
+    schedule_resource: Power
+    schedule_value: 1
+    schedule_flag: false
+    schedule_penalty: 100
+
+  hydro_gate:
+    type: HydroGate
+    capacity: 0.072
+    OPEX_variable: 0
+    OPEX_fixed: 0
+    water_resource: Water
+  
+  ocean:
+    type: RefSink
+    capacity: 0
+    penalty_surplus: 0
+    penalty_deficit: 0
+    input:
+      Water: 1
+ 
+  market_sell:
+    type: RefSink
+    capacity: 0
+    penalty_surplus: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMRP","Default","time_series","surplus.csv")'
+    penalty_deficit: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMRP","Default","time_series","deficit.csv")'
+    input:
+      Power: 1
+
+  market_buy:
+    type: RefSource
+    capacity: 1000
+    OPEX_variable: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMRP","Default","time_series","market_buy.csv")'
+    OPEX_fixed: 0
+    output:
+      Power: 1
+
+  availability:
+    type: GenAvailability
+    resources: [Power]
+
+links:
+  water_source-reservoir_up:
+    <<: *default_direct
+    from: water_source
+    to: reservoir_up
+  reservoir_up-hydro_gen_up:
+    <<: *default_direct
+    from: reservoir_up
+    to: hydro_gen_up
+  hydro_gen_up-reservoir_down:
+    <<: *default_direct
+    from: hydro_gen_up
+    to: reservoir_down
+  hydro_gen_up-availability:
+    <<: *default_direct
+    from: hydro_gen_up
+    to: availability
+  reservoir_up-hydro_gate:
+    <<: *default_direct
+    from: reservoir_up
+    to: hydro_gate
+  hydro_gate-reservoir_down:
+    <<: *default_direct
+    from: hydro_gate
+    to: reservoir_down
+  reservoir_down-hydro_gen_down:
+    <<: *default_direct
+    from: reservoir_down
+    to: hydro_gen_down
+  hydro_gen_down-ocean:
+    <<: *default_direct
+    from: hydro_gen_down
+    to: ocean
+  hydro_gen_down-availability:
+    <<: *default_direct
+    from: hydro_gen_down
+    to: availability
+  reservoir_down-hydro_pump:
+    <<: *default_direct
+    from: reservoir_down
+    to: hydro_pump
+  availability-hydro_pump:
+    <<: *default_direct
+    from: availability
+    to: hydro_pump
+  hydro_pump-reservoir_up:
+    <<: *default_direct
+    from: hydro_pump
+    to: reservoir_up

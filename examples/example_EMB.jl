@@ -15,7 +15,7 @@ using TimeStruct
 #storyline = INP.RefStoryline("Default")
 
 # Defining the case and optimizer parameters:
-datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "TestData")
+datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "data")
 T = TwoLevel(4, 1, SimpleTimes(24, 1))
 casetype = EnergyModelsInputs.BaseCase()
 type_of_model = OperationalModel

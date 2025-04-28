@@ -1,7 +1,7 @@
 # Create a simplified function for creating the case
 function test_case_hydrogen(name, 𝒯)
     return setup_case_model(
-        joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMH2"),
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMH2"),
         OperationalModel,
         name,
         𝒯,

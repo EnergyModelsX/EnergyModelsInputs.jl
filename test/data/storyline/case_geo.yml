@@ -1,0 +1,16 @@
+Areas:
+  Oslo:
+    exchange_limit:
+      power: [300,300,300,300]
+
+Transmissions: 
+  osl-bgo:
+    modes: 
+      powerline:
+        distance: 20
+
+  osl-trd:
+    modes:
+      ng_pipeline_linepack:
+        capacity: 20
+        energy_share: 0.1

@@ -39,10 +39,9 @@ function INP.create_single_extradata(
     casetype,
 )
     T = INP.time_structure(casedata)
-
     storinvdata_input = Dict()
     for input_type ∈ ["charge", "discharge", "level"]
-        if any(key -> occursin(input_type, key), keys(nodedata_inv))
+        if any(key -> occursin("invest_" * input_type, key), keys(nodedata_inv))
             invdata_input, start_cap =
                 get_invdata_input(nodedata_inv, T, nodetype; str = input_type)
 
@@ -53,11 +52,7 @@ function INP.create_single_extradata(
             end
         end
     end
-
-    push!(
-        extra_data,
-        StorageInvData(; storinvdata_input...))
-
+    push!(extra_data, StorageInvData(; storinvdata_input...))
     return extra_data
 end
 
@@ -98,7 +93,7 @@ function get_invdata_input(nodedata_inv, T, nodetype; str = nothing)
     push!(invdata_input, time_profile(get_max_inst(nodedata_inv, nodetype; str), T)) # max_inst
 
     start_cap = get_start_cap(nodedata_inv, nodetype; str)
-    if !isnothing(start_cap) && start_cap != 0
+    if !isnothing(start_cap)
         b_start_cap = true
         push!(invdata_input, time_profile(init_capstart(start_cap), T)) # initial
     end

@@ -1,0 +1,111 @@
+techs: 
+  source_ng: 
+    <<: *default_source_ng
+  ng_ccgt_a:
+    <<: *default_ccgt_ccs
+  ng_ccgt_b:
+    <<: *default_ccgt_ccs
+    capacity: [10,15,20,30]
+    OPEX_fixed: 0
+    input:
+      ng: 1.5
+    emissions_type: EmissionsEnergy
+    invest_capacity_CAPEX: 600
+    invest_capacity_max_installed: 200
+    invest_capacity_max_add: 200
+    invest_capacity_min_add: 10
+    invest_capacity_investment_mode: SemiContinuous
+    invest_capacity_initial: null
+  ng_ccgt_c:
+    <<: *default_ccgt_ccs
+    emissions_type: CaptureProcessEnergyEmissions
+    emissions_process:
+      CO2: 1
+    emissions_CO2_capture: 0.9
+    invest_capacity_CAPEX: 300
+    invest_capacity_max_installed: 150
+    invest_capacity_max_add: 25
+    invest_capacity_investment_mode: Binary
+    invest_capacity_initial: 0
+    invest_capacity_add: 25
+    invest_capacity_lifetime_mode: Period
+    invest_capacity_lifetime: 15
+  ng_ccgt_d:
+    <<: *default_ccgt_ccs
+    capacity: 0
+    emissions_type: CaptureProcessEmissions
+    emissions_process:
+      CO2: 0.5
+    invest_capacity_CAPEX: 450
+    invest_capacity_max_installed: 35
+    invest_capacity_max_add: 200
+    invest_capacity_investment_mode: Fixed
+    invest_capacity_initial: 0
+    invest_capacity_add: [25,30,35,35]
+    invest_capacity_lifetime_mode: Study
+    invest_capacity_lifetime: 15
+  ng_ccgt_e:
+    <<: *default_ccgt_ccs
+    emissions_type: EmissionsProcess
+    emissions_process:
+      CO2: 0.5
+    invest_capacity_CAPEX: 450
+    invest_capacity_max_installed: 35
+    invest_capacity_max_add: 200
+    invest_capacity_investment_mode: SemiContinuousOffset
+    invest_capacity_initial: null
+    invest_capacity_CAPEX_offset: 65
+
+  demand_el:
+    <<: *default_demand_el
+    capacity: [[20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20],
+            [20,20,20,20,25,30,35,35,40,40,40,40,40,35,35,30,25,30,35,30,25,20,20,20]]
+    penalty_surplus: 20
+    penalty_deficit: 1e6
+
+  battery_a:
+    <<: *default_battery
+    charge_parameters_type: StorCapOpexVar
+    invest_charge_CAPEX: 600
+    invest_charge_max_installed: 200
+    invest_charge_max_add: 200
+    invest_charge_min_add: 10
+    invest_charge_investment_mode: Continuous
+    invest_charge_initial: null
+    invest_charge_increment: null
+    invest_charge_lifetime_mode: null
+    invest_charge_lifetime: null
+  battery_b:
+    <<: *default_battery
+    storage_behavior: CyclicRepresentative
+    charge_parameters_type: StorOpexVar
+    level_parameters_type: StorCap
+
+  co2_storage:
+    <<: *default_co2_storage
+    
+  source_coal:
+    type: RefSource
+    capacity: 40
+    OPEX_variable: 1
+    OPEX_fixed: 0
+    output: 
+      coal: 1
+    additional_data:
+
+  demand_coal:
+    type: RefSink
+    capacity: 35
+    penalty_surplus: 0
+    penalty_deficit: 1e6
+    input: 
+      coal: 1
+    additional_data:
+
+links:
+  source_coal-demand_coal:
+    <<: *default_direct
+    from: source_coal
+    to: demand_coal

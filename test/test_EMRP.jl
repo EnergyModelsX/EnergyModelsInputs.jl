@@ -5,7 +5,7 @@
     type_of_model = OperationalModel
     casename = "case_hydro_simple"
     m, case = setup_case_model(
-        joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMRP"),
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
         casename,
         T,
@@ -105,7 +105,7 @@ end
     type_of_model = OperationalModel
     casename = "case_hydro_detailed"
     m, case = setup_case_model(
-        joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMRP"),
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
         casename,
         T,
@@ -213,7 +213,7 @@ end
     type_of_model = OperationalModel
     casename = "case_battery"
     m, case = setup_case_model(
-        joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMRP"),
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
         casename,
         T,

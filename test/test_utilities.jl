@@ -1,0 +1,347 @@
+# Testset for testing that the time profiles are correctly created
+@testset "Time profiles" begin
+
+    # OperationalProfile
+    function test_op(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_op.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = OperationalProfile([1, 2, 3, 4])
+        @test isa(tp_read, OperationalProfile{Int64})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # StrategicProfile{OperationalProfile}
+    function test_spop(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_spop.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = StrategicProfile([
+            OperationalProfile([11, 12, 13, 14]),
+            OperationalProfile([21, 22, 23, 24]),
+            OperationalProfile([31, 32, 33, 34]),
+            OperationalProfile([41, 42, 43, 44]),
+        ])
+        @test isa(tp_read, StrategicProfile{Int64, OperationalProfile{Int64}})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # ScenarioProfile{FixedProfile}
+    function test_scp(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_scp.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = ScenarioProfile([
+            FixedProfile(1),
+            FixedProfile(2),
+        ])
+        @test isa(tp_read, ScenarioProfile{Int64, FixedProfile{Int64}})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # ScenarioProfile{OperationalProfile}
+    function test_scpop(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_scpop.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = ScenarioProfile([
+            OperationalProfile([11, 12, 13, 14]),
+            OperationalProfile([21, 22, 23, 24]),
+        ])
+        @test isa(tp_read, ScenarioProfile{Int64, OperationalProfile{Int64}})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # StrategicProfile{ScenarioProfile{FixedProfile}}
+    function test_spscp(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_spscp.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = StrategicProfile([
+            ScenarioProfile([FixedProfile(11), FixedProfile(12)]),
+            ScenarioProfile([FixedProfile(21), FixedProfile(22)]),
+            ScenarioProfile([FixedProfile(31), FixedProfile(32)]),
+            ScenarioProfile([FixedProfile(41), FixedProfile(42)]),
+        ])
+        @test isa(
+            tp_read,
+            StrategicProfile{Int64, ScenarioProfile{Int64, FixedProfile{Int64}}}
+        )
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # StrategicProfile{ScenarioProfile{FixedProfile}}
+    function test_spscpop(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_spscpop.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = StrategicProfile([
+            ScenarioProfile([
+                OperationalProfile([111, 112, 113]),
+                OperationalProfile([121, 122, 123]),
+            ]),
+            ScenarioProfile([
+                OperationalProfile([211, 212, 213]),
+                OperationalProfile([221, 222, 223]),
+            ]),
+            ScenarioProfile([
+                OperationalProfile([311, 312, 313]),
+                OperationalProfile([321, 322, 323]),
+            ]),
+            ScenarioProfile([
+                OperationalProfile([411, 412, 413]),
+                OperationalProfile([421, 422, 423]),
+            ]),
+        ])
+        @test isa(
+            tp_read,
+            StrategicProfile{Int64, ScenarioProfile{Int64, OperationalProfile{Int64}}}
+        )
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # RepresentativeProfile{FixedProfile}
+    function test_rp(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_rp.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = RepresentativeProfile([
+            FixedProfile(1),
+            FixedProfile(2),
+        ])
+        @test isa(tp_read, RepresentativeProfile{Int64, FixedProfile{Int64}})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # RepresentativeProfile{OperationalProfile}
+    function test_rpop(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_rpop.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = RepresentativeProfile([
+            OperationalProfile([11, 12, 13, 14]),
+            OperationalProfile([21, 22, 23, 24]),
+        ])
+        @test isa(tp_read, RepresentativeProfile{Int64, OperationalProfile{Int64}})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # StrategicProfile{RepresentativeProfile{FixedProfile}}
+    function test_sprp(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_sprp.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = StrategicProfile([
+            RepresentativeProfile([FixedProfile(11), FixedProfile(12)]),
+            RepresentativeProfile([FixedProfile(21), FixedProfile(22)]),
+            RepresentativeProfile([FixedProfile(31), FixedProfile(32)]),
+            RepresentativeProfile([FixedProfile(41), FixedProfile(42)]),
+        ])
+        @test isa(
+            tp_read,
+            StrategicProfile{Int64, RepresentativeProfile{Int64, FixedProfile{Int64}}}
+        )
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # StrategicProfile{RepresentativeProfile{FixedProfile}}
+    function test_sprpop(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_sprpop.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = StrategicProfile([
+            RepresentativeProfile([
+                OperationalProfile([111, 112, 113, 114]),
+                OperationalProfile([121, 122, 123, 124]),
+            ]),
+            RepresentativeProfile([
+                OperationalProfile([211, 212, 213, 214]),
+                OperationalProfile([221, 222, 223, 224]),
+            ]),
+            RepresentativeProfile([
+                OperationalProfile([311, 312, 313, 314]),
+                OperationalProfile([321, 322, 323, 324]),
+            ]),
+            RepresentativeProfile([
+                OperationalProfile([411, 412, 413, 414]),
+                OperationalProfile([421, 422, 423, 424]),
+            ]),
+        ])
+        @test isa(
+            tp_read,
+            StrategicProfile{Int64, RepresentativeProfile{Int64, OperationalProfile{Int64}}}
+        )
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+
+    # StrategicProfile{RepresentativeProfile{ScenarioProfile{FixedProfile}}}
+    function test_sprpscp(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_sprpscp.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = StrategicProfile([
+            RepresentativeProfile([
+                ScenarioProfile([FixedProfile(111), FixedProfile(112)]),
+                ScenarioProfile([FixedProfile(121), FixedProfile(122)]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([FixedProfile(211), FixedProfile(212)]),
+                ScenarioProfile([FixedProfile(221), FixedProfile(222)]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([FixedProfile(311), FixedProfile(312)]),
+                ScenarioProfile([FixedProfile(321), FixedProfile(322)]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([FixedProfile(411), FixedProfile(412)]),
+                ScenarioProfile([FixedProfile(421), FixedProfile(422)]),
+            ]),
+        ])
+        @test isa(
+            tp_read,
+            StrategicProfile{Int64, RepresentativeProfile{Int64, ScenarioProfile{Int64, FixedProfile{Int64}}}}
+        )
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # StrategicProfile{RepresentativeProfile{ScenarioProfile{OperationalProfile}}}
+    function test_sprpscpop(ts)
+        df = CSV.read(
+            joinpath(pkgdir(EMInp), "test", "data", "utils", "t_sprpscpop.csv"),
+            DataFrame,
+            comment = "#"
+        )
+        tp_read = EMInp._time_profile(df, ts)
+        tp_hard = StrategicProfile([
+            RepresentativeProfile([
+                ScenarioProfile([
+                    OperationalProfile([1111, 1112, 1113, 1114]),
+                    OperationalProfile([1121, 1122, 1123, 1124])
+                ]),
+                ScenarioProfile([
+                    OperationalProfile([1211, 1212, 1213, 1214]),
+                    OperationalProfile([1221, 1222, 1223, 1224])
+                ]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([
+                    OperationalProfile([2111, 2112, 2113, 2114]),
+                    OperationalProfile([2121, 2122, 2123, 2124])
+                ]),
+                ScenarioProfile([
+                    OperationalProfile([2211, 2212, 2213, 2214]),
+                    OperationalProfile([2221, 2222, 2223, 2224])
+                ]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([
+                    OperationalProfile([3111, 3112, 3113, 3114]),
+                    OperationalProfile([3121, 3122, 3123, 3124])
+                ]),
+                ScenarioProfile([
+                    OperationalProfile([3211, 3212, 3213, 3214]),
+                    OperationalProfile([3221, 3222, 3223, 3224])
+                ]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([
+                    OperationalProfile([4111, 4112, 4113, 4114]),
+                    OperationalProfile([4121, 4122, 4123, 4124])
+                ]),
+                ScenarioProfile([
+                    OperationalProfile([4211, 4212, 4213, 4214]),
+                    OperationalProfile([4221, 4222, 4223, 4224])
+                ]),
+            ]),
+        ])
+        @test isa(
+            tp_read,
+            StrategicProfile{Int64, RepresentativeProfile{Int64, ScenarioProfile{Int64, OperationalProfile{Int64}}}}
+        )
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
+    # SimpleTimes Structure
+    ts = SimpleTimes(4, 1)
+    test_op(ts)
+
+    # TwoLevel structure with SimpleTimes
+    ts = TwoLevel(4, 1, SimpleTimes(4, 1))
+    test_op(ts)
+    test_spop(ts)
+
+    # OperationalScenarios and SimpleTimes
+    ts = OperationalScenarios(2, SimpleTimes(4, 1))
+    test_op(ts)
+    test_scp(ts)
+    test_scpop(ts)
+
+    # TwoLevel structure with OperationalScenarios and SimpleTimes
+    ts = TwoLevel(4, 1, OperationalScenarios(2, SimpleTimes(4, 1)))
+    test_op(ts)
+    test_scp(ts)
+    test_scpop(ts)
+    test_spop(ts)
+    test_spscp(ts)
+    test_spscpop(ts)
+
+    # RepresentativePeriods and SimpleTimes
+    ts = RepresentativePeriods(2, 8760, SimpleTimes(4, 1))
+    test_op(ts)
+    test_rp(ts)
+    test_rpop(ts)
+
+    # TwoLevel with RepresentativePeriods and SimpleTimes
+    ts = TwoLevel(4, RepresentativePeriods(2, 8760, SimpleTimes(4, 1)))
+    test_op(ts)
+    test_rp(ts)
+    test_rpop(ts)
+    test_spop(ts)
+    test_sprp(ts)
+    test_sprpop(ts)
+
+    # TwoLevel with RepresentativePeriods, OperationalScenarios, and SimpleTimes
+    ts = TwoLevel(4, RepresentativePeriods(2, 8760, OperationalScenarios(2, SimpleTimes(4, 1))))
+    test_op(ts)
+    test_rp(ts)
+    test_rpop(ts)
+    test_spop(ts)
+    test_sprp(ts)
+    test_sprpop(ts)
+    test_sprpscp(ts)
+    test_sprpscpop(ts)
+end

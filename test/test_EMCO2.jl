@@ -5,7 +5,7 @@ type_of_model = OperationalModel
 casename = "case"
 
 m, case = setup_case_model(
-    joinpath(pkgdir(EnergyModelsInputs), "test", "TestData", "EMCO2"),
+    joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMCO2"),
     type_of_model,
     casename,
     T,

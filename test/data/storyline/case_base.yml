@@ -1,0 +1,9 @@
+techs: 
+  ng_ccgt_b:
+    OPEX_fixed: 10
+  ng_ccgt_d:
+    emissions_process:
+      CO2: 0.6
+  demand_el:
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","storyline","time_series","demand_el_cap.csv")'
+

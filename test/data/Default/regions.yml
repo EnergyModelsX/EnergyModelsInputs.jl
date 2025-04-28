@@ -1,0 +1,70 @@
+default_region_a_techs: &default_region_a_techs
+  source_ng: 
+    <<: *default_source_ng
+  ng_ccgt_a:
+    <<: *default_ccgt_ccs
+  ng_ccgt_b:
+    <<: *default_ccgt_ccs
+    capacity: [10,15,20,30]
+    OPEX_fixed: 0
+    input:
+      ng: 1.5
+    emissions_type: EmissionsEnergy
+    invest_capacity_CAPEX: 600
+    invest_capacity_max_installed: 200
+    invest_capacity_max_add: 200
+    invest_capacity_min_add: 10
+    invest_capacity_investment_mode: SemiContinuous
+    invest_capacity_initial: null
+  demand_el:
+    <<: *default_demand_el
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","storyline","time_series","demand_el_cap.csv")'
+    penalty_surplus: 20
+    penalty_deficit: 1e6
+
+default_region_b_techs: &default_region_b_techs
+  source_ng: 
+    <<: *default_source_ng
+  ng_ccgt_a:
+    <<: *default_ccgt_ccs
+  ng_ccgt_b:
+    <<: *default_ccgt_ccs
+    capacity: [10,15,20,30]
+    OPEX_fixed: 0
+    input:
+      ng: 1.5
+    emissions_type: EmissionsEnergy
+    invest_capacity_CAPEX: 600
+    invest_capacity_max_installed: 200
+    invest_capacity_max_add: 200
+    invest_capacity_min_add: 10
+    invest_capacity_investment_mode: SemiContinuous
+    invest_capacity_initial: null
+  demand_el:
+    <<: *default_demand_el
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","storyline","time_series","demand_el_cap.csv")'
+    penalty_surplus: 20
+    penalty_deficit: 1e6
+
+  source_coal:
+    type: RefSource
+    capacity: 40
+    OPEX_variable: 1
+    OPEX_fixed: 0
+    output: 
+      coal: 1
+    additional_data:
+  demand_coal:
+    type: RefSink
+    capacity: 35
+    penalty_surplus: 0
+    penalty_deficit: 1e6
+    input: 
+      coal: 1
+    additional_data:
+
+default_region_b_links: &default_region_b_links
+  source_coal-demand_coal:
+    <<: *default_direct
+    from: source_coal
+    to: demand_coal

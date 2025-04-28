@@ -1,0 +1,185 @@
+# Create a sample test case for the system
+𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
+storyline = RefStoryline("storyline")
+𝒯ᴵⁿᵛ = strategic_periods(𝒯)
+m, case =
+    setup_case_model(datafolder, OperationalModel, "case_geo", 𝒯, storyline, GeoBaseCase())
+
+# Run and solve the model
+set_optimizer(m, optimizer)
+optimize!(m)
+
+# Test for solving the model
+@test termination_status(m) == MOI.OPTIMAL
+
+# Extract the required values fom the model
+𝒫 = case[:products]
+𝒩 = case[:nodes]
+ℒ = case[:links]
+𝒜 = case[:areas]
+ℒᵗʳᵃⁿˢ = case[:transmission]
+ℳ = modes(ℒᵗʳᵃⁿˢ)
+coal = filter(p -> p.id == "coal", 𝒫)[1]
+power = filter(p -> p.id == "power", 𝒫)[1]
+ng = filter(p -> p.id == "ng", 𝒫)[1]
+co2 = filter(p -> p.id == "CO2", 𝒫)[1]
+
+Bergen = filter(a -> a.name == "Bergen", 𝒜)[1]
+avail_bgo = filter(n -> occursin("Berg_GeoAvailability", n.id), 𝒩)[1]
+Trondheim = filter(a -> a.name == "Trondheim", 𝒜)[1]
+avail_trd = filter(n -> occursin("Trondheim_GeoAvailability", n.id), 𝒩)[1]
+Oslo = filter(a -> a.name == "Oslo", 𝒜)[1]
+avail_osl = filter(n -> occursin("Oslo_GeoAvailability", n.id), 𝒩)[1]
+
+osl_trd = filter(l -> (l.from == Oslo) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
+osl_bgo = filter(l -> (l.from == Oslo) && (l.to == Bergen), ℒᵗʳᵃⁿˢ)[1]
+bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
+
+@testset "Number of elements" begin
+    @test length(𝒜) == 3
+    @test length(𝒩) == 17
+    @test length(ℒ) == 19
+    @test length(ℒᵗʳᵃⁿˢ) == 3
+    @test length(ℳ) == 6
+
+    # The first value is the number of nodes connected to and including the availability
+    # node, the second value is the number of links
+    @test length.(nodes_in_area(Bergen, ℒ)) == (5, 6)
+    @test length.(nodes_in_area(Trondheim, ℒ)) == (5, 6)
+    @test length.(nodes_in_area(Oslo, ℒ)) == (5, 6)
+
+    # The number of links and nodes in the area Oslo are increased due to the the decoupled
+    # links
+    @test length(findall(l -> occursin("Oslo", l.id), ℒ)) == 7
+    @test length(findall(n -> occursin("Oslo", n.id), 𝒩)) == 7
+end
+
+@testset "Area" begin
+    # Check the type of the areas
+    @test isa(Bergen, RefArea)
+    @test isa(Trondheim, RefArea)
+    @test isa(Oslo, LimitedExchangeArea)
+
+    # Check data transformation and values in areas
+    @test Bergen.id == "BGO"
+    @test Bergen.lat == 5.334
+    @test Bergen.lon == 60.389
+    @test availability_node(Bergen) == avail_bgo
+    @test Trondheim.id == "Trondheim"
+    @test Trondheim.lat == 10.398
+    @test Trondheim.lon == 63.437
+    @test availability_node(Trondheim) == avail_trd
+    @test Oslo.id == "Oslo"
+    @test Oslo.lat == 10.751
+    @test Oslo.lon == 59.921
+    @test availability_node(Oslo) == avail_osl
+    prof = StrategicProfile([100, 100, 100, 100])
+    # @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test all(exchange_limit(Oslo, ng, t_inv) == prof[t_inv]*2 for t_inv ∈ 𝒯ᴵⁿᵛ)
+end
+
+@testset "Transmission" begin
+    # Check the type of the transmission corridors
+    @test isa(osl_trd, Transmission)
+    @test isa(osl_bgo, Transmission)
+    @test isa(bgo_trd, Transmission)
+end
+
+@testset "TransmissionMode" begin
+    @testset "RefStatic" begin
+        # Extract the individual transmission modes and check their types
+        mode_1 = filter(tm -> (tm.id == "powerline_osl_bgo_Oslo_Bergen"), ℳ)[1]
+        mode_2 = filter(tm -> (tm.id == "power_line_50_Bergen_Trondheim"), ℳ)[1]
+        @test isa(mode_1, RefStatic)
+        @test isa(mode_2, RefStatic)
+
+        # Check data transformation and values in the transmission modes
+        @test map_trans_resource(mode_1) == power
+        @test capacity(mode_1) == FixedProfile(50)
+        # @test loss(mode_1) == FixedProfile(0.001)
+        @test opex_var(mode_1) == FixedProfile(0)
+        @test opex_fixed(mode_1) == FixedProfile(2)
+        @test directions(mode_1) == 2
+
+        @test map_trans_resource(mode_2) == power
+        @test capacity(mode_2) == FixedProfile(50)
+        @test loss(mode_2)[first(𝒯)] ≈ 0.04301502
+        @test opex_var(mode_2) == FixedProfile(0)
+        @test opex_fixed(mode_2) == FixedProfile(2)
+        @test directions(mode_2) == 2
+    end
+    @testset "RefDynamic" begin
+        # Extract the individual transmission modes and check their types
+        mode_1 = filter(tm -> (tm.id == "lng_ship_100_Oslo_Bergen"), ℳ)[1]
+        mode_2 = filter(tm -> (tm.id == "lng_ship_100_Bergen_Trondheim"), ℳ)[1]
+        @test isa(mode_1, RefDynamic)
+        @test isa(mode_2, RefDynamic)
+
+        # Check data transformation and values in the transmission modes
+        @test map_trans_resource(mode_1) == ng
+        @test capacity(mode_1) == FixedProfile(100)
+        @test loss(mode_1) == FixedProfile(0.05)
+        @test opex_var(mode_1) == FixedProfile(0)
+        @test opex_fixed(mode_1) == FixedProfile(2)
+        @test directions(mode_1) == 1
+
+        @test map_trans_resource(mode_2) == ng
+        @test capacity(mode_2) == FixedProfile(100)
+        @test loss(mode_2)[first(𝒯)] ≈ 0.05
+        @test opex_var(mode_2) == FixedProfile(0)
+        @test opex_fixed(mode_2) == FixedProfile(2)
+        @test directions(mode_2) == 1
+    end
+    @testset "PipeSimple" begin
+        # Extract the individual transmission mode and check its type
+        mode = filter(tm -> (tm.id == "ng_pipe_35_Oslo_Trondheim"), ℳ)[1]
+        @test isa(mode, PipeSimple)
+
+        # Check data transformation and values in the transmission mode
+        @test inputs(mode) == Resource[ng, power]
+        @test outputs(mode) == Resource[ng]
+        @test consumption_rate(mode) == FixedProfile(0.01)
+        @test capacity(mode) == FixedProfile(35)
+        @test loss(mode) == FixedProfile(0.01)
+        @test opex_var(mode) == FixedProfile(0)
+        @test opex_fixed(mode) == FixedProfile(2)
+    end
+    @testset "PipeLinepackSimple" begin
+        # Extract the individual transmission mode and check its type
+        mode = filter(tm -> (tm.id == "ng_pipe_linepack_Oslo_Trondheim"), ℳ)[1]
+        @test isa(mode, PipeLinepackSimple)
+
+        # Check data transformation and values in the transmission mode
+        @test inputs(mode) == Resource[ng, power]
+        @test outputs(mode) == Resource[ng]
+        @test consumption_rate(mode) == FixedProfile(0.01)
+        # @test capacity(mode) == FixedProfile(0)
+        @test loss(mode) == FixedProfile(0.01)
+        @test opex_var(mode) == FixedProfile(0)
+        @test opex_fixed(mode) == FixedProfile(2)
+        # @test energy_share(mode) == 0.05
+    end
+end
+
+@testset "Updated data" begin
+    @testset "Area" begin
+        # Check data transformation and values in node
+        prof = StrategicProfile([300, 300, 300, 300])
+        @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
+    end
+    @testset "RefNetworkNode and EmissionsData" begin
+        # Extract the individual transmission mode
+        mode = filter(tm -> (tm.id == "powerline_osl_bgo_Oslo_Bergen"), ℳ)[1]
+
+        # Check data transformation and values
+        @test loss(mode) == FixedProfile(0.002)
+    end
+    @testset "PipeLinepackSimple" begin
+        # Extract the individual transmission mode
+        mode = filter(tm -> (tm.id == "ng_pipe_linepack_Oslo_Trondheim"), ℳ)[1]
+
+        # Check data transformation and values
+        @test capacity(mode) == FixedProfile(20)
+        @test energy_share(mode) == 0.1
+    end
+end
