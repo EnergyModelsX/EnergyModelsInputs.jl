@@ -7,8 +7,8 @@ function INP.create_single_emissionsdata(
     casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     if "emissions_process" ∈ keys(nodedata)
         tmp = CaptureFlueGas(

@@ -12,9 +12,9 @@ function INP.create_single_extradata(
     datatype::Type{InvestmentData},
     casetype,
 )
-    T = INP.time_structure(casedata)
+    𝒯 = get_time_struct(casedata)
 
-    invdata_input, start_cap = get_invdata_input(nodedata_inv, T, nodetype)
+    invdata_input, start_cap = get_invdata_input(nodedata_inv, 𝒯, nodetype)
 
     push!(
         extra_data,
@@ -38,12 +38,12 @@ function INP.create_single_extradata(
     datatype::Type{StorageInvData},
     casetype,
 )
-    T = INP.time_structure(casedata)
+    𝒯 = get_time_struct(casedata)
     storinvdata_input = Dict()
     for input_type ∈ ["charge", "discharge", "level"]
         if any(key -> occursin("invest_" * input_type, key), keys(nodedata_inv))
             invdata_input, start_cap =
-                get_invdata_input(nodedata_inv, T, nodetype; str = input_type)
+                get_invdata_input(nodedata_inv, 𝒯, nodetype; str = input_type)
 
             if start_cap == true
                 storinvdata_input[Symbol(input_type)] = StartInvData(invdata_input...)
@@ -57,19 +57,19 @@ function INP.create_single_extradata(
 end
 
 """
-    get_invdata_input(nodedata_inv, T, nodetype; str=nothing)
+    get_invdata_input(nodedata_inv, 𝒯, nodetype; str=nothing)
 
 The function is used to retrieve the input investment data that isneeded to create the InvestmentData instance.
 inputs:
     -nodedata_inv: investment data for the given node
-    -T: timestructure
+    -𝒯: timestructure
     -str: keyword argument used to define the additional string in the fieldname of the input
     -nodetype: the type of the node, used for multiple dispatch
 outputs:
     -invdata_input:
     -start_cap:
 """
-function get_invdata_input(nodedata_inv, T, nodetype; str = nothing)
+function get_invdata_input(nodedata_inv, 𝒯, nodetype; str = nothing)
     invest_lifetime_mode = get_lifetime_mode(nodedata_inv, nodetype; str)
 
     inv_mode = get_inv_mode(nodedata_inv, nodetype; str)
@@ -79,27 +79,28 @@ function get_invdata_input(nodedata_inv, T, nodetype; str = nothing)
     for field ∈ inv_mode_fields
         value = get_field(nodedata_inv, field, nothing, nodetype; str)
         if !isnothing(value)
-            push!(inv_mode_opt, time_profile(value, T))
+            push!(inv_mode_opt, time_profile(value, 𝒯))
         else
-            println(
-                "Warning: Missing field $(field) in one of your node with investment type $(string(INVTYPE_MAP[inv_mode]))",
+            @warn(
+                "Missing field $(field) in one of your node with investment type " *
+                " $(string(INVTYPE_MAP[inv_mode]))",
             )
         end
     end
 
     b_start_cap = false
     invdata_input = []
-    push!(invdata_input, time_profile(get_CAPEX(nodedata_inv, nodetype; str), T)) # capex
-    push!(invdata_input, time_profile(get_max_inst(nodedata_inv, nodetype; str), T)) # max_inst
+    push!(invdata_input, time_profile(get_CAPEX(nodedata_inv, nodetype; str), 𝒯)) # capex
+    push!(invdata_input, time_profile(get_max_inst(nodedata_inv, nodetype; str), 𝒯)) # max_inst
 
     start_cap = get_start_cap(nodedata_inv, nodetype; str)
     if !isnothing(start_cap)
         b_start_cap = true
-        push!(invdata_input, time_profile(init_capstart(start_cap), T)) # initial
+        push!(invdata_input, time_profile(init_capstart(start_cap), 𝒯)) # initial
     end
     push!(invdata_input, INVTYPE_MAP[inv_mode](inv_mode_opt...)) # investment mode
     if LIFEMODE_MAP[invest_lifetime_mode] != UnlimitedLife
-        lifetime = time_profile(get_lifetime(nodedata_inv, nodetype; str), T)
+        lifetime = time_profile(get_lifetime(nodedata_inv, nodetype; str), 𝒯)
         push!(invdata_input, LIFEMODE_MAP[invest_lifetime_mode](lifetime)) #lifemode
     end
 

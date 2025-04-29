@@ -148,3 +148,25 @@ end;
           ContinuousInvestment(FixedProfile(0), FixedProfile(200))
     @test EMI.lifetime_mode(inv_data.level) == UnlimitedLife()
 end
+
+@testset "InvestmentModel" begin
+    # Check the model type
+    modeltype = case[:global_data]
+    @test isempty(setdiff([ng, co2], keys(emission_limit(modeltype))))
+    @test isempty(setdiff(keys(emission_limit(modeltype)), [ng, co2]))
+    @test emission_limit(modeltype, ng).val == 1e6
+    prof = StrategicProfile([450, 400, 350, 300])
+    @test all(
+        emission_limit(modeltype, co2, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
+    )
+
+    @test isempty(setdiff([ng, co2], keys(emission_price(modeltype))))
+    @test isempty(setdiff(keys(emission_price(modeltype)), [ng, co2]))
+    @test emission_price(modeltype, ng).val == 0
+    prof = StrategicProfile([30, 60, 100, 150])
+    @test all(
+        emission_price(modeltype, co2, first(t_inv)) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
+    )
+
+    @test discount_rate(modeltype) == 0.07
+end

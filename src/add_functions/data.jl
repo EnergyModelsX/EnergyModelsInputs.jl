@@ -78,13 +78,14 @@ function create_single_emissionsdata(
     datatype::Type{<:CaptureData},
     casetype,
 )
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+
+    # Create the emission data
     return datatype(
         Dict{ResourceEmit,TimeProfile}(
-            resource_dict(
-                Dict(nodedata["emissions_process"]),
-                products(casedata),
-                time_structure(casedata),
-            ),
+                resource_dict(Dict(nodedata["emissions_process"]), 𝒫, 𝒯),
         ),
         nodedata["emissions_CO2_capture"],
     )
@@ -101,14 +102,15 @@ function create_single_emissionsdata(
     datatype::Type{CaptureEnergyEmissions},
     casetype,
 )
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+
+    # Create the emission data
     if "emissions_process" ∈ keys(nodedata)
         return CaptureEnergyEmissions(
             Dict{ResourceEmit,TimeProfile}(
-                resource_dict(
-                    Dict(nodedata["emissions_process"]),
-                    products(casedata),
-                    time_structure(casedata),
-                ),
+                resource_dict(Dict(nodedata["emissions_process"]), 𝒫, 𝒯),
             ),
             nodedata["emissions_CO2_capture"],
         )
@@ -129,14 +131,15 @@ function create_single_emissionsdata(
     datatype::Type{EmissionsProcess},
     casetype,
 )
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+
+    # Create the emission data
     if "emissions_process" ∈ keys(nodedata)
         return EmissionsProcess(
             Dict{ResourceEmit,TimeProfile}(
-                resource_dict(
-                    Dict(nodedata["emissions_process"]),
-                    products(casedata),
-                    time_structure(casedata),
-                ),
+                resource_dict(Dict(nodedata["emissions_process"]), 𝒫, 𝒯),
             ),
         )
     else

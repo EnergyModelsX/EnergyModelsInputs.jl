@@ -8,8 +8,8 @@ function INP.create_single_node(
     casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     # Create the node
     tmp = nodetype(
@@ -37,29 +37,28 @@ function INP.create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
-    # Extract the resources
-    𝒫 = INP.products(casedata)
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     # Create the node
     tmp = SimpleHydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node["storage_behavior"]]}(
         i,
-        INP.get_charge_parameters(
+        INP.get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
-            casedata,
             node,
+            "charge",
+            𝒯,
             storyline,
-            modeltype,
-            casetype,
         ),
-        INP.get_level_parameters(
+        INP.get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
-            casedata,
             node,
+            "level",
+            𝒯,
             storyline,
-            modeltype,
-            casetype,
         ),
-        resource_match(node["stored_resource"], 𝒫),
+        match_resource(node["stored_resource"], 𝒫),
         resource_dict(Dict(node["input"]), 𝒫),
         resource_dict(Dict(node["output"]), 𝒫),
         INP.create_extradatas(node, nodetype, modeltype, casedata),
@@ -78,30 +77,28 @@ function INP.create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
-    # Extract the resources
-    𝒫 = INP.products(casedata)
-
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
     # Create the node
     tmp = HydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node["storage_behavior"]]}(
         i,
-        INP.get_charge_parameters(
+        INP.get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
-            casedata,
             node,
+            "charge",
+            𝒯,
             storyline,
-            modeltype,
-            casetype,
         ),
-        INP.get_level_parameters(
+        INP.get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
-            casedata,
             node,
+            "level",
+            𝒯,
             storyline,
-            modeltype,
-            casetype,
         ),
-        resource_match(node["stored_resource"], 𝒫),
-        resource_match(node["electricity_resource"], 𝒫),
+        match_resource(node["stored_resource"], 𝒫),
+        match_resource(node["electricity_resource"], 𝒫),
         INP.create_extradatas(node, nodetype, modeltype, casedata),
         node["discharge_to_charge"],
         node["level_to_charge"],
@@ -122,8 +119,8 @@ function INP.create_single_node(
     casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     if haskey(node, "ramp_parameter_type")
         ramp_type = RAMP_MAP[node["ramp_parameter_type"]]

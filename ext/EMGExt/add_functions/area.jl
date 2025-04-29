@@ -64,8 +64,8 @@ function create_single_area(
         an,
         resource_dict(
             Dict(area_data["exchange_limit"]),
-            INP.products(casedata),
-            INP.time_structure(casedata),
+            get_products(casedata),
+            get_time_struct(casedata),
         ),
     )
 end

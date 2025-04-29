@@ -169,22 +169,24 @@ co2_storage = filter(n -> n.id == "co2_storage", 𝒩)[1]
         @test length(findall(x -> x.to == demand_coal || x.from == demand_coal, ℒ)) == 1
         @test length(findall(x -> x.to == co2_storage || x.from == co2_storage, ℒ)) == 2
     end
-    @testset "Global data" begin
-        # Check global data
-        @test isempty(setdiff([ng, co2], keys(case[:global_data]["emission_limit"])))
-        @test isempty(setdiff(keys(case[:global_data]["emission_limit"]), [ng, co2]))
-        @test case[:global_data]["emission_limit"][ng].val == 1e6
+
+    @testset "OperationalModel" begin
+        # Check the model type
+        modeltype = case[:global_data]
+        @test isempty(setdiff([ng, co2], keys(emission_limit(modeltype))))
+        @test isempty(setdiff(keys(emission_limit(modeltype)), [ng, co2]))
+        @test emission_limit(modeltype, ng).val == 1e6
         prof = StrategicProfile([450, 400, 350, 300])
         @test all(
-            case[:global_data]["emission_limit"][co2][t_inv] == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
+            emission_limit(modeltype, co2, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
         )
 
-        @test isempty(setdiff([ng, co2], keys(case[:global_data]["emission_price"])))
-        @test isempty(setdiff(keys(case[:global_data]["emission_price"]), [ng, co2]))
-        @test case[:global_data]["emission_price"][ng].val == 0
+        @test isempty(setdiff([ng, co2], keys(emission_price(modeltype))))
+        @test isempty(setdiff(keys(emission_price(modeltype)), [ng, co2]))
+        @test emission_price(modeltype, ng).val == 0
         prof = StrategicProfile([30, 60, 100, 150])
         @test all(
-            case[:global_data]["emission_price"][co2][t_inv] == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
+            emission_price(modeltype, co2, first(t_inv)) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
         )
     end
 end

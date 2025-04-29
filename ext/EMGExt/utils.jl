@@ -18,22 +18,21 @@ function product_tm(resource, products)
 end
 
 """
-    to_area(area, areas)
+    match_area(area_id::String, areas::Vector{<:Area})
 
-Find and return the first instance of an `Area` with a given name in a list of `Area`s.
+Find and return the first instance of am node with `area_id` in all areas `𝒜`.
 """
-function to_area(area, areas)
-    return areas[findfirst(x -> String(x.name) == area || String(x.id) == area, areas)]
+function match_area(area_id::String, 𝒜::Vector{<:Area})
+    return 𝒜[findfirst(x -> String(x.name) == area_id || String(x.id) == area_id, 𝒜)]
 end
 
 """
-    to_modes(mode, transmissionmodes)
+    match_mode(mode_id::String, ℳ::Vector{<:TransmissionMode})
 
-Find and return the first instance of a `TransmissionMode` with a given name in a list of
-`TransmissionMode`s.
+Find and return the first instance of a mode with `mode_id` in all modes `ℳ`.
 """
-function to_modes(mode, transmissionmodes)
-    return transmissionmodes[findfirst(x -> String(x.id) == mode, transmissionmodes)]
+function match_mode(mode_id::String, ℳ::Vector{<:TransmissionMode})
+    return ℳ[findfirst(x -> String(x.id) == mode_id, ℳ)]
 end
 
 """
@@ -76,10 +75,10 @@ function get_distance_factor(tm_data, t_data, areas)
     elseif (tm_data["cost_loss_type"] == "relative") && ("distance" ∈ keys(tm_data))
         d = tm_data["distance"]
     else
-        from_lat = to_area(t_data["from"], areas).lat
-        from_lon = to_area(t_data["from"], areas).lon
-        to_lat = to_area(t_data["to"], areas).lat
-        to_lon = to_area(t_data["to"], areas).lon
+        from_lat = match_area(t_data["from"], areas).lat
+        from_lon = match_area(t_data["from"], areas).lon
+        to_lat = match_area(t_data["to"], areas).lat
+        to_lon = match_area(t_data["to"], areas).lon
         d = haversine((from_lat, from_lon), (to_lat, to_lon), earth_radius)
         d = round(d; digits = 4)
     end

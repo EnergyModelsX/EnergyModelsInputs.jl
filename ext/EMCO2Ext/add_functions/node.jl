@@ -8,8 +8,8 @@ function INP.create_single_node(
     casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     # Create the node
     tmp = CO2Source(
@@ -34,28 +34,27 @@ function INP.create_single_node(
     casetype,
 )
     # Extract the time structure and the resources
-    𝒫 = INP.products(casedata)
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     # Create the node
     tmp = CO2Storage(
         i,
-        INP.get_charge_parameters(
+        INP.get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
-            casedata,
             node,
+            "charge",
+            𝒯,
             storyline,
-            modeltype,
-            casetype,
         ),
-        INP.get_level_parameters(
+        INP.get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
-            casedata,
             node,
+            "level",
+            𝒯,
             storyline,
-            modeltype,
-            casetype,
         ),
-        resource_match(node["stored_resource"], 𝒫),
+        match_resource(node["stored_resource"], 𝒫),
         resource_dict(Dict(node["input"]), 𝒫),
         INP.create_extradatas(node, nodetype, modeltype, casedata),
     )
@@ -73,8 +72,8 @@ function INP.create_single_node(
     casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     # Create the node
     tmp = nodetype(
@@ -84,7 +83,7 @@ function INP.create_single_node(
         time_profile(node["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node["input"]), 𝒫),
         resource_dict(Dict(node["output"]), 𝒫),
-        resource_match(node["co2_proxy_resource"], 𝒫),
+        match_resource(node["co2_proxy_resource"], 𝒫),
         INP.create_extradatas(node, nodetype, modeltype, casedata),
     )
 

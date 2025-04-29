@@ -54,18 +54,18 @@ struct CaseDesc <: AbstractCaseDesc
 end
 
 """
-    techs(case_desc::AbstractCaseDesc)
+    EMB.get_nodes(case_desc::AbstractCaseDesc)
 
 Returns the technologies of the case description.
 """
-techs(case_desc::AbstractCaseDesc) = case_desc.techs
+EMB.get_nodes(case_desc::AbstractCaseDesc) = case_desc.techs
 
 """
-    links(case_desc::AbstractCaseDesc)
+    EMB.get_links(case_desc::AbstractCaseDesc)
 
 Returns the links of the case description.
 """
-links(case_desc::AbstractCaseDesc) = case_desc.links
+EMB.get_links(case_desc::AbstractCaseDesc) = case_desc.links
 
 """
     struct BaseCase <: AbstractCase
@@ -100,7 +100,7 @@ Defines all the necessary data for running the case.
 - **`storyline::AbstractStoryline`** is the used `Storyline`.
 - **`case_desc::GeoCaseDesc`** is the description of the case, incl. technologies.
 - **`time_structure::TimeStructure`** is the used `Timestructure`.
-- **`global_data::Dict{Union{Symbol,String}`,Union{Number,Dict}}**
+- **`modeltype::EnergyModel`** is the model type use in the analysis.
 - **`extra_case_data::Dict{String,AbstractExtraCaseData}`** can be used to define extra case
   data needed in other packages.
 """
@@ -110,7 +110,7 @@ struct CaseData <: AbstractCaseData
     case_desc::AbstractCaseDesc
     time_structure::TimeStructure
     products::Array{Resource}
-    global_data::Dict{Union{Symbol,String},Union{Number,Dict}}
+    modeltype::EnergyModel
     extra_case_data::Vector{AbstractExtraCaseData}
 end
 
@@ -136,36 +136,36 @@ Returns the case description of the case data.
 case_desc(casedata::AbstractCaseData) = casedata.case_desc
 
 """
-    techs(casedata::AbstractCaseData)
+    EMB.get_nodes(casedata::AbstractCaseData)
 
 Returns the technologies of the case case description of the case data.
 """
-techs(casedata::AbstractCaseData) = techs(case_desc(casedata))
+EMB.get_nodes(casedata::AbstractCaseData) = get_nodes(case_desc(casedata))
 
 """
-    links(casedata::AbstractCaseData)
+    EMB.get_links(casedata::AbstractCaseData)
 
 Returns the links of the case case description of the case data.
 """
-links(casedata::AbstractCaseData) = links(case_desc(casedata))
+EMB.get_links(casedata::AbstractCaseData) = get_links(case_desc(casedata))
 
 """
-    time_structure(casedata::AbstractCaseData)
+    EMB.get_time_struct(casedata::AbstractCaseData)
 
 Returns the global data of the case data.
 """
-time_structure(casedata::AbstractCaseData) = casedata.time_structure
+EMB.get_time_struct(casedata::AbstractCaseData) = casedata.time_structure
 
 """
-    products(casedata::AbstractCaseData)
+    EMB.get_products(casedata::AbstractCaseData)
 
 Returns the productes of the case data.
 """
-products(casedata::AbstractCaseData) = casedata.products
+EMB.get_products(casedata::AbstractCaseData) = casedata.products
 
 """
-    global_data(casedata::AbstractCaseData)
+    get_modeltype(casedata::AbstractCaseData)
 
-Returns the global data of the case data.
+Returns the modeltype of the case data.
 """
-global_data(casedata::AbstractCaseData) = casedata.global_data
+get_modeltype(casedata::AbstractCaseData) = casedata.modeltype

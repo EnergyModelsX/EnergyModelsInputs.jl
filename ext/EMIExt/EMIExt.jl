@@ -4,6 +4,7 @@ using EnergyModelsBase
 using EnergyModelsInvestments
 using EnergyModelsInputs
 using TimeStruct
+using YAML
 
 const EMB = EnergyModelsBase
 const EMI = EnergyModelsInvestments

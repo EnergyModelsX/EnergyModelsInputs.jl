@@ -12,6 +12,26 @@
   * tests and test data for the extension, and
   * documentation for the extension.
 
+### Changed naming of functions
+
+* The following core functions were renamed:
+  * `create_modeltype_inst` with `create_modeltype`
+* The following utility functions were renamed:
+  * `get_charge_parameters`, `get_level_parameters`, and `get_charge_disparameters` replaced by a single version called `get_stor_params`,
+  * `resource_match` with `match_resource`,
+  * `to_node` with `match_node`,
+  * `to_area` with `match_area`,
+  * `to_modes` with `match_mode`,
+  * `global_data` with `get_modeltype`,
+  * `time_structure` with `get_time_struct` (consistency with EMB 0.9),
+  * `products` with `get_products` (consistency with EMB 0.9),
+  * `techs` with `get_nodes` (consistency with EMB 0.9),
+  * `links` with `get_links` (consistency with EMB 0.9),
+  * `areas` with `get_areas` (consistency with EMG 0.11), and
+  * `transmissions` with `get_transmissions` (consistency with EMG 0.11).
+* The following functions were removed:
+  * `create_globaldata` as the entry was removed.
+
 ### Added support for the latest versions of the included package
 
 * `EnergyModelsBase`:

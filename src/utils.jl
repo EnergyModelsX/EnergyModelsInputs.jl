@@ -1,6 +1,7 @@
 """
     resource_dict(dict::Dict, 𝒫::Array{<:Resource})
     resource_dict(dict::Dict, 𝒫::Array{<:Resource}, ts::TimeStructure)
+    resource_dict(dict::Dict, 𝒫::Array{<:ResourcEmit}, ts::TimeStructure)
 
 Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
 from the package `EnergyModelsBase`.
@@ -8,7 +9,7 @@ from the package `EnergyModelsBase`.
 function resource_dict(dict::Dict, 𝒫::Array{<:Resource})
     new_dict = Dict{Resource,Real}()
     for (p_string, val) ∈ dict
-        p = first(filter(x -> p_string == x.id, 𝒫))
+        p = match_resource(p_string, 𝒫)
         new_dict[p] = val
     end
     return new_dict
@@ -16,20 +17,23 @@ end
 function resource_dict(dict::Dict, 𝒫::Array{<:Resource}, ts::TimeStructure)
     new_dict = Dict{Resource,TimeProfile}()
     for (p_string, val) ∈ dict
-        p = first(filter(x -> p_string == x.id, 𝒫))
+        p = match_resource(p_string, 𝒫)
         new_dict[p] = time_profile(val, ts)
     end
+    new_dict = convert(
+        Dict{typejoin(typeof.(keys(new_dict))...), typejoin(typeof.(values(new_dict))...)},
+        new_dict,
+    )
     return new_dict
 end
 
 """
-    resource_match(string,𝒫)
+    match_resource(p_id::AbstractString, 𝒫::Array{<:Resource})
 
-Match the strings or symbols to elements of type `Resource`
-from the package `EnergyModelsBase`.
+Find and return the first instance of a resource with `p_id` in all resources `𝒫`.
 """
-function resource_match(res_str::AbstractString, 𝒫::Array{Resource})
-    return first(filter(x -> res_str == x.id, 𝒫))
+function match_resource(p_id::AbstractString, 𝒫::Array{<:Resource})
+    return first(filter(x -> p_id == x.id, 𝒫))
 end
 
 """
@@ -121,12 +125,12 @@ time_profile(x::Vector{Vector{T}}, ts::TimeStructure) where {T<:Real} =
 time_profile(x::Nothing, ts::TimeStructure) = FixedProfile(0)
 
 """
-    to_node(node, nodes)
+    match_node(node_id::String, 𝒩::Vector{<:EMB.Node})
 
-Find and return the first instance of a `Node` with a given name in a list of `Node`s.
+Find and return the first instance of a node with `node_id` in all nodes `𝒩`.
 """
-function to_node(node, nodes)
-    return nodes[findfirst(x -> occursin(node, String(x.id)), nodes)]
+function match_node(node_id::String, 𝒩::Vector{<:EMB.Node})
+    return 𝒩[findfirst(n -> occursin(node_id, String(n.id)), 𝒩)]
 end
 
 """

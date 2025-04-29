@@ -15,6 +15,7 @@ using YAML
 using CSV
 using DataFrames
 using Distances
+using Logging
 
 const EMB = EnergyModelsBase
 
@@ -65,5 +66,5 @@ export AbstractStoryline, RefStoryline
 export BaseCase, GeoBaseCase
 
 export setup_case_model
-export create_resources, time_profile, resource_dict, resource_match
+export create_resources, time_profile, resource_dict, match_resource
 end # module
