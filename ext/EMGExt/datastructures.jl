@@ -20,18 +20,18 @@ struct GeoCaseDesc <: INP.AbstractCaseDesc
 end
 
 """
-    areas(case_desc::GeoCaseDesc)
+    EMG.get_areas(case_desc::GeoCaseDesc)
 
 Returns the areas of the case description.
 """
-areas(case_desc::GeoCaseDesc) = case_desc.areas
+EMG.get_areas(case_desc::GeoCaseDesc) = case_desc.areas
 
 """
-    transmissions(case_desc::GeoCaseDesc)
+    EMG.get_transmissions(case_desc::GeoCaseDesc)
 
 Returns the transmission corridors of the case description.
 """
-transmissions(case_desc::GeoCaseDesc) = case_desc.transmissions
+EMG.get_transmissions(case_desc::GeoCaseDesc) = case_desc.transmissions
 
 """
     struct CaseDataGeo <: INP.AbstractCaseData
@@ -44,7 +44,7 @@ Defines all the necessary data for running the case.
 - **`case_desc::GeoCaseDesc`** is the description of the case, incl. technologies and
   included areas.
 - **`time_structure::TimeStructure`** is the used `Timestructure`.
-- **`global_data::Dict{Union{Symbol,String}`,Union{Number,Dict}}**
+- **`modeltype::EnergyModel`** is the model type use in the analysis.
 - **`extra_case_data::Dict{String,INP.AbstractExtraCaseData}`** can be used to define extra
     case data needed in other packages.
 """
@@ -54,20 +54,20 @@ struct CaseDataGeo <: INP.AbstractCaseData
     case_desc::GeoCaseDesc
     time_structure::TimeStructure
     products::Array{Resource}
-    global_data::Dict{Union{Symbol,String},Union{Number,Dict}}
+    modeltype::EnergyModel
     extra_case_data::Vector{INP.AbstractExtraCaseData}
 end
 
 """
-    case_desc(casedata::CaseDataGeo)
+    EMG.case_desc(casedata::CaseDataGeo)
 
 Returns the areas of the case case description of the case data.
 """
-areas(casedata::CaseDataGeo) = areas(INP.case_desc(casedata))
+EMG.get_areas(casedata::CaseDataGeo) = get_areas(INP.case_desc(casedata))
 
 """
-    transmissions(casedata::CaseDataGeo)
+    EMG.get_transmissions(casedata::CaseDataGeo)
 
 Returns the transmission corridors of the case case description of the case data.
 """
-transmissions(casedata::CaseDataGeo) = transmissions(INP.case_desc(casedata))
+EMG.get_transmissions(casedata::CaseDataGeo) = get_transmissions(INP.case_desc(casedata))

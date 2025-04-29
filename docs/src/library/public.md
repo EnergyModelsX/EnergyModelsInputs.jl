@@ -51,5 +51,5 @@ Certain helper functions are exported as they can be useful when implementing ex
 create_resources
 time_profile
 resource_dict
-resource_match
+match_resource
 ```

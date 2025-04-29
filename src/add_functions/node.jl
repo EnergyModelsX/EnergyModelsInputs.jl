@@ -45,9 +45,13 @@ function create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
+    # Extract the resources
+    𝒫 = get_products(casedata)
+
+    # Create the node
     tmp = nodetype(
         i,
-        Resource[resource_match(p, products(casedata)) for p ∈ node["resources"]],
+        Resource[match_resource(p, 𝒫) for p ∈ node["resources"]],
     )
 
     return tmp
@@ -61,12 +65,17 @@ function create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+
+    # Create the node
     tmp = RefSource(
         i,
-        time_profile(node["capacity"], time_structure(casedata)),
-        time_profile(node["OPEX_variable"], time_structure(casedata)),
-        time_profile(node["OPEX_fixed"], time_structure(casedata)),
-        resource_dict(Dict(node["output"]), products(casedata)),
+        time_profile(node["capacity"], 𝒯),
+        time_profile(node["OPEX_variable"], 𝒯),
+        time_profile(node["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node["output"]), 𝒫),
         create_extradatas(node, nodetype, modeltype, casedata),
     )
 
@@ -81,13 +90,18 @@ function create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+
+    # Create the node
     tmp = RefNetworkNode(
         i,
-        time_profile(node["capacity"], time_structure(casedata)),
-        time_profile(node["OPEX_variable"], time_structure(casedata)),
-        time_profile(node["OPEX_fixed"], time_structure(casedata)),
-        resource_dict(Dict(node["input"]), products(casedata)),
-        resource_dict(Dict(node["output"]), products(casedata)),
+        time_profile(node["capacity"], 𝒯),
+        time_profile(node["OPEX_variable"], 𝒯),
+        time_profile(node["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node["input"]), 𝒫),
+        resource_dict(Dict(node["output"]), 𝒫),
         create_extradatas(node, nodetype, modeltype, casedata),
     )
 
@@ -102,27 +116,30 @@ function create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+
+    # Create the node
     tmp = RefStorage{STORAGEBEHAVIOR_MAP[node["storage_behavior"]]}(
         i,
-        get_charge_parameters(
+        get_stor_params(
             STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
-            casedata,
             node,
+            "charge",
+            𝒯,
             storyline,
-            modeltype,
-            casetype,
         ),
-        get_level_parameters(
+        get_stor_params(
             STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
-            casedata,
             node,
+            "level",
+            𝒯,
             storyline,
-            modeltype,
-            casetype,
         ),
-        resource_match(node["stored_resource"], products(casedata)),
-        resource_dict(Dict(node["input"]), products(casedata)),
-        resource_dict(Dict(node["output"]), products(casedata)),
+        match_resource(node["stored_resource"], 𝒫),
+        resource_dict(Dict(node["input"]), 𝒫),
+        resource_dict(Dict(node["output"]), 𝒫),
         create_extradatas(node, nodetype, modeltype, casedata),
     )
 
@@ -137,197 +154,81 @@ function create_single_node(
     modeltype::EnergyModel,
     casetype,
 )
-    map = Dict("penalty_surplus" => :surplus, "penalty_deficit" => :deficit)
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+
+    # Create the node
     tmp = RefSink(
         i,
-        time_profile(node["capacity"], time_structure(casedata)),
+        time_profile(node["capacity"], 𝒯),
         Dict(
-            :surplus => time_profile(node["penalty_surplus"], time_structure(casedata)),
-            :deficit => time_profile(node["penalty_deficit"], time_structure(casedata)),
+            :surplus => time_profile(node["penalty_surplus"], 𝒯),
+            :deficit => time_profile(node["penalty_deficit"], 𝒯),
         ),
-        resource_dict(Dict(node["input"]), products(casedata)),
+        resource_dict(Dict(node["input"]), 𝒫),
         create_extradatas(node, nodetype, modeltype, casedata),
     )
 
     return tmp
 end
 
-function get_charge_parameters(
-    storparam_type::Type{StorCapOpex},
-    casedata,
+function get_stor_params(
+    stor_params_type::Type{StorCapOpex},
     node,
+    capacity::String,
+    𝒯::TimeStructure,
     storyline,
-    modeltype,
-    casetype,
 )
     return StorCapOpex(
-        time_profile(node["charge_capacity"], time_structure(casedata)),
-        time_profile(node["charge_OPEX_fixed"], time_structure(casedata)),
-        time_profile(node["charge_OPEX_variable"], time_structure(casedata)))
+        time_profile(node[capacity * "_capacity"], 𝒯),
+        time_profile(node[capacity * "_OPEX_fixed"], 𝒯),
+        time_profile(node[capacity * "_OPEX_variable"], 𝒯),
+    )
 end
 
-function get_charge_parameters(
-    storparam_type::Type{StorCap},
-    casedata,
+function get_stor_params(
+    stor_params_type::Type{StorCap},
     node,
+    capacity::String,
+    𝒯::TimeStructure,
     storyline,
-    modeltype,
-    casetype,
 )
-    return StorCap(
-        time_profile(node["charge_capacity"], time_structure(casedata)))
+    return StorCap(time_profile(node[capacity * "_capacity"], 𝒯))
 end
 
-function get_charge_parameters(
-    storparam_type::Type{StorCapOpexVar},
-    casedata,
+function get_stor_params(
+    stor_params_type::Type{StorCapOpexVar},
     node,
+    capacity::String,
+    𝒯::TimeStructure,
     storyline,
-    modeltype,
-    casetype,
 )
     return StorCapOpexVar(
-        time_profile(node["charge_capacity"], time_structure(casedata)),
-        time_profile(node["charge_OPEX_variable"], time_structure(casedata)))
+        time_profile(node[capacity * "_capacity"], 𝒯),
+        time_profile(node[capacity * "_OPEX_variable"], 𝒯),
+    )
 end
 
-function get_charge_parameters(
-    storparam_type::Type{StorCapOpexFixed},
-    casedata,
+function get_stor_params(
+    stor_params_type::Type{StorCapOpexFixed},
     node,
+    capacity::String,
+    𝒯::TimeStructure,
     storyline,
-    modeltype,
-    casetype,
 )
     return StorCapOpexFixed(
-        time_profile(node["charge_capacity"], time_structure(casedata)),
-        time_profile(node["charge_OPEX_fixed"], time_structure(casedata)))
+        time_profile(node[capacity * "_capacity"], 𝒯),
+        time_profile(node[capacity * "_OPEX_fixed"], 𝒯),
+    )
 end
 
-function get_charge_parameters(
-    storparam_type::Type{StorOpexVar},
-    casedata,
+function get_stor_params(
+    stor_params_type::Type{StorOpexVar},
     node,
+    capacity::String,
+    𝒯::TimeStructure,
     storyline,
-    modeltype,
-    casetype,
 )
-    return StorOpexVar(
-        time_profile(node["charge_OPEX_variable"], time_structure(casedata)))
-end
-
-function get_level_parameters(
-    storparam_type::Type{StorCapOpex},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorCapOpex(
-        time_profile(node["level_capacity"], time_structure(casedata)),
-        time_profile(node["level_OPEX_fixed"], time_structure(casedata)),
-        time_profile(node["level_OPEX_variable"], time_structure(casedata)))
-end
-
-function get_level_parameters(
-    storparam_type::Type{StorCap},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorCap(
-        time_profile(node["level_capacity"], time_structure(casedata)))
-end
-
-function get_level_parameters(
-    storparam_type::Type{StorCapOpexVar},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorCapOpexVar(
-        time_profile(node["level_capacity"], time_structure(casedata)),
-        time_profile(node["level_OPEX_variable"], time_structure(casedata)))
-end
-
-function get_level_parameters(
-    storparam_type::Type{StorCapOpexFixed},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorCapOpexFixed(
-        time_profile(node["level_capacity"], time_structure(casedata)),
-        time_profile(node["level_OPEX_fixed"], time_structure(casedata)))
-end
-
-function get_discharge_parameters(
-    storparam_type::Type{StorCapOpex},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorCapOpex(
-        time_profile(node["discharge_capacity"], time_structure(casedata)),
-        time_profile(node["discharge_OPEX_fixed"], time_structure(casedata)),
-        time_profile(node["discharge_OPEX_variable"], time_structure(casedata)))
-end
-
-function get_discharge_parameters(
-    storparam_type::Type{StorCap},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorCap(
-        time_profile(node["discharge_capacity"], time_structure(casedata)))
-end
-
-function get_discharge_parameters(
-    storparam_type::Type{StorCapOpexVar},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorCapOpexVar(
-        time_profile(node["discharge_capacity"], time_structure(casedata)),
-        time_profile(node["discharge_OPEX_variable"], time_structure(casedata)))
-end
-
-function get_discharge_parameters(
-    storparam_type::Type{StorCapOpexFixed},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorCapOpexFixed(
-        time_profile(node["discharge_capacity"], time_structure(casedata)),
-        time_profile(node["discharge_OPEX_fixed"], time_structure(casedata)))
-end
-
-function get_discharge_parameters(
-    storparam_type::Type{StorOpexVar},
-    casedata,
-    node,
-    storyline,
-    modeltype,
-    casetype,
-)
-    return StorOpexVar(
-        time_profile(node["discharge_OPEX_variable"], time_structure(casedata)))
+    return StorOpexVar(time_profile(node[capacity * "_OPEX_variable"], 𝒯))
 end

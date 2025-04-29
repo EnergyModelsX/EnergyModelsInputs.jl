@@ -9,8 +9,8 @@ function INP.create_single_link(
     casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     # Create the link
     tmp = Link[DHPipe(
@@ -21,7 +21,7 @@ function INP.create_single_link(
         link["pipeline_length"],
         link["pipeline_loss_factor"],
         time_profile(link["temperature_ground"], 𝒯),
-        resource_match(link["heat_resource"], 𝒫),
+        match_resource(link["heat_resource"], 𝒫),
         formulation(),
         INP.create_extradatas(link, linktype, modeltype, casedata),
     )]

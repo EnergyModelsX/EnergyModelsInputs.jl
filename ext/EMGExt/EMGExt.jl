@@ -7,6 +7,7 @@ using JuMP
 using TimeStruct
 using YAML
 using Distances
+using Logging
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography

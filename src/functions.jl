@@ -3,7 +3,7 @@
         datafolder::String,
         type_of_model::Type{<:EnergyModel},
         casename::String,
-        T,
+        𝒯::TimeStructure,
         storyline::AbstractStoryline,
         casetype::AbstractCase;
         keep_tmp_files::Bool = false,
@@ -14,11 +14,11 @@ model creation and optimization.
 
 # Arguments
 - `datafolder::String` is the datafolder with the input YAML files.
-- `type_of_model::Type{<:EnergyModel}` is the energy model, _e.g., it is specified as
+- `type_of_model::Type{<:EnergyModel}` is the energy model, *e.g.*, it is specified as
   `OperationalModel`. It is **NOT** the instance.
 - `casename::String` is the case name. It is required that a YAML file of this name is located
   within `datafolder`.
-- `T` is the time structure for the analysis.
+- `𝒯` is the time structure for the analysis.
 - `storyline::AbstractStoryline` is the used storyline. If the storyline is not included (it
   is **NOT** a keyword argument), a `RefStoryline("Default")` is created.
 - `casetype::AbstractCase` is the considered case.
@@ -29,30 +29,32 @@ model creation and optimization.
 
 # Returns
 - `m` is a JuMP model based on the input files.
-- `case` is a dictionary as used within `EnergyModelsX`
+- `case` is a [`Case`](@extref EnergyModelsBase.Case) as used within `EnergyModelsX`.
 """
 function setup_case_model(
     datafolder::String,
     type_of_model::Type{<:EnergyModel},
     casename::String,
-    T,
+    𝒯::TimeStructure,
     storyline::AbstractStoryline,
     casetype::AbstractCase;
     keep_tmp_files::Bool = false,
 )
-    modeltype, casedata, merge_folder = create_casedata(
+    # Create the CaseData which stores all information
+    casedata, merge_folder = create_casedata(
         datafolder,
         type_of_model,
         casename,
-        T,
+        𝒯,
         storyline,
         casetype;
         keep_tmp_files,
     )
 
+    # Create the EnergyModelsX case and model
+    modeltype = get_modeltype(casedata)
     case = create_case(modeltype, casedata)
-
-    m = EMB.create_model(case, modeltype)
+    m = create_model(case, modeltype)
 
     if keep_tmp_files == true
         return m, case, merge_folder
@@ -65,7 +67,7 @@ function setup_case_model(
     datafolder::String,
     type_of_model::Type{<:EnergyModel},
     casename::String,
-    T,
+    𝒯,
     casetype::AbstractCase;
     keep_tmp_files::Bool = false,
 )
@@ -73,7 +75,7 @@ function setup_case_model(
         datafolder,
         type_of_model,
         casename,
-        T,
+        𝒯,
         RefStoryline("Default"),
         casetype;
         keep_tmp_files,
@@ -90,17 +92,16 @@ The case returned contains the nodes, links products, timestructure and global d
 """
 function create_case(modeltype, casedata)
     # Define the different resources
-    𝒫 = products(casedata)
+    𝒫 = get_products(casedata)
     𝒩 = create_nodes(casedata, modeltype)
     ℒ = create_links(𝒩, case_desc(casedata), casedata, modeltype)
-    model_data = global_data(casedata)
 
     case = Dict(
         :nodes => 𝒩,
         :links => ℒ,
         :products => 𝒫,
-        :T => time_structure(casedata),
-        :global_data => model_data,
+        :T => get_time_struct(casedata),
+        :global_data => modeltype,
     )
 
     return case
@@ -127,8 +128,9 @@ function create_extradatas(element, elementtype, modeltype::EnergyModel, casedat
                     case(casedata),
                 )
             else
-                print(
-                    "Warning, the datatype for $(key) is missing from the DataTypes mapping",
+                @warn(
+                    "The datatype for $(key) is missing from `EXTRADATA_MAP`" *
+                    "It is hence not included",
                 )
             end
         end
@@ -143,7 +145,7 @@ This function reads the products to be used in the case from the file `resources
 contained in a subfolder of the given folder. It first checks for a subfolder of the
 same name as the storyline, then checks in the default subfolder.
 """
-function create_resources(folder, storyline::AbstractStoryline, T, casetype)
+function create_resources(folder, storyline::AbstractStoryline, 𝒯, casetype)
     data = YAML.load_file(joinpath(folder, "resources.yml"))
 
     𝒫 = Resource[]
@@ -154,7 +156,7 @@ function create_resources(folder, storyline::AbstractStoryline, T, casetype)
                 RESOURCE_MAP[res["type"]],
                 res,
                 id,
-                T,
+                𝒯,
                 storyline,
                 casetype,
             ),
@@ -165,20 +167,20 @@ function create_resources(folder, storyline::AbstractStoryline, T, casetype)
 end
 
 """
-    create_links(nodes, casedesc, casedata, modeltype)
+    create_links(𝒩::Vector{<:EMB.Node}, casedesc, casedata, modeltype)
 
-This function creates links between all the given nodes and the availability node.
+This function creates links between all the given nodes in 𝒩 and the availability node.
 """
-function create_links(nodes, casedesc, casedata, modeltype)
-    new_links = Link[]
-    linked_nodes = EMB.Node[]
+function create_links(𝒩::Vector{<:EMB.Node}, casedesc, casedata, modeltype)
+    ℒ = Link[]
+    𝒩ᵈⁱʳᵉᶜᵗ = EMB.Node[]
 
-    if !isempty(links(casedesc))
-        for (id_link, link) ∈ links(casedesc)
-            from = to_node(link["from"], nodes)
-            to = to_node(link["to"], nodes)
+    if !isempty(get_links(casedesc))
+        for (_, link) ∈ get_links(casedesc)
+            from = match_node(link["from"], 𝒩)
+            to = match_node(link["to"], 𝒩)
             append!(
-                new_links,
+                ℒ,
                 create_single_link(
                     from,
                     to,
@@ -190,66 +192,47 @@ function create_links(nodes, casedesc, casedata, modeltype)
                     case(casedata),
                 ),
             )
-            append!(linked_nodes, [from, to])
+            append!(𝒩ᵈⁱʳᵉᶜᵗ, [from, to])
         end
     end
 
-    avail = filter(n -> isa(n, Availability), nodes)[1]
-    remaining_nodes = setdiff(nodes, vcat(linked_nodes, EMB.Node[avail]))
+    avail = filter(n -> isa(n, Availability), 𝒩)[1]
+    remaining_nodes = setdiff(𝒩, unique(vcat(𝒩ᵈⁱʳᵉᶜᵗ, EMB.Node[avail])))
     for node ∈ remaining_nodes
-        append!(new_links, create_single_link(node, avail, case(casedata)))
-        append!(new_links, create_single_link(avail, node, case(casedata)))
+        append!(ℒ, create_single_link(node, avail, case(casedata)))
+        append!(ℒ, create_single_link(avail, node, case(casedata)))
     end
 
-    return new_links
+    return ℒ
 end
 
 """
-    create_globaldata(type_of_model, folder, 𝒫, T, storyline::AbstractStoryline)
+    create_modeltype(type::Type{OperationalModel}, folder, 𝒫, 𝒯, storyline::AbstractStoryline)
 
-Load global data from a YAML file in the specified folder and create a dictionary of data.
+Creates and returns the [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance for
+the energy model.
 
 # Arguments
-- `type_of_model`: The type of the model top be created.
+- `type::Type{<:EnergyModel}`: The type of the model to be created.
 - `folder`: The directory where the YAML file is located.
 - `𝒫`: The resources.
-- `T`: The time profile.
-- `storyline::AbstractStoryline`: The storyline object.
-
-# Returns
-- `all_dicts`: A dictionary containing the global data. The keys are the data keys from the
-  YAML file and the values are either the data values (if they are numbers) or dictionaries
-  mapping `ResourceEmit` to `TimeProfile` (if the data values are dictionaries).
+- `𝒯::TimeStructure` is the chosen time structure for the model.
+- `storyline::AbstractStoryline` is the storyline object.
 """
-function create_globaldata(type_of_model, folder, 𝒫, T, storyline::AbstractStoryline)
+function create_modeltype(
+    type::Type{OperationalModel},
+    folder,
+    𝒫,
+    𝒯::TimeStructure,
+    storyline::AbstractStoryline,
+)
+    # Read the global data and create the modeltype
     data = YAML.load_file(joinpath(folder, "global_data.yml"))
-
-    all_dicts = Dict()
-    for (dk, dv) ∈ data
-        if typeof(dv) <: Number
-            all_dicts[dk] = dv
-        elseif isa(dv, Dict)
-            all_dicts[dk] = Dict{ResourceEmit,TimeProfile}()
-            for emit ∈ EnergyModelsBase.res_sub(𝒫, ResourceEmit)
-                for (k, v) ∈ pairs(dv)
-                    if k == emit.id
-                        all_dicts[dk][emit] = time_profile(v, T)
-                    end
-                end
-            end
-        end
-    end
-
-    modeltype = create_modeltype_inst(type_of_model, all_dicts, 𝒫)
-
-    return modeltype, all_dicts
-end
-
-function create_modeltype_inst(type_of_model::Type{OperationalModel}, data_dicts, 𝒫)
-    CO2 = filter(x -> x.id == "CO2", 𝒫)[1]
-    modeltype =
-        OperationalModel(data_dicts["emission_limit"], data_dicts["emission_price"], CO2)
-    return modeltype
+    return OperationalModel(
+        resource_dict(Dict(data["emission_limit"]), 𝒫, 𝒯),
+        resource_dict(Dict(data["emission_price"]), 𝒫, 𝒯),
+        match_resource("CO2", 𝒫),
+    )
 end
 
 """
@@ -258,11 +241,11 @@ end
 This function creates nodes based on the casedata read from the merged input file.
 """
 function create_nodes(casedata, modeltype::EnergyModel)
-    nodes = EMB.Node[]
+    𝒩 = EMB.Node[]
 
-    for (id, tech) ∈ techs(casedata)
+    for (id, tech) ∈ get_nodes(casedata)
         push!(
-            nodes,
+            𝒩,
             create_single_node(
                 NODE_MAP[tech["type"]],
                 casedata,
@@ -274,30 +257,28 @@ function create_nodes(casedata, modeltype::EnergyModel)
             ),
         )
     end
-    if isempty(filter(n -> isa(n, Availability), nodes))
+    if isempty(filter(n -> isa(n, Availability), 𝒩))
         push!(
-            nodes,
-            GenAvailability("Availability", products(casedata)),
+            𝒩,
+            GenAvailability("Availability", get_products(casedata)),
         )
     end
-    return nodes
+    return 𝒩
 end
 
 """
-    create_casedesc(folder, name, storyline::AbstractStoryline)
+    create_casedesc(folder::String, name::String, storyline::AbstractStoryline)
+    create_casedesc(data::Dict)
 
-This function read the files of the given name in the given folder subfolders to create the
-case description.
+Returns the [`CaseDesc`](@ref) in a given `folder`, `name`, and `storyline`
+If a Dict is provided, it utilizes the stored values of the keys `"techs"` and '"links"'
+(if present).
 """
-function create_casedesc(folder, name, storyline::AbstractStoryline)
-    data = YAML.load_file(joinpath(folder, "$(name).yml"))
-    return CaseDesc(
-        copy(data["techs"]),
-        ("links" ∈ keys(data) ? copy(data["links"]) : Dict()),
-    )
+function create_casedesc(folder::String, name::String, storyline::AbstractStoryline)
+    data = YAML.load_file(joinpath(folder, name * ".yml"))
+    return create_casedesc(data::Dict)
 end
-
-function create_casedesc(data)
+function create_casedesc(data::Dict)
     return CaseDesc(
         copy(data["techs"]),
         ("links" ∈ keys(data) ? copy(data["links"]) : Dict()),
@@ -317,10 +298,12 @@ function merge_case(folder, filename, storyline, casetype)
         write(file, read(joinpath(folder, "$(filename).yml"), String))
     end
     # Load the merged file using YAML, this removes duplicate, keeping the data coming last
+    disable_logging(Error)
     merged_data = YAML.load_file(joinpath(folder, "$(filename)_merged.yml"))
+    disable_logging(Debug)
+
     # save this cleaned data as a yml file
     YAML.write_file(joinpath(folder, "$(filename)_merged.yml"), merged_data)
-    return
 end
 
 """
@@ -328,7 +311,7 @@ end
         folder,
         type_of_model,
         case_desc_file,
-        T,
+        𝒯,
         storyline::AbstractStoryline,
         casetype;
         keep_tmp_files = false,
@@ -341,7 +324,7 @@ specific directory.
 - `folder`: The root directory containing the default and storyline-specific directories.
 - `type_of_model`: The type of the model to run, *e.g.*, OperationalModel or InvestmentModel
 - `case_desc_file`: The name of the case description file (without the .yml extension).
-- `T`: The time profile.
+- `𝒯`: The time profile.
 - `storyline::AbstractStoryline`: The storyline object.
 - `casetype`: The type of the case object.
 
@@ -357,7 +340,7 @@ function create_casedata(
     folder,
     type_of_model,
     case_desc_file,
-    T,
+    𝒯,
     storyline::AbstractStoryline,
     casetype;
     keep_tmp_files = false,
@@ -395,23 +378,22 @@ function create_casedata(
             )
         end
     end
-    𝒫 = create_resources(merge_dir, storyline, T, casetype)
+    𝒫 = create_resources(merge_dir, storyline, 𝒯, casetype)
 
     merge_case(merge_dir, "$(case_desc_file)", storyline, casetype) # merge techs and case
 
-    modeltype, global_data_dict =
-        create_globaldata(type_of_model, merge_dir, 𝒫, T, storyline)
+    modeltype = create_modeltype(type_of_model, merge_dir, 𝒫, 𝒯, storyline)
     casedata = CaseData(
         casetype,
         storyline,
         create_casedesc(merge_dir, "$(case_desc_file)_merged", storyline),
-        T,
+        𝒯,
         𝒫,
-        global_data_dict,
+        modeltype,
         AbstractExtraCaseData[],
     )
 
-    return modeltype, casedata, merge_dir
+    return casedata, merge_dir
 end
 
 """
@@ -428,7 +410,9 @@ Merge input files from a default directory and a storyline-specific directory in
 - `casetype`: The type of the case object.
 """
 function merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, casetype)
+    disable_logging(Error)
     config = YAML.load_file(joinpath(folder, "Default", "storyline_config.yml"))
+    disable_logging(Debug)
 
     for sheet ∈ sheets
         filename = "$((sheet=="case" ? casename : sheet)).yml"
@@ -462,6 +446,4 @@ function merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, 
             end
         end
     end
-
-    return
 end

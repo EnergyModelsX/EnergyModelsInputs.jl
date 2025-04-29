@@ -196,7 +196,7 @@ function update_dict(dict::Dict, paths::Array)
             if haskey(sub_dict, key)
                 sub_dict = sub_dict[key]
             else
-                println("Key ", key, " not found in dictionary")
+                @warn("Key $(key) not found in dictionary")
                 break
             end
         end
@@ -204,7 +204,7 @@ function update_dict(dict::Dict, paths::Array)
         if haskey(sub_dict, last_key)
             sub_dict[last_key] = path[end]
         else
-            println("Key ", last_key, " not found in dictionary")
+            @warn("Key $(last_key) not found in dictionary")
         end
     end
     return dict

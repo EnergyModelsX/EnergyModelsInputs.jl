@@ -45,10 +45,10 @@ function create_single_node(
 )
     tmp = RefSource(
         i,
-        time_profile(node["capacity"], time_structure(casedata)),
-        time_profile(node["OPEX_variable"], time_structure(casedata)),
-        time_profile(node["OPEX_fixed"], time_structure(casedata)),
-        resource_dict(Dict(node["output"]), products(casedata)),
+        time_profile(node["capacity"], get_time_struct(casedata)),
+        time_profile(node["OPEX_variable"], get_time_struct(casedata)),
+        time_profile(node["OPEX_fixed"], get_time_struct(casedata)),
+        resource_dict(Dict(node["output"]), get_products(casedata)),
         create_extradatas(node, nodetype, modeltype, casedata),
     )
 

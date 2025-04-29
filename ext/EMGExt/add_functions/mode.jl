@@ -50,8 +50,8 @@ function create_single_transmission_mode(
     modeltype::EnergyModel,
     casetype,
 )
-    T = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    T = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     d = get_distance_factor(tm, t_data, 𝒜)
     tm = update_CAPEX!(tm, d)
@@ -80,8 +80,8 @@ function create_single_transmission_mode(
     modeltype::EnergyModel,
     casetype,
 )
-    T = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    T = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     d = get_distance_factor(tm, t_data, 𝒜)
 
@@ -111,8 +111,8 @@ function create_single_transmission_mode(
     modeltype::EnergyModel,
     casetype,
 )
-    T = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    T = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     d = get_distance_factor(tm, t_data, 𝒜)
 
@@ -144,8 +144,8 @@ function create_single_transmission_mode(
     modeltype::EnergyModel,
     casetype,
 )
-    T = INP.time_structure(casedata)
-    𝒫 = INP.products(casedata)
+    T = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
 
     d = get_distance_factor(tm, t_data, 𝒜)
 
