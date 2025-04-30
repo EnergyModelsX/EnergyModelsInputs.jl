@@ -1,26 +1,25 @@
 # Create the case and run the case study
-T = TwoLevel(4, 1, SimpleTimes(12, 2); op_per_strat = 8760.0)
+𝒯 = TwoLevel(4, 1, SimpleTimes(12, 2); op_per_strat = 8760.0)
 casetype = BaseCase("case")
 type_of_model = OperationalModel
 
-m, case = setup_case_model(
+m, case, modeltype = setup_case_model(
     joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMCO2"),
     type_of_model,
-    T,
+    𝒯,
     casetype,
 )
 
 # Extract the individual resources
-𝒫 = case[:products]
+𝒫 = get_products(case)
 power = filter(x -> x.id == "Power", 𝒫)[1]
 co2_proxy = filter(x -> x.id == "CO2_proxy", 𝒫)[1]
 co2 = filter(x -> x.id == "CO2", 𝒫)[1]
 ng = filter(x -> x.id == "NG", 𝒫)[1]
 
 # Extract sum other properties
-𝒯 = case[:T]
-𝒩 = case[:nodes]
-ℒ = case[:links]
+𝒩 = get_nodes(case)
+ℒ = get_links(case)
 
 @testset "Link connections" begin
     co2_source = filter(x -> x.id == "co2_source", 𝒩)[1]

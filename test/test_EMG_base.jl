@@ -11,11 +11,11 @@ optimize!(m)
 @test termination_status(m) == MOI.OPTIMAL
 
 # Extract the required values fom the model
-𝒫 = case[:products]
-𝒩 = case[:nodes]
-ℒ = case[:links]
-𝒜 = case[:areas]
-ℒᵗʳᵃⁿˢ = case[:transmission]
+𝒫 = get_products(case)
+𝒩 = get_nodes(case)
+ℒ = get_links(case)
+𝒜 = get_areas(case)
+ℒᵗʳᵃⁿˢ = get_transmissions(case)
 ℳ = modes(ℒᵗʳᵃⁿˢ)
 coal = filter(p -> p.id == "coal", 𝒫)[1]
 power = filter(p -> p.id == "power", 𝒫)[1]

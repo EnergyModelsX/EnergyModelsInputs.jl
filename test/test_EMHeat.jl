@@ -2,7 +2,7 @@
 # The example is based on the example from the package
 # Run and solve the model
 𝒯 = TwoLevel(4, 4, SimpleTimes(12, 2); op_per_strat = 8760)
-m, case = setup_case_model(
+m, case, modeltype = setup_case_model(
     joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMHeat"),
     OperationalModel,
     𝒯,
@@ -15,9 +15,9 @@ optimize!(m)
 @test termination_status(m) == MOI.OPTIMAL
 
 # Extract the required resource
-𝒫 = case[:products]
-𝒩 = case[:nodes]
-ℒ = case[:links]
+𝒫 = get_products(case)
+𝒩 = get_nodes(case)
+ℒ = get_links(case)
 heat_lt = filter(x -> x.id == "heat_lt", 𝒫)[1]
 heat_ht = filter(x -> x.id == "heat_ht", 𝒫)[1]
 power = filter(x -> x.id == "power", 𝒫)[1]

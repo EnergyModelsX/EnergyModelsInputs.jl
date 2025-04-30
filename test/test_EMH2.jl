@@ -14,7 +14,7 @@ end
     function test_electrolysis(name, type)
         # Run and solve the model
         𝒯 = TwoLevel(4, 4, SimpleTimes(5, 2); op_per_strat = 8760)
-        m, case = test_case_hydrogen(name, 𝒯)
+        m, case, modeltype = test_case_hydrogen(name, 𝒯)
         set_optimizer(m, optimizer_scip)
         optimize!(m)
 
@@ -22,8 +22,8 @@ end
         @test termination_status(m) == MOI.OPTIMAL
 
         # Extract the required resource
-        𝒫 = case[:products]
-        𝒩 = case[:nodes]
+        𝒫 = get_products(case)
+        𝒩 = get_nodes(case)
         power = filter(x -> x.id == "power", 𝒫)[1]
         h2 = filter(x -> x.id == "H2", 𝒫)[1]
 
@@ -61,13 +61,13 @@ end
     𝒯 = TwoLevel(4, 4, SimpleTimes(25, 2); op_per_strat = 8760)
 
     # Test of the H2 storage cases
-    m, case = test_case_hydrogen("case_h2_stor", 𝒯)
+    m, case, modeltype = test_case_hydrogen("case_h2_stor", 𝒯)
     set_optimizer(m, optimizer_scip)
     optimize!(m)
 
     # Extract the required resource
-    𝒫 = case[:products]
-    𝒩 = case[:nodes]
+    𝒫 = get_products(case)
+    𝒩 = get_nodes(case)
     power = filter(x -> x.id == "power", 𝒫)[1]
     h2 = filter(x -> x.id == "H2", 𝒫)[1]
 
@@ -117,13 +117,13 @@ end
     𝒯 = TwoLevel(4, 4, SimpleTimes(25, 2); op_per_strat = 8760)
 
     # Test of the reformer case
-    m, case = test_case_hydrogen("case_reformer", 𝒯)
+    m, case, modeltype = test_case_hydrogen("case_reformer", 𝒯)
     set_optimizer(m, optimizer_scip)
     optimize!(m)
 
     # Extract the required resource
-    𝒫 = case[:products]
-    𝒩 = case[:nodes]
+    𝒫 = get_products(case)
+    𝒩 = get_nodes(case)
     ng = filter(x -> x.id == "ng", 𝒫)[1]
     co2 = filter(x -> x.id == "CO2", 𝒫)[1]
     power = filter(x -> x.id == "power", 𝒫)[1]

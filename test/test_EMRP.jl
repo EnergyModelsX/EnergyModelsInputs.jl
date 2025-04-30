@@ -1,13 +1,13 @@
 @testset "NonDisRes and HydroStorage" begin
     # Create a sample test case for the system
-    T = TwoLevel(4, 1, SimpleTimes(24, 2))
+    𝒯 = TwoLevel(4, 1, SimpleTimes(24, 2))
     casetype = BaseCase("case_hydro_simple")
     type_of_model = OperationalModel
     casename = "case_hydro_simple"
-    m, case = setup_case_model(
+    m, case, modeltype = setup_case_model(
         joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
-        T,
+        𝒯,
         casetype,
     )
 
@@ -19,9 +19,8 @@
     @test termination_status(m) == MOI.OPTIMAL
 
     # Extract the required resource
-    𝒯 = case[:T]
-    𝒫 = case[:products]
-    𝒩 = case[:nodes]
+    𝒫 = get_products(case)
+    𝒩 = get_nodes(case)
     power = filter(x -> x.id == "Power", 𝒫)[1]
     init_prof = StrategicProfile([20, 25, 30, 20])
     min_prof = StrategicProfile([0.1, 0.2, 0.05, 0.1])
@@ -99,13 +98,13 @@ end
     operational_periods = SimpleTimes(op_number, op_duration)
 
     # Create the time structure and global data
-    T = TwoLevel(4, 1, operational_periods; op_per_strat = 168)
+    𝒯 = TwoLevel(4, 1, operational_periods; op_per_strat = 168)
     casetype = BaseCase("case_hydro_detailed")
     type_of_model = OperationalModel
-    m, case = setup_case_model(
+    m, case, modeltype = setup_case_model(
         joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
-        T,
+        𝒯,
         casetype,
     )
 
@@ -116,9 +115,8 @@ end
     @test termination_status(m) == MOI.OPTIMAL
 
     # Extract the required resource
-    𝒯 = case[:T]
-    𝒫 = case[:products]
-    𝒩 = case[:nodes]
+    𝒫 = get_products(case)
+    𝒩 = get_nodes(case)
     power = filter(x -> x.id == "Power", 𝒫)[1]
     water = filter(x -> x.id == "Water", 𝒫)[1]
 
@@ -205,13 +203,13 @@ end
 
 @testset "Battery types" begin
     # Create a sample test case for the system
-    T = TwoLevel(4, 1, SimpleTimes(24, 2); op_per_strat = 8760)
+    𝒯 = TwoLevel(4, 1, SimpleTimes(24, 2); op_per_strat = 8760)
     casetype = BaseCase("case_battery")
     type_of_model = OperationalModel
-    m, case = setup_case_model(
+    m, case, modeltype = setup_case_model(
         joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
-        T,
+        𝒯,
         casetype,
     )
 
@@ -220,9 +218,8 @@ end
     optimize!(m)
 
     # Extract the required resource
-    𝒯 = case[:T]
-    𝒫 = case[:products]
-    𝒩 = case[:nodes]
+    𝒫 = get_products(case)
+    𝒩 = get_nodes(case)
     power = filter(x -> x.id == "Power", 𝒫)[1]
     res_up = filter(x -> x.id == "reserve_up", 𝒫)[1]
     res_down = filter(x -> x.id == "reserve_down", 𝒫)[1]

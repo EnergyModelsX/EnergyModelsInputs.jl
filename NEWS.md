@@ -45,7 +45,7 @@
 
 * `EnergyModelsBase`:
   * 0.8.1 -> 0.9
-  * No changes required, except for increase in the version number.
+  * Required changes to function `create_case` for the new `Case` type.
 * `EnergyModelsRenewableProducers`:
   * 0.6.2 -> 0.6.5
   * No changes required, except for increase in the version number.
@@ -53,6 +53,7 @@
 * `EnergyModelsGeography`:
   * 0.10 -> 0.11
   * Inclusion of checks required adjustment of the input data set for the tests.
+  * Required changes to function `create_case` for the new `Case` type.
 * `EnergyModelsCO2`:
   * 0.7.5 -> 0.7.6
   * No changes required, except for increase in the version number.
