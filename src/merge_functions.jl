@@ -1,5 +1,5 @@
 """
-    merge_case(folder::String, filename::String, casetype::AbstractInputCase, storyline::AbstractStoryline)
+    merge_case!(folder::String, casetype::AbstractInputCase, storyline::AbstractStoryline)
 
 Merges the different YAML files into a single large file to allow for the application of the
 merge key (default) concept of the YAML language. The single file has the suffix `_merged`.
@@ -12,74 +12,85 @@ The default approach for an [`AbstractInputCase`](@ref) utilizes the order speci
 - `casetype::AbstractInputCase` is the specified input case file.
 - `storyline` is the storyline object.
 """
-function merge_case(
+function merge_case!(
     folder::String,
     casetype::AbstractInputCase,
     storyline::AbstractStoryline,
 )
-    filename = name(casetype)
-    open(joinpath(folder, filename * "_merged.yml"), "w") do file
-        for name ∈ merge_names(casetype)
-            write(file, read(joinpath(folder, name * ".yml"), String))
+    case_name = name(casetype)
+    open(joinpath(folder, case_name * "_merged.yml"), "w") do file
+        for file_name ∈ merge_names(casetype)
+            write(file, read(joinpath(folder, file_name * ".yml"), String))
             write(file, "\n")
         end
     end
     # Load the merged file using YAML, this removes duplicate, keeping the data coming last
     disable_logging(Error)
-    merged_data = YAML.load_file(joinpath(folder, filename * "_merged.yml"))
+    merged_data = YAML.load_file(joinpath(folder, case_name * "_merged.yml"))
     disable_logging(Debug)
 
     # Save this cleaned data as a yml file
-    YAML.write_file(joinpath(folder, filename * "_merged.yml"), merged_data)
+    YAML.write_file(joinpath(folder, case_name * "_merged.yml"), merged_data)
 end
 
 
 """
-    merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, casetype)
+    merge_inputs_storyline!(
+        folder::String,
+        merge_dir::String,
+        storyline::AbstractStoryline,
+        casetype::AbstractInputCase
+    )
 
-Merge input files from a default directory and a storyline-specific directory into a new directory.
+Merge input files from a default directory and a storyline-specific directory into a new
+directory.
 
 # Arguments
-- `sheets`: A collection of sheet names to be processed.
-- `folder` is the root directory containing the default and storyline-specific directories.
-- `merge_dir` is the location of the merged data
-- `casename` is the name of the case file.
-- `storyline` is the storyline object.
-- `casetype` is the type of the case object.
+- `folder::String` is the root directory containing the default and storyline-specific directories.
+- `merge_dir::String` is the location of the merged data.
+- `storyline::AbstractStoryline` is the storyline instance.
+- `casetype::AbstractInputCase` is the input case instance.
 """
-function merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, casetype)
+function merge_inputs_storyline!(
+    folder::String,
+    merge_dir::String,
+    storyline::AbstractStoryline,
+    casetype::AbstractInputCase
+)
+    # Load the config file for the storyline
     disable_logging(Error)
     config = YAML.load_file(joinpath(folder, "Default", "storyline_config.yml"))
     disable_logging(Debug)
 
-    for sheet ∈ sheets
-        filename = "$((sheet=="case" ? casename : sheet)).yml"
-        key = occursin("case", sheet) ? "case" : sheet
+    # Iterate through the individual files and merge the files
+    for file ∈ file_names(casetype)
+        file_name = file * ".yml"
+        key = occursin("case", file) ? "case" : file
         if config[key] == "deep"
-            if isfile(joinpath(folder, name(storyline), filename))
-                merge_yaml_deep(
-                    joinpath(folder, "Default", filename),
-                    joinpath(folder, name(storyline), filename),
-                    joinpath(merge_dir, filename),
+            if isfile(joinpath(folder, name(storyline), file_name))
+                merge_yaml_deep!(
+                    joinpath(folder, "Default", file_name),
+                    joinpath(folder, name(storyline), file_name),
+                    joinpath(merge_dir, file_name),
                 )
             else
                 cp(
-                    joinpath(folder, "Default", filename),
-                    joinpath(merge_dir, filename);
+                    joinpath(folder, "Default", file_name),
+                    joinpath(merge_dir, file_name);
                     force = true,
                 )
             end
         elseif config[key] == "normal"
-            if isfile(joinpath(folder, name(storyline), filename))
-                merge_yaml(
-                    joinpath(folder, "Default", filename),
-                    joinpath(folder, name(storyline), filename),
-                    joinpath(merge_dir, filename),
+            if isfile(joinpath(folder, name(storyline), file_name))
+                merge_yaml!(
+                    joinpath(folder, "Default", file_name),
+                    joinpath(folder, name(storyline), file_name),
+                    joinpath(merge_dir, file_name),
                 )
             else
                 cp(
-                    joinpath(folder, "Default", filename),
-                    joinpath(merge_dir, filename);
+                    joinpath(folder, "Default", file_name),
+                    joinpath(merge_dir, file_name);
                     force = true,
                 )
             end
@@ -88,7 +99,7 @@ function merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, 
 end
 
 """
-    merge_yaml(file_def::String, file_spe::String, file_out::String)
+    merge_yaml!(file_def::String, file_spe::String, file_out::String)
 
 Merge two YAML files into a single output file at the first level.
 
@@ -107,13 +118,12 @@ Finally, it re-adds the tags to the merged dictionary and saves the result to th
 - `file_spe::String` is the path to the specific YAML file.
 - `file_out::String` is the path to the output file where the result will be written.
 
-# Description
 # Examples
 ```julia
-merge_yaml("default.yaml", "specific.yaml", "output.yaml")
+merge_yaml!("default.yaml", "specific.yaml", "output.yaml")
 ```
 """
-function merge_yaml(file_def::String, file_spe::String, file_out::String)
+function merge_yaml!(file_def::String, file_spe::String, file_out::String)
     # load files
     default_dat = YAML.load(open(file_def))
     spe_dat = YAML.load(open(file_spe))
@@ -142,12 +152,11 @@ function merge_yaml(file_def::String, file_spe::String, file_out::String)
     end
 
     # readd the tags and save the file
-    re_add_tags(merged, tags, file_out)
-    return
+    re_add_tags!(file_out, merged, tags)
 end
 
 """
-    merge_yaml_deep(file_def::String, file_spe::String, file_out::String)
+    merge_yaml_deep!(file_def::String, file_spe::String, file_out::String)
 
 Merge two YAML files into a single output file.
 
@@ -156,7 +165,7 @@ of the input files as text. Then it retrieves the "&" tags and the "<<: *" tags 
 default file and stores them in dictionaries. After removing these tags from the input files,
 it parses the remaining text as nested dictionaries. It then finds the elements from the
 specific file ∈ the default file and updates the values. Finally, it re-adds the tags to the
-    merged dictionary and saves the result to the output file.
+merged dictionary and saves the result to the output file.
 
 # Arguments
 - `file_def::String` is the path to the default YAML file.
@@ -165,10 +174,10 @@ specific file ∈ the default file and updates the values. Finally, it re-adds t
 
 # Examples
 ```julia
-merge_yaml_deep("default.yaml", "specific.yaml", "output.yaml")
+merge_yaml_deep!("default.yaml", "specific.yaml", "output.yaml")
 ```
 """
-function merge_yaml_deep(file_def::String, file_spe::String, file_out::String)
+function merge_yaml_deep!(file_def::String, file_spe::String, file_out::String)
     # read the input file as txt
     def_txt = open(file_def) do f
         readlines(f)
@@ -209,6 +218,5 @@ function merge_yaml_deep(file_def::String, file_spe::String, file_out::String)
     merged = update_dict(def_dat, to_change)
 
     # readd the tags and save the file
-    re_add_tags(merged, tags, tags_star, file_out)
-    return
+    re_add_tags!(file_out, merged, tags, tags_star)
 end

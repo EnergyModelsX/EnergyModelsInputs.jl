@@ -131,14 +131,7 @@ function create_casedata(
     end
 
     if name(storyline) != "Default"
-        merge_inputs_storyline(
-            file_names(casetype),
-            folder,
-            merge_dir,
-            "$(name(casetype))",
-            storyline,
-            casetype,
-        )
+        merge_inputs_storyline!(folder, merge_dir, storyline, casetype)
     else
         for file ∈ file_names(casetype)
             filename = file * ".yml"
@@ -150,7 +143,7 @@ function create_casedata(
         end
     end
     # Merge the individual files into a single file for the applicaiton of merge keys
-    merge_case(merge_dir, casetype, storyline)
+    merge_case!(merge_dir, casetype, storyline)
     merged_data = YAML.load_file(joinpath(merge_dir, name(casetype) * "_merged.yml"))
 
     # Create the individual fields of `CaseData`
