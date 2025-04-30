@@ -25,6 +25,7 @@ include(joinpath("add_functions", "link.jl"))
 include(joinpath("add_functions", "node.jl"))
 include(joinpath("add_functions", "resource.jl"))
 include("functions.jl")
+include("merge_functions.jl")
 include("utils.jl")
 include("storyline_utils.jl")
 
