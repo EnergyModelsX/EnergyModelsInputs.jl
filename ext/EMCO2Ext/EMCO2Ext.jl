@@ -3,6 +3,7 @@ module EMCO2Ext
 using EnergyModelsBase
 using EnergyModelsCO2
 using EnergyModelsInputs
+using .EnergyModelsInputs: AbstractCaseData
 using TimeStruct
 
 const EMB = EnergyModelsBase

@@ -1,91 +1,82 @@
 function INP.create_single_node(
-    nodetype::Type{CO2Source},
-    casedata,
-    node,
-    i,
+    node_type::Type{CO2Source},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = CO2Source(
-        i,
-        time_profile(node["capacity"], 𝒯),
-        time_profile(node["OPEX_variable"], 𝒯),
-        time_profile(node["OPEX_fixed"], 𝒯),
-        resource_dict(Dict(node["output"]), 𝒫),
-        INP.create_extradatas(node, nodetype, modeltype, casedata),
+    return CO2Source(
+        id,
+        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯),
+        time_profile(node_data["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        INP.create_extradatas(node_data, node_type, modeltype, case_data),
     )
-
-    return tmp
 end
 
 function INP.create_single_node(
-    nodetype::Type{CO2Storage},
-    casedata,
-    node,
-    i,
+    node_type::Type{CO2Storage},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = CO2Storage(
-        i,
+    return CO2Storage(
+        id,
         INP.get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
-            node,
+            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
+            node_data,
             𝒯,
             storyline,
         ),
         INP.get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
-            node,
+            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
+            node_data,
             𝒯,
             storyline,
         ),
-        match_resource(node["stored_resource"], 𝒫),
-        resource_dict(Dict(node["input"]), 𝒫),
-        INP.create_extradatas(node, nodetype, modeltype, casedata),
+        match_resource(node_data["stored_resource"], 𝒫),
+        resource_dict(Dict(node_data["input"]), 𝒫),
+        INP.create_extradatas(node_data, node_type, modeltype, case_data),
     )
-
-    return tmp
 end
 
 function INP.create_single_node(
-    nodetype::Union{Type{RefNetworkNodeRetrofit},Type{CCSRetroFit}},
-    casedata,
-    node,
-    i,
+    node_type::Union{Type{RefNetworkNodeRetrofit},Type{CCSRetroFit}},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = nodetype(
-        i,
-        time_profile(node["capacity"], 𝒯),
-        time_profile(node["OPEX_variable"], 𝒯),
-        time_profile(node["OPEX_fixed"], 𝒯),
-        resource_dict(Dict(node["input"]), 𝒫),
-        resource_dict(Dict(node["output"]), 𝒫),
-        match_resource(node["co2_proxy_resource"], 𝒫),
-        INP.create_extradatas(node, nodetype, modeltype, casedata),
+    return node_type(
+        id,
+        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯),
+        time_profile(node_data["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node_data["input"]), 𝒫),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        match_resource(node_data["co2_proxy_resource"], 𝒫),
+        INP.create_extradatas(node_data, node_type, modeltype, case_data),
     )
-
-    return tmp
 end

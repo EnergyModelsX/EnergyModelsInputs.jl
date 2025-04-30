@@ -62,13 +62,13 @@ const optimizer_scip = optimizer_with_attributes(
         end
     end
 
-    # @testset "Input | CO₂" begin
-    #     include("test_EMCO2.jl")
-    # end
+    @testset "Input | CO₂" begin
+        include("test_EMCO2.jl")
+    end
 
-    # @testset "Input | Heat" begin
-    #     include("test_EMHeat.jl")
-    # end
+    @testset "Input | Heat" begin
+        include("test_EMHeat.jl")
+    end
 
     # @testset "Input | Hydrogen" begin
     #     include("test_EMH2.jl")
