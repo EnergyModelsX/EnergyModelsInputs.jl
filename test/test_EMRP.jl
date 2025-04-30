@@ -1,13 +1,12 @@
 @testset "NonDisRes and HydroStorage" begin
     # Create a sample test case for the system
     T = TwoLevel(4, 1, SimpleTimes(24, 2))
-    casetype = BaseCase()
+    casetype = BaseCase("case_hydro_simple")
     type_of_model = OperationalModel
     casename = "case_hydro_simple"
     m, case = setup_case_model(
         joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
-        casename,
         T,
         casetype,
     )
@@ -101,13 +100,11 @@ end
 
     # Create the time structure and global data
     T = TwoLevel(4, 1, operational_periods; op_per_strat = 168)
-    casetype = BaseCase()
+    casetype = BaseCase("case_hydro_detailed")
     type_of_model = OperationalModel
-    casename = "case_hydro_detailed"
     m, case = setup_case_model(
         joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
-        casename,
         T,
         casetype,
     )
@@ -209,13 +206,11 @@ end
 @testset "Battery types" begin
     # Create a sample test case for the system
     T = TwoLevel(4, 1, SimpleTimes(24, 2); op_per_strat = 8760)
-    casetype = BaseCase()
+    casetype = BaseCase("case_battery")
     type_of_model = OperationalModel
-    casename = "case_battery"
     m, case = setup_case_model(
         joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
         type_of_model,
-        casename,
         T,
         casetype,
     )

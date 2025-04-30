@@ -2,10 +2,9 @@
     setup_case_model(
         datafolder::String,
         type_of_model::Type{<:EnergyModel},
-        casename::String,
         𝒯::TimeStructure,
         storyline::AbstractStoryline,
-        casetype::AbstractCase;
+        casetype::AbstractInputCase;
         keep_tmp_files::Bool = false,
     )
 
@@ -16,12 +15,10 @@ model creation and optimization.
 - `datafolder::String` is the datafolder with the input YAML files.
 - `type_of_model::Type{<:EnergyModel}` is the energy model, *e.g.*, it is specified as
   `OperationalModel`. It is **NOT** the instance.
-- `casename::String` is the case name. It is required that a YAML file of this name is located
-  within `datafolder`.
 - `𝒯` is the time structure for the analysis.
 - `storyline::AbstractStoryline` is the used storyline. If the storyline is not included (it
   is **NOT** a keyword argument), a `RefStoryline("Default")` is created.
-- `casetype::AbstractCase` is the considered case.
+- `casetype::AbstractInputCase` is the considered case.
 
 # Keyword arguments
 - `keep_tmp_files::Bool = false` is a keyword argument specifting whether the merged files
@@ -34,17 +31,15 @@ model creation and optimization.
 function setup_case_model(
     datafolder::String,
     type_of_model::Type{<:EnergyModel},
-    casename::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
-    casetype::AbstractCase;
+    casetype::AbstractInputCase;
     keep_tmp_files::Bool = false,
 )
     # Create the CaseData which stores all information
     casedata, merge_folder = create_casedata(
         datafolder,
         type_of_model,
-        casename,
         𝒯,
         storyline,
         casetype;
@@ -66,15 +61,13 @@ end
 function setup_case_model(
     datafolder::String,
     type_of_model::Type{<:EnergyModel},
-    casename::String,
-    𝒯,
-    casetype::AbstractCase;
+    𝒯::TimeStructure,
+    casetype::AbstractInputCase;
     keep_tmp_files::Bool = false,
 )
     return setup_case_model(
         datafolder,
         type_of_model,
-        casename,
         𝒯,
         RefStoryline("Default"),
         casetype;
@@ -90,7 +83,7 @@ casedata containing the input data.
 The case returned contains the nodes, links products, timestructure and global data
 (and can contain more depending on the package used (e.g.: Areas with EnergyModelsGeography))
 """
-function create_case(modeltype, casedata)
+function create_case(modeltype, casedata::CaseData)
     # Define the different resources
     𝒫 = get_products(casedata)
     𝒩 = create_nodes(casedata, modeltype)
@@ -267,17 +260,23 @@ function create_nodes(casedata, modeltype::EnergyModel)
 end
 
 """
-    create_casedesc(folder::String, name::String, storyline::AbstractStoryline)
+    create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline)
     create_casedesc(data::Dict)
 
-Returns the [`CaseDesc`](@ref) in a given `folder`, `name`, and `storyline`
-If a Dict is provided, it utilizes the stored values of the keys `"techs"` and '"links"'
-(if present).
+Returns a [`AbstractCaseDesc`](@ref) based on the loaded merged case file, loaded in `data`
+and the storyline.
+The default behavior returns a [`CaseDesc`](@ref) utilizing the stored values of the keys
+`"techs"` and '"links"' (if present) to return a [`CaseDesc`](@ref).
+
+If the input is limited to a dictionary, it utilizes the default behavior
+
+# Arguments
+- `data::Dict` is the data loaded from the merged YAML file.
+- `casetype::AbstractInputCase` is the input case.
+- `storyline` is the storyline object.
 """
-function create_casedesc(folder::String, name::String, storyline::AbstractStoryline)
-    data = YAML.load_file(joinpath(folder, name * ".yml"))
-    return create_casedesc(data::Dict)
-end
+create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline) =
+    create_casedesc(data)
 function create_casedesc(data::Dict)
     return CaseDesc(
         copy(data["techs"]),
@@ -286,34 +285,47 @@ function create_casedesc(data::Dict)
 end
 
 """
-    merge_case(folder, filename, storyline, casetype)
+    merge_case(folder::String, filename::String, casetype::AbstractInputCase, storyline::AbstractStoryline)
 
-This function merges the given case file with the merged techs file (which contains the
-default techs). The folder input is the root folder containing the data.
+Merges the different YAML files into a single large file to allow for the application of the
+merge key (default) concept of the YAML language. The single file has the suffix `_merged`.
+
+The default approach for an [`AbstractInputCase`](@ref) utilizes the order specified in
+[`merge_names`](@ref).
+
+# Arguments
+- `folder::String` is the directory where the YAML files are located.
+- `casetype::AbstractInputCase` is the specified input case file.
+- `storyline` is the storyline object.
 """
-function merge_case(folder, filename, storyline, casetype)
-    open(joinpath(folder, "$(filename)_merged.yml"), "w") do file
-        write(file, read(joinpath(folder, "techs.yml"), String))
-        write(file, "\n")
-        write(file, read(joinpath(folder, "$(filename).yml"), String))
+function merge_case(
+    folder::String,
+    casetype::AbstractInputCase,
+    storyline::AbstractStoryline,
+)
+    filename = name(casetype)
+    open(joinpath(folder, filename * "_merged.yml"), "w") do file
+        for name ∈ merge_names(casetype)
+            write(file, read(joinpath(folder, name * ".yml"), String))
+            write(file, "\n")
+        end
     end
     # Load the merged file using YAML, this removes duplicate, keeping the data coming last
     disable_logging(Error)
-    merged_data = YAML.load_file(joinpath(folder, "$(filename)_merged.yml"))
+    merged_data = YAML.load_file(joinpath(folder, filename * "_merged.yml"))
     disable_logging(Debug)
 
-    # save this cleaned data as a yml file
-    YAML.write_file(joinpath(folder, "$(filename)_merged.yml"), merged_data)
+    # Save this cleaned data as a yml file
+    YAML.write_file(joinpath(folder, filename * "_merged.yml"), merged_data)
 end
 
 """
     create_casedata(
-        folder,
-        type_of_model,
-        case_desc_file,
-        𝒯,
+        folder::String,
+        type_of_model::Type{<:EnergyModel},
+        𝒯::TimeStructure,
         storyline::AbstractStoryline,
-        casetype;
+        casetype::AbstractInputCase;
         keep_tmp_files = false,
     )
 
@@ -321,34 +333,36 @@ Create a [`CaseData`](@ref) object by merging input files from a default directo
 specific directory.
 
 # Arguments
-- `folder`: The root directory containing the default and storyline-specific directories.
-- `type_of_model`: The type of the model to run, *e.g.*, OperationalModel or InvestmentModel
-- `case_desc_file`: The name of the case description file (without the .yml extension).
-- `𝒯`: The time profile.
-- `storyline::AbstractStoryline`: The storyline object.
-- `casetype`: The type of the case object.
+- `folder::String` is the root directory containing the default and storyline-specific
+  directories.
+- `type_of_model::Type{<:EnergyModel}` is the type of the model to run, *e.g.*,
+  [`OperationalModel`](@extref EnergyModelsBase.EnergyModel).
+- `casename::String` is the name of the case description file (without the .yml extension).
+- `𝒯::TimeStructure` is the chosen time structure.
+- `storyline::AbstractStoryline` is the storyline object.
+- `casetype::AbstractInputCase` is the type of the case object.
 
 # Optional Arguments
-- `keep_tmp_files` = false: whether to store the merged file in a temporary or a permanent dir.
+- `keep_tmp_files::Bool` = false: whether to store the merged file in a temporary or a
+  permanent directory.
 
 # Returns
-- `casedata`: A [`CaseData`](@ref) object containing the case data correspondiong to the
+- `casedata` is a [`CaseData`](@ref) object containing the case data correspondiong to the
   merged data of default and the storyline.
-- `merge_dir`: The path to the directory where the merged files are stored.
+- `merge_dir` is the path to the directory where the merged files are stored.
 """
 function create_casedata(
-    folder,
-    type_of_model,
-    case_desc_file,
-    𝒯,
+    folder::String,
+    type_of_model::Type{<:EnergyModel},
+    𝒯::TimeStructure,
     storyline::AbstractStoryline,
-    casetype;
-    keep_tmp_files = false,
+    casetype::AbstractInputCase;
+    keep_tmp_files::Bool = false,
 )
     if keep_tmp_files
         merge_dir = joinpath(
             folder,
-            "Merged",
+            "merged",
             "$(String(nameof(typeof(casetype))))_$(name(storyline))",
         )
         if !isdir(merge_dir)
@@ -358,19 +372,18 @@ function create_casedata(
         merge_dir = mktempdir(folder; prefix = "emx_", cleanup = true)
     end
 
-    sheets = ["global_data", "resources", "techs", "case"]
-    if storyline.name != "Default"
+    if name(storyline) != "Default"
         merge_inputs_storyline(
-            sheets,
+            file_names(casetype),
             folder,
             merge_dir,
-            "$(case_desc_file)",
+            "$(name(casetype))",
             storyline,
             casetype,
         )
     else
-        for sheet ∈ sheets
-            filename = "$((sheet=="case" ? case_desc_file : sheet)).yml"
+        for file ∈ file_names(casetype)
+            filename = file * ".yml"
             cp(
                 joinpath(folder, "Default", filename),
                 joinpath(merge_dir, filename);
@@ -378,15 +391,20 @@ function create_casedata(
             )
         end
     end
+    # Merge the individual files into a single file for the applicaiton of merge keys
+    merge_case(merge_dir, casetype, storyline)
+    merged_data = YAML.load_file(joinpath(merge_dir, name(casetype) * "_merged.yml"))
+
+    # Create the individual fields of `CaseData`
     𝒫 = create_resources(merge_dir, storyline, 𝒯, casetype)
-
-    merge_case(merge_dir, "$(case_desc_file)", storyline, casetype) # merge techs and case
-
     modeltype = create_modeltype(type_of_model, merge_dir, 𝒫, 𝒯, storyline)
+    case_desc = create_casedesc(merged_data, casetype, storyline)
+
+    # Create the `CaseData` instance
     casedata = CaseData(
         casetype,
         storyline,
-        create_casedesc(merge_dir, "$(case_desc_file)_merged", storyline),
+        case_desc,
         𝒯,
         𝒫,
         modeltype,
@@ -416,7 +434,8 @@ function merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, 
 
     for sheet ∈ sheets
         filename = "$((sheet=="case" ? casename : sheet)).yml"
-        if config[sheet] == "deep"
+        key = occursin("case", sheet) ? "case" : sheet
+        if config[key] == "deep"
             if isfile(joinpath(folder, name(storyline), filename))
                 merge_yaml_deep(
                     joinpath(folder, "Default", filename),
@@ -430,7 +449,7 @@ function merge_inputs_storyline(sheets, folder, merge_dir, casename, storyline, 
                     force = true,
                 )
             end
-        elseif config[sheet] == "normal"
+        elseif config[key] == "normal"
             if isfile(joinpath(folder, name(storyline), filename))
                 merge_yaml(
                     joinpath(folder, "Default", filename),

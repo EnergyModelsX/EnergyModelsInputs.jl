@@ -4,6 +4,12 @@
 
 * Errros due to YAML changes with respect to keys, to be adjusted in another PR.
 
+### Changes to `CaseData` and `CaseDesc`
+
+* Made `CaseData` parametric to reduce the number of repetitions in the `EMG` extension.
+* Include the different file names in `BaseCase` and `GeoBaseCase`.
+* Rewrote how `CaseData` is created to simplify the approach.
+
 ### Included new packages
 
 * Add extensions for support of `EnergyModelsHydrogen` and `EnergyModelsHeat`:
@@ -14,6 +20,9 @@
 
 ### Changed naming of functions
 
+* The following types were renamed:
+  * `AbstractCase` to `AbstractInputCase` and
+  * `AbstractGeoCase` to `AbstractGeoInputCase`.
 * The following core functions were renamed:
   * `create_modeltype_inst` with `create_modeltype`
 * The following utility functions were renamed:

@@ -1,7 +1,7 @@
 # Create a sample test case for the system
 𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
-m, case = setup_case_model(datafolder, InvestmentModel, "case_base", 𝒯, BaseCase())
+m, case = setup_case_model(datafolder, InvestmentModel, 𝒯, BaseCase("case_base"))
 
 # Run and solve the model
 set_optimizer(m, optimizer)

@@ -3,7 +3,7 @@
 storyline = RefStoryline("storyline")
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
 m, case =
-    setup_case_model(datafolder, OperationalModel, "case_base", 𝒯, storyline, BaseCase())
+    setup_case_model(datafolder, OperationalModel, 𝒯, storyline, BaseCase("case_base"))
 
 # Run and solve the model
 set_optimizer(m, optimizer)
