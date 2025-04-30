@@ -5,9 +5,8 @@
 m, case = setup_case_model(
     joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMHeat"),
     OperationalModel,
-    "case_district_heat",
     𝒯,
-    BaseCase(),
+    BaseCase("case_district_heat"),
 )
 set_optimizer(m, optimizer)
 optimize!(m)

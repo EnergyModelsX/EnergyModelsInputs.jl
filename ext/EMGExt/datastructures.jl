@@ -34,40 +34,16 @@ Returns the transmission corridors of the case description.
 EMG.get_transmissions(case_desc::GeoCaseDesc) = case_desc.transmissions
 
 """
-    struct CaseDataGeo <: INP.AbstractCaseData
-
-Defines all the necessary data for running the case.
-
-# Fields
-- **`case::INP.AbstractCase`** is the used case.
-- **`storyline::INP.AbstractStoryline`** is the used `Storyline`.
-- **`case_desc::GeoCaseDesc`** is the description of the case, incl. technologies and
-  included areas.
-- **`time_structure::TimeStructure`** is the used `Timestructure`.
-- **`modeltype::EnergyModel`** is the model type use in the analysis.
-- **`extra_case_data::Dict{String,INP.AbstractExtraCaseData}`** can be used to define extra
-    case data needed in other packages.
-"""
-struct CaseDataGeo <: INP.AbstractCaseData
-    case::INP.AbstractGeoCase
-    storyline::INP.AbstractStoryline
-    case_desc::GeoCaseDesc
-    time_structure::TimeStructure
-    products::Array{Resource}
-    modeltype::EnergyModel
-    extra_case_data::Vector{INP.AbstractExtraCaseData}
-end
-
-"""
-    EMG.case_desc(casedata::CaseDataGeo)
+    EMG.case_desc(casedata::CaseData{GeoCaseDesc})
 
 Returns the areas of the case case description of the case data.
 """
-EMG.get_areas(casedata::CaseDataGeo) = get_areas(INP.case_desc(casedata))
+EMG.get_areas(casedata::CaseData{GeoCaseDesc}) = get_areas(INP.case_desc(casedata))
 
 """
-    EMG.get_transmissions(casedata::CaseDataGeo)
+    EMG.get_transmissions(casedata::CaseData{GeoCaseDesc})
 
 Returns the transmission corridors of the case case description of the case data.
 """
-EMG.get_transmissions(casedata::CaseDataGeo) = get_transmissions(INP.case_desc(casedata))
+EMG.get_transmissions(casedata::CaseData{GeoCaseDesc}) =
+    get_transmissions(INP.case_desc(casedata))

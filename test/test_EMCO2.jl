@@ -1,13 +1,11 @@
 # Create the case and run the case study
 T = TwoLevel(4, 1, SimpleTimes(12, 2); op_per_strat = 8760.0)
-casetype = BaseCase()
+casetype = BaseCase("case")
 type_of_model = OperationalModel
-casename = "case"
 
 m, case = setup_case_model(
     joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMCO2"),
     type_of_model,
-    casename,
     T,
     casetype,
 )

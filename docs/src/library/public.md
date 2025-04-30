@@ -20,7 +20,7 @@ RefStoryline
 ## [Cases](@id lib-pub-cases)
 
 Similarly to `Storylines`, `Cases` can also be used for redispatching functions, in particular for implementing sensitivity analysis.
-There is a distinction between case with the [`EnergyModelsGeography`](@extref EnergyModelsGeography EnergyModelsGeography) package (`AbstractGeoCase`) and without (`AbstractCase`). It is important to use the correct type of case depending on whether you use the [`EnergyModelsGeography`](@extref EnergyModelsGeography EnergyModelsGeography) package or not.
+There is a distinction between case with the [`EnergyModelsGeography`](@extref EnergyModelsGeography EnergyModelsGeography) package (`AbstractGeoInputCase`) and without (`AbstractInputCase`). It is important to use the correct type of case depending on whether you use the [`EnergyModelsGeography`](@extref EnergyModelsGeography EnergyModelsGeography) package or not.
 
 ```@docs
 BaseCase

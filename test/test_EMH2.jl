@@ -3,9 +3,8 @@ function test_case_hydrogen(name, 𝒯)
     return setup_case_model(
         joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMH2"),
         OperationalModel,
-        name,
         𝒯,
-        BaseCase(),
+        BaseCase(name),
     )
 end
 
@@ -116,8 +115,6 @@ end
     # Create a sample test case for the system
     # The test case is based on the example from the package
     𝒯 = TwoLevel(4, 4, SimpleTimes(25, 2); op_per_strat = 8760)
-    casetype = BaseCase()
-    type_of_model = OperationalModel
 
     # Test of the reformer case
     m, case = test_case_hydrogen("case_reformer", 𝒯)
