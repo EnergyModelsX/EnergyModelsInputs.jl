@@ -1,7 +1,7 @@
 # Create a sample test case for the system
 𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
-m, case = setup_case_model(datafolder, InvestmentModel, 𝒯, BaseCase("case_base"))
+m, case, modeltype = setup_case_model(datafolder, InvestmentModel, 𝒯, BaseCase("case_base"))
 
 # Run and solve the model
 set_optimizer(m, optimizer)
@@ -11,9 +11,9 @@ optimize!(m)
 @test termination_status(m) == MOI.OPTIMAL
 
 # Extract the required values fom the model
-𝒫 = case[:products]
-𝒩 = case[:nodes]
-ℒ = case[:links]
+𝒫 = get_products(case)
+𝒩 = get_nodes(case)
+ℒ = get_links(case)
 
 # Extract the individual nodes
 source_ng = filter(n -> n.id == "source_ng", 𝒩)[1]
@@ -151,7 +151,6 @@ end
 
 @testset "InvestmentModel" begin
     # Check the model type
-    modeltype = case[:global_data]
     @test isempty(setdiff([ng, co2], keys(emission_limit(modeltype))))
     @test isempty(setdiff(keys(emission_limit(modeltype)), [ng, co2]))
     @test emission_limit(modeltype, ng).val == 1e6

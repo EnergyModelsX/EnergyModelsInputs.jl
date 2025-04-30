@@ -23,10 +23,10 @@ casename = "case_base"
 optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 
 # Building the case and model
-m, case = setup_case_model(datafolder, type_of_model, casename, T, casetype)
+m, case, modeltype = setup_case_model(datafolder, type_of_model, casename, T, casetype)
 
 # If using a storyline, the previous line becomes:
-# m, case = INP.setup_case_model(datafolder, type_of_model, casename, T, storyline, casetype)
+# m, case, modeltype = INP.setup_case_model(datafolder, type_of_model, casename, T, storyline, casetype)
 
 # Running the model
 set_optimizer(m, optimizer)

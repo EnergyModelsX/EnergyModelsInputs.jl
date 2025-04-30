@@ -2,7 +2,7 @@
 𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
 storyline = RefStoryline("storyline")
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
-m, case =
+m, case, modeltype =
     setup_case_model(datafolder, OperationalModel, 𝒯, storyline, BaseCase("case_base"))
 
 # Run and solve the model
@@ -13,9 +13,9 @@ optimize!(m)
 @test termination_status(m) == MOI.OPTIMAL
 
 # Extract the required values fom the model
-𝒫 = case[:products]
-𝒩 = case[:nodes]
-ℒ = case[:links]
+𝒫 = get_products(case)
+𝒩 = get_nodes(case)
+ℒ = get_links(case)
 coal = filter(p -> p.id == "coal", 𝒫)[1]
 power = filter(p -> p.id == "power", 𝒫)[1]
 ng = filter(p -> p.id == "ng", 𝒫)[1]
@@ -172,7 +172,6 @@ co2_storage = filter(n -> n.id == "co2_storage", 𝒩)[1]
 
     @testset "OperationalModel" begin
         # Check the model type
-        modeltype = case[:global_data]
         @test isempty(setdiff([ng, co2], keys(emission_limit(modeltype))))
         @test isempty(setdiff(keys(emission_limit(modeltype)), [ng, co2]))
         @test emission_limit(modeltype, ng).val == 1e6

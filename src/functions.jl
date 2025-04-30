@@ -27,6 +27,8 @@ model creation and optimization.
 # Returns
 - `m` is a JuMP model based on the input files.
 - `case` is a [`Case`](@extref EnergyModelsBase.Case) as used within `EnergyModelsX`.
+- `modeltype` is an [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance, based only
+  the provided `type_of_model`.
 """
 function setup_case_model(
     datafolder::String,
@@ -52,10 +54,10 @@ function setup_case_model(
     m = create_model(case, modeltype)
 
     if keep_tmp_files == true
-        return m, case, merge_folder
+        return m, case, modeltype, merge_folder
     else
         rm(merge_folder; recursive = true)
-        return m, case
+        return m, case, modeltype
     end
 end
 function setup_case_model(
@@ -76,28 +78,22 @@ function setup_case_model(
 end
 
 """
-    create_case(modeltype::EnergyModel, casedata)
+    create_case(modeltype::EnergyModel, casedata::CaseData)
 
-The function is used to create an instance of the case to be run using the given modeltype and
-casedata containing the input data.
-The case returned contains the nodes, links products, timestructure and global data
-(and can contain more depending on the package used (e.g.: Areas with EnergyModelsGeography))
+Returns an instance of [`Case`](@extref EnergyModelsBase.Case) which can be used for create_single_area
+a model in `EnergyModelsX`.
+
+The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`same
+and `Link`s. The function can be extended through the model type.
 """
-function create_case(modeltype, casedata::CaseData)
-    # Define the different resources
+function create_case(modeltype::EnergyModel, casedata::CaseData)
+    # Create (or extract) the individual entries for the `Case` type
+    𝒯 = get_time_struct(casedata)
     𝒫 = get_products(casedata)
     𝒩 = create_nodes(casedata, modeltype)
     ℒ = create_links(𝒩, case_desc(casedata), casedata, modeltype)
 
-    case = Dict(
-        :nodes => 𝒩,
-        :links => ℒ,
-        :products => 𝒫,
-        :T => get_time_struct(casedata),
-        :global_data => modeltype,
-    )
-
-    return case
+    return Case(𝒯, 𝒫, [𝒩, ℒ])
 end
 
 """

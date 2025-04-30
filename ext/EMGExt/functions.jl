@@ -1,51 +1,17 @@
-function INP.setup_case_model(
-    datafolder::String,
-    type_of_model::Type{<:EnergyModel},
-    𝒯::TimeStructure,
-    storyline::AbstractStoryline,
-    casetype::AbstractGeoInputCase;
-    keep_tmp_files = false,
-)
-    casedata, merge_folder = INP.create_casedata(
-        datafolder,
-        type_of_model,
-        𝒯,
-        storyline,
-        casetype;
-        keep_tmp_files,
-    )
-    # Create the EnergyModelsX case and model
-    modeltype = INP.get_modeltype(casedata)
-    case = INP.create_case(modeltype, casedata)
-    m = EMG.create_model(case, modeltype)
-
-    if keep_tmp_files == true
-        return m, case, merge_folder
-    else
-        rm(merge_folder; recursive = true)
-        return m, case
-    end
-end
-
-function INP.create_case(modeltype, casedata::CaseData{GeoCaseDesc})
-
-    # Define the different resources
+function INP.create_case(modeltype::EnergyModel, casedata::CaseData{GeoCaseDesc})
+    # Create (or extract) the individual entries for the `Case` type
+    𝒯 = get_time_struct(casedata)
     𝒫 = get_products(casedata)
     𝒜, 𝒩, ℒ = create_areas_nodes_links(casedata, modeltype)
     ℳ = create_transmission_modes(casedata, modeltype, 𝒜)
-    transmission = create_transmissions(casedata, 𝒜, ℳ, modeltype)
+    ℒᵗʳᵃⁿˢ = create_transmissions(casedata, 𝒜, ℳ, modeltype)
 
-    case = Dict(
-        :areas => 𝒜,
-        :transmission => transmission,
-        :nodes => 𝒩,
-        :links => ℒ,
-        :products => 𝒫,
-        :T => get_time_struct(casedata),
-        :global_data => modeltype,
+    return Case(
+        𝒯,
+        𝒫,
+        [𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ],
+        [[get_nodes, get_links], [get_areas, get_transmissions]],
     )
-
-    return case
 end
 
 """
