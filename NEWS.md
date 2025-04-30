@@ -38,6 +38,12 @@
   * `links` with `get_links` (consistency with EMB 0.9),
   * `areas` with `get_areas` (consistency with EMG 0.11), and
   * `transmissions` with `get_transmissions` (consistency with EMG 0.11).
+* The following merge functions were renamed to highlight that they modify the case:
+  * `re_add_tags` with `re_add_tags!`,
+  * `merge_case` with `merge_case!`,
+  * `merge_inputs_storyline` with `merge_inputs_storyline!`,
+  * `merge_yaml` with `merge_yaml!`, and
+  * `merge_yaml_deep` with `merge_yaml_deep!`.
 * The following functions were removed:
   * `create_globaldata` as the entry was removed.
 

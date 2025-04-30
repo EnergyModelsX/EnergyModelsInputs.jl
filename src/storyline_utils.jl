@@ -1,13 +1,15 @@
 """
-    traverse_dict(dict::Dict, path=[])
+    traverse_dict(dict::Dict; path=[])
 
 Traverse a dictionary and return all paths from the root to the leaf nodes.
 
 # Arguments
-- `dict`: A dictionary that needs to be traversed.
-- `path`: An array representing the current path from the root to the current node. This is
-  mainly used for recursive calls and typically does not need to be provided when calling
-  the function.
+- `dict:Dict` is a dictionary that needs to be traversed.
+
+# Conditional arguments
+- `path` is an array representing the current path from the root to the current node. The
+  `path` is mainly used for recursive calls and typically does not need to be provided when
+  calling the function.
 
 # Returns
 - An array of arrays, where each sub-array represents a path from the root to a leaf node in
@@ -23,13 +25,12 @@ traverse_dict(dict)  # returns [["key1", "subkey1", "value1"], ["key1", "subkey2
 function traverse_dict(dict::Dict, path = [])
     result = []
     for (key, value) ∈ dict
-        new_path = copy(path)
-        push!(new_path, key)
+        newpath = copy(path)
+        push!(newpath, key)
         if isa(value, Dict)
-            result = vcat(result, traverse_dict(value, new_path))
+            result = vcat(result, traverse_dict(value, newpath))
         else
-            push!(new_path, value)
-            push!(result, new_path)
+            push!(result, push!(newpath, value))
         end
     end
     return result
@@ -41,10 +42,10 @@ end
 Update the values in a dictionary based on the provided paths.
 
 # Arguments
-- `dict`: A dictionary that needs to be updated.
-- `paths`: An array of arrays, where each sub-array represents a path in the dictionary. The
-  last element of each sub-array is the new value to be set, and the rest of the elements
-  represent the keys leading to that value in the dictionary.
+- `dict::Dict` is a dictionary that needs to be updated.
+- `paths::Array` is an array of arrays, where each sub-array represents a path in the
+  dictionary. The last element of each sub-array is the new value to be set, and the rest of
+  the elements represent the keys leading to that value in the dictionary.
 
 # Returns
 - The updated dictionary.
@@ -79,26 +80,24 @@ function update_dict(dict::Dict, paths::Array)
 end
 
 """
-    re_add_tags(merged, tags, tags_star, file_out)
+    re_add_tags!(file_out::String, merged::Dict, tags::Dict)
+    re_add_tags!(file_out::String, merged::Dict, tags::Dict, tags_star::Dict)
 
 Add missing tags to a merged YAML file and write the updated file.
 
 # Arguments
-- `merged`: A dictionary representing the merged YAML file.
-- `tags`: A dictionary where each key-value pair represents a `&`-tag
+- `file_out` is a string representing the path of the output file where the updated YAML file
+  will be written.
+- `merged` is a dictionary representing the merged YAML file.
+- `tags` is a dictionary where each key-value pair represents a `&`-tag
   (*e.g.*, "Test1"=> " &default_Test1"). These tags will be added to the corresponding keys
   in the merged file.
-- `tags_star`: A dictionary where each key-value pair represents a `<<: *`-tag,
+- `tags_star` is a dictionary where each key-value pair represents a `<<: *`-tag,
   (*e.g.*, ["Region1","Test1","<<: *default_Test1"] => "<<: *default_Test1"). These tags will
   be added to the corresponding keys in the merged file, but only if the key ends with a `*`.
-- `file_out`: A string representing the path of the output file where the updated YAML file
-  will be written.
-
-# Returns
-- This function does not return a value. It writes the updated YAML file to `file_out`.
 """
-function re_add_tags(merged, tags, file_out)
-    #write the merged file to yaml and read it as txt
+function re_add_tags!(file_out::String, merged::Dict, tags::Dict)
+    # write the merged file to yaml and read it as txt
     YAML.write_file(file_out, merged)
     merged_txt = open(file_out) do f
         readlines(f)
@@ -117,17 +116,15 @@ function re_add_tags(merged, tags, file_out)
     open(file_out, "w") do file
         write(file, join(merged_txt, "\n"))
     end
-    return
 end
-function re_add_tags(merged, tags, tags_star, file_out)
-    #write the merged file to yaml and read it as txt
+function re_add_tags!(file_out::String, merged::Dict, tags::Dict, tags_star::Dict)
+    # write the merged file to yaml and read it as txt
     YAML.write_file(file_out, merged)
     merged_txt = open(file_out) do f
         readlines(f)
     end
 
-    #find the techs defined as defaults and add the missing tags
-
+    # identify the defaults and add the missing tags
     for (k, v) ∈ tags
         i = findfirst(x -> x == "$(k):", merged_txt)
         merged_txt[i] = merged_txt[i] * v
@@ -135,9 +132,9 @@ function re_add_tags(merged, tags, tags_star, file_out)
 
     merged_txt = replace.(merged_txt, r" ~$" => "")
     for (k, v) ∈ tags_star
-        #i = findfirst(x->occursin(k,x), merged_txt)
-        i = findfirst(x -> k[1:(end-1)] == get_path(merged_txt, x), eachindex(merged_txt)) # the last element of k is the tag to be added
-        #finds " ~" at ends of string
+        # the last element of k is the tag to be added
+        i = findfirst(x -> k[1:(end-1)] == get_path(merged_txt, x), eachindex(merged_txt))
+        # finds " ~" at ends of string
         if i != length(merged_txt)
             insert!(merged_txt, i + 1, v)
         else
@@ -145,11 +142,10 @@ function re_add_tags(merged, tags, tags_star, file_out)
         end
     end
 
-    #write the updated file with the tags
+    # write the updated file with the tags
     open(file_out, "w") do file
         write(file, join(merged_txt, "\n"))
     end
-    return
 end
 
 """
@@ -158,11 +154,11 @@ end
 Return the path of a node in a tree represented as indented lines.
 
 # Arguments
-- `lines`: An array of strings where each string represents a node in the tree. The
+- `lines` is an array of strings where each string represents a node in the tree. The
   indentation (number of leading spaces) in each line represents the depth of the node in
   the tree.
-- `line_number`: An integer representing the line number (1-indexed) of the node for which
-  the path is to be returned.
+- `line_number::Int` is an integer representing the line number (1-indexed) of the node for
+  which the path is to be returned.
 
 # Returns
 - An array of strings representing the path from the root to the specified node. Each string
