@@ -233,7 +233,7 @@ function create_case(modeltype::EnergyModel, casedata::CaseData)
     # Create (or extract) the individual entries for the `Case` type
     𝒯 = get_time_struct(casedata)
     𝒫 = get_products(casedata)
-    𝒩 = create_nodes(casedata, modeltype)
+    𝒩 = create_nodes(casedata, case_desc(casedata), modeltype)
     ℒ = create_links(𝒩, casedata, case_desc(casedata), modeltype)
 
     return Case(𝒯, 𝒫, [𝒩, ℒ])

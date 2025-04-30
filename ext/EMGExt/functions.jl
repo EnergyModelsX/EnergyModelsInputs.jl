@@ -58,10 +58,11 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
     𝒜 = Area[]
 
     for (area_name, area_data) ∈ get_areas(casedata)
-        sub_nodes = INP.create_nodes(area_name, casedata, area_data, modeltype)
+        area_case_desc = INP.create_casedesc(area_data)
+        sub_nodes = INP.create_nodes(area_name, casedata, area_case_desc, modeltype)
         avail = filter(n -> isa(n, Availability), sub_nodes)[1]
         sub_links =
-            INP.create_links(sub_nodes, casedata, INP.create_casedesc(area_data), modeltype)
+            INP.create_links(sub_nodes, casedata, area_case_desc, modeltype)
         push!(
             𝒜,
             create_single_area(
@@ -83,36 +84,50 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
     return 𝒜, 𝒩, ℒ
 end
 
-""""
-    create_nodes(i, casedata, data_def, data, default_data, modeltype::EnergyModel, 𝒫)
-
-The function handles the creation of the nodes for a given area i based on the input data given.
 """
-function INP.create_nodes(i, casedata::CaseData{GeoCaseDesc}, data, modeltype::EnergyModel)
+    create_nodes(
+        area_id,
+        case_data::CaseData{GeoCaseDesc},
+        case_desc::AbstractCaseDesc,
+        modeltype::EnergyModel
+    )
+
+Returns a `Vector{Node}` consisting of all nodes in the specified `case_desc` for a
+`CaseData{GeoCaseDesc}`. The `area_id` is added as prefix to the node id.
+
+If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified, it creates
+a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailability) node
+"""
+function INP.create_nodes(
+    area_id,
+    case_data::CaseData{GeoCaseDesc},
+    case_desc::AbstractCaseDesc,
+    modeltype::EnergyModel,
+)
+    # Instantiate the vector
     𝒩 = EMB.Node[]
 
-    for (id, tech) ∈ data["techs"]
+    # Create all specified nodes
+    for (id, node_data) ∈ get_nodes(case_desc)
         push!(
             𝒩,
             INP.create_single_node(
-                INP.NODE_MAP[tech["type"]],
-                casedata,
-                tech,
-                "$(i)_$(id)",
-                INP.storyline(casedata),
+                INP.NODE_MAP[node_data["type"]],
+                "$(area_id)_$(id)",
+                node_data,
+                case_data,
+                INP.storyline(case_data),
                 modeltype,
-                INP.case(casedata),
             ),
         )
     end
-
+    # Create an availability node, if required
     if isempty(filter(n -> isa(n, Availability), 𝒩))
         push!(
             𝒩,
-            GeoAvailability("$(i)_GeoAvailability", get_products(casedata)),
+            GeoAvailability("$(area_id)_availability", get_products(case_data)),
         )
     end
-
     return 𝒩
 end
 

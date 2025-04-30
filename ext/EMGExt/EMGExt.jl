@@ -3,7 +3,7 @@ module EMGExt
 using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInputs
-using .EnergyModelsInputs: CaseData, AbstractGeoInputCase
+using .EnergyModelsInputs: AbstractCaseData, CaseData, AbstractCaseDesc, AbstractGeoInputCase
 using JuMP
 using TimeStruct
 using YAML

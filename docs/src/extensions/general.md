@@ -35,24 +35,26 @@ See the example for `RefSource`:
 
 ```julia
 function create_single_node(
-    nodetype::Type{RefSource},
-    casedata,
-    node,
-    i,
+    node_type::Type{RefSource},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
-    tmp = RefSource(
-        i,
-        time_profile(node["capacity"], get_time_struct(casedata)),
-        time_profile(node["OPEX_variable"], get_time_struct(casedata)),
-        time_profile(node["OPEX_fixed"], get_time_struct(casedata)),
-        resource_dict(Dict(node["output"]), get_products(casedata)),
-        create_extradatas(node, nodetype, modeltype, casedata),
-    )
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
-    return tmp
+    # Create the node
+    return RefSource(
+        id,
+        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯),
+        time_profile(node_data["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        create_extradatas(node_data, node_type, modeltype, case_data),
+    )
 end
 ```
 
