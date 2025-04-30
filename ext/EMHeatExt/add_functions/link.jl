@@ -1,30 +1,27 @@
 function INP.create_single_link(
+    link_type::Type{DHPipe},
     from::EMB.Node,
     to::EMB.Node,
-    linktype::Type{DHPipe},
-    casedata,
-    link,
-    formulation,
-    modeltype,
-    casetype,
+    link_data::Dict,
+    case_data::AbstractCaseData,
+    storyline::AbstractStoryline,
+    modeltype::EnergyModel,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
-    # Create the link
-    tmp = Link[DHPipe(
+    # Create the link_data
+    return DHPipe(
         string(from.id, "-", to.id),
         from,
         to,
-        time_profile(link["capacity"], 𝒯),
-        link["pipeline_length"],
-        link["pipeline_loss_factor"],
-        time_profile(link["temperature_ground"], 𝒯),
-        match_resource(link["heat_resource"], 𝒫),
-        formulation(),
-        INP.create_extradatas(link, linktype, modeltype, casedata),
-    )]
-
-    return tmp
+        time_profile(link_data["capacity"], 𝒯),
+        link_data["pipeline_length"],
+        link_data["pipeline_loss_factor"],
+        time_profile(link_data["temperature_ground"], 𝒯),
+        match_resource(link_data["heat_resource"], 𝒫),
+        INP.LINK_MAP[link_data["formulation"]](),
+        INP.create_extradatas(link_data, link_type, modeltype, case_data),
+    )
 end

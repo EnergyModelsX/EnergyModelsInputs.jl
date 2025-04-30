@@ -3,7 +3,7 @@ module EMHeatExt
 using EnergyModelsBase
 using EnergyModelsHeat
 using EnergyModelsInputs
-using .EnergyModelsInputs: AbstractInputCase, CaseData
+using .EnergyModelsInputs: AbstractInputCase, AbstractCaseData, AbstractCaseDesc
 using TimeStruct
 
 const EMB = EnergyModelsBase

@@ -61,7 +61,7 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
         sub_nodes = INP.create_nodes(area_name, casedata, area_data, modeltype)
         avail = filter(n -> isa(n, Availability), sub_nodes)[1]
         sub_links =
-            INP.create_links(sub_nodes, INP.create_casedesc(area_data), casedata, modeltype)
+            INP.create_links(sub_nodes, casedata, INP.create_casedesc(area_data), modeltype)
         push!(
             𝒜,
             create_single_area(
