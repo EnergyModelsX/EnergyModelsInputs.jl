@@ -1,3 +1,33 @@
+"""
+    create_nodes(casedata, modeltype::EnergyModel)
+
+This function creates nodes based on the casedata read from the merged input file.
+"""
+function create_nodes(casedata, modeltype::EnergyModel)
+    𝒩 = EMB.Node[]
+
+    for (id, tech) ∈ get_nodes(casedata)
+        push!(
+            𝒩,
+            create_single_node(
+                NODE_MAP[tech["type"]],
+                casedata,
+                tech,
+                id,
+                storyline(casedata),
+                modeltype,
+                case(casedata),
+            ),
+        )
+    end
+    if isempty(filter(n -> isa(n, Availability), 𝒩))
+        push!(
+            𝒩,
+            GenAvailability("Availability", get_products(casedata)),
+        )
+    end
+    return 𝒩
+end
 
 """
     create_single_node(

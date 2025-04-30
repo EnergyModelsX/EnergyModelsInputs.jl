@@ -1,3 +1,33 @@
+"""
+    create_extradatas(element, nodetype, modeltype::EnergyModel, case)
+
+The function is used to create the empty extra data array of a element and filling it with the
+correct data when using additional packages.
+"""
+function create_extradatas(element, elementtype, modeltype::EnergyModel, casedata)
+    extra_data = Data[]
+    if "additional_data" ∈ keys(element) && !isnothing(element["additional_data"])
+        for key ∈ element["additional_data"]
+            if key ∈ keys(EXTRADATA_MAP)
+                extra_data = create_single_extradata(
+                    extra_data,
+                    casedata,
+                    element,
+                    elementtype,
+                    modeltype,
+                    EXTRADATA_MAP[key],
+                    case(casedata),
+                )
+            else
+                @warn(
+                    "The datatype for $(key) is missing from `EXTRADATA_MAP`" *
+                    "It is hence not included",
+                )
+            end
+        end
+    end
+    return extra_data
+end
 
 """
     create_single_extradata(

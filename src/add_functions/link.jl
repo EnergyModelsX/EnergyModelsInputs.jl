@@ -1,3 +1,42 @@
+"""
+    create_links(𝒩::Vector{<:EMB.Node}, casedesc, casedata, modeltype)
+
+This function creates links between all the given nodes in 𝒩 and the availability node.
+"""
+function create_links(𝒩::Vector{<:EMB.Node}, casedesc, casedata, modeltype)
+    ℒ = Link[]
+    𝒩ᵈⁱʳᵉᶜᵗ = EMB.Node[]
+
+    if !isempty(get_links(casedesc))
+        for (_, link) ∈ get_links(casedesc)
+            from = match_node(link["from"], 𝒩)
+            to = match_node(link["to"], 𝒩)
+            append!(
+                ℒ,
+                create_single_link(
+                    from,
+                    to,
+                    LINK_MAP[link["type"]],
+                    casedata,
+                    link,
+                    LINK_MAP[link["formulation"]],
+                    modeltype,
+                    case(casedata),
+                ),
+            )
+            append!(𝒩ᵈⁱʳᵉᶜᵗ, [from, to])
+        end
+    end
+
+    avail = filter(n -> isa(n, Availability), 𝒩)[1]
+    remaining_nodes = setdiff(𝒩, unique(vcat(𝒩ᵈⁱʳᵉᶜᵗ, EMB.Node[avail])))
+    for node ∈ remaining_nodes
+        append!(ℒ, create_single_link(node, avail, case(casedata)))
+        append!(ℒ, create_single_link(avail, node, case(casedata)))
+    end
+
+    return ℒ
+end
 
 """
     create_single_link(from::EMB.Node, to::EMB.Node, casetype)

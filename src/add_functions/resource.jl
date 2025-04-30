@@ -1,3 +1,30 @@
+"""
+    create_resources(folder, storyline::AbstractStoryline)
+
+This function reads the products to be used in the case from the file `resources.yml`
+contained in a subfolder of the given folder. It first checks for a subfolder of the
+same name as the storyline, then checks in the default subfolder.
+"""
+function create_resources(folder, storyline::AbstractStoryline, 𝒯, casetype)
+    data = YAML.load_file(joinpath(folder, "resources.yml"))
+
+    𝒫 = Resource[]
+    for (id, res) ∈ pairs(data)
+        push!(
+            𝒫,
+            create_single_resource(
+                RESOURCE_MAP[res["type"]],
+                res,
+                id,
+                𝒯,
+                storyline,
+                casetype,
+            ),
+        )
+    end
+
+    return 𝒫
+end
 
 """
     create_single_resource(
