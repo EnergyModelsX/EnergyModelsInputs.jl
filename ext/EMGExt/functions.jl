@@ -1,17 +1,20 @@
-function INP.create_case(modeltype::EnergyModel, casedata::CaseData{GeoCaseDesc})
-    # Create (or extract) the individual entries for the `Case` type
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
-    𝒜, 𝒩, ℒ = create_areas_nodes_links(casedata, modeltype)
-    ℳ = create_transmission_modes(casedata, modeltype, 𝒜)
-    ℒᵗʳᵃⁿˢ = create_transmissions(casedata, 𝒜, ℳ, modeltype)
 
-    return Case(
-        𝒯,
-        𝒫,
-        [𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ],
-        [[get_nodes, get_links], [get_areas, get_transmissions]],
-    )
+"""
+    INP.create_casedesc(data::Dict, casetype::AbstractGeoInputCase, storyline::AbstractStoryline)
+
+Returns a [`GeoCaseDesc`](@ref) object containing the areas and tranmissions data based on
+the loaded merged case file, loaded in `data`.
+
+# Arguments
+- `data::Dict` is the data loaded from the merged YAML file.
+- `casetype::AbstractGeoInputCase` is the geographical input case.
+"""
+function INP.create_casedesc(
+    data::Dict,
+    casetype::AbstractGeoInputCase,
+    storyline::AbstractStoryline
+)
+    return GeoCaseDesc(copy(data["Areas"]), copy(data["Transmissions"]))
 end
 
 """
@@ -139,20 +142,18 @@ function create_transmissions(casedata, areas, transmission_modes, modeltype::En
     return ℒᵗʳᵃⁿˢ
 end
 
-"""
-    INP.create_casedesc(data::Dict, casetype::AbstractGeoInputCase, storyline::AbstractStoryline)
+function INP.create_case(modeltype::EnergyModel, casedata::CaseData{GeoCaseDesc})
+    # Create (or extract) the individual entries for the `Case` type
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+    𝒜, 𝒩, ℒ = create_areas_nodes_links(casedata, modeltype)
+    ℳ = create_transmission_modes(casedata, modeltype, 𝒜)
+    ℒᵗʳᵃⁿˢ = create_transmissions(casedata, 𝒜, ℳ, modeltype)
 
-Returns a [`GeoCaseDesc`](@ref) object containing the areas and tranmissions data based on
-the loaded merged case file, loaded in `data`.
-
-# Arguments
-- `data::Dict` is the data loaded from the merged YAML file.
-- `casetype::AbstractGeoInputCase` is the geographical input case.
-"""
-function INP.create_casedesc(
-    data::Dict,
-    casetype::AbstractGeoInputCase,
-    storyline::AbstractStoryline
-)
-    return GeoCaseDesc(copy(data["Areas"]), copy(data["Transmissions"]))
+    return Case(
+        𝒯,
+        𝒫,
+        [𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ],
+        [[get_nodes, get_links], [get_areas, get_transmissions]],
+    )
 end
