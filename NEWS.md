@@ -2,7 +2,11 @@
 
 ## Unversioned
 
-* Errros due to YAML changes with respect to keys, to be adjusted in another PR.
+### Bugfix
+
+* Fixed ordering of `_OPEX_fixed` and `_OPEX_variable` for `StorCapOpex`.
+  This is now also tested.
+* Errrors due to YAML changes with respect to keys, to be adjusted in another PR.
 
 ### Changes to `CaseData` and `CaseDesc`
 

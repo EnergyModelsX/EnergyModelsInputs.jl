@@ -32,7 +32,7 @@ default_co2_storage: &default_co2_storage
   level_parameters_type: StorCap
   charge_capacity: 15
   charge_OPEX_variable: 9.1
-  charge_OPEX_fixed: 0
+  charge_OPEX_fixed: 0.5
   level_capacity: 600
   stored_resource: CO2
   input: 
@@ -73,7 +73,7 @@ default_battery: &default_battery
   charge_capacity: 15
   level_capacity: 30
   charge_OPEX_variable: 0.1
-  charge_OPEX_fixed: 0.1
+  charge_OPEX_fixed: 0.2
   level_OPEX_fixed: 2
   stored_resource: power
   input: 

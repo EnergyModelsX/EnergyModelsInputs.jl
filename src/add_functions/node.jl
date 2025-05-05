@@ -182,8 +182,8 @@ function get_stor_params(
 )
     return StorCapOpex(
         time_profile(node[capacity * "_capacity"], 𝒯),
-        time_profile(node[capacity * "_OPEX_fixed"], 𝒯),
         time_profile(node[capacity * "_OPEX_variable"], 𝒯),
+        time_profile(node[capacity * "_OPEX_fixed"], 𝒯),
     )
 end
 
