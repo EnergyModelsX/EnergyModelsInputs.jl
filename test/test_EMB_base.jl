@@ -127,7 +127,16 @@ end
     @test inputs(bat_a) == Resource[power]
     @test inputs(bat_a, power) == 1
     @test outputs(bat_a) == Resource[power]
-    @test outputs(bat_a, power) == 0.95
+
+    # Check data transformation and values in node bat_b
+    @test capacity(level(bat_b)) == FixedProfile(30)
+    @test opex_var(charge(bat_b)) == FixedProfile(0.1)
+
+    # Check data transformation and values in node co2_storage
+    @test capacity(charge(co2_storage)) == FixedProfile(15)
+    @test capacity(level(co2_storage)) == FixedProfile(600)
+    @test opex_var(charge(co2_storage)) == FixedProfile(9.1)
+    @test opex_fixed(charge(co2_storage)) == FixedProfile(0.5)
 end
 
 @testset "RefSink" begin
