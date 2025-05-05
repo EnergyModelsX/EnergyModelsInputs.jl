@@ -1,233 +1,229 @@
 function INP.create_single_node(
-    nodetype::Union{Type{SimpleElectrolyzer},Type{Electrolyzer}},
-    casedata,
-    node,
-    i,
+    node_type::Union{Type{SimpleElectrolyzer},Type{Electrolyzer}},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = nodetype(
-        i,
-        time_profile(node["capacity"], 𝒯),
-        time_profile(node["OPEX_variable"], 𝒯),
-        time_profile(node["OPEX_fixed"], 𝒯),
-        resource_dict(Dict(node["input"]), 𝒫),
-        resource_dict(Dict(node["output"]), 𝒫),
-        INP.create_extradatas(node, nodetype, modeltype, casedata),
-        get_load_limits(node, storyline, LOAD_MAP[node["load_limits_type"]], 𝒯),
-        node["degradation_rate"],
-        time_profile(node["stack_replacement_cost"], 𝒯),
-        node["stack_lifetime"],
+    tmp = node_type(
+        id,
+        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯),
+        time_profile(node_data["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node_data["input"]), 𝒫),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        INP.create_extradatas(node_data, node_type, modeltype, case_data),
+        get_load_limits(LOAD_MAP[node_data["load_limits_type"]], node_data, 𝒯, storyline),
+        node_data["degradation_rate"],
+        time_profile(node_data["stack_replacement_cost"], 𝒯),
+        node_data["stack_lifetime"],
     )
 
     return tmp
 end
 function INP.create_single_node(
-    nodetype::Type{SimpleHydrogenStorage},
-    casedata,
-    node,
-    i,
+    node_type::Type{SimpleHydrogenStorage},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = SimpleHydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node["storage_behavior"]]}(
-        i,
+    tmp = SimpleHydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+        id,
         INP.get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
-            node,
+            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
+            node_data,
             𝒯,
             storyline,
         ),
         INP.get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
-            node,
+            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
+            node_data,
             𝒯,
             storyline,
         ),
-        match_resource(node["stored_resource"], 𝒫),
-        resource_dict(Dict(node["input"]), 𝒫),
-        resource_dict(Dict(node["output"]), 𝒫),
-        INP.create_extradatas(node, nodetype, modeltype, casedata),
-        node["discharge_to_charge"],
-        node["level_to_charge"],
+        match_resource(node_data["stored_resource"], 𝒫),
+        resource_dict(Dict(node_data["input"]), 𝒫),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        INP.create_extradatas(node_data, node_type, modeltype, case_data),
+        node_data["discharge_to_charge"],
+        node_data["level_to_charge"],
     )
 
     return tmp
 end
 function INP.create_single_node(
-    nodetype::Type{HydrogenStorage},
-    casedata,
-    node,
-    i,
+    node_type::Type{HydrogenStorage},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
     # Create the node
-    tmp = HydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node["storage_behavior"]]}(
-        i,
+    tmp = HydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+        id,
         INP.get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
-            node,
+            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
+            node_data,
             𝒯,
             storyline,
         ),
         INP.get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
-            node,
+            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
+            node_data,
             𝒯,
             storyline,
         ),
-        match_resource(node["stored_resource"], 𝒫),
-        match_resource(node["electricity_resource"], 𝒫),
-        INP.create_extradatas(node, nodetype, modeltype, casedata),
-        node["discharge_to_charge"],
-        node["level_to_charge"],
-        node["pressure_minimum"],
-        node["pressure_charge"],
-        node["pressure_maximum"],
+        match_resource(node_data["stored_resource"], 𝒫),
+        match_resource(node_data["electricity_resource"], 𝒫),
+        INP.create_extradatas(node_data, node_type, modeltype, case_data),
+        node_data["discharge_to_charge"],
+        node_data["level_to_charge"],
+        node_data["pressure_minimum"],
+        node_data["pressure_charge"],
+        node_data["pressure_maximum"],
     )
 
     return tmp
 end
 function INP.create_single_node(
-    nodetype::Type{Reformer},
-    casedata,
-    node,
-    i,
+    node_type::Type{Reformer},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
-    if haskey(node, "ramp_parameter_type")
-        ramp_type = RAMP_MAP[node["ramp_parameter_type"]]
+    if haskey(node_data, "ramp_parameter_type")
+        ramp_type = RAMP_MAP[node_data["ramp_parameter_type"]]
     else
         ramp_type = RampNone
     end
 
     # Create the node
-    tmp = nodetype(
-        i,
-        time_profile(node["capacity"], 𝒯),
-        time_profile(node["OPEX_variable"], 𝒯),
-        time_profile(node["OPEX_fixed"], 𝒯),
-        resource_dict(Dict(node["input"]), 𝒫),
-        resource_dict(Dict(node["output"]), 𝒫),
-        INP.create_extradatas(node, nodetype, modeltype, casedata),
-        get_load_limits(node, storyline, LOAD_MAP[node["load_limits_type"]], 𝒯),
-        get_commit_parameters(node, storyline, "startup", 𝒯),
-        get_commit_parameters(node, storyline, "shutdown", 𝒯),
-        get_commit_parameters(node, storyline, "offline", 𝒯),
-        get_ramp_parameters(node, storyline, ramp_type, 𝒯),
+    tmp = node_type(
+        id,
+        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯),
+        time_profile(node_data["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node_data["input"]), 𝒫),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        INP.create_extradatas(node_data, node_type, modeltype, case_data),
+        get_load_limits(LOAD_MAP[node_data["load_limits_type"]], node_data, 𝒯, storyline),
+        get_commit_parameters("startup", node_data, 𝒯, storyline),
+        get_commit_parameters("shutdown", node_data, 𝒯, storyline),
+        get_commit_parameters("offline", node_data, 𝒯, storyline),
+        get_ramp_parameters(ramp_type, node_data, 𝒯, storyline),
     )
     return tmp
 end
 
 function get_load_limits(
-    node,
-    storyline::AbstractStoryline,
     _::Type{LoadLimits},
+    node_data::Dict,
     𝒯::TimeStructure,
+    storyline::AbstractStoryline,
 )
     return LoadLimits(
-        node["minimum_load"],
-        node["maximum_load"],
+        node_data["minimum_load"],
+        node_data["maximum_load"],
     )
 end
 
 function get_ramp_parameters(
-    node,
-    storyline::AbstractStoryline,
     _::Type{RampBi},
+    node_data::Dict,
     𝒯::TimeStructure,
+    storyline::AbstractStoryline,
 )
-    bool_ramp = haskey(node, "ramp_limit")
-    bool_up = haskey(node, "ramp_limit_up")
-    bool_down = haskey(node, "ramp_limit_down")
+    bool_ramp = haskey(node_data, "ramp_limit")
+    bool_up = haskey(node_data, "ramp_limit_up")
+    bool_down = haskey(node_data, "ramp_limit_down")
     if bool_ramp && (!bool_up || !bool_down)
-        tmp = RampBi(time_profile(node["ramp_limit"], 𝒯))
+        tmp = RampBi(time_profile(node_data["ramp_limit"], 𝒯))
     elseif bool_up && bool_down
         tmp = RampBi(
-            time_profile(node["ramp_limit_up"], 𝒯),
-            time_profile(node["ramp_limit_down"], 𝒯),
+            time_profile(node_data["ramp_limit_up"], 𝒯),
+            time_profile(node_data["ramp_limit_down"], 𝒯),
         )
     end
     return tmp
 end
 function get_ramp_parameters(
-    node,
-    storyline::AbstractStoryline,
     _::Type{RampUp},
+    node_data::Dict,
     𝒯::TimeStructure,
+    storyline::AbstractStoryline,
 )
-    bool_ramp = haskey(node, "ramp_limit")
-    bool_up = haskey(node, "ramp_limit_up")
+    bool_ramp = haskey(node_data, "ramp_limit")
+    bool_up = haskey(node_data, "ramp_limit_up")
     if bool_ramp && !bool_up
-        tmp = RampUp(time_profile(node["ramp_limit"], 𝒯))
+        tmp = RampUp(time_profile(node_data["ramp_limit"], 𝒯))
     else
         tmp = RampUp(
-            time_profile(node["ramp_limit_up"], 𝒯),
+            time_profile(node_data["ramp_limit_up"], 𝒯),
         )
     end
     return tmp
 end
 function get_ramp_parameters(
-    node,
-    storyline::AbstractStoryline,
     _::Type{RampDown},
+    node_data::Dict,
     𝒯::TimeStructure,
+    storyline::AbstractStoryline,
 )
-    bool_ramp = haskey(node, "ramp_limit")
-    bool_down = haskey(node, "ramp_limit_down")
+    bool_ramp = haskey(node_data, "ramp_limit")
+    bool_down = haskey(node_data, "ramp_limit_down")
     if bool_ramp && !bool_down
-        tmp = RampDown(time_profile(node["ramp_limit"], 𝒯))
+        tmp = RampDown(time_profile(node_data["ramp_limit"], 𝒯))
     else
         tmp = RampDown(
-            time_profile(node["ramp_limit_down"], 𝒯),
+            time_profile(node_data["ramp_limit_down"], 𝒯),
         )
     end
     return tmp
 end
 function get_ramp_parameters(
-    node,
-    storyline::AbstractStoryline,
     _::Type{RampNone},
+    node_data::Dict,
     𝒯::TimeStructure,
+    storyline::AbstractStoryline,
 )
     return RampNone()
 end
 
 function get_commit_parameters(
-    node,
-    storyline::AbstractStoryline,
     str::String,
+    node_data::Dict,
     𝒯::TimeStructure,
+    storyline::AbstractStoryline,
 )
     return CommitParameters(
-        time_profile(node["commit_"*str*"_OPEX"], 𝒯),
-        time_profile(node["commit_"*str*"_time"], 𝒯),
+        time_profile(node_data["commit_"*str*"_OPEX"], 𝒯),
+        time_profile(node_data["commit_"*str*"_time"], 𝒯),
     )
 end

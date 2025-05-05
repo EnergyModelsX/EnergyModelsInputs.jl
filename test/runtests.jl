@@ -70,11 +70,11 @@ const optimizer_scip = optimizer_with_attributes(
         include("test_EMHeat.jl")
     end
 
-    # @testset "Input | Hydrogen" begin
-    #     include("test_EMH2.jl")
-    # end
+    @testset "Input | Hydrogen" begin
+        include("test_EMH2.jl")
+    end
 
-    # @testset "Input | Renewable Producers" begin
-    #     include("test_EMRP.jl")
-    # end
+    @testset "Input | Renewable Producers" begin
+        include("test_EMRP.jl")
+    end
 end
