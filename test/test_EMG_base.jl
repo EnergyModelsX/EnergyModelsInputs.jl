@@ -86,8 +86,8 @@ end
 @testset "TransmissionMode" begin
     @testset "RefStatic" begin
         # Extract the individual transmission modes and check their types
-        mode_1 = filter(tm -> (tm.id == "powerline_osl_bgo_Oslo_Bergen"), ℳ)[1]
-        mode_2 = filter(tm -> (tm.id == "power_line_50_Bergen_Trondheim"), ℳ)[1]
+        mode_1 = filter(tm -> (tm.id == "Oslo_Bergen-powerline_osl_bgo"), ℳ)[1]
+        mode_2 = filter(tm -> (tm.id == "Bergen_Trondheim-power_line_50"), ℳ)[1]
         @test isa(mode_1, RefStatic)
         @test isa(mode_2, RefStatic)
 
@@ -108,8 +108,8 @@ end
     end
     @testset "RefDynamic" begin
         # Extract the individual transmission modes and check their types
-        mode_1 = filter(tm -> (tm.id == "lng_ship_100_Oslo_Bergen"), ℳ)[1]
-        mode_2 = filter(tm -> (tm.id == "lng_ship_100_Bergen_Trondheim"), ℳ)[1]
+        mode_1 = filter(tm -> (tm.id == "Oslo_Bergen-lng_ship_100"), ℳ)[1]
+        mode_2 = filter(tm -> (tm.id == "Bergen_Trondheim-lng_ship_100"), ℳ)[1]
         @test isa(mode_1, RefDynamic)
         @test isa(mode_2, RefDynamic)
 
@@ -130,7 +130,7 @@ end
     end
     @testset "PipeSimple" begin
         # Extract the individual transmission mode and check its type
-        mode = filter(tm -> (tm.id == "ng_pipe_35_Oslo_Trondheim"), ℳ)[1]
+        mode = filter(tm -> (tm.id == "Oslo_Trondheim-ng_pipe_35"), ℳ)[1]
         @test isa(mode, PipeSimple)
 
         # Check data transformation and values in the transmission mode
@@ -144,7 +144,7 @@ end
     end
     @testset "PipeLinepackSimple" begin
         # Extract the individual transmission mode and check its type
-        mode = filter(tm -> (tm.id == "ng_pipe_linepack_Oslo_Trondheim"), ℳ)[1]
+        mode = filter(tm -> (tm.id == "Oslo_Trondheim-ng_pipe_linepack"), ℳ)[1]
         @test isa(mode, PipeLinepackSimple)
 
         # Check data transformation and values in the transmission mode
