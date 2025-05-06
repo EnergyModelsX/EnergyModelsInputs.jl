@@ -28,7 +28,8 @@
   * `AbstractCase` to `AbstractInputCase` and
   * `AbstractGeoCase` to `AbstractGeoInputCase`.
 * The following core functions were renamed:
-  * `create_modeltype_inst` with `create_modeltype`
+  * `create_modeltype_inst` with `create_modeltype` and
+  * `create_single_extradata` with `create_single_data`.
 * The following utility functions were renamed:
   * `get_charge_parameters`, `get_level_parameters`, and `get_charge_disparameters` replaced by a single version called `get_stor_params`,
   * `resource_match` with `match_resource`,

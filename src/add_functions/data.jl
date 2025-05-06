@@ -1,26 +1,30 @@
 """
-    create_extradatas(element, nodetype, modeltype::EnergyModel, case)
+    create_extradatas(element_data, nodetype, modeltype::EnergyModel, case)
 
-The function is used to create the empty extra data array of a element and filling it with the
+The function is used to create the empty extra data array of a element_data and filling it with the
 correct data when using additional packages.
 """
-function create_extradatas(element, elementtype, modeltype::EnergyModel, casedata)
+function create_extradatas(
+    element_data,
+    element_type,
+    modeltype::EnergyModel,
+    case_data
+)
     extra_data = Data[]
-    if "additional_data" ∈ keys(element) && !isnothing(element["additional_data"])
-        for key ∈ element["additional_data"]
+    if "additional_data" ∈ keys(element_data) && !isnothing(element_data["additional_data"])
+        for key ∈ element_data["additional_data"]
             if key ∈ keys(EXTRADATA_MAP)
-                extra_data = create_single_extradata(
-                    extra_data,
-                    casedata,
-                    element,
-                    elementtype,
-                    modeltype,
+                data = create_single_data(
                     EXTRADATA_MAP[key],
-                    case(casedata),
+                    element_type,
+                    element_data,
+                    case_data,
+                    modeltype,
                 )
+                !isnothing(data) && push!(extra_data, data)
             else
                 @warn(
-                    "The datatype for $(key) is missing from `EXTRADATA_MAP`" *
+                    "The data_type for $(key) is missing from `EXTRADATA_MAP`" *
                     "It is hence not included",
                 )
             end
@@ -30,146 +34,126 @@ function create_extradatas(element, elementtype, modeltype::EnergyModel, casedat
 end
 
 """
-    create_single_extradata(
-        extra_data,
-        casedata,
-        nodedata,
-        nodetype,
+    create_single_data(
+        data_type::Type{<:EMB.Data},
+        element_type,
+        case_data::AbstractCaseData,
+        node_data::Dict,
         modeltype::EnergyModel,
-        datatype::Type{<:EMB.Data},
-        casetype,
     )
 
 The function is used to add the extra data of a node when using additional packages.
 An example is `ExtraInvData` when using `EnergyModelsInvestments`. The function is
 redipatched over for use with specific packages.
-"""
-function create_single_extradata(
-    extra_data,
-    casedata,
-    nodedata,
-    nodetype,
-    modeltype::EnergyModel,
-    datatype,
-    casetype,
-)
-    return extra_data
-end
 
+When `data_type::Type{<:EmissionsData}`, the function calls the sub function
+[`create_emission_data`](@ref) to add emissions related data types.
+
+!!! note "Default method"
+    We do not create a default method for this function. This implies that the user will
+    receive a method error if he does not specify a corresponding function.
 """
-When `datatype::Type{<:EmissionsData}`, the function calls the sub function
-[`create_single_emissionsdata`](@ref) to add emissions related data types.
-"""
-function create_single_extradata(
-    extra_data,
-    casedata,
-    nodedata,
-    nodetype,
+function create_single_data(
+    data_type::Type{<:EmissionsData},
+    element_type,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     modeltype::EnergyModel,
-    datatype::Type{<:EmissionsData},
-    casetype,
 )
-    emdata_type = EMISSIONSDATA_MAP[nodedata["emissions_type"]]
-    emission_data = create_single_emissionsdata(
-        casedata,
-        nodedata,
-        nodetype,
+    return create_emission_data(
+        EMISSIONSDATA_MAP[node_data["emissions_type"]],
+        element_type,
+        node_data,
+        case_data,
         modeltype,
-        emdata_type,
-        case(casedata),
     )
-
-    push!(extra_data, emission_data)
-
-    return extra_data
 end
 
 """
-    create_single_emissionsdata(
-        casedata,
-        nodedata,
-        nodetype,
+    create_emission_data(
+        data_type::Type{<:CaptureData},
+        element_type,
+        node_data::Dict,
+        case_data::AbstractCaseData,
         modeltype::EnergyModel,
-        datatype::Type{<:CaptureData},
-        casetype,
     )
 
 The function is used to add the extra data related to capture of process and energy-related
 emissions of a node.
 
-When `datatype::Type{<:CaptureData}`, the function returns the corresponding `CaptureData`
-instance specified in `datatype`
+When `data_type::Type{<:CaptureData}`, the function returns the corresponding
+[`CaptureData`](@extref EnergyModelsBase.CaptureData) instance specified through `data_type`.
 """
-function create_single_emissionsdata(
-    casedata,
-    nodedata,
-    nodetype,
+function create_emission_data(
+    data_type::Type{<:CaptureData},
+    element_type,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     modeltype::EnergyModel,
-    datatype::Type{<:CaptureData},
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the emission data
-    return datatype(
+    return data_type(
         Dict{ResourceEmit,TimeProfile}(
-                resource_dict(Dict(nodedata["emissions_process"]), 𝒫, 𝒯),
+                resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯),
         ),
-        nodedata["emissions_CO2_capture"],
+        node_data["emissions_CO2_capture"],
     )
 end
 """
-When `datatype::Type{CaptureEnergyEmissions}`, the function returns a `CaptureEnergyEmissions`
-either with, or without process emissions, depending on the specified input.
+When `data_type::Type{CaptureEnergyEmissions}`, the function returns
+[`CaptureEnergyEmissions`](@extref EnergyModelsBase.CaptureEnergyEmissions) either with or
+without process emissions, depending on the specified input.
 """
-function create_single_emissionsdata(
-    casedata,
-    nodedata,
-    nodetype,
+function create_emission_data(
+    data_type::Type{CaptureEnergyEmissions},
+    element_type,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     modeltype::EnergyModel,
-    datatype::Type{CaptureEnergyEmissions},
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the emission data
-    if "emissions_process" ∈ keys(nodedata)
+    if "emissions_process" ∈ keys(node_data)
         return CaptureEnergyEmissions(
             Dict{ResourceEmit,TimeProfile}(
-                resource_dict(Dict(nodedata["emissions_process"]), 𝒫, 𝒯),
+                resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯),
             ),
-            nodedata["emissions_CO2_capture"],
+            node_data["emissions_CO2_capture"],
         )
     else
-        return CaptureEnergyEmissions(nodedata["emissions_CO2_capture"])
+        return CaptureEnergyEmissions(node_data["emissions_CO2_capture"])
     end
 end
 
 """
-When `datatype::Type{EmissionsProcess}`, the function returns either `EmissionsProcess` if
-the input yaml file includes the field `emissions_process` or a `EmissionsEnergy`.
+When `data_type::Type{EmissionsProcess}`, the function returns either
+[`EmissionsProcess`](@extref EnergyModelsBase.EmissionsProcess) if the input yaml file
+includes the field `emissions_process` or
+[`EmissionsEnergy`](@extref EnergyModelsBase.EmissionsEnergy).
 """
-function create_single_emissionsdata(
-    casedata,
-    nodedata,
-    nodetype,
+function create_emission_data(
+    data_type::Type{EmissionsProcess},
+    element_type,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     modeltype::EnergyModel,
-    datatype::Type{EmissionsProcess},
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the emission data
-    if "emissions_process" ∈ keys(nodedata)
+    if "emissions_process" ∈ keys(node_data)
         return EmissionsProcess(
             Dict{ResourceEmit,TimeProfile}(
-                resource_dict(Dict(nodedata["emissions_process"]), 𝒫, 𝒯),
+                resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯),
             ),
         )
     else
@@ -178,15 +162,15 @@ function create_single_emissionsdata(
 end
 
 """
-When `datatype::Type{EmissionsEnergy}`, the function returns an `EmissionsEnergy`.
+When `data_type::Type{EmissionsEnergy}`, the function returns
+[`EmissionsEnergy`](@extref EnergyModelsBase.EmissionsEnergy).
 """
-function create_single_emissionsdata(
-    casedata,
-    nodedata,
-    nodetype,
+function create_emission_data(
+    data_type::Type{EmissionsEnergy},
+    element_type,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     modeltype::EnergyModel,
-    datatype::Type{EmissionsEnergy},
-    casetype,
 )
     return EmissionsEnergy()
 end

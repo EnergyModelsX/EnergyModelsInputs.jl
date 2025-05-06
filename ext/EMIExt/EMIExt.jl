@@ -3,6 +3,7 @@ module EMIExt
 using EnergyModelsBase
 using EnergyModelsInvestments
 using EnergyModelsInputs
+using .EnergyModelsInputs: AbstractCaseData
 using TimeStruct
 using YAML
 

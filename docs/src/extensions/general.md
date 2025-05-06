@@ -66,6 +66,6 @@ The following mapping dictionary and functions must be updated for implementing 
 |:------|:------|:---------|
 | `Node`    | `NODE_MAP`    | [`create_single_node`](@ref EnergyModelsInputs.create_single_node)  |
 | `Link`    | `LINK_MAP`    | [`create_single_link`](@ref EnergyModelsInputs.create_single_link)  |
-| `Data`    | `EXTRADATA_MAP`    | [`create_single_extradata`](@ref EnergyModelsInputs.create_single_extradata)  |
+| `Data`    | `EXTRADATA_MAP`    | [`create_single_data`](@ref EnergyModelsInputs.create_single_data)  |
 | `Area`    | `AREA_MAP`    | `create_single_area`  |
 | `Transmission Mode`   | `TRANSMODE_MAP`   | `create_single_transmission_mode` |
