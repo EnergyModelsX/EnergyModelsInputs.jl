@@ -1,14 +1,18 @@
 """
-    create_extradatas(element_data, nodetype, modeltype::EnergyModel, case)
+    create_data(
+        element_type,
+        element_data::Dict,
+        case_data::AbstractCaseData,
+        modeltype::EnergyModel,
+    )
 
-The function is used to create the empty extra data array of a element_data and filling it with the
-correct data when using additional packages.
+Returns a `Vector{Data}` consisting of all data for the specified `element_data`.
 """
-function create_extradatas(
-    element_data,
+function create_data(
     element_type,
+    element_data::Dict,
+    case_data::AbstractCaseData,
     modeltype::EnergyModel,
-    case_data
 )
     extra_data = Data[]
     if "additional_data" ∈ keys(element_data) && !isnothing(element_data["additional_data"])

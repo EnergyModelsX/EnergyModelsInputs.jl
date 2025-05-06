@@ -59,7 +59,7 @@ function create_single_transmission_mode(
         time_profile(mode_data["OPEX_variable"], 𝒯),
         time_profile(mode_data["OPEX_fixed"], 𝒯),
         mode_data["directions"],
-        INP.create_extradatas(mode_data, mode_type, modeltype, case_data),
+        INP.create_data(mode_type, mode_data, case_data, modeltype),
     )
 end
 function create_single_transmission_mode(
@@ -84,7 +84,7 @@ function create_single_transmission_mode(
         time_profile(mode_data["OPEX_variable"], 𝒯),
         time_profile(mode_data["OPEX_fixed"], 𝒯),
         mode_data["directions"],
-        INP.create_extradatas(mode_data, mode_type, modeltype, case_data),
+        INP.create_data(mode_type, mode_data, case_data, modeltype),
     )
 end
 function create_single_transmission_mode(
@@ -111,7 +111,7 @@ function create_single_transmission_mode(
         time_profile(mode_data["loss"], 𝒯),
         time_profile(mode_data["OPEX_variable"], 𝒯),
         time_profile(mode_data["OPEX_fixed"], 𝒯),
-        INP.create_extradatas(mode_data, mode_type, modeltype, case_data),
+        INP.create_data(mode_type, mode_data, case_data, modeltype),
     )
 end
 function create_single_transmission_mode(
@@ -139,6 +139,6 @@ function create_single_transmission_mode(
         time_profile(mode_data["OPEX_variable"], 𝒯),
         time_profile(mode_data["OPEX_fixed"], 𝒯),
         mode_data["energy_share"],
-        INP.create_extradatas(mode_data, mode_type, modeltype, case_data),
+        INP.create_data(mode_type, mode_data, case_data, modeltype),
     )
 end

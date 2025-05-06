@@ -111,7 +111,7 @@ function create_single_node(
         time_profile(node_data["OPEX_variable"], 𝒯),
         time_profile(node_data["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        create_extradatas(node_data, node_type, modeltype, case_data),
+        create_data(node_type, node_data, case_data, modeltype)
     )
 end
 function create_single_node(
@@ -134,7 +134,7 @@ function create_single_node(
         time_profile(node_data["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        create_extradatas(node_data, node_type, modeltype, case_data),
+        create_data(node_type, node_data, case_data, modeltype),
     )
 end
 function create_single_node(
@@ -169,7 +169,7 @@ function create_single_node(
         match_resource(node_data["stored_resource"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        create_extradatas(node_data, node_type, modeltype, case_data),
+        create_data(node_type, node_data, case_data, modeltype),
     )
 end
 function create_single_node(
@@ -193,7 +193,7 @@ function create_single_node(
             :deficit => time_profile(node_data["penalty_deficit"], 𝒯),
         ),
         resource_dict(Dict(node_data["input"]), 𝒫),
-        create_extradatas(node_data, node_type, modeltype, case_data),
+        create_data(node_type, node_data, case_data, modeltype),
     )
 end
 

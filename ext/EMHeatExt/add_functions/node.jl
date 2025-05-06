@@ -23,7 +23,7 @@ function INP.create_single_node(
         time_profile(node_data["OPEX_variable"], 𝒯),
         time_profile(node_data["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        INP.create_extradatas(node_data, node_type, modeltype, case_data),
+        INP.create_data(node_type, node_data, case_data, modeltype),
     )
 
     return tmp
@@ -61,7 +61,7 @@ function INP.create_single_node(
         node_data["heat_loss_factor"],
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        INP.create_extradatas(node_data, node_type, modeltype, case_data),
+        INP.create_data(node_type, node_data, case_data, modeltype),
     )
     return tmp
 end
