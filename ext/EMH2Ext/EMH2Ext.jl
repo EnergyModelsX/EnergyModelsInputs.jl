@@ -3,6 +3,7 @@ module EMH2Ext
 using EnergyModelsBase
 using EnergyModelsHydrogen
 using EnergyModelsInputs
+using .EnergyModelsInputs: AbstractCaseData
 using TimeStruct
 
 const EMB = EnergyModelsBase

@@ -1,30 +1,67 @@
+"""
+    create_nodes(case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
+
+Returns a `Vector{Node}` consisting of all nodes in the specified `case_desc`.
+
+If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified, it creates
+a [`GenAvailability`](@extref EnergyModelsBase.GenAvailability) node
+"""
+function create_nodes(
+    case_data::AbstractCaseData,
+    case_desc::AbstractCaseDesc,
+    modeltype::EnergyModel
+)
+    # Instantiate the vector
+    𝒩 = EMB.Node[]
+
+    # Create all specified nodes
+    for (id, node_data) ∈ get_nodes(case_desc)
+        push!(
+            𝒩,
+            create_single_node(
+                NODE_MAP[node_data["type"]],
+                id,
+                node_data,
+                case_data,
+                storyline(case_data),
+                modeltype,
+            ),
+        )
+    end
+    # Create an availability node, if required
+    if isempty(filter(n -> isa(n, Availability), 𝒩))
+        push!(
+            𝒩,
+            GenAvailability("availability", get_products(case_data)),
+        )
+    end
+    return 𝒩
+end
 
 """
     create_single_node(
-        nodetype::Type{...},
-        casedata,
-        node,
-        i,
+        node_type::Type{...},
+        id,
+        node_data::Dict,
+        case_data::AbstractCaseData,
         storyline::AbstractStoryline,
         modeltype::EnergyModel,
-        casetype,
     )
 
-Returns a single node of the given `nodetype` with the data provided in node. The function can
+Returns a single node of the given `node_type` with the data provided in node. The function can
 be redispatched for specific storylines or cases.
 
 # Arguments
-- `nodetype::Type{...}` is the corresponding node type. If you specify a new node, you have
+- `node_type::Type{...}` is the corresponding node type. If you specify a new node, you have
   to change the dispatch to, *e.g.*, `Type{NonDisRES}` for a `NonDisRES` node.
-- `casedata` is the case data. It is necessary to include it to extract the used time structure.
-- `node` is the dictionary with the specific information of the node.
-- `i` is the name/id of the node.
-- `storyline` is the used storyline. It is not used in default, but can be used for changing
-  all instances of a node type within a `Storyline`. In this case, it is necessary to create
-  a new method.
+- `id` is the name/id of the node.
+- `node_data::Dict` is the dictionary with the specific information of the node.
+- `case_data::AbstractCaseData` is the case data. It is necessary to include it to extract
+  the used time structur and resources.
+- `storyline::AbstractStoryline` is the used storyline. It is not used in default, but can
+  be used for changing all instances of a node type within a `Storyline`. In this case, it
+  is necessary to create a new method.
 - `modeltype::EnergyModel` is the `EnergyModelsX` modeltype.
-- `casetype` is the case type. It is currently not used.
-
 
 It is implemented for the default types of `EnergyModelsBase`, that is:
 - `GenAvailability`,
@@ -37,198 +74,181 @@ If you have created a new nodal description, it is necessary that you add a meth
 function.
 """
 function create_single_node(
-    nodetype::Type{<:Availability},
-    casedata,
-    node,
-    i,
+    node_type::Type{<:Availability},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the resources
-    𝒫 = get_products(casedata)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = nodetype(
-        i,
-        Resource[match_resource(p, 𝒫) for p ∈ node["resources"]],
+    tmp = node_type(
+        id,
+        Resource[match_resource(p, 𝒫) for p ∈ node_data["resources"]],
     )
 
     return tmp
 end
 function create_single_node(
-    nodetype::Type{RefSource},
-    casedata,
-    node,
-    i,
+    node_type::Type{RefSource},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = RefSource(
-        i,
-        time_profile(node["capacity"], 𝒯),
-        time_profile(node["OPEX_variable"], 𝒯),
-        time_profile(node["OPEX_fixed"], 𝒯),
-        resource_dict(Dict(node["output"]), 𝒫),
-        create_extradatas(node, nodetype, modeltype, casedata),
+    return RefSource(
+        id,
+        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯),
+        time_profile(node_data["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        create_data(node_type, node_data, case_data, modeltype)
     )
-
-    return tmp
 end
 function create_single_node(
-    nodetype::Type{RefNetworkNode},
-    casedata,
-    node,
-    i,
+    node_type::Type{RefNetworkNode},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = RefNetworkNode(
-        i,
-        time_profile(node["capacity"], 𝒯),
-        time_profile(node["OPEX_variable"], 𝒯),
-        time_profile(node["OPEX_fixed"], 𝒯),
-        resource_dict(Dict(node["input"]), 𝒫),
-        resource_dict(Dict(node["output"]), 𝒫),
-        create_extradatas(node, nodetype, modeltype, casedata),
+    return RefNetworkNode(
+        id,
+        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯),
+        time_profile(node_data["OPEX_fixed"], 𝒯),
+        resource_dict(Dict(node_data["input"]), 𝒫),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        create_data(node_type, node_data, case_data, modeltype),
     )
-
-    return tmp
 end
 function create_single_node(
-    nodetype::Type{RefStorage},
-    casedata,
-    node,
-    i,
+    node_type::Type{RefStorage},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = RefStorage{STORAGEBEHAVIOR_MAP[node["storage_behavior"]]}(
-        i,
+    return RefStorage{STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+        id,
         get_stor_params(
-            STORAGEPARAMETERS_MAP[node["charge_parameters_type"]],
-            node,
+            STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
+            node_data,
             𝒯,
             storyline,
         ),
         get_stor_params(
-            STORAGEPARAMETERS_MAP[node["level_parameters_type"]],
-            node,
+            STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
+            node_data,
             𝒯,
             storyline,
         ),
-        match_resource(node["stored_resource"], 𝒫),
-        resource_dict(Dict(node["input"]), 𝒫),
-        resource_dict(Dict(node["output"]), 𝒫),
-        create_extradatas(node, nodetype, modeltype, casedata),
+        match_resource(node_data["stored_resource"], 𝒫),
+        resource_dict(Dict(node_data["input"]), 𝒫),
+        resource_dict(Dict(node_data["output"]), 𝒫),
+        create_data(node_type, node_data, case_data, modeltype),
     )
-
-    return tmp
 end
 function create_single_node(
-    nodetype::Type{RefSink},
-    casedata,
-    node,
-    i,
-    storyline,
+    node_type::Type{RefSink},
+    id,
+    node_data::Dict,
+    case_data::AbstractCaseData,
+    storyline::AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
     # Extract the time structure and the resources
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
     # Create the node
-    tmp = RefSink(
-        i,
-        time_profile(node["capacity"], 𝒯),
+    return RefSink(
+        id,
+        time_profile(node_data["capacity"], 𝒯),
         Dict(
-            :surplus => time_profile(node["penalty_surplus"], 𝒯),
-            :deficit => time_profile(node["penalty_deficit"], 𝒯),
+            :surplus => time_profile(node_data["penalty_surplus"], 𝒯),
+            :deficit => time_profile(node_data["penalty_deficit"], 𝒯),
         ),
-        resource_dict(Dict(node["input"]), 𝒫),
-        create_extradatas(node, nodetype, modeltype, casedata),
+        resource_dict(Dict(node_data["input"]), 𝒫),
+        create_data(node_type, node_data, case_data, modeltype),
     )
-
-    return tmp
 end
 
 function get_stor_params(
     stor_params_type::Type{StorCapOpex},
-    node,
     capacity::String,
+    node_data::Dict,
     𝒯::TimeStructure,
-    storyline,
+    storyline::AbstractStoryline,
 )
     return StorCapOpex(
-        time_profile(node[capacity * "_capacity"], 𝒯),
-        time_profile(node[capacity * "_OPEX_variable"], 𝒯),
-        time_profile(node[capacity * "_OPEX_fixed"], 𝒯),
+        time_profile(node_data[capacity * "_capacity"], 𝒯),
+        time_profile(node_data[capacity * "_OPEX_variable"], 𝒯),
+        time_profile(node_data[capacity * "_OPEX_fixed"], 𝒯),
     )
 end
-
 function get_stor_params(
     stor_params_type::Type{StorCap},
-    node,
     capacity::String,
+    node_data::Dict,
     𝒯::TimeStructure,
-    storyline,
+    storyline::AbstractStoryline,
 )
-    return StorCap(time_profile(node[capacity * "_capacity"], 𝒯))
+    return StorCap(time_profile(node_data[capacity * "_capacity"], 𝒯))
 end
-
 function get_stor_params(
     stor_params_type::Type{StorCapOpexVar},
-    node,
     capacity::String,
+    node_data::Dict,
     𝒯::TimeStructure,
-    storyline,
+    storyline::AbstractStoryline,
 )
     return StorCapOpexVar(
-        time_profile(node[capacity * "_capacity"], 𝒯),
-        time_profile(node[capacity * "_OPEX_variable"], 𝒯),
+        time_profile(node_data[capacity * "_capacity"], 𝒯),
+        time_profile(node_data[capacity * "_OPEX_variable"], 𝒯),
     )
 end
-
 function get_stor_params(
     stor_params_type::Type{StorCapOpexFixed},
-    node,
     capacity::String,
+    node_data::Dict,
     𝒯::TimeStructure,
-    storyline,
+    storyline::AbstractStoryline,
 )
     return StorCapOpexFixed(
-        time_profile(node[capacity * "_capacity"], 𝒯),
-        time_profile(node[capacity * "_OPEX_fixed"], 𝒯),
+        time_profile(node_data[capacity * "_capacity"], 𝒯),
+        time_profile(node_data[capacity * "_OPEX_fixed"], 𝒯),
     )
 end
-
 function get_stor_params(
     stor_params_type::Type{StorOpexVar},
-    node,
     capacity::String,
+    node_data::Dict,
     𝒯::TimeStructure,
-    storyline,
+    storyline::AbstractStoryline,
 )
-    return StorOpexVar(time_profile(node[capacity * "_OPEX_variable"], 𝒯))
+    return StorOpexVar(time_profile(node_data[capacity * "_OPEX_variable"], 𝒯))
 end

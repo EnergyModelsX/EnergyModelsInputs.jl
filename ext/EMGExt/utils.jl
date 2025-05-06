@@ -1,23 +1,4 @@
 """
-    product_tm(resource, products)
-
-Return product of type `Resource` corresponding to the product name of a given
-`TransmissionMode`.
-"""
-function product_tm(resource, products)
-    product = nothing
-    for p ∈ products
-        if String(p.id) == resource
-            product = p
-        end
-    end
-    if isnothing(product)
-        error("No product corresponding to $(resource) in products")
-    end
-    return product
-end
-
-"""
     match_area(area_id::String, areas::Vector{<:Area})
 
 Find and return the first instance of am node with `area_id` in all areas `𝒜`.
@@ -51,48 +32,39 @@ function init_dir(x::Real)
 end
 
 """
-    get_distance_factor(tm_data, t_data, areas)
+    get_distance_factor(mode_data::Dict, dist::Float64)
 
-Calculate the distance factor based on the provided data.
+Returns the distance factor for a given mode and distance.
+
+The distance factor is is 1 if the cost loss type is 'absolute' or the distance from
+`mode_data` if the cost loss type is 'relative'. If relative and the distance is not
+provided, it is the haversine distance between the 'from' and 'to' areas, rounded to
+4 decimal places.
 
 # Arguments
-- `tm_data`: the transmission mode datas, a dictionary containing the cost loss type and
-  possibly the distance.
-- `t_data`: the transmission data, a dictionary containing the 'from' and 'to' areas.
-- `areas`: the areas, a collection of area objects with latitude and longitude properties.
-
-# Returns
-- `d`: The distance factor. This is 1 if the cost loss type is 'absolute' or the distance
-  from `tm_data` if the cost loss type is 'relative'. If relative and the distance is not
-  provided, it is the haversine distance between the 'from' and 'to' areas, rounded to
-  4 decimal places.
+- `mode_data::Dict` is the transmission mode data, a dictionary containing the cost loss
+  type and possibly the distance.
+- `dist::Float64` is the calculated distance based on the haversine.
 """
-function get_distance_factor(tm_data, t_data, areas)
-    earth_radius = 6372.8
-
-    if !("cost_loss_type" ∈ keys(tm_data)) || tm_data["cost_loss_type"] == "absolute"
-        d = 1
-    elseif (tm_data["cost_loss_type"] == "relative") && ("distance" ∈ keys(tm_data))
-        d = tm_data["distance"]
+function get_distance_factor(mode_data::Dict, dist::Float64)
+    if !haskey(mode_data, "cost_loss_type") || mode_data["cost_loss_type"] == "absolute"
+        dist_fact = 1
+    elseif (mode_data["cost_loss_type"] == "relative") && haskey(mode_data, "distance")
+        dist_fact = mode_data["distance"]
     else
-        from_lat = match_area(t_data["from"], areas).lat
-        from_lon = match_area(t_data["from"], areas).lon
-        to_lat = match_area(t_data["to"], areas).lat
-        to_lon = match_area(t_data["to"], areas).lon
-        d = haversine((from_lat, from_lon), (to_lat, to_lon), earth_radius)
-        d = round(d; digits = 4)
+        dist_fact = dist
     end
-    return d
+    return dist_fact
 end
 
 """
-    update_CAPEX!(tm,d)
+    update_values!(mode_data::Dict, dist_fact::Real)
 
 Update the value of CAPEX for a transmission mode based on the distance factor provided.
 """
-function update_CAPEX!(tm, d)
-    if "invest_capacity_CAPEX" ∈ keys(tm)
-        tm["invest_capacity_CAPEX"] = d * tm["invest_capacity_CAPEX"]
+function update_values!(mode_data::Dict, dist_fact::Real)
+    mode_data["loss"] *= dist_fact
+    if haskey(mode_data, "invest_capacity_CAPEX")
+        mode_data["invest_capacity_CAPEX"] *= dist_fact
     end
-    return tm
 end

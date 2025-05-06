@@ -25,6 +25,12 @@ ng_ccgt_e = filter(n -> n.id == "ng_ccgt_e", 𝒩)[1]
 bat_a = filter(n -> n.id == "battery_a", 𝒩)[1]
 bat_b = filter(n -> n.id == "battery_b", 𝒩)[1]
 
+# Extract the resources
+coal = filter(p -> p.id == "coal", 𝒫)[1]
+power = filter(p -> p.id == "power", 𝒫)[1]
+ng = filter(p -> p.id == "ng", 𝒫)[1]
+co2 = filter(p -> p.id == "CO2", 𝒫)[1]
+
 @testset "SingleInvData" begin
     # StartInvData, DiscreteInvestment, RollingLife
     inv_data = investment_data(source_ng)

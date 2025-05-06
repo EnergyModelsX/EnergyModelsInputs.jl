@@ -147,7 +147,7 @@ function create_casedata(
     merged_data = YAML.load_file(joinpath(merge_dir, name(casetype) * "_merged.yml"))
 
     # Create the individual fields of `CaseData`
-    𝒫 = create_resources(merge_dir, storyline, 𝒯, casetype)
+    𝒫 = create_resources(merge_dir, 𝒯, storyline, casetype)
     modeltype = create_modeltype(type_of_model, merge_dir, 𝒫, 𝒯, storyline)
     case_desc = create_casedesc(merged_data, casetype, storyline)
 
@@ -191,65 +191,6 @@ function create_casedesc(data::Dict)
 end
 
 """
-    create_extradatas(element, nodetype, modeltype::EnergyModel, case)
-
-The function is used to create the empty extra data array of a element and filling it with the
-correct data when using additional packages.
-"""
-function create_extradatas(element, elementtype, modeltype::EnergyModel, casedata)
-    extra_data = Data[]
-    if "additional_data" ∈ keys(element) && !isnothing(element["additional_data"])
-        for key ∈ element["additional_data"]
-            if key ∈ keys(EXTRADATA_MAP)
-                extra_data = create_single_extradata(
-                    extra_data,
-                    casedata,
-                    element,
-                    elementtype,
-                    modeltype,
-                    EXTRADATA_MAP[key],
-                    case(casedata),
-                )
-            else
-                @warn(
-                    "The datatype for $(key) is missing from `EXTRADATA_MAP`" *
-                    "It is hence not included",
-                )
-            end
-        end
-    end
-    return extra_data
-end
-
-"""
-    create_resources(folder, storyline::AbstractStoryline)
-
-This function reads the products to be used in the case from the file `resources.yml`
-contained in a subfolder of the given folder. It first checks for a subfolder of the
-same name as the storyline, then checks in the default subfolder.
-"""
-function create_resources(folder, storyline::AbstractStoryline, 𝒯, casetype)
-    data = YAML.load_file(joinpath(folder, "resources.yml"))
-
-    𝒫 = Resource[]
-    for (id, res) ∈ pairs(data)
-        push!(
-            𝒫,
-            create_single_resource(
-                RESOURCE_MAP[res["type"]],
-                res,
-                id,
-                𝒯,
-                storyline,
-                casetype,
-            ),
-        )
-    end
-
-    return 𝒫
-end
-
-"""
     create_modeltype(type::Type{OperationalModel}, folder, 𝒫, 𝒯, storyline::AbstractStoryline)
 
 Creates and returns the [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance for
@@ -278,76 +219,6 @@ function create_modeltype(
     )
 end
 
-"""
-    create_nodes(casedata, modeltype::EnergyModel)
-
-This function creates nodes based on the casedata read from the merged input file.
-"""
-function create_nodes(casedata, modeltype::EnergyModel)
-    𝒩 = EMB.Node[]
-
-    for (id, tech) ∈ get_nodes(casedata)
-        push!(
-            𝒩,
-            create_single_node(
-                NODE_MAP[tech["type"]],
-                casedata,
-                tech,
-                id,
-                storyline(casedata),
-                modeltype,
-                case(casedata),
-            ),
-        )
-    end
-    if isempty(filter(n -> isa(n, Availability), 𝒩))
-        push!(
-            𝒩,
-            GenAvailability("Availability", get_products(casedata)),
-        )
-    end
-    return 𝒩
-end
-
-"""
-    create_links(𝒩::Vector{<:EMB.Node}, casedesc, casedata, modeltype)
-
-This function creates links between all the given nodes in 𝒩 and the availability node.
-"""
-function create_links(𝒩::Vector{<:EMB.Node}, casedesc, casedata, modeltype)
-    ℒ = Link[]
-    𝒩ᵈⁱʳᵉᶜᵗ = EMB.Node[]
-
-    if !isempty(get_links(casedesc))
-        for (_, link) ∈ get_links(casedesc)
-            from = match_node(link["from"], 𝒩)
-            to = match_node(link["to"], 𝒩)
-            append!(
-                ℒ,
-                create_single_link(
-                    from,
-                    to,
-                    LINK_MAP[link["type"]],
-                    casedata,
-                    link,
-                    LINK_MAP[link["formulation"]],
-                    modeltype,
-                    case(casedata),
-                ),
-            )
-            append!(𝒩ᵈⁱʳᵉᶜᵗ, [from, to])
-        end
-    end
-
-    avail = filter(n -> isa(n, Availability), 𝒩)[1]
-    remaining_nodes = setdiff(𝒩, unique(vcat(𝒩ᵈⁱʳᵉᶜᵗ, EMB.Node[avail])))
-    for node ∈ remaining_nodes
-        append!(ℒ, create_single_link(node, avail, case(casedata)))
-        append!(ℒ, create_single_link(avail, node, case(casedata)))
-    end
-
-    return ℒ
-end
 
 """
     create_case(modeltype::EnergyModel, casedata::CaseData)
@@ -362,8 +233,8 @@ function create_case(modeltype::EnergyModel, casedata::CaseData)
     # Create (or extract) the individual entries for the `Case` type
     𝒯 = get_time_struct(casedata)
     𝒫 = get_products(casedata)
-    𝒩 = create_nodes(casedata, modeltype)
-    ℒ = create_links(𝒩, case_desc(casedata), casedata, modeltype)
+    𝒩 = create_nodes(casedata, case_desc(casedata), modeltype)
+    ℒ = create_links(𝒩, casedata, case_desc(casedata), modeltype)
 
     return Case(𝒯, 𝒫, [𝒩, ℒ])
 end

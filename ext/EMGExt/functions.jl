@@ -18,62 +18,35 @@ function INP.create_casedesc(
 end
 
 """
-    create_transmission_modes(casedata, modeltype::EnergyModel, 𝒜)
+    create_areas_nodes_links(case_data::CaseData{GeoCaseDesc}, modeltype::EnergyModel)
 
-The function reads the transmisison modes from transmission_modes.yml in the given folder
-and subfolder and creates the julia object from `jl`.
+Returns all the areas (𝒜), nodes (𝒩), and links (ℒ) described in the `CaseData`
+`case_data`.
 """
-function create_transmission_modes(casedata, modeltype::EnergyModel, 𝒜)
-    transmission_modes = TransmissionMode[]
-    for (id_t, t) ∈ get_transmissions(casedata)
-        for (id_tm, tm) ∈ deepcopy(t["modes"])
-            push!(
-                transmission_modes,
-                create_single_transmission_mode(
-                    TRANSMODE_MAP[tm["type"]],
-                    casedata,
-                    "$(tm["name"])_$(t["from"])_$(t["to"])",
-                    tm,
-                    t,
-                    𝒜,
-                    INP.storyline(casedata),
-                    modeltype,
-                    INP.case(casedata),
-                ),
-            )
-        end
-    end
-
-    return transmission_modes
-end
-
-"""
-    create_areas_nodes_links(folder,casedata,modeltype::EnergyModel)
-
-The function creates all the areas (𝒜), nodes (𝒩), and links (ℒ) as described in `GeoCaseDesc`.
-"""
-function create_areas_nodes_links(casedata, modeltype::EnergyModel)
+function create_areas_nodes_links(case_data::CaseData{GeoCaseDesc}, modeltype::EnergyModel)
+    # Instantiate the vectors
     𝒩 = EMB.Node[]
-    ℒ = EMB.Link[]
+    ℒ = Link[]
     𝒜 = Area[]
 
-    for (area_name, area_data) ∈ get_areas(casedata)
-        sub_nodes = INP.create_nodes(area_name, casedata, area_data, modeltype)
-        avail = filter(n -> isa(n, Availability), sub_nodes)[1]
-        sub_links =
-            INP.create_links(sub_nodes, INP.create_casedesc(area_data), casedata, modeltype)
+    for (area_id, area_data) ∈ get_areas(case_data)
+        # Create the case description for the technologies and links within the area
+        area_case_desc = INP.create_casedesc(area_data)
+
+        # Create both the individual nodes and links as well as the area
+        sub_nodes = INP.create_nodes(area_id, case_data, area_case_desc, modeltype)
+        sub_links = INP.create_links(sub_nodes, case_data, area_case_desc, modeltype)
         push!(
             𝒜,
             create_single_area(
                 AREA_MAP[area_data["type"]],
-                casedata,
-                ("id" ∈ keys(area_data) ? area_data["id"] : area_name),
-                ("name" ∈ keys(area_data) ? area_data["name"] : area_name),
+                ("id" ∈ keys(area_data) ? area_data["id"] : area_id),
+                ("name" ∈ keys(area_data) ? area_data["name"] : area_id),
                 area_data,
-                avail,
-                INP.storyline(casedata),
+                filter(n -> isa(n, Availability), sub_nodes)[1],
+                case_data,
+                INP.storyline(case_data),
                 modeltype,
-                INP.case(casedata),
             ),
         )
         append!(𝒩, sub_nodes)
@@ -83,72 +56,115 @@ function create_areas_nodes_links(casedata, modeltype::EnergyModel)
     return 𝒜, 𝒩, ℒ
 end
 
-""""
-    create_nodes(i, casedata, data_def, data, default_data, modeltype::EnergyModel, 𝒫)
-
-The function handles the creation of the nodes for a given area i based on the input data given.
 """
-function INP.create_nodes(i, casedata::CaseData{GeoCaseDesc}, data, modeltype::EnergyModel)
+    create_nodes(
+        area_id,
+        case_data::CaseData{GeoCaseDesc},
+        case_desc::AbstractCaseDesc,
+        modeltype::EnergyModel
+    )
+
+Returns a `Vector{Node}` consisting of all nodes in the specified `case_desc` for a
+`CaseData{GeoCaseDesc}`. The `area_id` is added as prefix to the node id.
+
+If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified, it creates
+a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailability) node
+"""
+function INP.create_nodes(
+    area_id,
+    case_data::CaseData{GeoCaseDesc},
+    case_desc::AbstractCaseDesc,
+    modeltype::EnergyModel,
+)
+    # Instantiate the vector
     𝒩 = EMB.Node[]
 
-    for (id, tech) ∈ data["techs"]
+    # Create all specified nodes
+    for (id, node_data) ∈ get_nodes(case_desc)
         push!(
             𝒩,
             INP.create_single_node(
-                INP.NODE_MAP[tech["type"]],
-                casedata,
-                tech,
-                "$(i)_$(id)",
-                INP.storyline(casedata),
+                INP.NODE_MAP[node_data["type"]],
+                "$(area_id)_$(id)",
+                node_data,
+                case_data,
+                INP.storyline(case_data),
                 modeltype,
-                INP.case(casedata),
             ),
         )
     end
-
+    # Create an availability node, if required
     if isempty(filter(n -> isa(n, Availability), 𝒩))
         push!(
             𝒩,
-            GeoAvailability("$(i)_GeoAvailability", get_products(casedata)),
+            GeoAvailability("$(area_id)_availability", get_products(case_data)),
         )
     end
-
     return 𝒩
 end
 
 """
-    create_transmissions(casedata, areas, transmission_modes, modeltype::EnergyModel)
+    create_transmissions(case_data::CaseData{GeoCaseDesc}, areas::Vector{<:Area}, modeltype::EnergyModel)
 
-The function handles the creation of the transmission based on the case description and
-transmission modes.
+Returns all [`Transmission`](@extref EnergyModelsGeography area_mode-trans_corr) corridors
+of the case.
 """
-function create_transmissions(casedata, areas, transmission_modes, modeltype::EnergyModel)
+function create_transmissions(
+    case_data::CaseData{GeoCaseDesc},
+    𝒜::Vector{<:Area},
+    modeltype::EnergyModel
+)
+    # Instantiate the vector
     ℒᵗʳᵃⁿˢ = Transmission[]
-    for (id_t, t) ∈ get_transmissions(casedata)
-        push!(
-            ℒᵗʳᵃⁿˢ,
-            Transmission(
-                match_area(t["from"], areas),
-                match_area(t["to"], areas),
-                [
-                    match_mode("$(v["name"])_$(t["from"])_$(t["to"])", transmission_modes)
-                    for
-                    (k, v) ∈ t["modes"]
-                ],
-            ),
+
+    for (id_t, corr_data) ∈ get_transmissions(case_data)
+
+        # Calculate the distance between the areas
+        area_from = match_area(corr_data["from"], 𝒜)
+        area_to = match_area(corr_data["to"], 𝒜)
+        earth_radius = 6372.8
+        dist = haversine(
+            (area_from.lat, area_from.lon),
+            (area_to.lat, area_to.lon),
+            earth_radius
         )
+        dist = round(dist; digits = 4)
+
+        # Create the transmission modes of the corridors
+        ℳ = TransmissionMode[]
+        for (id_tm, mode_data) ∈ deepcopy(corr_data["modes"])
+            # Calculate the distance factor and update the required values
+            dist_fact = get_distance_factor(mode_data, dist)
+            update_values!(mode_data, dist_fact)
+
+            # Create the individual transmission mode
+            push!(
+                ℳ,
+                create_single_transmission_mode(
+                    TRANSMODE_MAP[mode_data["type"]],
+                    "$(corr_data["from"])_$(corr_data["to"])-$(mode_data["name"])",
+                    mode_data,
+                    dist_fact,
+                    case_data,
+                    INP.storyline(case_data),
+                    modeltype,
+                ),
+            )
+        end
+
+        # Create the transmission corridor
+        push!(ℒᵗʳᵃⁿˢ, Transmission(area_from, area_to, ℳ))
     end
 
     return ℒᵗʳᵃⁿˢ
 end
 
-function INP.create_case(modeltype::EnergyModel, casedata::CaseData{GeoCaseDesc})
+function INP.create_case(modeltype::EnergyModel, case_data::CaseData{GeoCaseDesc})
     # Create (or extract) the individual entries for the `Case` type
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
-    𝒜, 𝒩, ℒ = create_areas_nodes_links(casedata, modeltype)
-    ℳ = create_transmission_modes(casedata, modeltype, 𝒜)
-    ℒᵗʳᵃⁿˢ = create_transmissions(casedata, 𝒜, ℳ, modeltype)
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
+    𝒜, 𝒩, ℒ = create_areas_nodes_links(case_data, modeltype)
+    ℒᵗʳᵃⁿˢ = create_transmissions(case_data, 𝒜, modeltype)
 
     return Case(
         𝒯,

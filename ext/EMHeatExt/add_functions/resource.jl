@@ -1,14 +1,14 @@
 function INP.create_single_resource(
     resourcetype::Type{ResourceHeat},
-    res,
+    p_data::Dict,
     id,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
-    casetype,
+    case_type::AbstractInputCase,
 )
     return resourcetype(
         id,
-        res["temperature_supply"],
-        res["temperature_return"],
+        p_data["temperature_supply"],
+        p_data["temperature_return"],
     )
 end

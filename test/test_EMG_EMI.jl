@@ -32,7 +32,7 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
 
 @testset "SingleInvData" begin
     # NoStartInvData, ContinuousInvestment, UnlimitedLife
-    mode = filter(tm -> (tm.id == "powerline_osl_bgo_Oslo_Bergen"), ℳ)[1]
+    mode = filter(tm -> (tm.id == "Oslo_Bergen-powerline_osl_bgo"), ℳ)[1]
     inv_data = investment_data(mode)
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
@@ -45,7 +45,7 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 
     # NoStartInvData, ContinuousInvestment, UnlimitedLife
-    mode = filter(tm -> (tm.id == "power_line_50_Bergen_Trondheim"), ℳ)[1]
+    mode = filter(tm -> (tm.id == "Bergen_Trondheim-power_line_50"), ℳ)[1]
     inv_data = investment_data(mode)
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
@@ -58,7 +58,7 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 
     # StartInvData, DiscreteInvestment, UnlimitedLife
-    mode = filter(tm -> (tm.id == "lng_ship_100_Oslo_Bergen"), ℳ)[1]
+    mode = filter(tm -> (tm.id == "Oslo_Bergen-lng_ship_100"), ℳ)[1]
     inv_data = investment_data(mode)
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
@@ -70,7 +70,7 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 
     # StartInvData, DiscreteInvestment, UnlimitedLife
-    mode = filter(tm -> (tm.id == "lng_ship_100_Bergen_Trondheim"), ℳ)[1]
+    mode = filter(tm -> (tm.id == "Bergen_Trondheim-lng_ship_100"), ℳ)[1]
     inv_data = investment_data(mode)
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
@@ -82,7 +82,7 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 
     # StartInvData, SemiContinuousInvestment, UnlimitedLife
-    mode = filter(tm -> (tm.id == "ng_pipe_35_Oslo_Trondheim"), ℳ)[1]
+    mode = filter(tm -> (tm.id == "Oslo_Trondheim-ng_pipe_35"), ℳ)[1]
     inv_data = investment_data(mode)
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
@@ -95,7 +95,7 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 
     # StartInvData, SemiContinuousInvestment, UnlimitedLife
-    mode = filter(tm -> (tm.id == "ng_pipe_linepack_Oslo_Trondheim"), ℳ)[1]
+    mode = filter(tm -> (tm.id == "Oslo_Trondheim-ng_pipe_linepack"), ℳ)[1]
     inv_data = investment_data(mode)
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)

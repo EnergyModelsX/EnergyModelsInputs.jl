@@ -34,7 +34,7 @@ co2 = filter(p -> p.id == "CO2", 𝒫)[1]
 end
 
 # Extract the individual nodes
-avail = filter(n -> n.id == "Availability", 𝒩)[1]
+avail = filter(n -> n.id == "availability", 𝒩)[1]
 source_ng = filter(n -> n.id == "source_ng", 𝒩)[1]
 ng_ccgt_a = filter(n -> n.id == "ng_ccgt_a", 𝒩)[1]
 ng_ccgt_b = filter(n -> n.id == "ng_ccgt_b", 𝒩)[1]

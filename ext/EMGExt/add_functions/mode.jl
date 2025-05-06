@@ -1,34 +1,32 @@
-
 """
     create_single_transmission_mode(
-        tmtype::Type{<:TransmissionMode},
-        casedata,
-        tmname,
-        tm,
-        t_data,
-        𝒜,
+        mode_type::Type{<:TransmissionMode},
+        id,
+        mode_data::Dict,
+        dist_fact::Real,
+        case_data::CaseData{GeoCaseDesc},
         storyline::INP.AbstractStoryline,
         modeltype::EnergyModel,
-        casetype,
     )
 
-Returns a single transmission mode of the given `tmtype` with the data provided in tm.
+Returns a single transmission mode of the given `mode_type` with the data provided in `mode_data`.
 The function can be redispatched for specific storylines or cases.
 
 # Arguments
-- `tmtype::Type{...}` is the corresponding transmission mode type. If you specify a new
+- `mode_type::Type{...}` is the corresponding transmission mode type. If you specify a new
   transmission mode, you have to change the dispatch to, *e.g.*, `Type{PipeSimple}` for a
   `PipeSimple` transmission mode.
-- `casedata` is the case data. It is necessary to include it to extract the used time structure.
-- `tmname` is the name/id of the transmission mode.
-- `tm` is the dictionary with the specific information of the transmission mode.
-- `t_data` is the transmission data, a dictionary containing the 'from' and 'to' areas.
-- `𝒜` is a collection of all area objects.
-- `storyline` is the used storyline. It is not used in default, but can be used for changing
-   all instances of a transmission mode type within a `Storyline`. In this case, it is
-   necessary to create a new method.
+- `id` is the name/id of the transmission mode.
+- `mode_data::Dict` is the dictionary with the specific information of the transmission mode.
+- `dist_fact::Real` is the distance factor. It is currently not used, but can be utilized ny
+  the user for novel `TransmissionMode`s.
+- `case_data::CaseData{GeoCaseDesc}` is the case data. It is necessary to include it to
+  extract the used time structur and resources.
+- `storyline::AbstractStoryline` is the used storyline. It is not used in default, but can
+  be used for changing all instances of a node type within a `Storyline`. In this case, it
+  is necessary to create a new method.
 - `modeltype::EnergyModel` is the `EnergyModelsX` modeltype.
-- `casetype` is the case type. It is currently not used.
+
 
 It is implemented for the default types of `EnergyModelsGeography`, that is:
 - `RefStatic`,
@@ -40,130 +38,107 @@ If you have created a new tranmission mode description, it is nessary that you a
 to this function.
 """
 function create_single_transmission_mode(
-    tmtype::Type{RefStatic},
-    casedata,
-    tmname,
-    tm,
-    t_data,
-    𝒜,
+    mode_type::Type{RefStatic},
+    id,
+    mode_data::Dict,
+    dist_fact::Real,
+    case_data::CaseData{GeoCaseDesc},
     storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
-    T = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
-    d = get_distance_factor(tm, t_data, 𝒜)
-    tm = update_CAPEX!(tm, d)
-
-    tmp = RefStatic(
-        tmname,
-        product_tm(tm["resource"], 𝒫),
-        time_profile(tm["capacity"], T),
-        time_profile(d * tm["loss"], T),
-        time_profile(tm["OPEX_variable"], T),
-        time_profile(tm["OPEX_fixed"], T),
-        tm["directions"],
-        INP.create_extradatas(tm, tmtype, modeltype, casedata),
+    # Create the transmission mode
+    return RefStatic(
+        id,
+        match_resource(mode_data["resource"], 𝒫),
+        time_profile(mode_data["capacity"], 𝒯),
+        time_profile(mode_data["loss"], 𝒯),
+        time_profile(mode_data["OPEX_variable"], 𝒯),
+        time_profile(mode_data["OPEX_fixed"], 𝒯),
+        mode_data["directions"],
+        INP.create_data(mode_type, mode_data, case_data, modeltype),
     )
-
-    return tmp
 end
 function create_single_transmission_mode(
-    tmtype::Type{RefDynamic},
-    casedata,
-    tmname,
-    tm,
-    t_data,
-    𝒜,
+    mode_type::Type{RefDynamic},
+    id,
+    mode_data::Dict,
+    dist_fact::Real,
+    case_data::CaseData{GeoCaseDesc},
     storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
-    T = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
-    d = get_distance_factor(tm, t_data, 𝒜)
-
-    update_CAPEX!(tm, d)
-
-    tmp = RefDynamic(
-        tmname,
-        product_tm(tm["resource"], 𝒫),
-        time_profile(tm["capacity"], T),
-        time_profile(d * tm["loss"], T),
-        time_profile(tm["OPEX_variable"], T),
-        time_profile(tm["OPEX_fixed"], T),
-        tm["directions"],
-        INP.create_extradatas(tm, tmtype, modeltype, casedata),
+    # Create the transmission mode
+    return RefDynamic(
+        id,
+        match_resource(mode_data["resource"], 𝒫),
+        time_profile(mode_data["capacity"], 𝒯),
+        time_profile(mode_data["loss"], 𝒯),
+        time_profile(mode_data["OPEX_variable"], 𝒯),
+        time_profile(mode_data["OPEX_fixed"], 𝒯),
+        mode_data["directions"],
+        INP.create_data(mode_type, mode_data, case_data, modeltype),
     )
-
-    return tmp
 end
 function create_single_transmission_mode(
-    tmtype::Type{PipeSimple},
-    casedata,
-    tmname,
-    tm,
-    t_data,
-    𝒜,
+    mode_type::Type{PipeSimple},
+    id,
+    mode_data::Dict,
+    dist_fact::Real,
+    case_data::CaseData{GeoCaseDesc},
     storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
-    T = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
-    d = get_distance_factor(tm, t_data, 𝒜)
-
-    update_CAPEX!(tm, d)
-
-    tmp = PipeSimple(
-        tmname,
-        product_tm(tm["inlet"], 𝒫),
-        product_tm(tm["outlet"], 𝒫),
-        product_tm(tm["consuming"], 𝒫),
-        time_profile(tm["consumption_rate"], T),
-        time_profile(tm["capacity"], T),
-        time_profile(d * tm["loss"], T),
-        time_profile(tm["OPEX_variable"], T),
-        time_profile(tm["OPEX_fixed"], T),
-        INP.create_extradatas(tm, tmtype, modeltype, casedata),
+    # Create the transmission mode
+    return PipeSimple(
+        id,
+        match_resource(mode_data["inlet"], 𝒫),
+        match_resource(mode_data["outlet"], 𝒫),
+        match_resource(mode_data["consuming"], 𝒫),
+        time_profile(mode_data["consumption_rate"], 𝒯),
+        time_profile(mode_data["capacity"], 𝒯),
+        time_profile(mode_data["loss"], 𝒯),
+        time_profile(mode_data["OPEX_variable"], 𝒯),
+        time_profile(mode_data["OPEX_fixed"], 𝒯),
+        INP.create_data(mode_type, mode_data, case_data, modeltype),
     )
-
-    return tmp
 end
 function create_single_transmission_mode(
-    tmtype::Type{PipeLinepackSimple},
-    casedata,
-    tmname,
-    tm,
-    t_data,
-    𝒜,
+    mode_type::Type{PipeLinepackSimple},
+    id,
+    mode_data::Dict,
+    dist_fact::Real,
+    case_data::CaseData{GeoCaseDesc},
     storyline::INP.AbstractStoryline,
     modeltype::EnergyModel,
-    casetype,
 )
-    T = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
+    # Extract the time structure and the resources
+    𝒯 = get_time_struct(case_data)
+    𝒫 = get_products(case_data)
 
-    d = get_distance_factor(tm, t_data, 𝒜)
-
-    update_CAPEX!(tm, d)
-
-    tmp = PipeLinepackSimple(
-        tmname,
-        product_tm(tm["inlet"], 𝒫),
-        product_tm(tm["outlet"], 𝒫),
-        product_tm(tm["consuming"], 𝒫),
-        time_profile(tm["consumption_rate"], T),
-        time_profile(tm["capacity"], T),
-        time_profile(d * tm["loss"], T),
-        time_profile(tm["OPEX_variable"], T),
-        time_profile(tm["OPEX_fixed"], T),
-        tm["energy_share"],
-        INP.create_extradatas(tm, tmtype, modeltype, casedata),
+    # Create the transmission mode
+    return PipeLinepackSimple(
+        id,
+        match_resource(mode_data["inlet"], 𝒫),
+        match_resource(mode_data["outlet"], 𝒫),
+        match_resource(mode_data["consuming"], 𝒫),
+        time_profile(mode_data["consumption_rate"], 𝒯),
+        time_profile(mode_data["capacity"], 𝒯),
+        time_profile(mode_data["loss"], 𝒯),
+        time_profile(mode_data["OPEX_variable"], 𝒯),
+        time_profile(mode_data["OPEX_fixed"], 𝒯),
+        mode_data["energy_share"],
+        INP.create_data(mode_type, mode_data, case_data, modeltype),
     )
-
-    return tmp
 end

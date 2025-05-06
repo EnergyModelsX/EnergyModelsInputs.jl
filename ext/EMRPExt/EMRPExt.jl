@@ -3,6 +3,7 @@ module EMRPExt
 using EnergyModelsBase
 using EnergyModelsRenewableProducers
 using EnergyModelsInputs
+using .EnergyModelsInputs: AbstractCaseData
 using TimeStruct
 
 const EMB = EnergyModelsBase

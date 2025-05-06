@@ -1,27 +1,59 @@
+"""
+    create_resources(folder, storyline::AbstractStoryline)
+
+This function reads the products to be used in the case from the file `resources.yml`
+contained in a subfolder of the given folder.
+"""
+function create_resources(
+    folder::String,
+    𝒯::TimeStructure,
+    storyline::AbstractStoryline,
+    case_type::AbstractInputCase
+)
+    # Load the resource data
+    data = YAML.load_file(joinpath(folder, "resources.yml"))
+
+    # Create all resources
+    𝒫 = Resource[]
+    for (id, p_data) ∈ pairs(data)
+        push!(
+            𝒫,
+            create_single_resource(
+                RESOURCE_MAP[p_data["type"]],
+                p_data,
+                id,
+                𝒯,
+                storyline,
+                case_type,
+            ),
+        )
+    end
+    return 𝒫
+end
 
 """
     create_single_resource(
-        resourcetype::Type{...},
-        res,
+        res_type::Type{...},
+        p_data::Dict,
         id,
-        𝒯
+        𝒯::TimeStructure,
         storyline::AbstractStoryline,
-        casetype,
+        case_type::AbstractInputCase,
     )
 
-Returns a single resource of the given `resourcetype` with the data provided in res.
+Returns a single resource of the given `res_type` with the data provided in `p`.
 The function can be redispatched for specific storylines or cases.
 
 # Arguments
-- `resourcetype::Type{...}` is the corresponding resource type. If you specify a new
-  resource, you must specify a new method for this function.
-- `res` is the dictionary with the specific information of the resource.
+- `res_type::Type{...}` is the corresponding resource type. If you specify a new resource,
+  you must specify a new method for this function.
+- `p` is the dictionary with the specific information of the resource.
 - `id` is the name/id of the resource.
 - `𝒯` is the timestructure of the case.
 - `storyline` is the used storyline. It is not used in default, but can be used for changing
   all instances of a node type within a `Storyline`. In this case, it is necessary to create
   a new method.
-- `casetype` is the case type. It is currently not used.
+- `case_type` is the case type. It is currently not used.
 
 The default implementation supports the default types of `EnergyModelsBase`, that is:
 - `ResourceEmit`, and
@@ -33,15 +65,15 @@ The default implementation supports the default types of `EnergyModelsBase`, tha
     fields have changed.
 """
 function create_single_resource(
-    resourcetype::Type{<:Resource},
-    res,
+    res_type::Type{<:Resource},
+    p_data::Dict,
     id,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
-    casetype,
+    case_type::AbstractInputCase,
 )
-    return resourcetype(
+    return res_type(
         id,
-        res["co2_intensity"],
+        p_data["co2_intensity"],
     )
 end

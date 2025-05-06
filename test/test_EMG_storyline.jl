@@ -25,11 +25,11 @@ ng = filter(p -> p.id == "ng", 𝒫)[1]
 co2 = filter(p -> p.id == "CO2", 𝒫)[1]
 
 Bergen = filter(a -> a.name == "Bergen", 𝒜)[1]
-avail_bgo = filter(n -> occursin("Berg_GeoAvailability", n.id), 𝒩)[1]
+avail_bgo = filter(n -> occursin("Berg_availability", n.id), 𝒩)[1]
 Trondheim = filter(a -> a.name == "Trondheim", 𝒜)[1]
-avail_trd = filter(n -> occursin("Trondheim_GeoAvailability", n.id), 𝒩)[1]
+avail_trd = filter(n -> occursin("Trondheim_availability", n.id), 𝒩)[1]
 Oslo = filter(a -> a.name == "Oslo", 𝒜)[1]
-avail_osl = filter(n -> occursin("Oslo_GeoAvailability", n.id), 𝒩)[1]
+avail_osl = filter(n -> occursin("Oslo_availability", n.id), 𝒩)[1]
 
 osl_trd = filter(l -> (l.from == Oslo) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
 osl_bgo = filter(l -> (l.from == Oslo) && (l.to == Bergen), ℒᵗʳᵃⁿˢ)[1]
@@ -88,8 +88,8 @@ end
 @testset "TransmissionMode" begin
     @testset "RefStatic" begin
         # Extract the individual transmission modes and check their types
-        mode_1 = filter(tm -> (tm.id == "powerline_osl_bgo_Oslo_Bergen"), ℳ)[1]
-        mode_2 = filter(tm -> (tm.id == "power_line_50_Bergen_Trondheim"), ℳ)[1]
+        mode_1 = filter(tm -> (tm.id == "Oslo_Bergen-powerline_osl_bgo"), ℳ)[1]
+        mode_2 = filter(tm -> (tm.id == "Bergen_Trondheim-power_line_50"), ℳ)[1]
         @test isa(mode_1, RefStatic)
         @test isa(mode_2, RefStatic)
 
@@ -110,8 +110,8 @@ end
     end
     @testset "RefDynamic" begin
         # Extract the individual transmission modes and check their types
-        mode_1 = filter(tm -> (tm.id == "lng_ship_100_Oslo_Bergen"), ℳ)[1]
-        mode_2 = filter(tm -> (tm.id == "lng_ship_100_Bergen_Trondheim"), ℳ)[1]
+        mode_1 = filter(tm -> (tm.id == "Oslo_Bergen-lng_ship_100"), ℳ)[1]
+        mode_2 = filter(tm -> (tm.id == "Bergen_Trondheim-lng_ship_100"), ℳ)[1]
         @test isa(mode_1, RefDynamic)
         @test isa(mode_2, RefDynamic)
 
@@ -132,7 +132,7 @@ end
     end
     @testset "PipeSimple" begin
         # Extract the individual transmission mode and check its type
-        mode = filter(tm -> (tm.id == "ng_pipe_35_Oslo_Trondheim"), ℳ)[1]
+        mode = filter(tm -> (tm.id == "Oslo_Trondheim-ng_pipe_35"), ℳ)[1]
         @test isa(mode, PipeSimple)
 
         # Check data transformation and values in the transmission mode
@@ -146,7 +146,7 @@ end
     end
     @testset "PipeLinepackSimple" begin
         # Extract the individual transmission mode and check its type
-        mode = filter(tm -> (tm.id == "ng_pipe_linepack_Oslo_Trondheim"), ℳ)[1]
+        mode = filter(tm -> (tm.id == "Oslo_Trondheim-ng_pipe_linepack"), ℳ)[1]
         @test isa(mode, PipeLinepackSimple)
 
         # Check data transformation and values in the transmission mode
@@ -169,14 +169,14 @@ end
     end
     @testset "RefNetworkNode and EmissionsData" begin
         # Extract the individual transmission mode
-        mode = filter(tm -> (tm.id == "powerline_osl_bgo_Oslo_Bergen"), ℳ)[1]
+        mode = filter(tm -> (tm.id == "Oslo_Bergen-powerline_osl_bgo"), ℳ)[1]
 
         # Check data transformation and values
         @test loss(mode) == FixedProfile(0.002)
     end
     @testset "PipeLinepackSimple" begin
         # Extract the individual transmission mode
-        mode = filter(tm -> (tm.id == "ng_pipe_linepack_Oslo_Trondheim"), ℳ)[1]
+        mode = filter(tm -> (tm.id == "Oslo_Trondheim-ng_pipe_linepack"), ℳ)[1]
 
         # Check data transformation and values
         @test capacity(mode) == FixedProfile(20)
