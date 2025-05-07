@@ -2,6 +2,11 @@
 
 ## Unversioned
 
+### Improvements
+
+* Restructured the internal argument flows, including functions which should be dispatched on.
+* Improved the internal structure, including improved docstrings.
+
 ### Bugfix
 
 * Fixed ordering of `_OPEX_fixed` and `_OPEX_variable` for `StorCapOpex`.

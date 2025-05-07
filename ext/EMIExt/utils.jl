@@ -1,37 +1,118 @@
-
 """
-    init_capstart(x)
+    get_field(element_data::Dict, field::String, default, str=nothing)
 
-The function handles the initialization of the starting capacity, specifically in the case
-where an unwanted format or null is given.
+Returns a field value from `element_data`, optionally replacing the string `"capacity"` in
+the `field` name with `str`.
+
+If the `field` is not available within `element_data`, it returns the specified `default`.
 """
-function init_capstart(x)
-    return nothing
-end
-
-function init_capstart(x::Real)
-    return x
-end
-
-function init_capstart(x::Array)
-    return x
+function get_field(element_data::Dict, field::String, default, str)
+    return get(
+        element_data,
+        (isnothing(str) ? field : replace(field, "capacity" => str)),
+        default,
+    )
 end
 
 """
-    init_capincrement(x)
+    get_lifetime_mode(element_data::Dict, str)
 
-The function handles the initialization of the capacity increment, specifically in the case
-where an unwanted format or null is given.
+Returns the lifetime mode for a given capacity `str` of an element described through
+`element_data`.
+
+If no lifetime mode is specified, it utilizes
+[`Unlimited`](@extref EnergyModelsInvestments.Unlimited).
 """
-
-function init_capincrement(x)
-    return 0
+function get_lifetime_mode(element_data::Dict, str)
+    return LIFEMODE_MAP[
+        get_field(
+            element_data,
+            "invest_capacity_lifetime_mode",
+            "Unlimited",
+            str,
+        )
+    ]
 end
 
-function init_capincrement(x::Real)
-    return x
+"""
+    get_inv_mode(element_data::Dict, str)
+
+Returns the investment mode for a given capacity `str` of an element described through
+`element_data`.
+
+If no investment mode is specified, it utilizes
+[`Continuous`](@extref EnergyModelsInvestments.Continuous).
+"""
+function get_inv_mode(element_data::Dict, str)
+    return INVTYPE_MAP[
+        get_field(
+            element_data,
+            "invest_capacity_investment_mode",
+            "Continuous",
+            str,
+        )
+    ]
 end
 
-function init_capincrement(x::Array)
-    return x
+"""
+    get_CAPEX(element_data::Dict, str)
+
+Returns the CAPEX value for a given capacity `str` of an element described through
+`element_data`.
+"""
+function get_CAPEX(element_data::Dict, str)
+    return get_field(element_data, "invest_capacity_CAPEX", nothing, str)
+end
+
+"""
+    get_max_inst(element_data::Dict, str)
+
+Returns the maximum installed investment capacity for a given capacity `str` of an element described through `element_data`.
+"""
+function get_max_inst(element_data::Dict, str)
+    return get_field(element_data, "invest_capacity_max_installed", nothing, str)
+end
+
+"""
+    get_initial_cap(element_data::Dict, str)
+
+Returns the initial capacity for a given capacity `str` of an element described through `element_data`.
+"""
+function get_initial_cap(element_data::Dict, str)
+    return get_field(element_data, "invest_capacity_initial", nothing, str)
+end
+
+"""
+    get_lifetime(element_data::Dict, str)
+
+Returns the lifetime for a given capacity `str` of an element described through `element_data`.
+"""
+function get_lifetime(element_data::Dict, str)
+    return get_field(element_data, "invest_capacity_lifetime", nothing, str)
+end
+
+"""
+    inv_type(capex::TimeProfile, max_inst::TimeProfile,initial::TimeProfile, inv_mode::Investment)
+    inv_type(capex::TimeProfile, max_inst::TimeProfile,initial::TimeProfile, inv_mode::Investment, life_mode::LifetimeMode)
+
+Returns either [`NoStartInvData`](@extref EnergyModelsInvestments.NoStartInvData) or
+[`StartInvData`](@extref EnergyModelsInvestments.StartInvData) for a given input structure.
+The argument order determines whether `NoStartInvData` or `StartInvData` will be created.
+"""
+function inv_type(
+    capex::TimeProfile,
+    max_inst::TimeProfile,
+    inv_mode::Investment,
+    life_mode::LifetimeMode,
+)
+    return NoStartInvData(capex, max_inst, inv_mode, life_mode)
+end
+function inv_type(
+    capex::TimeProfile,
+    max_inst::TimeProfile,
+    initial::TimeProfile,
+    inv_mode::Investment,
+    life_mode::LifetimeMode,
+)
+    return StartInvData(capex, max_inst, initial, inv_mode, life_mode)
 end
