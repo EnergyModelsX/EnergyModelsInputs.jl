@@ -46,10 +46,12 @@ setup_case_model
 ## [Auxiliary functions](@id lib-pub-aux_funs)
 
 Certain helper functions are exported as they can be useful when implementing extensions in other package for input data reading.
+It is not requrerd to provide new methods to the these functions.
 
 ```@docs
-create_resources
 time_profile
 resource_dict
 match_resource
+create_data
+get_stor_params
 ```

@@ -1,22 +1,10 @@
+"""
+    abstract type AbstractStoryline
 
-""" An abstract storyline type
+Supertype for storylines which can be utilized for including generalized changes for a given
+storyline.
 """
 abstract type AbstractStoryline end
-""" An abstract case data type
-"""
-abstract type AbstractCaseData end
-""" An abstract case description type
-"""
-abstract type AbstractCaseDesc end
-""" An abstract case type
-"""
-abstract type AbstractInputCase <:AbstractCase end
-""" An abstract geo case type
-"""
-abstract type AbstractGeoInputCase <: AbstractInputCase end
-""" An abstract type for additional case data
-"""
-abstract type AbstractExtraCaseData end
 
 """
     struct RefStoryline <: AbstractStoryline
@@ -32,6 +20,14 @@ multiple dispatch.
 struct RefStoryline <: AbstractStoryline
     name::String
 end
+
+"""
+    abstract type AbstractCaseDesc
+
+Supertype for case descriptions. Case descriptions are internal functions that are utilized
+for simplified extraction of data from the input file.
+"""
+abstract type AbstractCaseDesc end
 
 """
     struct CaseDesc <: AbstractCaseDesc
@@ -59,6 +55,22 @@ EMB.get_nodes(case_desc::AbstractCaseDesc) = case_desc.techs
 Returns the links of the case description.
 """
 EMB.get_links(case_desc::AbstractCaseDesc) = case_desc.links
+
+
+"""
+    abstract type AbstractInputCase <:AbstractCase
+
+Supertype for creating the input cases for creating a model instance.
+"""
+abstract type AbstractInputCase <:AbstractCase end
+
+"""
+    abstract type AbstractGeoInputCase <: AbstractInputCase
+
+Supertype for creating the input cases for creating a model instance, when
+`EnergyModelsGeography` should be considered.
+"""
+abstract type AbstractGeoInputCase <: AbstractInputCase end
 
 """
     struct BaseCase <: AbstractInputCase
@@ -168,11 +180,18 @@ The default approach uses the values provided by [`file_names`](@ref) from the t
 merge_names(case::AbstractInputCase) = file_names(case)[3:end]
 
 """
-    struct EmptyExtraCaseData <: AbstractExtraCaseData
+    abstract type AbstractExtraCaseData
 
-Empty extra case data.
+Supertype for additional case data.
 """
-struct EmptyExtraCaseData <: AbstractExtraCaseData end
+abstract type AbstractExtraCaseData end
+
+"""
+    abstract type AbstractCaseData
+
+Supertype for the internal case data.
+"""
+abstract type AbstractCaseData end
 
 """
     struct CaseData{T<:AbstractCaseDesc} <: AbstractCaseData
@@ -182,7 +201,7 @@ Defines all the necessary data for running the case.
 # Fields
 - **`case::AbstractInputCase`** is the used case.
 - **`storyline::AbstractStoryline`** is the used `Storyline`.
-- **`case_desc::GeoCaseDesc`** is the description of the case, incl. technologies.
+- **`case_desc::T`** is the description of the case, incl. technologies.
 - **`time_structure::TimeStructure`** is the used `Timestructure`.
 - **`modeltype::EnergyModel`** is the model type use in the analysis.
 - **`extra_case_data::Dict{String,AbstractExtraCaseData}`** can be used to define extra case

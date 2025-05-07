@@ -64,11 +64,11 @@ be redispatched for specific storylines or cases.
 - `modeltype::EnergyModel` is the `EnergyModelsX` modeltype.
 
 It is implemented for the default types of `EnergyModelsBase`, that is:
-- `GenAvailability`,
-- `RefSource`,
-- `RefNetworkNode`,
-- `RefStorage`, and
-- `RefSink`.
+- [`Availability`](@extref EnergyModelsBase.Availability),
+- [`RefSource`](@extref EnergyModelsBase.RefSource),
+- [`RefNetworkNode`](@extref EnergyModelsBase.RefNetworkNode),
+- [`RefStorage`](@extref EnergyModelsBase.RefStorage), and
+- [`RefSink`](@extref EnergyModelsBase.RefSink).
 
 If you have created a new nodal description, it is necessary that you add a method to this
 function.
@@ -197,6 +197,34 @@ function create_single_node(
     )
 end
 
+"""
+    get_stor_params(
+        stor_params_type::Type{...},
+        capacity::String,
+        node_data::Dict,
+        𝒯::TimeStructure,
+        storyline::AbstractStoryline,
+    )
+
+Returns a [`AbstractStorageParameters`](@extref EnergyModelsBase.AbstractStorageParameters)
+based on the provided `stor_params_type` and `capacity` string.
+
+# Arguments
+- `stor_params_type::Type{...}` is the specified storage parameter type.
+- `capacity::String` is the chosen capacity.
+- `node_data::Dict` is the dictionary with the specific information of the node.
+- `𝒯::TimeStructure` is the time structure of the case.
+- `storyline::AbstractStoryline` is the used storyline. It is not used in default, but can
+  be used for changing all instances of a node type within a `Storyline`. In this case, it
+  is necessary to create a new method.
+
+It is implemented for the default types of `EnergyModelsBase`, that is:
+- [`StorCap`](@extref EnergyModelsBase.StorCap),
+- [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
+- [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
+- [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed), and
+- [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar).
+"""
 function get_stor_params(
     stor_params_type::Type{StorCapOpex},
     capacity::String,

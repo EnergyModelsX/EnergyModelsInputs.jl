@@ -17,21 +17,6 @@ function match_mode(mode_id::String, ℳ::Vector{<:TransmissionMode})
 end
 
 """
-    init_dir(x)
-    init_dir(x::Real)
-
-The function handles the initialization of the direction (for example for `PipelineMode`),
-specifically in the case where an unwanted format or null is given.
-"""
-function init_dir(x)
-    return 1
-end
-
-function init_dir(x::Real)
-    return x
-end
-
-"""
     get_distance_factor(mode_data::Dict, dist::Float64)
 
 Returns the distance factor for a given mode and distance.

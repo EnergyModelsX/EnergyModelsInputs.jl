@@ -20,7 +20,7 @@ INVMODEFIELDS_MAP = Dict{Union{Nothing,Any},Array{String}}()
 LIFEMODE_MAP = Dict{Union{Nothing,String},Any}()
 
 function __init__()
-    INP.EXTRADATA_MAP["InvestmentData"] = InvestmentData
+    INP.EXTRADATA_MAP["InvestmentData"] = SingleInvData
     INP.EXTRADATA_MAP["StorageInvestmentData"] = StorageInvData
     INVTYPE_MAP["Binary"] = BinaryInvestment
     INVTYPE_MAP["Discrete"] = DiscreteInvestment

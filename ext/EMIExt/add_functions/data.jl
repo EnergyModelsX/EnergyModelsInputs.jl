@@ -7,8 +7,16 @@
         modeltype::EnergyModel,
     )
 
-The function is used to add the extra data of an element when using the InvestmentModels package.
+Returns investment data based on the chosen `data_type` and `modeltype`.
 
+If the implemented `modeltype` is not an
+[`AbstractInvestmentModel`](@extref EnergyModelsBase.AbstractInvestmentModel) the function
+returns `nothing`.
+
+In the case of an [`AbstractInvestmentModel`](@extref EnergyModelsBase.AbstractInvestmentModel),
+it insteads returns either an instance of [`SingleInvData`](@extref EnergyModelsBase.SingleInvData)
+(for all nodes except for `Storage` nodes and all transmission modes) or
+[`StorageInvData`](@extref EnergyModelsBase.StorageInvData) (for storage nodes).
 """
 function INP.create_single_data(
     data_type::Type{<:InvestmentData},
@@ -20,7 +28,7 @@ function INP.create_single_data(
     return nothing
 end
 function INP.create_single_data(
-    data_type::Type{InvestmentData},
+    data_type::Type{SingleInvData},
     element_type,
     element_data::Dict,
     case_data::AbstractCaseData,
@@ -32,19 +40,6 @@ function INP.create_single_data(
     # Create the investment data
     return SingleInvData(get_inv_data(element_type, element_data, 𝒯))
 end
-
-"""
-    INP.create_single_data(
-        data_type::Type{StorageInvData},
-        element_type::Type{<:Storage},
-        element_data::Dict,
-        case_data::AbstractCaseData,
-        modeltype::AbstractInvestmentModel,
-    )
-
-The function is used to create the extra data of a [`Storage`](@extref EnergyModelsBase.Storage)
-node when using the `EnergyModelsInvestments` package.
-"""
 function INP.create_single_data(
     data_type::Type{StorageInvData},
     element_type,

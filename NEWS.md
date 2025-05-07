@@ -7,6 +7,8 @@
 * Restructured the internal argument flows, including functions which should be dispatched on.
 * Improved the internal structure, including improved docstrings.
 * Based the examples on the examples from `EnergyModelsBase`.
+* Removed `create_resources` from the exports and added `create_data` and `get_stor_params` as the former is never called in extensions and the latter are frequently called.
+* Restructured the internal library and included the `EnergyModesInvestments` and `EnergyModelsGeography` extension docstrings into the internal library.
 
 ### Bugfix
 
@@ -85,7 +87,7 @@
 * Add extension for support of `EnergyModelsRenewableProducers`:
   * Tests and test data for the extension.
   * Documentation for the extension.
-* Remove duplicated `time_profile` from exports
+* Remove duplicated `time_profile` from exports.
 
 ## Version 0.5.0 (2024-10-29)
 
