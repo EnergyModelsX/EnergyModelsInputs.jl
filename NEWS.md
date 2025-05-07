@@ -6,6 +6,7 @@
 
 * Restructured the internal argument flows, including functions which should be dispatched on.
 * Improved the internal structure, including improved docstrings.
+* Based the examples on the examples from `EnergyModelsBase`.
 
 ### Bugfix
 
