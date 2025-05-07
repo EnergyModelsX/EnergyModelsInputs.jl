@@ -38,7 +38,12 @@ Depth = 1
 ```@contents
 Pages = [
     "library/public.md",
-    "library/internals/reference.md",
+    "library/internals/types.md",
+    "library/internals/functions.md",
+    "library/internals/methods-fields.md",
+    "library/internals/methods-EMB.md",
+    "library/internals/methods-EMGExt.md",
+    "library/internals/methods-EMIExt.md",
 ]
 Depth = 1
 ```

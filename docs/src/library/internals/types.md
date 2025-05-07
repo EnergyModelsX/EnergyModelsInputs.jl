@@ -1,0 +1,34 @@
+# [Types](@id lib-int-types)
+
+## [Index](@id lib-int-types-idx)
+
+```@index
+Pages = ["types.md"]
+```
+
+## [`InputCase` supertypes](@id lib-int-types-input_case)
+
+```@docs
+EnergyModelsInputs.AbstractInputCase
+EnergyModelsInputs.AbstractGeoInputCase
+```
+
+## [`CaseDescrption` types](@id lib-int-types-extra_case_data)
+
+```@docs
+EnergyModelsInputs.AbstractCaseDesc
+EnergyModelsInputs.CaseDesc
+```
+
+## [`ExtraCaseData` types](@id lib-int-types-extra_case_data)
+
+```@docs
+EnergyModelsInputs.AbstractExtraCaseData
+```
+
+## [`CaseData` types](@id lib-int-types-case_data)
+
+```@docs
+EnergyModelsInputs.AbstractCaseData
+EnergyModelsInputs.CaseData
+```

@@ -172,7 +172,7 @@ end
 Returns a [`AbstractCaseDesc`](@ref) based on the loaded merged case file, loaded in `data`
 and the storyline.
 The default behavior returns a [`CaseDesc`](@ref) utilizing the stored values of the keys
-`"techs"` and '"links"' (if present) to return a [`CaseDesc`](@ref).
+`"techs"` and `"links"` (if present) to return a [`CaseDesc`](@ref).
 
 If the input is limited to a dictionary, it utilizes the default behavior
 
@@ -191,22 +191,29 @@ function create_casedesc(data::Dict)
 end
 
 """
-    create_modeltype(type::Type{OperationalModel}, folder, 𝒫, 𝒯, storyline::AbstractStoryline)
+    create_modeltype(
+        type::Type{OperationalModel},
+        folder::String,
+        𝒫::Vector{<:Resource},
+        𝒯::TimeStructure,
+        storyline::AbstractStoryline,
+    )
 
 Creates and returns the [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance for
 the energy model.
 
 # Arguments
-- `type::Type{<:EnergyModel}`: The type of the model to be created.
-- `folder`: The directory where the YAML file is located.
-- `𝒫`: The resources.
+- `type::Type{<:EnergyModel}` is the type of the energy model that should be created.
+- `folder::String` is the directory where the YAML file is located.
+- `𝒫::Vector{<:Resource}` is the vector of [`Resource`](@extref EnergyModelsBase.Resource)s
+  used in the model.
 - `𝒯::TimeStructure` is the chosen time structure for the model.
 - `storyline::AbstractStoryline` is the storyline object.
 """
 function create_modeltype(
     type::Type{OperationalModel},
-    folder,
-    𝒫,
+    folder::String,
+    𝒫::Vector{<:Resource},
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )

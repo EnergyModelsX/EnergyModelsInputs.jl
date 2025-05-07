@@ -21,7 +21,7 @@ Returns the lifetime mode for a given capacity `str` of an element described thr
 `element_data`.
 
 If no lifetime mode is specified, it utilizes
-[`Unlimited`](@extref EnergyModelsInvestments.Unlimited).
+[`UnlimitedLife`](@extref EnergyModelsInvestments.UnlimitedLife).
 """
 function get_lifetime_mode(element_data::Dict, str)
     return LIFEMODE_MAP[
@@ -41,7 +41,7 @@ Returns the investment mode for a given capacity `str` of an element described t
 `element_data`.
 
 If no investment mode is specified, it utilizes
-[`Continuous`](@extref EnergyModelsInvestments.Continuous).
+[`ContinuousInvestment`](@extref EnergyModelsInvestments.ContinuousInvestment).
 """
 function get_inv_mode(element_data::Dict, str)
     return INVTYPE_MAP[

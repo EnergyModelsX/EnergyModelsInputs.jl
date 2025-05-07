@@ -18,7 +18,7 @@ function INP.create_single_node(
         time_profile(node_data["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        INP.create_data(node_type, node_data, case_data, modeltype),
+        create_data(node_type, node_data, case_data, modeltype),
         get_load_limits(LOAD_MAP[node_data["load_limits_type"]], node_data, 𝒯, storyline),
         node_data["degradation_rate"],
         time_profile(node_data["stack_replacement_cost"], 𝒯),
@@ -42,14 +42,14 @@ function INP.create_single_node(
     # Create the node
     tmp = SimpleHydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
-        INP.get_stor_params(
+        get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             𝒯,
             storyline,
         ),
-        INP.get_stor_params(
+        get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
@@ -59,7 +59,7 @@ function INP.create_single_node(
         match_resource(node_data["stored_resource"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        INP.create_data(node_type, node_data, case_data, modeltype),
+        create_data(node_type, node_data, case_data, modeltype),
         node_data["discharge_to_charge"],
         node_data["level_to_charge"],
     )
@@ -80,14 +80,14 @@ function INP.create_single_node(
     # Create the node
     tmp = HydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
-        INP.get_stor_params(
+        get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             𝒯,
             storyline,
         ),
-        INP.get_stor_params(
+        get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
@@ -96,7 +96,7 @@ function INP.create_single_node(
         ),
         match_resource(node_data["stored_resource"], 𝒫),
         match_resource(node_data["electricity_resource"], 𝒫),
-        INP.create_data(node_type, node_data, case_data, modeltype),
+        create_data(node_type, node_data, case_data, modeltype),
         node_data["discharge_to_charge"],
         node_data["level_to_charge"],
         node_data["pressure_minimum"],
@@ -132,7 +132,7 @@ function INP.create_single_node(
         time_profile(node_data["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        INP.create_data(node_type, node_data, case_data, modeltype),
+        create_data(node_type, node_data, case_data, modeltype),
         get_load_limits(LOAD_MAP[node_data["load_limits_type"]], node_data, 𝒯, storyline),
         get_commit_parameters("startup", node_data, 𝒯, storyline),
         get_commit_parameters("shutdown", node_data, 𝒯, storyline),

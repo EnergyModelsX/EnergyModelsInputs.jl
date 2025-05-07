@@ -6,11 +6,11 @@ geographical regions. The additional required data is represented by the fields 
 `transmissiosn`
 
 # Fields
-- **'areas::Dict{Union{AbstractString,Symbol}, Dict}'** is a dictionary with the Area names
+- **`areas::Dict{Union{AbstractString,Symbol}, Dict}`** is a dictionary with the Area names
   as keys and a dictionary with the coordinates (Latitude and Longitude) as a value.
-- **'techs::Dict{Union{AbstractString,Symbol}, Array}'** Contains a dictionary with the Area
+- **`techs::Dict{Union{AbstractString,Symbol}, Array}`** Contains a dictionary with the Area
   names as keys and an array of technologies contained in that area as a value.
-- **'transmissions::Array{Dict}'** is an array of dictionaries for the transmission
+- **`transmissions::Array{Dict}`** is an array of dictionaries for the transmission
   corridors. The dictionaries contains the information about start and end areas, the
   transmission modes and if necessary, the extra data.
 """

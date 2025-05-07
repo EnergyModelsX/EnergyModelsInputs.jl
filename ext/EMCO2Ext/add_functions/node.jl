@@ -17,7 +17,7 @@ function INP.create_single_node(
         time_profile(node_data["OPEX_variable"], 𝒯),
         time_profile(node_data["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        INP.create_data(node_type, node_data, case_data, modeltype),
+        create_data(node_type, node_data, case_data, modeltype),
     )
 end
 
@@ -36,14 +36,14 @@ function INP.create_single_node(
     # Create the node
     return CO2Storage(
         id,
-        INP.get_stor_params(
+        get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             𝒯,
             storyline,
         ),
-        INP.get_stor_params(
+        get_stor_params(
             INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
@@ -52,7 +52,7 @@ function INP.create_single_node(
         ),
         match_resource(node_data["stored_resource"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
-        INP.create_data(node_type, node_data, case_data, modeltype),
+        create_data(node_type, node_data, case_data, modeltype),
     )
 end
 
@@ -77,6 +77,6 @@ function INP.create_single_node(
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
         match_resource(node_data["co2_proxy_resource"], 𝒫),
-        INP.create_data(node_type, node_data, case_data, modeltype),
+        create_data(node_type, node_data, case_data, modeltype),
     )
 end

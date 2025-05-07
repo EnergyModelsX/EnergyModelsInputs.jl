@@ -22,6 +22,6 @@ function INP.create_single_link(
         time_profile(link_data["temperature_ground"], 𝒯),
         match_resource(link_data["heat_resource"], 𝒫),
         INP.LINK_MAP[link_data["formulation"]](),
-        INP.create_data(link_type, link_data, case_data, modeltype),
+        create_data(link_type, link_data, case_data, modeltype),
     )
 end

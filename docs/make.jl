@@ -1,8 +1,17 @@
 using Documenter
 using DocumenterInterLinks
+using EnergyModelsBase
+using EnergyModelsGeography
 using EnergyModelsInputs
+using EnergyModelsInvestments
 using TimeStruct
 
+const EMB = EnergyModelsBase
+const EMG = EnergyModelsGeography
+const EMI = EnergyModelsInvestments
+const EMInp = EnergyModelsInputs
+
+const EMGExt = Base.get_extension(EnergyModelsInputs, :EMGExt)
 # Copy the NEWS.md file
 news = "docs/src/manual/NEWS.md"
 if isfile(news)
@@ -36,7 +45,11 @@ makedocs(
         assets = String[],
         canonical = "https://clean_export.pages.sintef.no/energymodelsinputs.jl/",
     ),
-    modules = [EnergyModelsInputs],
+    modules = [
+        EnergyModelsInputs,
+        Base.get_extension(EnergyModelsInputs, :EMGExt),
+        Base.get_extension(EnergyModelsInputs, :EMIExt),
+    ],
     pages = [
         "Home" => "index.md",
         "Manual" => Any[
@@ -57,7 +70,12 @@ makedocs(
         "Library" => Any[
             "Public"=>"library/public.md",
             "Internals"=>Any[
-                "Reference"=>"library/internals/reference.md",
+                "library/internals/types.md",
+                "library/internals/functions.md",
+                "library/internals/methods-fields.md",
+                "library/internals/methods-EMB.md",
+                "library/internals/methods-EMGExt.md",
+                "library/internals/methods-EMIExt.md",
             ],
         ],
     ],
