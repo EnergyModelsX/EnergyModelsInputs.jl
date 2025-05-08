@@ -2,27 +2,39 @@
 
 ## Unversioned
 
-### Improvements
+### Breaking changes
 
-* Restructured the internal argument flows, including functions which should be dispatched on.
-* Improved the internal structure, including improved docstrings.
-* Based the examples on the examples from `EnergyModelsBase`.
-* Removed `create_resources` from the exports and added `create_data` and `get_stor_params` as the former is never called in extensions and the latter are frequently called.
-* Restructured the internal library and included the `EnergyModesInvestments` and `EnergyModelsGeography` extension docstrings into the internal library.
+* The arguments of the majority of the internal functions were adjusted.
+  As a consequence, when dispatching on these functions, it is necessary to adjust the arguments in the new methods.
+* The arguments for the exported function `setup_case_model` were adjusted to account for the changes in `BaseCase` and  `GeoBaseCase`.
+* The exported types `BaseCase` and `GeoBaseCase` include now the names of all files with a constructor limiting it to the `case_name`.
+* The exported utility functions were adjusted and partially renamed:
+  * `resource_match` was renamed to `match_resource`,
+  * included exports for `create_data` and `get_stor_params`, and
+  * removed the export of `create_resources`
 
 ### Bugfix
 
 * Fixed ordering of `_OPEX_fixed` and `_OPEX_variable` for `StorCapOpex`.
   This is now also tested.
-* Errrors due to YAML changes with respect to keys, to be adjusted in another PR.
+* Ajusted to the yaml read functions to avoid specifically the *[`@error` message from the YAML package for YAML merge keys](https://github.com/JuliaData/YAML.jl/issues/243)*.
 
-### Changes to `CaseData` and `CaseDesc`
+### Additional changes
+
+#### Improvements
+
+* Restructured the internal argument flows, including functions which should be dispatched on.
+* Improved the internal structure, including improved docstrings.
+* Based the examples on the examples from `EnergyModelsBase`.
+* Restructured the internal library and included the `EnergyModesInvestments` and `EnergyModelsGeography` extension docstrings into the internal library.
+
+#### Changes to `CaseData` and `CaseDesc`
 
 * Made `CaseData` parametric to reduce the number of repetitions in the `EMG` extension.
 * Include the different file names in `BaseCase` and `GeoBaseCase`.
 * Rewrote how `CaseData` is created to simplify the approach.
 
-### Included new packages
+#### Included new packages
 
 * Add extensions for support of `EnergyModelsHydrogen` and `EnergyModelsHeat`:
 * This includes
@@ -30,7 +42,7 @@
   * tests and test data for the extension, and
   * documentation for the extension.
 
-### Changed naming of functions
+#### Changed naming of functions
 
 * The following types were renamed:
   * `AbstractCase` to `AbstractInputCase` and
@@ -61,7 +73,7 @@
 * The following functions were removed:
   * `create_globaldata` as the entry was removed.
 
-### Added support for the latest versions of the included package
+#### Added support for the latest versions of the included package
 
 * `EnergyModelsBase`:
   * 0.8.1 -> 0.9

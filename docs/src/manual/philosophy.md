@@ -2,10 +2,13 @@
 
 ## [General design philosophy](@id man-phil-gen)
 
-The main goal of `EnergyModelsInputs` is to simplify the creation of a model using the `EnergyModelsX` framework by reducing to a minimum the need for coding.
+The main goal of `EnergyModelsInputs` is to simplify the creation of a model using the `EnergyModelsX` framework by reducing the requirement for detailed knowledge on the design of an `EnergyModelsX` model.
 This approach allows users to focus on their analysis rather than the intricacies of coding, making the process more accessible and efficient.
 
 ## [Key Features](@id man-phil-features)
+
+`EnergyModelsInputs` aims at reducing the required lines in the text file through a simplified, modular approach.
+Its key features are given by
 
 - Ease of Use: Create models using simple YAML files.
 - Flexibility: Reference timeseries in CSV files.
@@ -13,12 +16,9 @@ This approach allows users to focus on their analysis rather than the intricacie
 - Extensibility: Integrate with other packages like `EnergyModelsGeography` and `EnergyModelsInvestments`.
   The package is also designed for a simple integration if you utilize custom designed nodes or tranmission modes.
 
-The package allows users to create the model based on input data in a few YAML files.
-Timeseries in CSV files can also be referenced to.
-
 The package requires the following YAML files:
 
-- a case file with a user defined name, *e.g.*, `case.yml`; containing the case description,
+- a case file with a user defined name, *e.g.*, `case.yml` which contains the case description,
 - `storyline_config.yml`: containing information on how to merge scenarios,
 - `global_data.yml`: defining global parameters such as emission limits or price,
 - `resources.yml`: defining the resources used in the case, and
@@ -44,7 +44,7 @@ A default element can be defined by setting a &-tag after the name of the elemen
 One example for a natural gas power plant using a [`RefNetworkNode`](@extref EnergyModelsBase.RefNetworkNode) is given by:
 
 ```yaml
-Default_NG_PowerPlant: &Default_NG_PowerPlant
+default_ng_power_plant: &default_ng_power_plant
   type: RefNetworkNode
   capacity: 25
   OPEX_variable: 5.5
@@ -59,16 +59,16 @@ Default_NG_PowerPlant: &Default_NG_PowerPlant
 Another element can then be defined to inherit the parameters from the default element by calling the &-tag with `<<: *`, such as:
 
 ```yaml
-Test1:
-  <<: *Default_NG_PowerPlant
+ng_pp_1:
+  <<: *default_ng_power_plant
 ```
 
 Moreover, it is possible to overwrite default parameters in the following way:
 
 ```yaml
-Test4:
-  <<: *Default_NG_PowerPlant
-  capacity: [10,15,20,30]
+ng_pp_2:
+  <<: *default_ng_power_plant
+  capacity: [10, 15, 20, 30]
   OPEX_fixed: 0
   input:
     NG: 1.5
@@ -87,6 +87,12 @@ Here, `OPEX_variable` and `output` remain unchanged while the other values are r
 
     then, the CO₂ part from the default element would not be kept and one would have to rewrite it to keep it.
 
+It is not necessary to use the default feature from the YAML specifications.
+Specifically, when you are not using `EnergyModelsGeography`, there is no benefit in using the default feature if you do not have different types of the same technology nodes.
+It is instead also possible to describe each technology directly within the case file.
+In this case, you can leave the file `techs.yml` empty.
+When using `EnergyModelsGeography`, this also applies to the files `transmission_modes.yml` and `areas.yml`.
+
 ## [Storylines](@id man-phil-storylines)
 
 The package implements the concept of storylines to help conduct analysis on the cases.
@@ -94,12 +100,21 @@ It allows to replace specific values by specifying a storyline.
 The values modified by storylines are contained in the same files as for the default storyline.
 You only need to include the files and elements inside the files where you want values to be modified.
 Those files should be in a subfolder of the parent directory with the name of the storyline.
+
+!!! note "Utilizing storylines with default features"
+    The current implementation of the storylines require you to have the parameter you want to replace declared in the same file.
+    Consider, *e.g.*, the case in which you use the default approach for a technology *tech* and do not specify any additional parameters for the technology in the case or regions files.
+    In this case, it is **not** possible to replace any parameter in the case or region file.
+    Instead you must replace the parameter in the `techs.yml` file.
+
+    In above's example, it would be hence possible to replace the parameters *capacity*, *opex_fixed*, and *input* for the technology `ng_pp_2`, but no parameter for the technology `ng_pp_1`
+
 The values of the storyline can be replaced in the default files in two ways:
 
 - normal
 - deep
 
-The file `storyline_config.yml` specifies for each other file in which way they should be merged.
+The file `storyline_config.yml` specifies for each file in which way they should be merged.
 
 The *normal* merge has the same behaviour as the YAML default feature.
 This means that only the first level is replaced and all subsequent levels must be repeated to be kept.

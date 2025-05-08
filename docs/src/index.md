@@ -1,8 +1,12 @@
 # EnergyModelsInputs
 
-**EnergyModelsInputs** is a package to read the inputs and create the models from the [`EnergyModelsBase`](https://energymodelsx.github.io/EnergyModelsBase.jl/) package.
-The package reads YAML and CSV files and automatically handles the creation of the model.
-It can be used in combination with other package from the same framework such as [`EnergyModelsGeography`](https://energymodelsx.github.io/EnergyModelsGeography.jl/) and [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/) and can be extended for use with other packages.
+**EnergyModelsInputs** is a package to read the inputs and create the models from the [`EnergyModelsx`](https://github.com/EnergyModelsX) framework for energy system optimization models.
+The package reads YAML and CSV files and automatically handles the creation of the model based on the information provided within the individual fiels.
+The core package includes all descriptions from [`EnergyModelsBase`](https://energymodelsx.github.io/EnergyModelsBase.jl/stable/).
+It can be used in combination with other package from the same framework such as [`EnergyModelsGeography`](https://energymodelsx.github.io/EnergyModelsGeography.jl/) and [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/).
+
+In the current state, it also includes extensions for [`EnergyModelsCO2`](https://energymodelsx.github.io/EnergyModelsCO2.jl/stable/), [`EnergyModelsHeat`](https://energymodelsx.github.io/EnergyModelsHeat.jl/stable/), [`EnergyModelsHydrogen`](https://energymodelsx.github.io/EnergyModelsHydrogen.jl/stable/), and [`EnergyModelsRenewableProducers`](https://energymodelsx.github.io/EnergyModelsRenewableProducers.jl/stable/).
+These extensions will eventually be moved to the respective packages, once `EnergyModelsInputs` is registered in the general registry.
 
 The YAML files need to be structured as described in the *[simple example](@ref man-exampl)*.
 

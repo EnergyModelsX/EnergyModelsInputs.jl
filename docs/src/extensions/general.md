@@ -1,4 +1,4 @@
-# [Extend to work with other packages`](@id ext-gen)
+# [Extend to work with other packagess](@id ext-gen)
 
 This package implements the necessary classes for the packages `EnergyModelsBase`, `EnergyModelsGeography`, and `EnergyModelsInvestments`.
 To use this package with other packages, it is necessary to add an extension to your package including:
@@ -67,5 +67,8 @@ The following mapping dictionary and functions must be updated for implementing 
 | `Node`    | `NODE_MAP`    | [`create_single_node`](@ref EnergyModelsInputs.create_single_node)  |
 | `Link`    | `LINK_MAP`    | [`create_single_link`](@ref EnergyModelsInputs.create_single_link)  |
 | `Data`    | `EXTRADATA_MAP`    | [`create_single_data`](@ref EnergyModelsInputs.create_single_data)  |
-| `Area`    | `AREA_MAP`    | `create_single_area`  |
-| `Transmission Mode`   | `TRANSMODE_MAP`   | `create_single_transmission_mode` |
+| `Area`    | `AREA_MAP`    | [`create_single_area`](@ref EMGExt.create_single_area)  |
+| `Transmission Mode`   | `TRANSMODE_MAP`   | [`create_single_transmission_mode`](@ref EMGExt.create_single_transmission_mode) |
+
+Note that the mapping dictionary is declared within `EnergyModelsInputs`.
+You must hence use, *e.g.*, `EnergyModelsInputs.NODE_MAP` when you plan to add a new type or when creating a new method for `create_single_node`.
