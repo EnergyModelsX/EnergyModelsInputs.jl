@@ -9,16 +9,16 @@ The individual fields of a `NonDisRES` node are described in more detail in the 
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `NonDisRES`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`profile`**-(*`profile`*) is a capacity factor.
   It is used as a multiplier to the installed capacity to represent the maximum actual capacity in each operational period.
   The profile should be provided as `OperationalProfile` or at least as `RepresentativeProfile` to account for variations.
   In addition, all values must be in the range [0, 1].
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*); but the use of a string is expected.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*); but the use of a string is expected.
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
@@ -56,21 +56,21 @@ The individual fields of a `HydroStor` node are described in more detail in the 
       `HydroStor` nodes require the specification of a capacity for both the level and discharge parameters.
       Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period as a fraction of the installed storage capacity.\
   All values have to be in the range [0,1].
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
   The inflow has to be able, in combination with the initial level, to provide the required minimum level in the first operational period of each strategic period.
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_min`**-(*`stor_res`*) is a lower bound on the usage of the storage node in each operational period.\
   This lower bound can be enforced by regulators to maintain a minimum amount of available stored electricity.
   The current implementation does not allow for a violation of the constraint, although this can be implemented in a latter stage.
   All values have to be in the range [0,1].
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
@@ -82,13 +82,13 @@ The individual fields of a `HydroStor` node are described in more detail in the 
 The following parameters are optional and depend on the chosen `level_parameters_type` and `discharge_parameters_type`.
 
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
-- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit received from the storage.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense related to the discharge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
 
 ### [PumpedHydroStor](@id ext-EMRP-hydro_power-PumpedHydroStor)
 
@@ -125,23 +125,23 @@ The individual fields of a `PumpedHydroStor` node are described in more detail i
       `PumpedHydroStor` nodes require the specification of a capacity for both the level and discharge parameters.
       Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
 - **`charge_capacity`**-(*`capacity`*) is the installed hydropower charge capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period as a fraction of the installed storage capacity.\
   All values have to be in the range [0,1].
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
   The inflow has to be able, in combination with the initial level, to provide the required minimum level in the first operational period of each strategic period.
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_min`**-(*`stor_res`*) is a lower bound on the usage of the storage node in each operational period.\
   This lower bound can be enforced by regulators to maintain a minimum amount of available stored electricity.
   The current implementation does not allow for a violation of the constraint, although this can be implemented in a latter stage.
   All values have to be in the range [0,1].
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
@@ -153,17 +153,17 @@ The individual fields of a `PumpedHydroStor` node are described in more detail i
 The following parameters are optional and depend on the chosen `level_parameters_type`, `discharge_parameters_type` and `charge_parameters_type`.
 
 - **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
-- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit received from the storage.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense related to the discharge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
 
 ## [[Detailed hydropower nodes](@extref EnergyModelsRenewableProducers nodes-det_hydro_power)](@id ext-EMRP-det_hydro_power)
 
@@ -187,11 +187,11 @@ The individual fields of a `HydroReservoir` node are described in more detail in
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
   The inflow has to be able, in combination with the initial level, to provide the required minimum level in the first operational period of each strategic period.
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
@@ -201,9 +201,9 @@ The individual fields of a `HydroReservoir` node are described in more detail in
 The following parameters are optional and depend on the chosen `level_parameters_type` and `discharge_parameters_type`.
 
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
 
 ### [HydroGate](@id ext-EMRP-det_hydro_power-HydroGate)
 
@@ -211,11 +211,11 @@ The individual fields of a `HydroGate` node are described in more detail in the 
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `HydroGate`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`water_resource`**-(*`resource`*) is the used water resource within the drainage area.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
@@ -233,11 +233,11 @@ The fields are the same for both node types.
   The currently implemented string is
   [`PqPoints`](@extref EnergyModelsRenewableProducers.PqPoints).
 - **`capacity`**-(*`cap`*) is the installed capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`electricity_resource`**-(*`resource`*) is the used electricity resource.
 - **`water_resource`**-(*`resource`*) is the used water resource within the drainage area.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
@@ -265,14 +265,14 @@ The description of the different approaches for a `ScheduleConstraint` data type
 - **`schedule_resource`**-(*`resource`*) is the chosen resource type for the scheduling constraints.
   It must be given by either the `electricity_resource` (`HydroPump` and `HydroGenerator` nodes) or `water_resource` (all detailed hydropower nodes).
 - **`schedule_value`**-(*`value`*) is the specified value *relative* to the capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`schedule_flag`**-(*`flag`*) is a flag saying whether the constraints should be active in a given operational period or not.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
   !!! warning "Values"
       The flag **must** be provided as boolean.
       This implies that it must be either `true` or `false`.
 - **`schedule_penalty`**-(*`penalty`*) is the penalty for violating the constraints.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
 ## [[Battery nodes](@extref EnergyModelsRenewableProducers nodes-battery)](@id ext-EMRP-battery)
 
@@ -316,11 +316,11 @@ The individual fields of a `Battery` node are described in more detail in the *[
   [`InfLife`](@extref EnergyModelsRenewableProducers.InfLife) and
   [`CycleLife`](@extref EnergyModelsRenewableProducers.CycleLife).
 - **`charge_capacity`**-(*`capacity`*) is the installed hydropower charge capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
@@ -332,17 +332,17 @@ The individual fields of a `Battery` node are described in more detail in the *[
 The following parameters are optional and depend on the chosen `level_parameters_type`, `discharge_parameters_type` and `charge_parameters_type`.
 
 - **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*)
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
-- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*)
+- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit received from the storage.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense related to the discharge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
 
 The following parameters are optional and included, if the `battery_life_type` is given as `CycleLife`.
 
@@ -350,7 +350,7 @@ The following parameters are optional and included, if the `battery_life_type` i
 - **`battery_life_degradation`**-(*`degradation`*) is the allowed capacity reduction at the end of the battery lifetime.
 - **`battery_life_stack_cost`**-(*`stack_cost`*) is the battery stack replacement cost.
   It results in a new battery \
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
 ### [ReserveBattery](@id ext-EMRP-battery-ReserveBattery)
 

@@ -8,7 +8,7 @@
 >    ] add EnergyModelsBase
 >    ```
 >
-> 3. Depending on your modelling needs you may want to install the package [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/) and the package [`EnergyModelsGeography`](https://energymodelsx.github.io/EnergyModelsGeography.jl/), by running:
+> 3. Depending on your modelling needs you may want to install the package [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/) and/or the package [`EnergyModelsGeography`](https://energymodelsx.github.io/EnergyModelsGeography.jl/), by running:
 >
 >    ```julia
 >    ] add EnergyModelsInvestments
@@ -21,4 +21,5 @@
 >    ] add EnergyModelsInputs
 >    ```
 >
->    This requires that you have added the [_internal registry_](https://gitlab.sintef.no/clean_export/registrycleanexport).
+>    This requires that you have added the *[internal registry](https://gitlab.sintef.no/clean_export/registrycleanexport)*.
+>    If this is not the case, you need to manually clone the package an and add it locally to your environment.

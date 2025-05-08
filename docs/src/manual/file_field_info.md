@@ -39,11 +39,11 @@ The individual fields of a `RefSource` node are described in more detail in the 
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `RefSource`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
@@ -56,11 +56,11 @@ The individual fields of a `RefNetworkNode` node are described in more detail in
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `RefNetworkNode`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
@@ -101,20 +101,20 @@ The individual fields of a `RefStorage` node are described in more detail in the
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
 The following parameters are optional and depend on the chosen `level_parameters_type` and `charge_parameters_type`.
 
 - **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, power or mass flow.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
 
 #### [[RefSink](@extref EnergyModelsBase EnergyModelsBase.RefSink)](@id man-field_info-emb-node-RefSink)
 
@@ -122,11 +122,11 @@ The individual fields of a `RefSink` node are described in more detail in the *[
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `RefSink`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`penalty_surplus`**-(*`penalty: :surplus`*) is the penalty for the surplus to the sink, that is a too high delivery of a `Resource`.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`penalty_deficit`**-(*`penalty: :deficit`*) is the penalty for the deficit to the sink, that is a too low delivery of a `Resource`.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
@@ -148,7 +148,7 @@ The individual fields of the different emisssion data types are described as wel
   [`CaptureProcessEmissions`](@extref EnergyModelsBase.CaptureProcessEmissions) and
   [`CaptureProcessEnergyEmissions`](@extref EnergyModelsBase.CaptureProcessEnergyEmissions).
   If you do not provide it for [`EmissionsProcess`](@extref EnergyModelsBase.EmissionsProcess), it will use [`EmissionsEnergy`](@extref EnergyModelsBase.EmissionsEnergy) instead as default.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`emissions_co2_capture`**-(*`co2_capture`*) is the CO₂ capture rate corresponding to the field `co2_capture` in `EmissionsData`.
   It is only required for
   [`CaptureEnergyEmissions`](@extref EnergyModelsBase.CaptureEnergyEmissions),
@@ -167,10 +167,10 @@ The individual fields of the different emisssion data types are described as wel
 ### [[`EnergyModel`](@extref EnergyModelsBase lib-pub-mod_data-types)](@id man-field_info-emb-model)
 
 - **`emission_limit`**-(*`emission_limit`*) are individual emission limits.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*). for the resources of type `ResourceEmit`.
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*). for the resources of type `ResourceEmit`.
   The latter corresponds to changes in the individual strategic periods.
 - **`emission_price`**-(*`emission_price`*) are the prices for the different emissions types considered.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
   The latter corresponds to changes in the individual strategic periods.
 - **`discount_rate`**-(*`r`*) is the used discount rate in the investment optimization.
   It is not required if you plan to use an `InvestmentModel`.
@@ -225,12 +225,12 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 - **`name`**-(*`id`*) is the name/identifier of the transmission mode.
 - **`resource`**-(*`resource`*) is the `id` of the `Resource` that is transported.
 - **`capacity`**-(*`trans_cap`*) is the installed capacity of the transmission mode.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`loss`**-(*`trans_loss`*) is the loss of the transported resource during transmission, modelled as a ratio.
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit transported.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense per installed transmission capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`directions`**-(*`directions`*) is the number of directions the resource can be transported, 1 is unidirectional (A->B) or 2 is bidirectional (A<->B).
 - **`additional_data`**-(*`data`*) is the additional data in an array
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
@@ -251,12 +251,12 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 - **`consuming`**-(*`consuming`*): `id` of the `Resource` the transmission consumes by operating.
 - **`consumption_rate`**-(*`consumption_rate`*): the rate of which the resource `consuming` is consumed, as a ratio of the volume of the resource going into the inlet as a value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`capacity`**-(*`trans_cap`*) is the capacity of the transmission mode.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`loss`**-(*`trans_loss`*) is the loss of the transported resource during transmission, modelled as a ratio.
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit transported.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense per installed transmission capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`directions`**-(*`directions`*) is the number of directions the resource can be transported, 1 is unidirectional (A->B) or 2 is bidirectional (A<->B).
 - **`additional_data`**-(*`data`*) is the additional data in an array
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
@@ -279,20 +279,20 @@ In this case, we only have a single capacity.
 
 - **`invest_capacity_CAPEX`**-(*`capex`*) is the capital expenditure for the capacity in a strategic period.
   It is a relative value to the capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_capacity_max_installed`**-(*`max_inst`*) is the maximum possible installed capacity of the technology in a strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_capacity_investment_mode`**-(*`inv_mode`*): Type of the investment, see *[Investment Modes](@extref EnergyModelsInvestments lib-pub-inv_mode)*
   The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
   The currently implemented strings are `Binary`, `Discrete`, `Continuous`, `SemiContinuous`, `SemiContinuousOffset`, and `Fixed`.
 - **`invest_capacity_max_add`**-(*`max_add`*) is the maximum capacity addition in a strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_capacity_min_add`**-(*`min_add`*) is the minimum capacity addition in a strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
@@ -300,9 +300,9 @@ In this case, we only have a single capacity.
 - **`invest_capacity_initial`**-(*`initial`*): Capacity already present as value or array.
 - **`invest_capacity_add`**-(*`cap`*): Capacity addition on top of initial capacity in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
 - **`invest_capacity_increment`**-(*`increment`*) is the capacity increment used in the case of `Discrete`.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_capacity_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_capacity_lifetime_mode`**-(*`life_mode`*): Type for how the lifetime is incorporated, see *[Lifetime Modes](@extref EnergyModelsInvestments lib-pub-life_mode)*.
   The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
@@ -312,7 +312,7 @@ In this case, we only have a single capacity.
   [`Period`](@extref EnergyModelsInvestments.StudyLife), and
   [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
 - **`invest_capacity_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
 #### [[Investment data for `Storage`](@extref EnergyModelsBase.StorageInvData)](@id man-field_info-emi-invdata-invdatastorage)
 
@@ -325,9 +325,9 @@ The following parameters are specifed for the charge capacity:
 
 - **`invest_charge_CAPEX`**-(*`capex`*) is the capital expenditure for the storage charge capacity in each strategic period.
   It is a relative value to the capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_charge_max_installed`**-(*`max_inst`*) is the maximum possible installed storage charge capacity in each strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_charge_investment_mode`**-(*`inv_mode`*) is the type of the storage charge capacity investment, see *[Investment Modes](@extref EnergyModelsInvestments lib-pub-inv_mode)*
   The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
   The currently implemented strings are
@@ -338,13 +338,13 @@ The following parameters are specifed for the charge capacity:
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment), and
   [`Fixed`](@extref EnergyModelsInvestments.FixedInvestment).
 - **`invest_charge_max_add`**-(*`max_add`*) is the maximum storage charge capacity addition in a strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_charge_min_add`**-(*`min_add`*) is the minimum storage charge capacity addition in a strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
@@ -352,9 +352,9 @@ The following parameters are specifed for the charge capacity:
 - **`invest_charge_initial`**-(*`initial`*): Storage charge capacity already present as value or array.
 - **`invest_charge_add`**-(*`cap`*): Storage charge capacity addition on top of initial storage charge capacity in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
 - **`invest_charge_increment`**-(*`increment`*) is the storage charge capacity increment used in the case of `Discrete`.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_charge_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost in the storage charge capacity.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_charge_lifetime_mode`**-(*`life_mode`*): Type for how the lifetime is incorporated for the storage charge capacity, see *[Lifetime Modes](@extref EnergyModelsInvestments lib-pub-life_mode)*.
   The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
@@ -364,16 +364,15 @@ The following parameters are specifed for the charge capacity:
   [`Period`](@extref EnergyModelsInvestments.StudyLife), and
   [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
 - **`invest_charge_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
 The following parameters are specifed for the storage volume (level) capacity:
 
 - **`invest_level_CAPEX`**-(*`capex`*) is the capital expenditure for the storage volume (level) in each strategic period.
   It is a relative value to the capacity.\
-  It can be provided.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_level_max_installed`**-(*`max_inst`*) is the maximum possible installed storage volume (level) of the technology in each strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_level_investment_mode`**-(*`inv_mode`*): Type of the storage volume (level) investment, see *[Investment Modes](@extref EnergyModelsInvestments lib-pub-inv_mode)*
   The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
   The currently implemented strings are
@@ -384,13 +383,13 @@ The following parameters are specifed for the storage volume (level) capacity:
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment), and
   [`Fixed`](@extref EnergyModelsInvestments.FixedInvestment).
 - **`invest_level_max_add`**-(*`max_add`*) is the maximum storage volume (level) addition in a strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_level_min_add`**-(*`min_add`*) is the minimum storage volume (level) addition in a strategic period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
@@ -398,9 +397,9 @@ The following parameters are specifed for the storage volume (level) capacity:
 - **`invest_charge_initial`**-(*`initial`*): Storage volume (level) already present as value or array.
 - **`invest_charge_add`**-(*`cap`*): Storage volume (level) addition on top of initial storage volume  in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
 - **`invest_level_increment`**-(*`increment`*) is the storage volume (level) increment used in the case of `Discrete`.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_level_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost in the storage volume (level).\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_level_lifetime_mode`**-(*`life_mode`*): Type for how the lifetime is incorporated for the level capacity, see *[Lifetime Modes](@extref EnergyModelsInvestments lib-pub-life_mode)*.
   The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
@@ -410,4 +409,4 @@ The following parameters are specifed for the storage volume (level) capacity:
   [`Period`](@extref EnergyModelsInvestments.StudyLife), and
   [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
 - **`invest_level_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).

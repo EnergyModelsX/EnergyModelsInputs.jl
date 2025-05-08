@@ -8,10 +8,10 @@ This section presents the structure those files must have to function with this 
 The types of YAML files may vary depending on the packages that you want to use in your model.
 The different YAML files and when to include them are presented in the following sections.
 The indentation of the file is important and each sublevel must be indented with "  ".
-For more examples of the file format, please refer to the tests' input files.
+For more examples of the file format, please refer to the example input files.
 Information regarding the meaning of the fields of each type, can also be found in the documentation of the corresponding package.
 
-All available values are described in *[Field names](@ref man-field_info)*.
+All available values are described in *[field names](@ref man-field_info)*.
 
 ### [`resources.yml`](@id man-format-yaml-resources)
 
@@ -22,9 +22,9 @@ Example:
 
 ```yaml
 Power: # User-defined name for the resources in the model. The name will be used for
-# referencing the resource
+# referencing the resource in all subsequent input fields
   type : ResourceCarrier # Type of resource as defined in EnergyModelsBase
-  # (e.g. `ResourceCarrier` and `ResourceEmit`)
+  # (e.g., `ResourceCarrier` and `ResourceEmit`)
   co2_intensity : 0.0 # Emission intensity associated with the resource
 CO2:
   type : ResourceEmit
@@ -45,10 +45,10 @@ Example:
 
 ```yaml
 emission_limit: # Emission limit for all `ResourceEmit` instances
-  CO2 : [450,400,350,300] # Here defined for all investment periods
+  CO2 : [450, 400, 350, 300] # Here defined for all investment periods
   NG : 1e6 # Here as a fixed value in each investment periods
 emission_price: # Cost associated with each unit of emissions for all ResourceEmit instances
-  CO2 : [30,60,100,150]
+  CO2 : [30 ,60, 100, 150]
   NG : 0
 discount_rate: 0.07
 ```
@@ -62,15 +62,11 @@ discount_rate: 0.07
 The technology file is used to define default technologies and links that can be used in the case files.
 The first level corresponds to the name of the technology or link and the sublevels include all relevant data.
 
-!!! todo "Exact description"
-    We plan to extend the individual fields that can be utilized for each type of `EnergyModelsX` in the near future.
-    This will coincide with a revision of the documentation of `EnergyModelsBase`.
-
 Example:
 
 ```yaml
-NGSource: &default_Source # Name of the node, the &-tag defines a default and can be used
-# elsewhere to inherit the data
+default_source_ng: &default_source_ng # Name of the node.
+# The &-tag defines a default and can be used elsewhere to inherit the data
   type: RefSource # Type of node, by default from `EnergyModelsBase` but can be extended
   capacity: 1e12 # Rated capacity of the node
   OPEX_variable: 30 # Variable operating expenses, i.e., cost per unit of production
@@ -95,7 +91,7 @@ NGSource: &default_Source # Name of the node, the &-tag defines a default and ca
   invest_capacity_lifetime: 15 # Lifetime of the node in units of investment time
   # (e.g., year)
 
-direct_link: &default_direct # Name of the link and name of the default data reference.
+default_direct: &default_direct # Name of the link and name of the default data reference.
 # Link definitions are optional. All links will by default go through the `AvailabilityNode`.
 # If a link is defined for a node, all of the links of that nodes must be manually specified.
   type: Direct # Type of link, only `Direct` is supported by default
@@ -117,12 +113,12 @@ Example:
 
 ```yaml
 default_region: &default_region # Name of default region and tag for default data
-  Source1: # Name of the node
-    <<: *default_Source # Reference to a default data tag for a node, reusing all
+  source_ng: # Name of the node
+    <<: *default_source_ng # Reference to a default data tag for a node, reusing all
     # default data
 
-  Sink1: # Name of the node
-    <<: *default_Sink # Reference to a default data tag for a node, overwriting some data
+  sink: # Name of the node
+    <<: *default_sink # Reference to a default data tag for a node, overwriting some data
     capacity: 10 # overwriting the default node capacity
     penalty_surplus: 20 # overwriting the default penalty surplus (cost per unit of
     # excess resource)
@@ -130,19 +126,20 @@ default_region: &default_region # Name of default region and tag for default dat
     # missing resource)
 ```
 
+!!! warning "Technology names"
+    All technology names within a region must be unique and not be subsets of other names.
+    While the former is implicitly enforced by the YAML standard, the latter is required for the identification of nodes based on their name.
+    It is, *e.g.*, not possible to name one technology `hydro` and another `pumped_hydro` as `hydro` occurs within `pumped_hydro`, and hence, make it impossible to identify the `hydro` node.
+
 ### [`transmission_modes.yml`](@id man-format-yaml-tm)
 
 This file is used to define the default transmission modes.
 The first level contains the names of the transmission modes to be defined.The sublevels include the type, its name, and other corresponding fields.
 
-!!! todo "Exact description"
-    We plan to extend the individual fields that can be utilized for each type of `EnergyModelsX` in the near future.
-    This will coincide with a revision of the documentation of `EnergyModelsGeography`.
-
 Example:
 
 ```yaml
-OverheadLine_50MW: &default_overhead # Id of transmission mode and default data tag
+overheadline_50MW: &default_overhead # Id of transmission mode and default data tag
   type: RefStatic # Type of transmission mode as defined by EnergyModelsGeography
   name: Powerline_50 # Name of transmission mode
   resource: Power # Name of resource transported
@@ -177,18 +174,19 @@ The case file *case_name*.yml where *case_name* is the name of the case you are 
 #### [Standard case file](@id man-format-yaml-case-standard)
 
 In the case without the package `EnergyModelsGeography`, the first level contains `techs` and `links`.
-The sublevel of `techs` contains the name of the node, and for each of them their type and then the different fields required for the node type. This works similarly for the `links`.
+The sublevel of `techs` contains the name of the node, and for each of them their type and then the different fields required for the node type.
+This works similarly for the `links`.
 Reference to default technologies contained in the file [`techs.yml`](@ref man-format-yaml-techs) can be made.
 
 Here is an example of a simple case file with two nodes:
 
 ```yaml
 techs: # Section of case file for technologies/nodes in the case, this name must be used
-  Source1: # Name of the node
+  source_ng: # Name of the node
     type: RefSource
-    <<: *default_Source # Applying the default data for node with tag default_source
+    <<: *default_source_ng # Applying the default data for node with tag default_source
 
-  Sink1: # Definition of node without use of default data
+  sink: # Definition of node without use of default data
     type1: RefSink
     capacity: 35
     penalty_surplus: 0
@@ -198,16 +196,19 @@ techs: # Section of case file for technologies/nodes in the case, this name must
     additional_data:
 
 links: # Section of case file for manually defined links in the case, this name must be used
-  Source1-Sink1: # Definition of a direct link between the two nodes
+  source_ng-sink: # Definition of a direct link between the two nodes
     type: Direct
     formulation: Linear
-    from: Source1
-    to: Sink1
+    from: source_ng
+    to: sink
 ```
+
+As it is the case for *[`regions.yml`](@ref man-format-yaml-regions)*, it is necessary to have unique names for each technology.
+This includes that a name of one technology is not allowed to occur in the name of another technology.
 
 !!! tip "Inclusion of default descriptions"
     We use the `<<: * tag` to define a reference to a default technology.
-    In this case, we have defined a technology called `default_Source` as described in a file [techs.yml](@ref man-format-yaml-techs).
+    In this case, we have defined a technology called `default_source_ng` as described in a file [techs.yml](@ref man-format-yaml-techs).
 
 #### [Case file with `EnergyModelsGeography`](@id man-format-yaml-case-geo)
 
@@ -273,9 +274,12 @@ case: deep
 
 ## [CSV files](@id man-format-csv)
 
-The package can handle references to CSV files. At the lowest level, data can be given as single values, arrays or strings. In the case of strings, it will assume it is a path and looks for a csv file at the given location.
+The package can handle references to CSV files.
+At the lowest level, data can be given as single values, arrays or strings.
+In the case of strings, it will assume it is a path and looks for a csv file at the given location.
 
-The file starts with metadata rows starting with #. The metadata covers the name of the serie, the reference to the source, potential processing, and a unit.
+The file starts with metadata rows starting with #.
+The metadata covers the name of the serie, the reference to the source, potential processing, and a unit.
 The unit will however **not** be used in any calculations.
 
 The following rows are a header row followed by the data.
@@ -294,8 +298,9 @@ An example of a csv file can be found in the tests and a template in the example
 ## [Folder Structure](@id man-format-folder_struct)
 
 The folder structure is also important.
-A folder must be created to hold the files. The name and location of this folder is up to the user.
-Inside this folder, a folder named "Default" must be created
+A folder must be created to hold the files.
+The name and location of this folder is up to the user.
+Inside this folder, a folder named *Default* must be created
 This folder **must** include all files mentioned above.
 In addition to the default folder, additional folders can be used to define the stoylines.
 In this case, the folder name should be the name of the storyline.

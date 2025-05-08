@@ -31,7 +31,7 @@ These fields are identical.
 - **`maximum_load`**-(*`max`* of the `LoadLimit` type) is the maximum load at which the electrolyzer unit can operate.
 - **`degradation_rate`**-(*`degradation_rate`*) is the degradation rate of the electrolyzer stack in %/1000h.
 - **`stack_replacement_cost`**-(*`stack_replacement_cost`*) is the relative cost for replacing the electrolyzer stack.\
-  It can be provided as value (the same value in all periods), array (should only be used for strategic period variations), or string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`stack_lifetime`**-(*`stack_lifetime`*) is the lifetime of the electrolyzer stack.
 
 ## [[Storage nodes](@extref EnergyModelsHydrogen nodes-h2_storage)](@id ext-EMH2-nodes-h2_storage)
@@ -144,7 +144,7 @@ The following parameters are optional and depend on the chosen `level_parameters
 
 ## [[Reformer](@extref EnergyModelsHydrogen nodes-ref)](@id ext-EMH2-nodes-ref)
 
-The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer) node are described in more detail in the *[documentation of `EnergyModelsHydrogen`](@extref EnergyModelsHydrogen nodes-ref-fields)*.
+The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer) node are described in more detail in the *[documentation of `EnergyModelsHydrogen`](@extref EnergyModelsHydrogen nodes-ref)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here  `Reformer`.
 - **`load_limits_type`**-(*`-`*) is the used type for the load limits.
