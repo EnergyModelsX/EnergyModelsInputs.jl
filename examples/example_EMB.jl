@@ -19,7 +19,7 @@ optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 # The example is based on the example `network.jl` of `EnergyModelsBase`:
 #   https://github.com/EnergyModelsX/EnergyModelsBase.jl/blob/main/examples/network.jl
 # The data for model is located in the folder `data`
-datafolder = joinpath(pkgdir(EnergyModelsInputs), "examples", "data")
+datafolder = joinpath(pkgdir(EnergyModelsInputs), "examples", "data", "EMB")
 
 # We must define the time structure and case type
 𝒯 = TwoLevel(4, 1, SimpleTimes(4, 2); op_per_strat=8)
