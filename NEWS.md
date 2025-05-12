@@ -1,6 +1,6 @@
 # Release notes
 
-## Unversioned
+## Version 0.6.0 (2025-05-12)
 
 ### Breaking changes
 
@@ -25,7 +25,7 @@
 
 * Restructured the internal argument flows, including functions which should be dispatched on.
 * Improved the internal structure, including improved docstrings.
-* Based the examples on the examples from `EnergyModelsBase`.
+* Based the examples on the examples from `EnergyModelsBase`, added exampled from `EnergyModelsRenewableProducers` and `EnergyModelsHeat`.
 * Restructured the internal library and included the `EnergyModesInvestments` and `EnergyModelsGeography` extension docstrings into the internal library.
 
 #### Changes to `CaseData` and `CaseDesc`
