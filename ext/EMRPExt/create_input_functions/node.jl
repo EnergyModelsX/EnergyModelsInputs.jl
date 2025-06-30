@@ -1,0 +1,77 @@
+"""
+    INP.input_map(node::HydroReservoir)
+    INP.input_map(node::HydroGate)
+    INP.input_map(node::HydroUnit)
+
+Create a map of functions that can be used to generate the fields of a `HydroReservoir`,
+`HydroGate` or a `HydroUnit`.
+"""
+function INP.input_map(node::HydroReservoir)
+    map = OrderedDict{String,Any}(
+        "type" => x -> nameof(typeof(x)),
+        "storage_behavior" => x -> Base.unwrap_unionall(typeof(x)).parameters[1],
+    )
+    if EMB.has_level_OPEX_var(node)
+        map["level_OPEX_variable"] = x -> opex_var(level(x))
+    end
+    if EMB.has_level_OPEX_fixed(node)
+        map["level_OPEX_fixed"] = x -> opex_fixed(level(x))
+    end
+    map["level_parameters_type"] = x -> typeof(x.vol)
+    map["level_capacity"] = x -> capacity(x.vol)
+    map["level_inflow"] = EMRP.vol_inflow
+    map["stored_resource"] = x -> storage_resource(x)
+    return map
+end
+function INP.input_map(node::HydroGate)
+    map = OrderedDict{String,Any}(
+        "type" => x -> nameof(typeof(x)),
+    )
+    INP.add_capacity_field!(map, node)
+    INP.add_opex_fields!(map, node)
+    map["water_resource"] = x -> x.resource
+    return map
+end
+function INP.input_map(node::EMRP.HydroUnit)
+    map = OrderedDict{String,Any}(
+        "type" => x -> nameof(typeof(x)),
+    )
+    INP.add_capacity_field!(map, node)
+    INP.add_opex_fields!(map, node)
+    map["electricity_resource"] = EMRP.electricity_resource
+    map["water_resource"] = EMRP.water_resource
+    map["pq_type"] = x -> typeof(EMRP.pq_curve(x))
+    map["pq_power_level"] = x -> EMRP.power_level(EMRP.pq_curve(x))
+    map["pq_discharge_level"] = x -> EMRP.discharge_level(EMRP.pq_curve(x))
+    return map
+end
+
+"""
+    INP.add_additional_fields!(map::OrderedDict{String,Any}, node::AbstractNonDisRES)
+    INP.add_additional_fields!(map::OrderedDict{String,Any}, node::HydroStorage)
+    INP.add_additional_fields!(map::OrderedDict{String,Any}, node::AbstractBattery)
+
+Add additional fields to the map for a `AbstractNonDisRES`, `HydroStorage` or `AbstractBattery`.
+"""
+function INP.add_additional_fields!(map::OrderedDict{String,Any}, ::AbstractNonDisRES)
+    map["profile"] = EMRP.profile
+end
+function INP.add_additional_fields!(map::OrderedDict{String,Any}, ::HydroStorage)
+    map["level_initial"] = EMRP.level_init
+    map["level_inflow"] = EMRP.level_inflow
+    map["level_min"] = EMRP.level_min
+end
+function INP.add_additional_fields!(map::OrderedDict{String,Any}, node::AbstractBattery)
+    map["battery_life_type"] = x -> typeof(EMRP.battery_life(x))
+    if EMRP.has_degradation(node)
+        map["battery_life_degradation"] = EMRP.degradation
+    end
+    if isa(EMRP.battery_life(node), CycleLife)
+        map["battery_life_cycles"] = EMRP.cycles
+        map["battery_life_stack_cost"] = EMRP.stack_cost
+    end
+    if isa(node, ReserveBattery)
+        map["reserve_up"] = EMRP.reserve_up
+        map["reserve_down"] = EMRP.reserve_down
+    end
+end

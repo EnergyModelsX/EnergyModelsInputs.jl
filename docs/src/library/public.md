@@ -43,6 +43,14 @@ Optionally, you can also pass a `Storyline`.
 setup_case_model
 ```
 
+## [Create input files](@id lib-pub-create_input_files)
+
+A convenient function to be aware of using this package is `create_input_files`, which creates the input files in the format of this package based on a `case` variable.
+
+```@docs
+create_input_files
+```
+
 ## [Auxiliary functions](@id lib-pub-aux_funs)
 
 Certain helper functions are exported as they can be useful when implementing extensions in other package for input data reading.

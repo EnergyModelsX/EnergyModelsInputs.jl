@@ -5,6 +5,7 @@ using EnergyModelsHydrogen
 using EnergyModelsInputs
 using .EnergyModelsInputs: AbstractCaseData
 using TimeStruct
+using OrderedCollections
 
 const EMB = EnergyModelsBase
 const EMH2 = EnergyModelsHydrogen
@@ -12,6 +13,7 @@ const INP = EnergyModelsInputs
 
 # Include
 include(joinpath("add_functions", "node.jl"))
+include(joinpath("create_input_functions", "node.jl"))
 
 LOAD_MAP = Dict{String,Any}()
 RAMP_MAP = Dict{String,Any}()

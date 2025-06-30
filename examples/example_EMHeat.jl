@@ -58,7 +58,7 @@ function process_district_heating_results(m, case)
     TES = EMInp.match_node("thermal_energy_storage", 𝒩)
     heat_demand = EMInp.match_node("ht_heat_demand", 𝒩)
 
-     # Extract all resources
+    # Extract all resources
     𝒫 = get_products(case)
     HeatLT = EMInp.match_resource("heat_lt", 𝒫)
 

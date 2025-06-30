@@ -62,16 +62,16 @@ end
 
     # Check data transformation and values in areas
     @test Bergen.id == "BGO"
-    @test Bergen.lat == 5.334
-    @test Bergen.lon == 60.389
+    @test Bergen.lat == 60.389
+    @test Bergen.lon == 5.334
     @test availability_node(Bergen) == avail_bgo
     @test Trondheim.id == "Trondheim"
-    @test Trondheim.lat == 10.398
-    @test Trondheim.lon == 63.437
+    @test Trondheim.lat == 63.437
+    @test Trondheim.lon == 10.398
     @test availability_node(Trondheim) == avail_trd
     @test Oslo.id == "Oslo"
-    @test Oslo.lat == 10.751
-    @test Oslo.lon == 59.921
+    @test Oslo.lat == 59.921
+    @test Oslo.lon == 10.751
     @test availability_node(Oslo) == avail_osl
     prof = StrategicProfile([100, 100, 100, 100])
     # @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
@@ -103,7 +103,7 @@ end
 
         @test map_trans_resource(mode_2) == power
         @test capacity(mode_2) == FixedProfile(50)
-        @test loss(mode_2)[first(𝒯)] ≈ 0.04301502
+        @test loss(mode_2)[first(𝒯)] ≈ 0.06557081
         @test opex_var(mode_2) == FixedProfile(0)
         @test opex_fixed(mode_2) == FixedProfile(2)
         @test directions(mode_2) == 2

@@ -61,38 +61,40 @@ function process_det_hydro_results(m, case)
     lvl_up = JuMP.Containers.rowtable(      # Upper reservoir level
         value,
         m[:stor_level][upper, collect(sp1)];
-        header=[:t, :level]
+        header = [:t, :level],
     )
     lvl_low = JuMP.Containers.rowtable(     # Lower reservoir level
         value,
         m[:stor_level][lower, collect(sp1)];
-        header=[:t, :level]
+        header = [:t, :level],
     )
     gen_up = JuMP.Containers.rowtable(      # Upper generator
         value,
         m[:cap_use][generator_up, collect(sp1)];
-        header=[:t, :gen]
+        header = [:t, :gen],
     )
     gen_low = JuMP.Containers.rowtable(     # Lower generator
         value,
         m[:cap_use][generator_low, collect(sp1)];
-        header=[:t, :gen]
+        header = [:t, :gen],
     )
     pump_l = JuMP.Containers.rowtable(      # Pump
         value,
         m[:cap_use][pump, collect(sp1)];
-        header=[:t, :gen]
+        header = [:t, :gen],
     )
 
     # Set up the individual named tuples as a single named tuple
-    table = [(
+    table = [
+        (
             t = repr(con_1.t),
-            Upper_level = round(con_1.level; digits=2),
-            Lower_level = round(con_2.level; digits=2),
-            Upper_generator = round(con_3.gen; digits=2),
-            Lower_generator = round(con_4.gen; digits=2),
-            Pump = round(con_5.gen; digits=2),
-        ) for (con_1, con_2, con_3, con_4, con_5) ∈ zip(lvl_up, lvl_low, gen_up, gen_low, pump_l)
+            Upper_level = round(con_1.level; digits = 2),
+            Lower_level = round(con_2.level; digits = 2),
+            Upper_generator = round(con_3.gen; digits = 2),
+            Lower_generator = round(con_4.gen; digits = 2),
+            Pump = round(con_5.gen; digits = 2),
+        ) for (con_1, con_2, con_3, con_4, con_5) ∈
+        zip(lvl_up, lvl_low, gen_up, gen_low, pump_l)
     ]
     return table
 end

@@ -8,7 +8,7 @@ function INP.create_single_resource(
 )
     return resourcetype(
         id,
-        p_data["temperature_supply"],
-        p_data["temperature_return"],
+        time_profile(p_data["temperature_supply"], 𝒯),
+        time_profile(p_data["temperature_return"], 𝒯),
     )
 end

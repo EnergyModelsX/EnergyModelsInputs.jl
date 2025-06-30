@@ -32,3 +32,11 @@ EnergyModelsInputs.AbstractExtraCaseData
 EnergyModelsInputs.AbstractCaseData
 EnergyModelsInputs.CaseData
 ```
+
+## [Types for EMX system containers](@id lib-int-types-containers)
+
+```@docs
+EnergyModelsInputs.AbstractSystem
+EnergyModelsInputs.System
+EnergyModelsInputs.SystemGeo
+```

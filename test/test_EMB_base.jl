@@ -1,7 +1,8 @@
 # Create a sample test case for the system
 𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
-m, case, modeltype = setup_case_model(datafolder, OperationalModel, 𝒯, BaseCase("case_base"))
+m, case, modeltype =
+    setup_case_model(datafolder, OperationalModel, 𝒯, BaseCase("case_base"))
 
 # Run and solve the model
 set_optimizer(m, optimizer)
@@ -195,3 +196,46 @@ end
         emission_price(modeltype, co2, first(t_inv)) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ
     )
 end
+
+default_to_tech::OrderedDict{String,Dict} = OrderedDict(
+    "default_source_ng" => Dict(
+        :ids => ["source_ng"],
+        :anchor => "default_source_ng",
+        :id => "NGSource",
+    ),
+    "default_demand_el" => Dict(
+        :ids => ["demand_el"],
+        :anchor => "default_demand_el",
+        :id => "default_demand_el",
+    ),
+    "default_co2_storage" => Dict(
+        :ids => ["co2_storage"],
+        :anchor => "default_co2_storage",
+        :id => "default_co2_storage",
+    ),
+    "default_ccgt_ccs" => Dict(
+        :ids => ["ng_ccgt_a", "ng_ccgt_b", "ng_ccgt_c", "ng_ccgt_d", "ng_ccgt_e"],
+        :anchor => "default_ccgt_ccs",
+        :id => "default_ccgt_ccs",
+    ),
+    "default_battery" => Dict(
+        :ids => ["battery_a", "battery_b"],
+        :anchor => "default_battery",
+        :id => "default_battery",
+    ),
+    "default_direct" => Dict(
+        :ids => [l.id for l ∈ get_links(case)],
+        :anchor => "default_direct",
+        :id => "direct_link",
+    ),
+)
+test_create_input_files(
+    case,
+    modeltype,
+    datafolder,
+    "case_base",
+    BaseCase,
+    m,
+    𝒯;
+    default_to_tech,
+)

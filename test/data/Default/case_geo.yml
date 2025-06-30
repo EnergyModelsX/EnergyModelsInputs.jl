@@ -1,7 +1,7 @@
 Areas:
   Oslo:
-    latitude: 10.751
-    longitude: 59.921
+    latitude: 59.921
+    longitude: 10.751
     type: LimitedExchangeArea
     exchange_limit:
       power: [100,100,100,100]
@@ -13,14 +13,14 @@ Areas:
   Berg:
     name: Bergen
     id: BGO
-    latitude: 5.334
-    longitude: 60.389
+    latitude: 60.389
+    longitude: 5.334
     type: RefArea
     techs:
       <<: *default_region_a_techs
   Trondheim:
-    latitude: 10.398
-    longitude: 63.437
+    latitude: 63.437
+    longitude: 10.398
     type: RefArea
     techs:
       <<: *default_region_a_techs

@@ -12,7 +12,9 @@ function resource_dict(dict::Dict, 𝒫::Array{<:Resource})
         p = match_resource(p_string, 𝒫)
         new_dict[p] = val
     end
-    return new_dict
+    T_key = typejoin(typeof.(collect(keys(new_dict)))...)
+    T_val = typejoin(typeof.(collect(values(new_dict)))...)
+    return Dict{T_key,T_val}(new_dict)
 end
 function resource_dict(dict::Dict, 𝒫::Array{<:Resource}, ts::TimeStructure)
     new_dict = Dict{Resource,TimeProfile}()
@@ -21,10 +23,12 @@ function resource_dict(dict::Dict, 𝒫::Array{<:Resource}, ts::TimeStructure)
         new_dict[p] = time_profile(val, ts)
     end
     new_dict = convert(
-        Dict{typejoin(typeof.(keys(new_dict))...), typejoin(typeof.(values(new_dict))...)},
+        Dict{typejoin(typeof.(keys(new_dict))...),typejoin(typeof.(values(new_dict))...)},
         new_dict,
     )
-    return new_dict
+    T_key = typejoin(typeof.(collect(keys(new_dict)))...)
+    T_val = typejoin(typeof.(collect(values(new_dict)))...)
+    return Dict{T_key,T_val}(new_dict)
 end
 
 """
@@ -73,7 +77,7 @@ function _time_profile(df::DataFrame, ts::TwoLevel)
     if any("sp" .== names(df))
         for t_inv ∈ 𝒯ᴵⁿᵛ
             df_sp = select!(df[in.(df.sp, t_inv.sp), :], Not(:sp))
-            push!(profile, _time_profile(df_sp, t_inv.operational))
+            append!(profile, [_time_profile(df_sp, t_inv.operational)])
         end
         profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
         return StrategicProfile(profile)
@@ -87,7 +91,7 @@ function _time_profile(df::DataFrame, ts::RepresentativePeriods)
         profile = []
         for t_rp ∈ 𝒯ʳᵖ
             df_rp = select(df[in.(df.rp, t_rp.rp), :], Not(:rp))
-            push!(profile, _time_profile(df_rp, t_rp.operational))
+            append!(profile, [_time_profile(df_rp, t_rp.operational)])
         end
         profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
         return RepresentativeProfile(profile)
@@ -101,7 +105,7 @@ function _time_profile(df::DataFrame, ts::OperationalScenarios)
         profile = []
         for t_scp ∈ 𝒯ˢᶜ
             df_scp = select(df[in.(df.scp, t_scp.scen), :], Not(:scp))
-            push!(profile, _time_profile(df_scp, t_scp.operational))
+            append!(profile, [_time_profile(df_scp, t_scp.operational)])
         end
         profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
         return ScenarioProfile(profile)

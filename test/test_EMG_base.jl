@@ -1,7 +1,8 @@
 # Create a sample test case for the system
 𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
-m, case = setup_case_model(datafolder, OperationalModel, 𝒯, GeoBaseCase("case_geo"))
+m, case, modeltype =
+    setup_case_model(datafolder, OperationalModel, 𝒯, GeoBaseCase("case_geo"))
 
 # Run and solve the model
 set_optimizer(m, optimizer)
@@ -60,16 +61,16 @@ end
 
     # Check data transformation and values in areas
     @test Bergen.id == "BGO"
-    @test Bergen.lat == 5.334
-    @test Bergen.lon == 60.389
+    @test Bergen.lat == 60.389
+    @test Bergen.lon == 5.334
     @test availability_node(Bergen) == avail_bgo
     @test Trondheim.id == "Trondheim"
-    @test Trondheim.lat == 10.398
-    @test Trondheim.lon == 63.437
+    @test Trondheim.lat == 63.437
+    @test Trondheim.lon == 10.398
     @test availability_node(Trondheim) == avail_trd
     @test Oslo.id == "Oslo"
-    @test Oslo.lat == 10.751
-    @test Oslo.lon == 59.921
+    @test Oslo.lat == 59.921
+    @test Oslo.lon == 10.751
     @test availability_node(Oslo) == avail_osl
     prof = StrategicProfile([100, 100, 100, 100])
     @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
@@ -101,7 +102,7 @@ end
 
         @test map_trans_resource(mode_2) == power
         @test capacity(mode_2) == FixedProfile(50)
-        @test loss(mode_2)[first(𝒯)] ≈ 0.04301502
+        @test loss(mode_2)[first(𝒯)] ≈ 0.06557081
         @test opex_var(mode_2) == FixedProfile(0)
         @test opex_fixed(mode_2) == FixedProfile(2)
         @test directions(mode_2) == 2
@@ -158,3 +159,63 @@ end
         @test energy_share(mode) == 0.05
     end
 end
+
+# Map for the case_geo.yml file (anchor to elements id's)
+default_to_tech::OrderedDict{String,Dict} = OrderedDict(
+    "default_source_ng" => Dict(
+        :ids => ["Berg_source_ng", "Trondheim_source_ng", "Oslo_source_ng"],
+        :anchor => "default_source_ng",
+        :id => "NGSource",
+    ),
+    "default_demand_el" => Dict(
+        :ids => ["Berg_demand_el", "Trondheim_demand_el", "Oslo_demand_el"],
+        :anchor => "default_demand_el",
+        :id => "default_demand_el",
+    ),
+    "default_ccgt_ccs" => Dict(
+        :ids => [
+            "Berg_ng_ccgt_b",
+            "Trondheim_ng_ccgt_b",
+            "Trondheim_ng_ccgt_a",
+            "Oslo_ng_ccgt_b",
+            "Oslo_ng_ccgt_a",
+        ],
+        :anchor => "default_ccgt_ccs",
+        :id => "default_ccgt_ccs",
+    ),
+    "default_direct" => Dict(
+        :ids => [l.id for l ∈ get_links(case)],
+        :anchor => "default_direct",
+        :id => "direct_link",
+    ),
+    "default_region_a_techs" => Dict(
+        :ids => ["Trondheim", "BGO"],
+        :anchor => "default_region_a_techs",
+        :id => "Trondheim",
+    ),
+    "default_region_b_techs" => Dict(
+        :ids => ["Oslo"],
+        :anchor => "default_region_b_techs",
+        :id => "Oslo",
+    ),
+    "default_region_b_links" => Dict(
+        :ids => ["Oslo"],
+        :anchor => "default_region_b_links",
+        :id => "Oslo",
+    ),
+)
+
+default_map, default_regions = get_defaults(case)
+test_create_input_files(
+    case,
+    modeltype,
+    datafolder,
+    "case_geo",
+    GeoBaseCase,
+    m,
+    𝒯;
+    default_map,
+    default_to_tech,
+    default_regions,
+    objective_addition = 140.0,
+)

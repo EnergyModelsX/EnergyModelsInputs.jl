@@ -226,7 +226,6 @@ function create_modeltype(
     )
 end
 
-
 """
     create_case(modeltype::EnergyModel, casedata::CaseData)
 

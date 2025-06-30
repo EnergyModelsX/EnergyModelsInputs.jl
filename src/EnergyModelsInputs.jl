@@ -11,6 +11,7 @@ module EnergyModelsInputs
 using EnergyModelsBase
 using JuMP
 using TimeStruct
+using OrderedCollections
 using YAML
 using CSV
 using DataFrames
@@ -24,6 +25,12 @@ include(joinpath("add_functions", "data.jl"))
 include(joinpath("add_functions", "link.jl"))
 include(joinpath("add_functions", "node.jl"))
 include(joinpath("add_functions", "resource.jl"))
+include(joinpath("create_input_functions", "data.jl"))
+include(joinpath("create_input_functions", "node.jl"))
+include(joinpath("create_input_functions", "link.jl"))
+include(joinpath("create_input_functions", "resource.jl"))
+include(joinpath("create_input_functions", "utils.jl"))
+include(joinpath("create_input_functions", "functions.jl"))
 include("functions.jl")
 include("merge_functions.jl")
 include("utils.jl")
@@ -67,5 +74,6 @@ export AbstractStoryline, RefStoryline
 export BaseCase, GeoBaseCase
 
 export setup_case_model
+export create_input_files
 export time_profile, resource_dict, match_resource, create_data, get_stor_params
 end # module

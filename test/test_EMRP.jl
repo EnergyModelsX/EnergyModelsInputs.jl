@@ -40,7 +40,7 @@
 
     @testset "HydroStor" begin
         # Extract the node and check its type
-        hydro = filter(x -> x.id == "hydro", 𝒩)[1]
+        hydro = filter(x -> x.id == "hydro_simple", 𝒩)[1]
         @test isa(hydro, HydroStor{CyclicStrategic})
 
         # Check the proper inclusion of the storage parameters
@@ -88,6 +88,28 @@
         @test outputs(pumped_hydro) == Resource[power]
         @test outputs(pumped_hydro, power) == 1
     end
+
+    default_to_tech::OrderedDict{String,Dict} = OrderedDict(
+        "default_direct" => Dict(
+            :ids => [l.id for l ∈ get_links(case) if isa(l, Direct)],
+            :anchor => "default_direct",
+            :id => "direct_link",
+        ),
+        "default_ElDemand" => Dict(
+            :ids => ["el_demand"],
+            :anchor => "default_ElDemand",
+            :id => "ElDemand",
+        ))
+    test_create_input_files(
+        case,
+        modeltype,
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
+        "case_hydro_simple",
+        BaseCase,
+        m,
+        𝒯;
+        default_to_tech,
+    )
 end
 
 # The example is based on the example within the package
@@ -199,6 +221,24 @@ end
         @test opex_fixed(gate) == FixedProfile(0)
         @test gate.resource == water
     end
+
+    default_to_tech::OrderedDict{String,Dict} = OrderedDict(
+        "default_direct" => Dict(
+            :ids => [l.id for l ∈ get_links(case) if isa(l, Direct)],
+            :anchor => "default_direct",
+            :id => "direct_link",
+        ),
+    )
+    test_create_input_files(
+        case,
+        modeltype,
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
+        "case_hydro_detailed",
+        BaseCase,
+        m,
+        𝒯;
+        default_to_tech,
+    )
 end
 
 @testset "Battery types" begin
@@ -226,7 +266,7 @@ end
 
     @testset "Battery" begin
         # Extract the node and check its type
-        bat = filter(x -> x.id == "battery", 𝒩)[1]
+        bat = filter(x -> x.id == "simple_battery", 𝒩)[1]
         @test isa(bat, Battery{CyclicStrategic})
         @test isa(charge(bat), StorCap)
         @test isa(level(bat), StorCap)
@@ -268,4 +308,22 @@ end
         @test EMRP.degradation(res_bat) == 0.2
         @test EMRP.stack_cost(res_bat) == FixedProfile(2e5)
     end
+
+    default_to_tech::OrderedDict{String,Dict} = OrderedDict(
+        "default_direct" => Dict(
+            :ids => [l.id for l ∈ get_links(case) if isa(l, Direct)],
+            :anchor => "default_direct",
+            :id => "direct_link",
+        ),
+    )
+    test_create_input_files(
+        case,
+        modeltype,
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMRP"),
+        "case_battery",
+        BaseCase,
+        m,
+        𝒯;
+        default_to_tech,
+    )
 end

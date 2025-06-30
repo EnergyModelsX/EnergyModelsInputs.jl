@@ -4,6 +4,7 @@ using EnergyModelsBase
 using EnergyModelsInvestments
 using EnergyModelsInputs
 using .EnergyModelsInputs: AbstractCaseData
+using OrderedCollections
 using TimeStruct
 using YAML
 
@@ -12,6 +13,8 @@ const EMI = EnergyModelsInvestments
 const INP = EnergyModelsInputs
 
 include(joinpath("add_functions", "data.jl"))
+include(joinpath("create_input_functions", "data.jl"))
+include(joinpath("create_input_functions", "utils.jl"))
 include("functions.jl")
 include("utils.jl")
 

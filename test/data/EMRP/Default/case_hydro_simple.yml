@@ -16,7 +16,7 @@ techs:
     output: 
       Power: 1
 
-  hydro:
+  hydro_simple:
     type: HydroStor
     storage_behavior: CyclicStrategic
     level_parameters_type: StorCapOpexFixed

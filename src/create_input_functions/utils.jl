@@ -1,0 +1,462 @@
+"""
+    add_empty_lines(yaml_text::String; level_threshold::Int64 = 1)
+
+Adds empty lines to a YAML string `yaml_text` to separate blocks of indentations up to `level_threshold`.
+"""
+function add_empty_lines(yaml_text::String; level_threshold::Int64 = 1)
+    lines = split(yaml_text, "\n")
+    new_lines = String[]
+    prev_level = -1
+
+    for line ∈ lines
+        # Skip empty lines (preserve them)
+        if isempty(strip(line))
+            push!(new_lines, line)
+            continue
+        end
+
+        # Detect indentation
+        indent = findfirst(!=(' '), line)
+        indent = indent === nothing ? length(line) + 1 : indent
+        level = div(indent - 1, 2)  # 2 spaces per indent
+
+        # Insert empty line BEFORE a level 1 key IF previous line was a level 1 or deeper key
+        if prev_level > level && level <= level_threshold
+            push!(new_lines, "")  # insert exactly one empty line
+        end
+
+        push!(new_lines, line)
+        prev_level = level
+    end
+
+    return join(new_lines, "\n")
+end
+
+"""
+    _to_dict(node::EMB.Node, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    _to_dict(node::Link, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    _to_dict(node::Resource, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+
+Converts a `Node`, `Link` or a `Resource` to a YAML representation.
+The `misc` dictionary contains additional information for creating csv-files if needed.
+The `inv_default_map` is used to check if the element is a default entry.
+"""
+function _to_dict(
+    node::EMB.Node,
+    misc::Dict;
+    inv_default_map::OrderedDict = OrderedDict(),
+)
+    yaml_data = OrderedDict()
+
+    # Add the type field (or an anchor if it's a default entry)
+    add_anchor!(yaml_data, node, inv_default_map)
+
+    push!(misc[:nested_field], string(node.id))
+    add_fields_input_map!(yaml_data, node, node, misc, inv_default_map)
+
+    # Add data fields (if any)
+    add_data!(yaml_data, node, misc, inv_default_map)
+
+    pop!(misc[:nested_field])
+
+    return yaml_data
+end
+function _to_dict(
+    link::Link,
+    misc::Dict;
+    inv_default_map::OrderedDict = OrderedDict(),
+)
+    yaml_data = OrderedDict()
+
+    # Add the type field (or an anchor if it's a default entry)
+    add_anchor!(yaml_data, link, inv_default_map)
+
+    push!(misc[:nested_field], string(link.id))
+    add_fields_input_map!(yaml_data, link, link, misc, inv_default_map)
+
+    # Add data fields (if any)
+    add_data!(yaml_data, link, misc, inv_default_map)
+
+    pop!(misc[:nested_field])
+
+    return yaml_data
+end
+function _to_dict(
+    res::Resource,
+    misc::Dict;
+    inv_default_map::OrderedDict = OrderedDict(),
+)
+    yaml_data = OrderedDict()
+
+    # Add the type field (or an anchor if it's a default entry)
+    add_anchor!(yaml_data, res, inv_default_map)
+
+    push!(misc[:nested_field], string(res.id))
+    add_fields_input_map!(yaml_data, res, res, misc, inv_default_map)
+    pop!(misc[:nested_field])
+
+    return yaml_data
+end
+
+"""
+    add_data!(
+        yaml_data::OrderedDict,
+        element::Any,
+        misc::Dict,
+        inv_default_map::OrderedDict,
+    )
+
+Adds data fields to `yaml_data` for the given `element`.
+"""
+function add_data!(
+    yaml_data::OrderedDict,
+    element::Any,
+    misc::Dict,
+    inv_default_map::OrderedDict,
+)
+    if :data ∈ fieldnames(typeof(element))
+        data = element.data
+        additional_data_field =
+            [Symbol(find_first_key(EXTRADATA_MAP, v -> isa(d, v))) for d ∈ data]
+        if !(
+            element ∈ keys(inv_default_map)
+            && haskey(inv_default_map[element]["element_data"], "additional_data")
+            &&
+            additional_data_field ==
+            inv_default_map[element]["element_data"]["additional_data"]
+        )
+            yaml_data["additional_data"] = additional_data_field
+        end
+        for d ∈ data
+            add_fields_input_map!(yaml_data, element, d, misc, inv_default_map)
+        end
+    end
+end
+
+"""
+    _to_dict(system::AbstractSystem, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+
+Converts an `AbstractSystem` to a YAML representation.
+The `misc` dictionary contains additional information for creating csv-files if needed.
+
+The `inv_default_map` is used to check if the element is a default entry.
+"""
+function _to_dict(
+    system::AbstractSystem,
+    misc::Dict;
+    inv_default_map::OrderedDict = OrderedDict(),
+)
+    yaml_data = OrderedDict()
+    add_techs_and_links!(
+        yaml_data,
+        get_nodes(system),
+        get_links(system),
+        misc,
+        inv_default_map,
+    )
+    return yaml_data
+end
+
+"""
+    add_techs_and_links!(
+        yaml_data::OrderedDict,
+        nodes::Vector{<:EMB.Node},
+        links::Vector{<:Link},
+        misc::Dict,
+        inv_default_map::OrderedDict,
+    )
+
+Creates a YAML representation of the system's nodes and links, adding them to `yaml_data`.
+If the availability node is connected to all other nodes, it is not included in the `techs` section,
+otherwise, it is included in the `techs` section and the links are added to the `links` section.
+"""
+function add_techs_and_links!(
+    yaml_data::OrderedDict,
+    nodes::Vector{<:EMB.Node},
+    links::Vector{<:Link},
+    misc::Dict,
+    inv_default_map::OrderedDict,
+)
+    # Create a YAML representation of the system's nodes and links
+    techs = OrderedDict(
+        node.id => _to_dict(node, misc; inv_default_map) for node ∈ nodes
+    )
+
+    # Only write availability node and links to YAML if the availability node is connected
+    # to all other nodes
+    av = getfirst(x -> isa(x, Availability), nodes)
+    all_connected_to_av::Bool = true
+    if isnothing(av)
+        all_connected_to_av = false
+    else
+        for link ∈ links
+            if !(link.to == av || link.from == av)
+                all_connected_to_av = false
+                break
+            end
+        end
+    end
+    if all_connected_to_av
+        delete!(techs, av.id)
+        yaml_data["techs"] = techs
+    else
+        yaml_data["techs"] = techs
+        yaml_data["links"] = OrderedDict(
+            link.id => _to_dict(link, misc; inv_default_map) for link ∈ links
+        )
+    end
+end
+
+"""
+    find_first_key(map::Dict, fun::Function)
+
+Finds the first key in `map` for which the value satisfies the condition defined by `fun`.
+"""
+function find_first_key(map::Dict, fun::Function)
+    for (k, v) ∈ map
+        if fun(v) && !isnothing(k) && !isempty(k)
+            return k
+        end
+    end
+end
+
+"""
+    add_fields_input_map!(
+        yaml_data::OrderedDict,
+        inp_map::Function,
+        inv_element::Any,
+        element::Any,
+        misc::Dict,
+        inv_default_map::OrderedDict,
+    )
+
+Adds fields to `yaml_data` for the given `element` using the provided `input_map` function.
+The `input_map` function returns a dictionary of key-value pairs, where the keys are the
+field names and the values are functions that extract the corresponding values from the `element`.
+
+A field of an element is added to `yaml_data` if the value is not equal to the default value
+of the field in the `inv_default_map`.
+
+The `misc` dictionary is used to keep track of the nested field names in case the values are
+written to .csv-files.
+"""
+function add_fields_input_map!(
+    yaml_data::OrderedDict,
+    inv_element::Any,
+    element::Any,
+    misc::Dict,
+    inv_default_map::OrderedDict,
+)
+    for (key, fun) ∈ input_map(element)
+        push!(misc[:nested_field], string(key))
+        vals = extract_values(fun(element), misc)
+        pop!(misc[:nested_field])
+
+        # Only add entries for nodes anchored to a default entry if the values are different
+        if !(
+            inv_element ∈ keys(inv_default_map) &&
+            haskey(inv_default_map[inv_element]["element_data"], key) &&
+            vals == inv_default_map[inv_element]["element_data"][key]
+        )
+            yaml_data[key] = vals
+        end
+    end
+end
+
+"""
+    add_anchor!(yaml_data::OrderedDict, element::Any, inv_default_map::OrderedDict)
+
+Adds the anchor field to `yaml_data` for the given `element` (if available in `inv_default_map`).
+"""
+function add_anchor!(
+    yaml_data::OrderedDict,
+    element::Any,
+    inv_default_map::OrderedDict,
+)
+    if element ∈ keys(inv_default_map)
+        yaml_data[Symbol("<<")] = Symbol("*$(inv_default_map[element]["anchor"])")
+    end
+end
+
+"""
+    extract_values(val::Dict, misc::Dict)
+    extract_values(val::TimeProfile, misc::Dict)
+    extract_values(val::FixedProfile, misc::Dict)
+    extract_values(val::Any, misc::Dict)
+
+Convert all entries of `val` being of type `TimeProfile` to multidimensional arrays (or
+written to .csv-files if `max_length(profile) > misc[:profile_threshold]`), other values
+are left as is.
+"""
+function extract_values(dict::Dict, misc::Dict)
+    # Extract values from the dictionary
+    values = OrderedDict{String,Any}()
+    for (key, value) ∈ dict
+        push!(misc[:nested_field], string(key))
+        values[string(key)] = extract_values(value, misc)
+        pop!(misc[:nested_field])
+    end
+    return values
+end
+function extract_values(profile::TimeProfile, misc::Dict)
+    if max_length(profile) > misc[:profile_threshold] # Write to .csv-file
+        time_series_folder = misc[:time_series_folder]
+        if !isdir(time_series_folder)
+            mkpath(time_series_folder)
+        end
+        filename = join(misc[:nested_field], "_") * ".csv"
+        misc[:output_file] = joinpath(time_series_folder, filename)
+        profile_to_csv(profile, misc[:output_file])
+        return misc[:folder_eval] * "time_series\",\"" * filename * "\")"
+    else
+        if eltype(profile.vals) <: TimeProfile
+            return [extract_values(p, misc) for p ∈ profile.vals]
+        else
+            return profile.vals
+        end
+    end
+end
+function extract_values(profile::FixedProfile, ::Dict)
+    return profile.val
+end
+function extract_values(val::Any, ::Dict)
+    return val
+end
+
+"""
+    max_length(profile::TimeProfile)
+    max_length(profile::OperationalProfile)
+    max_length(::FixedProfile)
+
+Return the length of the largest operational profile within `profile`.
+"""
+max_length(profile::TimeProfile) = maximum(max_length(val) for val ∈ profile.vals)
+max_length(profile::OperationalProfile) = length(profile.vals)
+max_length(::FixedProfile) = 1
+
+"""
+    profile_to_csv(
+        profile::TimeProfile,
+        filename::String;
+        metadata::Vector{String} = [
+            "#metadata: data name and description",
+            "#metadata: ref to data source with timestamp",
+            "#metadata: processing of the data from the source",
+            "#metadata: Unit"
+        ]
+    )
+
+Converts a `TimeProfile` into a CSV file starting with `metadata` (being a `Vector` of
+`String`s where each component represents a line in the CSV file and should start with `#`).
+"""
+function profile_to_csv(
+    profile::TimeProfile,
+    filename::String;
+    metadata::Vector{String} = [
+        "#metadata: data name and description",
+        "#metadata: ref to data source with timestamp",
+        "#metadata: processing of the data from the source",
+        "#metadata: Unit",
+    ],
+)
+    # Create a DataFrame from the profile
+    df = profile_to_df(profile)
+
+    # Write the metadata and profile to a CSV file
+    @info "Writing $filename"
+    open(filename, "w") do io
+        for line ∈ metadata
+            println(io, line)
+        end
+        CSV.write(io, df; append = true, writeheader = true)
+    end
+end
+
+"""
+    profile_to_df(profile::TimeProfile)
+
+Converts a `TimeProfile` into a `DataFrame`.
+"""
+function profile_to_df(profile::StrategicProfile)
+    dfs::Vector{DataFrame} = []
+    for (sp, val) ∈ enumerate(profile.vals)
+        df = profile_to_df(val)
+        insertcols!(df, 1, :sp => sp)
+        push!(dfs, df)
+    end
+    return vcat(dfs...)
+end
+function profile_to_df(profile::RepresentativeProfile)
+    dfs::Vector{DataFrame} = []
+    for (rp, val) ∈ enumerate(profile.vals)
+        df = profile_to_df(val)
+        insertcols!(df, 1, :rp => rp)
+        push!(dfs, df)
+    end
+    return vcat(dfs...)
+end
+function profile_to_df(profile::ScenarioProfile)
+    dfs::Vector{DataFrame} = []
+    for (scp, val) ∈ enumerate(profile.vals)
+        df = profile_to_df(val)
+        insertcols!(df, 1, :scp => scp)
+        push!(dfs, df)
+    end
+    return vcat(dfs...)
+end
+function profile_to_df(profile::OperationalProfile)
+    return DataFrame(op = 1:length(profile.vals), val = profile.vals)
+end
+
+function profile_to_df(profile::FixedProfile)
+    return DataFrame(val = [profile.val])
+end
+
+"""
+    includes_area(case::Case)
+
+Check if the case includes elements from the EnergyModelsGeography package.
+"""
+function includes_area(case::Case)
+    for elements ∈ reverse(get_elements_vec(case))
+        for element ∈ elements
+            if issubset((:lon, :lat, :node), propertynames(element))
+                return true
+            end
+        end
+    end
+    return false
+end
+
+"""
+    parse_case(case::Case)
+
+Parse the case and return a `AbstractSystem` instance.
+"""
+function parse_case(case::Case)
+    return includes_area(case) ? SystemGeo(case) : System(case)
+end
+
+"""
+    add_anchor_to_yaml_string(yaml_string::String, default_map::OrderedDict)
+
+Adds YAML anchors to the `yaml_string` for each key in `default_map`.
+"""
+function add_anchor_to_yaml_string(yaml_string::String, default_map::OrderedDict)
+    for dict ∈ keys(default_map)
+        id = dict["id"]
+        yaml_string =
+            replace(yaml_string, Regex(id * ":") => "$id: &$(dict["anchor"])"; count = 1)
+    end
+    return yaml_string
+end
+
+"""
+    getfirst(f::Function, a::Vector)
+
+Return the first element of Vector `a` satisfying the requirement of Function `f`.
+"""
+function getfirst(f::Function, a::Vector)
+    index = findfirst(f, a)
+    return isnothing(index) ? nothing : a[index]
+end

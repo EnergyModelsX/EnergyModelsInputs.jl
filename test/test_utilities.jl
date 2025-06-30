@@ -6,7 +6,7 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_op.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = OperationalProfile([1, 2, 3, 4])
@@ -19,7 +19,7 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_spop.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = StrategicProfile([
@@ -28,7 +28,7 @@
             OperationalProfile([31, 32, 33, 34]),
             OperationalProfile([41, 42, 43, 44]),
         ])
-        @test isa(tp_read, StrategicProfile{Int64, OperationalProfile{Int64}})
+        @test isa(tp_read, StrategicProfile{Int64,OperationalProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
 
@@ -37,14 +37,14 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_scp.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = ScenarioProfile([
             FixedProfile(1),
             FixedProfile(2),
         ])
-        @test isa(tp_read, ScenarioProfile{Int64, FixedProfile{Int64}})
+        @test isa(tp_read, ScenarioProfile{Int64,FixedProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
 
@@ -53,14 +53,14 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_scpop.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = ScenarioProfile([
             OperationalProfile([11, 12, 13, 14]),
             OperationalProfile([21, 22, 23, 24]),
         ])
-        @test isa(tp_read, ScenarioProfile{Int64, OperationalProfile{Int64}})
+        @test isa(tp_read, ScenarioProfile{Int64,OperationalProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
 
@@ -69,7 +69,7 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_spscp.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = StrategicProfile([
@@ -80,7 +80,7 @@
         ])
         @test isa(
             tp_read,
-            StrategicProfile{Int64, ScenarioProfile{Int64, FixedProfile{Int64}}}
+            StrategicProfile{Int64,ScenarioProfile{Int64,FixedProfile{Int64}}},
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
@@ -90,7 +90,7 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_spscpop.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = StrategicProfile([
@@ -113,7 +113,7 @@
         ])
         @test isa(
             tp_read,
-            StrategicProfile{Int64, ScenarioProfile{Int64, OperationalProfile{Int64}}}
+            StrategicProfile{Int64,ScenarioProfile{Int64,OperationalProfile{Int64}}},
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
@@ -123,14 +123,14 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_rp.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = RepresentativeProfile([
             FixedProfile(1),
             FixedProfile(2),
         ])
-        @test isa(tp_read, RepresentativeProfile{Int64, FixedProfile{Int64}})
+        @test isa(tp_read, RepresentativeProfile{Int64,FixedProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
 
@@ -139,14 +139,14 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_rpop.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = RepresentativeProfile([
             OperationalProfile([11, 12, 13, 14]),
             OperationalProfile([21, 22, 23, 24]),
         ])
-        @test isa(tp_read, RepresentativeProfile{Int64, OperationalProfile{Int64}})
+        @test isa(tp_read, RepresentativeProfile{Int64,OperationalProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
 
@@ -155,7 +155,7 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_sprp.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = StrategicProfile([
@@ -166,7 +166,7 @@
         ])
         @test isa(
             tp_read,
-            StrategicProfile{Int64, RepresentativeProfile{Int64, FixedProfile{Int64}}}
+            StrategicProfile{Int64,RepresentativeProfile{Int64,FixedProfile{Int64}}},
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
@@ -176,7 +176,7 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_sprpop.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = StrategicProfile([
@@ -199,18 +199,17 @@
         ])
         @test isa(
             tp_read,
-            StrategicProfile{Int64, RepresentativeProfile{Int64, OperationalProfile{Int64}}}
+            StrategicProfile{Int64,RepresentativeProfile{Int64,OperationalProfile{Int64}}},
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
-
 
     # StrategicProfile{RepresentativeProfile{ScenarioProfile{FixedProfile}}}
     function test_sprpscp(ts)
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_sprpscp.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = StrategicProfile([
@@ -233,7 +232,10 @@
         ])
         @test isa(
             tp_read,
-            StrategicProfile{Int64, RepresentativeProfile{Int64, ScenarioProfile{Int64, FixedProfile{Int64}}}}
+            StrategicProfile{
+                Int64,
+                RepresentativeProfile{Int64,ScenarioProfile{Int64,FixedProfile{Int64}}},
+            },
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
@@ -243,54 +245,60 @@
         df = CSV.read(
             joinpath(pkgdir(EMInp), "test", "data", "utils", "t_sprpscpop.csv"),
             DataFrame,
-            comment = "#"
+            comment = "#",
         )
         tp_read = EMInp._time_profile(df, ts)
         tp_hard = StrategicProfile([
             RepresentativeProfile([
                 ScenarioProfile([
                     OperationalProfile([1111, 1112, 1113, 1114]),
-                    OperationalProfile([1121, 1122, 1123, 1124])
+                    OperationalProfile([1121, 1122, 1123, 1124]),
                 ]),
                 ScenarioProfile([
                     OperationalProfile([1211, 1212, 1213, 1214]),
-                    OperationalProfile([1221, 1222, 1223, 1224])
+                    OperationalProfile([1221, 1222, 1223, 1224]),
                 ]),
             ]),
             RepresentativeProfile([
                 ScenarioProfile([
                     OperationalProfile([2111, 2112, 2113, 2114]),
-                    OperationalProfile([2121, 2122, 2123, 2124])
+                    OperationalProfile([2121, 2122, 2123, 2124]),
                 ]),
                 ScenarioProfile([
                     OperationalProfile([2211, 2212, 2213, 2214]),
-                    OperationalProfile([2221, 2222, 2223, 2224])
+                    OperationalProfile([2221, 2222, 2223, 2224]),
                 ]),
             ]),
             RepresentativeProfile([
                 ScenarioProfile([
                     OperationalProfile([3111, 3112, 3113, 3114]),
-                    OperationalProfile([3121, 3122, 3123, 3124])
+                    OperationalProfile([3121, 3122, 3123, 3124]),
                 ]),
                 ScenarioProfile([
                     OperationalProfile([3211, 3212, 3213, 3214]),
-                    OperationalProfile([3221, 3222, 3223, 3224])
+                    OperationalProfile([3221, 3222, 3223, 3224]),
                 ]),
             ]),
             RepresentativeProfile([
                 ScenarioProfile([
                     OperationalProfile([4111, 4112, 4113, 4114]),
-                    OperationalProfile([4121, 4122, 4123, 4124])
+                    OperationalProfile([4121, 4122, 4123, 4124]),
                 ]),
                 ScenarioProfile([
                     OperationalProfile([4211, 4212, 4213, 4214]),
-                    OperationalProfile([4221, 4222, 4223, 4224])
+                    OperationalProfile([4221, 4222, 4223, 4224]),
                 ]),
             ]),
         ])
         @test isa(
             tp_read,
-            StrategicProfile{Int64, RepresentativeProfile{Int64, ScenarioProfile{Int64, OperationalProfile{Int64}}}}
+            StrategicProfile{
+                Int64,
+                RepresentativeProfile{
+                    Int64,
+                    ScenarioProfile{Int64,OperationalProfile{Int64}},
+                },
+            },
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
@@ -335,7 +343,10 @@
     test_sprpop(ts)
 
     # TwoLevel with RepresentativePeriods, OperationalScenarios, and SimpleTimes
-    ts = TwoLevel(4, RepresentativePeriods(2, 8760, OperationalScenarios(2, SimpleTimes(4, 1))))
+    ts = TwoLevel(
+        4,
+        RepresentativePeriods(2, 8760, OperationalScenarios(2, SimpleTimes(4, 1))),
+    )
     test_op(ts)
     test_rp(ts)
     test_rpop(ts)

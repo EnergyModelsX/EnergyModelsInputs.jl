@@ -50,10 +50,23 @@ GeoCaseDesc
 
 ### [Internal methods](@id lib-int-EMGExt-EMInp-int_met)
 
+Functions for creating the `Case` type:
+
 ```@docs
 INP.create_casedesc(data::Dict, casetype::INP.AbstractGeoInputCase, storyline::AbstractStoryline)
 INP.create_case(modeltype::EnergyModel, case_data::CaseData{GeoCaseDesc})
 INP.create_nodes(area_id, case_data::CaseData{GeoCaseDesc}, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
+```
+
+Functions for writing input files:
+
+```@docs
+INP.input_map(area::Area)
+INP.add_additional_fields!(map::OrderedDict{String,Any}, ::LimitedExchangeArea)
+INP._to_dict(::INP.SystemGeo, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+INP.input_map(mode::TransmissionMode)
+INP.add_additional_fields!(map::OrderedDict{String,Any}, ::PipeLinepackSimple)
+INP._to_dict(node::Area, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
 ```
 
 ## [EnergyModelsGeography](@id lib-int-EMGExt-EMG)

@@ -37,6 +37,15 @@ Pages = [
 Depth = 1
 ```
 
+## How to guides
+
+```@contents
+Pages = [
+    "how-to/create-input-files-from-case.md",
+]
+Depth = 1
+```
+
 ## Library outline
 
 ```@contents

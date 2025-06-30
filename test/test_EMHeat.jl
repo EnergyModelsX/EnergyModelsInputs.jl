@@ -85,3 +85,20 @@ end
     @test EMHeat.t_ground(dh_pipe) == FixedProfile(10)
     @test isempty(link_data(dh_pipe))
 end
+default_to_tech::OrderedDict{String,Dict} = OrderedDict(
+    "default_direct" => Dict(
+        :ids => [l.id for l ∈ get_links(case) if isa(l, Direct)],
+        :anchor => "default_direct",
+        :id => "direct_link",
+    ),
+)
+test_create_input_files(
+    case,
+    modeltype,
+    joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMHeat"),
+    "case_disctrict_heat",
+    BaseCase,
+    m,
+    𝒯;
+    default_to_tech,
+)

@@ -3,12 +3,14 @@ module EMGExt
 using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInputs
-using .EnergyModelsInputs: AbstractCaseData, CaseData, AbstractCaseDesc, AbstractGeoInputCase
+using .EnergyModelsInputs:
+    AbstractCaseData, CaseData, AbstractCaseDesc, AbstractGeoInputCase
 using JuMP
 using TimeStruct
 using YAML
 using Distances
 using Logging
+using OrderedCollections
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
@@ -17,6 +19,10 @@ const INP = EnergyModelsInputs
 include("datastructures.jl")
 include(joinpath("add_functions", "area.jl"))
 include(joinpath("add_functions", "mode.jl"))
+include(joinpath("create_input_functions", "area.jl"))
+include(joinpath("create_input_functions", "functions.jl"))
+include(joinpath("create_input_functions", "mode.jl"))
+include(joinpath("create_input_functions", "utils.jl"))
 include("functions.jl")
 include("utils.jl")
 

@@ -85,19 +85,19 @@ function get_inv_data(element_type, element_data::Dict, 𝒯::TimeStructure; str
     # Create an array to be used for the creation of the investment data and push the
     # CAPEX and maximum installed capacity
     inv_data = []
-    push!(inv_data, time_profile(get_CAPEX(element_data::Dict, str), 𝒯))
-    push!(inv_data, time_profile(get_max_inst(element_data::Dict, str), 𝒯))
+    append!(inv_data, [time_profile(get_CAPEX(element_data::Dict, str), 𝒯)])
+    append!(inv_data, [time_profile(get_max_inst(element_data::Dict, str), 𝒯)])
 
     # Add the initial capacity to the node, if present
     initial_cap = get_initial_cap(element_data::Dict, str)
-    !isnothing(initial_cap) && push!(inv_data, time_profile(initial_cap, 𝒯))
+    !isnothing(initial_cap) && append!(inv_data, [time_profile(initial_cap, 𝒯)])
 
     # Create the investment mode and add it to the array
     inv_mode_opt = []
     for field ∈ INVMODEFIELDS_MAP[inv_mode]
         value = get_field(element_data, field, nothing, str)
         if !isnothing(value)
-            push!(inv_mode_opt, time_profile(value, 𝒯))
+            append!(inv_mode_opt, [time_profile(value, 𝒯)])
         else
             @warn(
                 "Missing field $(field) in one of your node with investment type " *
@@ -105,14 +105,14 @@ function get_inv_data(element_type, element_data::Dict, 𝒯::TimeStructure; str
             )
         end
     end
-    push!(inv_data, inv_mode(inv_mode_opt...))
+    append!(inv_data, [inv_mode(inv_mode_opt...)])
 
     # Create the lifetime mode and add it to the array
     if lifetime_mode != UnlimitedLife
         lifetime = time_profile(get_lifetime(element_data::Dict, str), 𝒯)
-        push!(inv_data, lifetime_mode(lifetime))
+        append!(inv_data, [lifetime_mode(lifetime)])
     else
-        push!(inv_data, lifetime_mode())
+        append!(inv_data, [lifetime_mode()])
     end
 
     # Return the investment data
