@@ -5,6 +5,7 @@ using EnergyModelsRenewableProducers
 using EnergyModelsInputs
 using .EnergyModelsInputs: AbstractCaseData
 using TimeStruct
+using OrderedCollections
 
 const EMB = EnergyModelsBase
 const EMRP = EnergyModelsRenewableProducers
@@ -13,6 +14,8 @@ const INP = EnergyModelsInputs
 # Include
 include(joinpath("add_functions", "node.jl"))
 include(joinpath("add_functions", "data.jl"))
+include(joinpath("create_input_functions", "node.jl"))
+include(joinpath("create_input_functions", "data.jl"))
 
 PQ_MAP = Dict{String,Any}()
 BAT_LIFE_MAP = Dict{String,Any}()

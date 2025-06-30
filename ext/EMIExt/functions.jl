@@ -19,7 +19,7 @@ instance for the energy model.
 - `storyline::AbstractStoryline` is the storyline object.
 """
 function INP.create_modeltype(
-    type::Type{InvestmentModel},
+    type::Type{<:InvestmentModel},
     folder::String,
     𝒫::Vector{<:Resource},
     𝒯::TimeStructure,

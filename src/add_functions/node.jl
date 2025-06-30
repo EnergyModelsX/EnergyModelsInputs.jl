@@ -9,7 +9,7 @@ a [`GenAvailability`](@extref EnergyModelsBase.GenAvailability) node
 function create_nodes(
     case_data::AbstractCaseData,
     case_desc::AbstractCaseDesc,
-    modeltype::EnergyModel
+    modeltype::EnergyModel,
 )
     # Instantiate the vector
     𝒩 = EMB.Node[]
@@ -85,15 +85,17 @@ function create_single_node(
     𝒫 = get_products(case_data)
 
     # Create the node
+    res = Resource[match_resource(p, 𝒫) for p ∈ node_data["resources"]]
+    T = typejoin(typeof.(res)...)
     tmp = node_type(
         id,
-        Resource[match_resource(p, 𝒫) for p ∈ node_data["resources"]],
+        Vector{T}(res),
     )
 
     return tmp
 end
 function create_single_node(
-    node_type::Type{RefSource},
+    node_type::Type{<:Source},
     id,
     node_data::Dict,
     case_data::AbstractCaseData,
@@ -105,17 +107,17 @@ function create_single_node(
     𝒫 = get_products(case_data)
 
     # Create the node
-    return RefSource(
+    return node_type(
         id,
         time_profile(node_data["capacity"], 𝒯),
         time_profile(node_data["OPEX_variable"], 𝒯),
         time_profile(node_data["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        create_data(node_type, node_data, case_data, modeltype)
+        create_data(node_type, node_data, case_data, modeltype),
     )
 end
 function create_single_node(
-    node_type::Type{RefNetworkNode},
+    node_type::Type{<:NetworkNode},
     id,
     node_data::Dict,
     case_data::AbstractCaseData,
@@ -127,7 +129,7 @@ function create_single_node(
     𝒫 = get_products(case_data)
 
     # Create the node
-    return RefNetworkNode(
+    return node_type(
         id,
         time_profile(node_data["capacity"], 𝒯),
         time_profile(node_data["OPEX_variable"], 𝒯),
@@ -173,7 +175,7 @@ function create_single_node(
     )
 end
 function create_single_node(
-    node_type::Type{RefSink},
+    node_type::Type{<:Sink},
     id,
     node_data::Dict,
     case_data::AbstractCaseData,
@@ -233,9 +235,9 @@ function get_stor_params(
     storyline::AbstractStoryline,
 )
     return StorCapOpex(
-        time_profile(node_data[capacity * "_capacity"], 𝒯),
-        time_profile(node_data[capacity * "_OPEX_variable"], 𝒯),
-        time_profile(node_data[capacity * "_OPEX_fixed"], 𝒯),
+        time_profile(node_data[capacity*"_capacity"], 𝒯),
+        time_profile(node_data[capacity*"_OPEX_variable"], 𝒯),
+        time_profile(node_data[capacity*"_OPEX_fixed"], 𝒯),
     )
 end
 function get_stor_params(
@@ -245,7 +247,7 @@ function get_stor_params(
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
-    return StorCap(time_profile(node_data[capacity * "_capacity"], 𝒯))
+    return StorCap(time_profile(node_data[capacity*"_capacity"], 𝒯))
 end
 function get_stor_params(
     stor_params_type::Type{StorCapOpexVar},
@@ -255,8 +257,8 @@ function get_stor_params(
     storyline::AbstractStoryline,
 )
     return StorCapOpexVar(
-        time_profile(node_data[capacity * "_capacity"], 𝒯),
-        time_profile(node_data[capacity * "_OPEX_variable"], 𝒯),
+        time_profile(node_data[capacity*"_capacity"], 𝒯),
+        time_profile(node_data[capacity*"_OPEX_variable"], 𝒯),
     )
 end
 function get_stor_params(
@@ -267,8 +269,8 @@ function get_stor_params(
     storyline::AbstractStoryline,
 )
     return StorCapOpexFixed(
-        time_profile(node_data[capacity * "_capacity"], 𝒯),
-        time_profile(node_data[capacity * "_OPEX_fixed"], 𝒯),
+        time_profile(node_data[capacity*"_capacity"], 𝒯),
+        time_profile(node_data[capacity*"_OPEX_fixed"], 𝒯),
     )
 end
 function get_stor_params(
@@ -278,5 +280,5 @@ function get_stor_params(
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
-    return StorOpexVar(time_profile(node_data[capacity * "_OPEX_variable"], 𝒯))
+    return StorOpexVar(time_profile(node_data[capacity*"_OPEX_variable"], 𝒯))
 end

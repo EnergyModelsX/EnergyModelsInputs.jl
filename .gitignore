@@ -2,3 +2,6 @@ Manifest.toml
 test/data/Merged
 build/
 docs/src/manual/NEWS.md
+test/generated_files
+test/data/temp
+test/data/*/temp

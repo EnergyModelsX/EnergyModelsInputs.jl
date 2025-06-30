@@ -12,7 +12,7 @@ the loaded merged case file, loaded in `data`.
 function INP.create_casedesc(
     data::Dict,
     casetype::AbstractGeoInputCase,
-    storyline::AbstractStoryline
+    storyline::AbstractStoryline,
 )
     return GeoCaseDesc(copy(data["Areas"]), copy(data["Transmissions"]))
 end
@@ -112,7 +112,7 @@ of the case.
 function create_transmissions(
     case_data::CaseData{GeoCaseDesc},
     𝒜::Vector{<:Area},
-    modeltype::EnergyModel
+    modeltype::EnergyModel,
 )
     # Instantiate the vector
     ℒᵗʳᵃⁿˢ = Transmission[]
@@ -126,7 +126,7 @@ function create_transmissions(
         dist = haversine(
             (area_from.lat, area_from.lon),
             (area_to.lat, area_to.lon),
-            earth_radius
+            earth_radius,
         )
         dist = round(dist; digits = 4)
 

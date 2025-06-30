@@ -21,7 +21,7 @@ end
 
 Returns the distance factor for a given mode and distance.
 
-The distance factor is is 1 if the cost loss type is 'absolute' or the distance from
+The distance factor is 1 if the cost loss type is 'absolute' or the distance from
 `mode_data` if the cost loss type is 'relative'. If relative and the distance is not
 provided, it is the haversine distance between the 'from' and 'to' areas, rounded to
 4 decimal places.

@@ -26,11 +26,11 @@ If no lifetime mode is specified, it utilizes
 function get_lifetime_mode(element_data::Dict, str)
     return LIFEMODE_MAP[
         get_field(
-            element_data,
-            "invest_capacity_lifetime_mode",
-            "Unlimited",
-            str,
-        )
+        element_data,
+        "invest_capacity_lifetime_mode",
+        "Unlimited",
+        str,
+    )
     ]
 end
 
@@ -46,11 +46,11 @@ If no investment mode is specified, it utilizes
 function get_inv_mode(element_data::Dict, str)
     return INVTYPE_MAP[
         get_field(
-            element_data,
-            "invest_capacity_investment_mode",
-            "Continuous",
-            str,
-        )
+        element_data,
+        "invest_capacity_investment_mode",
+        "Continuous",
+        str,
+    )
     ]
 end
 

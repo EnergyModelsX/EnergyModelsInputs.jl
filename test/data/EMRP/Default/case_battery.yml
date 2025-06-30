@@ -7,7 +7,7 @@ techs:
     output: 
       Power: 1
     
-  battery:
+  simple_battery:
     type: Battery
     storage_behavior: CyclicStrategic
     charge_parameters_type: StorCap

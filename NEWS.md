@@ -1,5 +1,15 @@
 # Release notes
 
+## Version 0.6.1 (2025-06-11)
+
+### Improvements
+
+* Added functionality for creating input files from a `case` variable. This extension requires EnergyModelsHeat v0.1.2.
+
+### Bugfix
+
+* Enabled reading csv files for the `t_supply` and `t_return` fields of a `ResourceHeat`.
+
 ## Version 0.6.0 (2025-05-12)
 
 ### Breaking changes

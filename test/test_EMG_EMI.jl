@@ -1,7 +1,8 @@
 # Create a sample test case for the system
 𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
-m, case = setup_case_model(datafolder, InvestmentModel, 𝒯, GeoBaseCase("case_geo"))
+m, case, modeltype =
+    setup_case_model(datafolder, InvestmentModel, 𝒯, GeoBaseCase("case_geo"))
 
 # Run and solve the model
 set_optimizer(m, optimizer)
@@ -50,7 +51,7 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
     @test isa(emi_inv_data, NoStartInvData)
-    @test EMI.capex(emi_inv_data) == FixedProfile(500) * 430.1502
+    @test EMI.capex(emi_inv_data) == FixedProfile(500) * 655.7081
     @test EMI.max_installed(emi_inv_data) == FixedProfile(1000)
     @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 50 for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.investment_mode(emi_inv_data) ==
@@ -109,4 +110,19 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
         FixedProfile(50),
     )
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
-end;
+end
+
+default_map, default_regions = get_defaults(case)
+test_create_input_files(
+    case,
+    modeltype,
+    datafolder,
+    "case_geo",
+    GeoBaseCase,
+    m,
+    𝒯;
+    default_map,
+    default_to_tech,
+    default_regions,
+    objective_addition = 122.65494160912931,
+)

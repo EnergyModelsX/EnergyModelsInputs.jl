@@ -33,7 +33,6 @@ function merge_case!(
     YAML.write_file(joinpath(folder, case_name * "_merged.yml"), merged_data)
 end
 
-
 """
     merge_inputs_storyline!(
         folder::String,
@@ -55,7 +54,7 @@ function merge_inputs_storyline!(
     folder::String,
     merge_dir::String,
     storyline::AbstractStoryline,
-    casetype::AbstractInputCase
+    casetype::AbstractInputCase,
 )
     # Load the config file for the storyline
     disable_logging(Error)

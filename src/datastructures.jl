@@ -56,13 +56,12 @@ Returns the links of the case description.
 """
 EMB.get_links(case_desc::AbstractCaseDesc) = case_desc.links
 
-
 """
     abstract type AbstractInputCase <:AbstractCase
 
 Supertype for creating the input cases for creating a model instance.
 """
-abstract type AbstractInputCase <:AbstractCase end
+abstract type AbstractInputCase <: AbstractCase end
 
 """
     abstract type AbstractGeoInputCase <: AbstractInputCase
@@ -167,8 +166,8 @@ file_names(case::BaseCase) =
 file_names(case::GeoBaseCase) =
     [
         case.global_data_file, case.resource_file, case.tech_file,
-        case.region_file, case.mode_file, case.case_name
-]
+        case.region_file, case.mode_file, case.case_name,
+    ]
 
 """
     merge_names(case::AbstractInputCase)
@@ -281,3 +280,99 @@ Returns the name of the storyline or input case.
 """
 name(sl::AbstractStoryline) = sl.name
 name(case::AbstractInputCase) = case.case_name
+
+"""
+    AbstractSystem
+
+Supertype for EnergyModelsGUI objects representing a sub system of a Case.
+"""
+abstract type AbstractSystem <: AbstractCase end
+
+"""
+    System
+
+Type for storing processed system data from EnergyModelsBase.
+
+# Fields
+- **`T::TimeStructure`** is the time structure of the model.
+- **`products::Vector{<:Resource}`** are the resources that should be incorporated into the
+  model.
+- **`elements::Vector{Vector}`** are the vectors of `AbstractElement`
+  that should be included in the analysis.
+"""
+struct System <: AbstractSystem
+    T::TimeStructure
+    products::Vector{<:Resource}
+    elements::Vector{Vector}
+end
+function System(case::Case)
+    return System(
+        get_time_struct(case),
+        get_products(case),
+        get_elements_vec(case),
+    )
+end
+
+"""
+    SystemGeo
+
+Type for storing processed system data from EnergyModelsGeography.
+
+# Fields
+- **`T::TimeStructure`** is the time structure of the model.
+- **`products::Vector{<:Resource}`** are the resources that should be incorporated into the
+  model.
+- **`elements::Vector{Vector}`** are the vectors of `AbstractElement`
+  that should be included in the analysis.
+"""
+struct SystemGeo <: AbstractSystem
+    T::TimeStructure
+    products::Vector{<:Resource}
+    elements::Vector{Vector}
+end
+function SystemGeo(case::Case)
+    return SystemGeo(
+        get_time_struct(case),
+        get_products(case),
+        get_elements_vec(case),
+    )
+end
+
+Base.show(io::IO, system::AbstractSystem) = dump(io, system; maxdepth = 1)
+
+"""
+    EMB.get_time_struct(system::AbstractSystem)
+
+Returns the time structure of the AbstractSystem `system`.
+"""
+EMB.get_time_struct(system::AbstractSystem) = system.T
+
+"""
+    EMB.get_products(system::AbstractSystem)
+
+Returns the vector of products of the AbstractSystem `system`.
+"""
+EMB.get_products(system::AbstractSystem) = system.products
+
+"""
+    EMB.get_elements_vec(system::AbstractSystem)
+
+Returns the vector of element-vectors of the AbstractSystem `system`.
+"""
+EMB.get_elements_vec(system::AbstractSystem) = system.elements
+
+"""
+    EMB.get_links(system::AbstractSystem)
+
+Returns the `ref_element` field of a `AbstractSystem` `system`.
+"""
+EMB.get_links(system::AbstractSystem) =
+    filter(el -> isa(el, Vector{<:Link}), EMB.get_elements_vec(system))[1]
+
+"""
+    EMB.get_nodes(system::AbstractSystem)
+
+Returns the `ref_element` field of a `AbstractSystem` `system`.
+"""
+EMB.get_nodes(system::AbstractSystem) =
+    filter(el -> isa(el, Vector{<:EMB.Node}), EMB.get_elements_vec(system))[1]

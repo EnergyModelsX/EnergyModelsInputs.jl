@@ -175,3 +175,14 @@ end
 
     @test discount_rate(modeltype) == 0.07
 end
+
+test_create_input_files(
+    case,
+    modeltype,
+    datafolder,
+    "case_base",
+    BaseCase,
+    m,
+    𝒯;
+    default_to_tech,
+)

@@ -34,7 +34,8 @@ function create_data(
             end
         end
     end
-    return extra_data
+    T = isempty(extra_data) ? Data : typejoin(typeof.(extra_data)...)
+    return Vector{T}(extra_data)
 end
 
 """
@@ -102,7 +103,7 @@ function create_emission_data(
     # Create the emission data
     return data_type(
         Dict{ResourceEmit,TimeProfile}(
-                resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯),
+            resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯),
         ),
         node_data["emissions_CO2_capture"],
     )

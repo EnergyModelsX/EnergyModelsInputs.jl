@@ -16,7 +16,7 @@ techs:
       power: 0.01
     output:
       H2: 1.0
-  h2_storage:
+  h2_storage_advanced:
     <<: *default_h2_storage
     type: HydrogenStorage
     electricity_resource: power

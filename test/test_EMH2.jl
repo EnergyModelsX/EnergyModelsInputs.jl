@@ -44,6 +44,18 @@ end
         @test EMH2.stack_lifetime(elec) == 65000
         @test EMH2.max_load(elec) == FixedProfile(1.0)
         @test EMH2.min_load(elec) == FixedProfile(0.0)
+
+        test_create_input_files(
+            case,
+            modeltype,
+            joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMH2"),
+            name,
+            BaseCase,
+            m,
+            𝒯;
+            optimizer = optimizer_scip,
+            create_default_elements_from_techs = false,
+        )
     end
 
     # Test of the SimpleElectrolyzer
@@ -99,7 +111,7 @@ end
 
     @testset "HydrogenStorage" begin
         # Extract the node and check its type
-        h2_stor = filter(x -> x.id == "h2_storage", 𝒩)[1]
+        h2_stor = filter(x -> x.id == "h2_storage_advanced", 𝒩)[1]
         @test isa(h2_stor, HydrogenStorage{CyclicStrategic})
 
         # Check data transformation and values in the node
@@ -109,6 +121,18 @@ end
         @test EMH2.p_charge(h2_stor) == 45
         @test EMH2.p_max(h2_stor) == 100
     end
+
+    test_create_input_files(
+        case,
+        modeltype,
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMH2"),
+        "case_h2_stor",
+        BaseCase,
+        m,
+        𝒯;
+        optimizer = optimizer_scip,
+        create_default_elements_from_techs = false,
+    )
 end
 
 @testset "Reformer" begin
@@ -221,4 +245,16 @@ end
         # Check the ramping parameters
         @test isa(EMH2.ramp_limit(ref_none_b), RampNone)
     end
+
+    test_create_input_files(
+        case,
+        modeltype,
+        joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMH2"),
+        "case_reformer",
+        BaseCase,
+        m,
+        𝒯;
+        optimizer = optimizer_scip,
+        create_default_elements_from_techs = false,
+    )
 end

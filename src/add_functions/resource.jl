@@ -8,7 +8,7 @@ function create_resources(
     folder::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
-    case_type::AbstractInputCase
+    case_type::AbstractInputCase,
 )
     # Load the resource data
     data = YAML.load_file(joinpath(folder, "resources.yml"))

@@ -1,4 +1,5 @@
 using CSV
+using YAML
 using DataFrames
 using HiGHS
 using JuMP
@@ -6,6 +7,7 @@ using SCIP
 using Test
 
 using TimeStruct
+using OrderedCollections
 using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInvestments
@@ -32,6 +34,8 @@ const optimizer_scip = optimizer_with_attributes(
     "limits/gap" => 1e-4,
     MOI.Silent() => true,
 )
+
+include("utils.jl")
 
 @testset "Input Processing" begin
     @testset "Input | Utilities" begin

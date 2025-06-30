@@ -154,3 +154,21 @@ end
     @test process_emissions(em_data, co2) == FixedProfile(0)
     @test process_emissions(em_data, ng) == FixedProfile(0)
 end
+
+default_to_tech::OrderedDict{String,Dict} = OrderedDict(
+    "default_direct" => Dict(
+        :ids => [l.id for l ∈ get_links(case)],
+        :anchor => "default_direct",
+        :id => "direct_link",
+    ),
+)
+test_create_input_files(
+    case,
+    modeltype,
+    joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMHeat"),
+    "case",
+    BaseCase,
+    m,
+    𝒯;
+    default_to_tech,
+)

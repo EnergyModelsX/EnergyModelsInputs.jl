@@ -82,6 +82,6 @@ function create_single_link(
     modeltype::EnergyModel,
 )
     return link_type(
-        string(from.id, "-", to.id), from, to, LINK_MAP[link_data["formulation"]]()
+        string(from.id, "-", to.id), from, to, LINK_MAP[link_data["formulation"]](),
     )
 end
