@@ -68,58 +68,59 @@ The conditional headers are:
 """
 function time_profile(string::String, ts::TwoLevel)
     df = CSV.read(eval(Meta.parse(string)), DataFrame, comment = "#")
+    sort!(df)
     return _time_profile(df, ts)
 end
+
+filter_sp(df::DataFrame, sp::Int64) = filter(r -> r.sp == sp, df)
+filter_rp(df::DataFrame, rp::Int64) = filter(r -> r.rp == rp, df)
+filter_scp(df::DataFrame, scp::Int64) = filter(r -> r.scp == scp, df)
+
 function _time_profile(df::DataFrame, ts::TwoLevel)
-    profile = []
-    𝒯ᴵⁿᵛ = strategic_periods(ts)
-    sort!(df)
-    if any("sp" .== names(df))
-        for t_inv ∈ 𝒯ᴵⁿᵛ
-            df_sp = select!(df[in.(df.sp, t_inv.sp), :], Not(:sp))
-            append!(profile, [_time_profile(df_sp, t_inv.operational)])
-        end
-        profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
-        return StrategicProfile(profile)
-    else
-        return _time_profile(df, ts.operational[1])
+    if !("sp" in names(df))
+        return _time_profile(df, first(ts.operational))
     end
+
+    return StrategicProfile([
+        _time_profile(filter_sp(df, i), op_ts) for (i, op_ts) ∈ enumerate(ts.operational)
+    ])
 end
+
 function _time_profile(df::DataFrame, ts::RepresentativePeriods)
-    𝒯ʳᵖ = repr_periods(ts)
-    if any("rp" .== names(df))
-        profile = []
-        for t_rp ∈ 𝒯ʳᵖ
-            df_rp = select(df[in.(df.rp, t_rp.rp), :], Not(:rp))
-            append!(profile, [_time_profile(df_rp, t_rp.operational)])
-        end
-        profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
-        return RepresentativeProfile(profile)
-    else
-        return _time_profile(df, ts.rep_periods[1])
+    if !("rp" in names(df))
+        return _time_profile(df, first(ts.rep_periods))
     end
+
+    return RepresentativeProfile([
+        _time_profile(filter_rp(df, i), op_ts) for (i, op_ts) ∈ enumerate(ts.rep_periods)
+    ])
 end
+
 function _time_profile(df::DataFrame, ts::OperationalScenarios)
-    𝒯ˢᶜ = opscenarios(ts)
-    if any("scp" .== names(df))
-        profile = []
-        for t_scp ∈ 𝒯ˢᶜ
-            df_scp = select(df[in.(df.scp, t_scp.scen), :], Not(:scp))
-            append!(profile, [_time_profile(df_scp, t_scp.operational)])
-        end
-        profile = convert(Array{typejoin(typeof.(profile)...)}, profile)
-        return ScenarioProfile(profile)
-    else
-        return _time_profile(df, ts.scenarios[1])
+    if !("scp" in names(df))
+        return _time_profile(df, first(ts.scenarios))
     end
+
+    return ScenarioProfile([
+        _time_profile(filter_scp(df, i), op_ts) for (i, op_ts) ∈ enumerate(ts.scenarios)
+    ])
 end
+
 function _time_profile(df::DataFrame, ts::SimpleTimes)
-    vals = df[!, :val]
-    if any("op" .== names(df))
-        return OperationalProfile(vals)
-    else
-        return FixedProfile(vals[1])
+    if !("val" in names(df))
+        error("The DataFrame does not contain the required 'val' column.")
     end
+
+    vals = df[!, :val]
+    if isempty(vals)
+        error("The filtered DataFrame does not contain any values in the 'val' column.")
+    end
+
+    if "op" in names(df)
+        return OperationalProfile(vals)
+    end
+
+    return FixedProfile(vals[1])
 end
 
 time_profile(x::Real, ts::TimeStructure) = FixedProfile(x)
