@@ -4,7 +4,16 @@
 Find and return the first instance of am node with `area_id` in all areas `𝒜`.
 """
 function match_area(area_id::String, 𝒜::Vector{<:Area})
-    return 𝒜[findfirst(x -> String(x.name) == area_id || String(x.id) == area_id, 𝒜)]
+    a = try
+        𝒜[findfirst(a -> String(a.name) == area_id || String(a.id) == area_id, 𝒜)]
+    catch BoundsError
+        error(
+            "The area string `$(area_id)` is used within a declaration for a transmission " *
+            "corridor, but not defined in the case file. Please check that you do not " *
+            "have a typo."
+        )
+    end
+    return a
 end
 
 """
@@ -13,7 +22,15 @@ end
 Find and return the first instance of a mode with `mode_id` in all modes `ℳ`.
 """
 function match_mode(mode_id::String, ℳ::Vector{<:TransmissionMode})
-    return ℳ[findfirst(x -> String(x.id) == mode_id, ℳ)]
+    tm = try
+        ℳ[findfirst(tm -> String(tm.id) == mode_id, ℳ)]
+    catch BoundsError
+        error(
+            "The mode string `$(mode_id)` is used within a declaration, but not defined " *
+            "in the case file. Please check that you do not have a typo."
+        )
+    end
+    return tm
 end
 
 """

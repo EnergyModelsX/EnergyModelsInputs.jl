@@ -19,11 +19,12 @@ using EnergyModelsRenewableProducers
 
 using EnergyModelsInputs
 
+const EMInp = EnergyModelsInputs
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
+const EMGExt = Base.get_extension(EMInp, :EMGExt)
 const EMHeat = EnergyModelsHeat
 const EMH2 = EnergyModelsHydrogen
-const EMInp = EnergyModelsInputs
 const EMI = EnergyModelsInvestments
 const EMRP = EnergyModelsRenewableProducers
 

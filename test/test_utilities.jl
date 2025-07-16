@@ -369,4 +369,42 @@ end
     msg = "The resource string `H₂` is used within a declaration, but not defined " *
         "in the file `resources.yml`. Please check that you do not have a typo."
     @test_throws msg EMInp.match_resource("H₂", 𝒫)
+
+    # Node matching test
+    # - match_node(p_id::AbstractString, 𝒩::Vector{<:EMB.Node})
+    prof = FixedProfile(1)
+    src = RefSource("src", prof, prof, prof, Dict(power => 1))
+    snk = RefSink("snk", prof, Dict(:surplus => prof, :deficit => prof), Dict(power => 1))
+    𝒩 = [src, snk]
+
+    @test snk == EMInp.match_node("snk", 𝒩)
+    msg = "The node string `solar_PV` is used within a declaration, but not defined " *
+        "in the case file. Please check that you do not have a typo."
+    @test_throws msg EMInp.match_node("solar_PV", 𝒩)
+
+    # Area matching test
+    # - match_area(area_id::String, 𝒜::Vector{<:Area})
+    av = GenAvailability("av_node", 𝒫)
+    oslo = RefArea("OSL", "Oslo", 10.751, 59.921, av)
+    trondheim = RefArea("TRD", "Trondheim", 10.398, 63.437, av)
+    𝒜 = [oslo, trondheim]
+
+    @test oslo == EMGExt.match_area("Oslo", 𝒜)
+    @test oslo == EMGExt.match_area("OSL", 𝒜)
+    msg = "The area string `Bergen` is used within a declaration for a transmission" *
+        " corridor, but not defined in the case file. Please check that you do not" *
+        " have a typo."
+    @test_throws msg EMGExt.match_area("Bergen", 𝒜)
+
+    # Mode matching test
+    # - match_mode(mode_id::String, ℳ::Vector{<:TransmissionMode})
+    pl = RefStatic("powerline", power, prof, prof, prof, prof, 2)
+    pipe = PipeSimple("CO₂ pipe", co2, co2, power, prof, prof, prof, prof, prof)
+    ℳ = [pl, pipe]
+
+    @test pipe == EMGExt.match_mode("CO₂ pipe", ℳ)
+    msg = "The mode string `H₂ pipe` is used within a declaration, but not defined" *
+        " in the case file. Please check that you do not have a typo."
+    @test_throws msg EMGExt.match_mode("H₂ pipe", ℳ)
+
 end
