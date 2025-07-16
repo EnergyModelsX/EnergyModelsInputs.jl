@@ -143,7 +143,15 @@ time_profile(x::Nothing, ts::TimeStructure) = FixedProfile(0)
 Find and return the first instance of a node with `node_id` in all nodes `𝒩`.
 """
 function match_node(node_id::String, 𝒩::Vector{<:EMB.Node})
-    return 𝒩[findfirst(n -> occursin(node_id, String(n.id)), 𝒩)]
+    n = try
+        𝒩[findfirst(n -> occursin(node_id, String(n.id)), 𝒩)]
+    catch BoundsError
+        error(
+            "The node string `$(node_id)` is used within a declaration, but not defined " *
+            "in the case file. Please check that you do not have a typo."
+        )
+    end
+    return n
 end
 
 """

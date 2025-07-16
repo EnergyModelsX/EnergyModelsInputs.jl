@@ -2,7 +2,7 @@
 
 ## Unversioned
 
-* Provide a concise error message if people do not include the correct resouce.
+* Provide a concise error message if people do not include the correct resouce, node, area, transmission mode (not used in the current version).
 
 ## Version 0.6.1 (2025-06-11)
 
