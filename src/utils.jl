@@ -37,7 +37,15 @@ end
 Find and return the first instance of a resource with `p_id` in all resources `𝒫`.
 """
 function match_resource(p_id::AbstractString, 𝒫::Array{<:Resource})
-    return first(filter(x -> p_id == x.id, 𝒫))
+    p = try
+        first(filter(x -> p_id == x.id, 𝒫))
+    catch BoundsError
+        error(
+            "The resource string `$(p_id)` is used within a declaration, but not defined" *
+            " in the file `resources.yml`. Please check that you do not have a typo."
+        )
+    end
+    return p
 end
 
 """

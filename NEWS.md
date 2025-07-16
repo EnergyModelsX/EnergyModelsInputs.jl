@@ -1,5 +1,9 @@
 # Release notes
 
+## Unversioned
+
+* Provide a concise error message if people do not include the correct resouce.
+
 ## Version 0.6.1 (2025-06-11)
 
 ### Improvements

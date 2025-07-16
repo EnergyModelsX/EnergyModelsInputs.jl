@@ -356,3 +356,17 @@
     test_sprpscp(ts)
     test_sprpscpop(ts)
 end
+
+@testset "Other utilities" begin
+    # Resource matching test
+    # - match_resource(p_id::AbstractString, 𝒫::Array{<:Resource})
+    co2 = ResourceEmit("CO₂", 1.0)
+    power = ResourceCarrier("Power", 0.0)
+    water = ResourceCarrier("Water", 0.0)
+    𝒫 = [co2, power, water]
+
+    @test power == EMInp.match_resource("Power", 𝒫)
+    msg = "The resource string `H₂` is used within a declaration, but not defined " *
+        "in the file `resources.yml`. Please check that you do not have a typo."
+    @test_throws msg EMInp.match_resource("H₂", 𝒫)
+end
