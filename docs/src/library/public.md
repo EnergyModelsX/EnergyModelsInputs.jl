@@ -29,8 +29,11 @@ GeoBaseCase
 
 ## [Main function](@id lib-pub-main_fun)
 
-The main function to be aware of for using this package is `setup_case_model` as it is the one that is used to read the input data files and setup the case and model. Once the function is used, it returns the case and the model and the model can be passed on to an optimizer and solved.
-The function requires certain things to be defined a priori:
+The main functions to be aware of for using this package are `setup_case` and `setup_case_model`.
+They are used to read the input data files and setup the case and model.
+The differnce between both functions is that `setup_case` does not create the `JuMP` model while `setup_case_model` provides you with a `JuMP` model.
+
+The function requires certain things to be defined *a priori*:
 
 - a timestructure for the model,
 - a case as described in *[Section Cases](@ref lib-pub-cases)*,
@@ -40,6 +43,7 @@ The function requires certain things to be defined a priori:
 Optionally, you can also pass a `Storyline`.
 
 ```@docs
+setup_case
 setup_case_model
 ```
 

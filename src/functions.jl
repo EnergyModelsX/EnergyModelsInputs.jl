@@ -29,8 +29,78 @@ model creation and optimization.
 - `case` is a [`Case`](@extref EnergyModelsBase.Case) as used within `EnergyModelsX`.
 - `modeltype` is an [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance, based only
   the provided `type_of_model`.
+- `merge_folder` is the directory of the merged files, if `keep_tmp_files=true`.
 """
 function setup_case_model(
+    datafolder::String,
+    type_of_model::Type{<:EnergyModel},
+    𝒯::TimeStructure,
+    storyline::AbstractStoryline,
+    casetype::AbstractInputCase;
+    keep_tmp_files::Bool = false,
+)
+    # Create the EnergyModelsX case and model
+    case_modeltype = setup_case(
+        datafolder,
+        type_of_model,
+        𝒯,
+        storyline,
+        casetype;
+        keep_tmp_files,
+    )
+    m = create_model(case_modeltype[1], case_modeltype[2])
+    return m, case_modeltype...
+end
+function setup_case_model(
+    datafolder::String,
+    type_of_model::Type{<:EnergyModel},
+    𝒯::TimeStructure,
+    casetype::AbstractInputCase;
+    keep_tmp_files::Bool = false,
+)
+    return setup_case_model(
+        datafolder,
+        type_of_model,
+        𝒯,
+        RefStoryline("Default"),
+        casetype;
+        keep_tmp_files,
+    )
+end
+
+"""
+    setup_case(
+        datafolder::String,
+        type_of_model::Type{<:EnergyModel},
+        𝒯::TimeStructure,
+        storyline::AbstractStoryline,
+        casetype::AbstractInputCase;
+        keep_tmp_files::Bool = false,
+    )
+
+The function is used to create an instance of the case and the modeltype. Case creation
+includes data reading and [`Case`](@extref EnergyModelsBase.Case).
+
+# Arguments
+- `datafolder::String` is the datafolder with the input YAML files.
+- `type_of_model::Type{<:EnergyModel}` is the energy model, *e.g.*, it is specified as
+  `OperationalModel`. It is **NOT** the instance.
+- `𝒯` is the time structure for the analysis.
+- `storyline::AbstractStoryline` is the used storyline. If the storyline is not included (it
+  is **NOT** a keyword argument), a `RefStoryline("Default")` is created.
+- `casetype::AbstractInputCase` is the considered case.
+
+# Keyword arguments
+- `keep_tmp_files::Bool = false` is a keyword argument specifting whether the merged files
+  should be kept or not. If `true`, the path to that folder is given as an additional output.
+
+# Returns
+- `case` is a [`Case`](@extref EnergyModelsBase.Case) as used within `EnergyModelsX`.
+- `modeltype` is an [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance, based only
+  the provided `type_of_model`.
+- `merge_folder` is the directory of the merged files, if `keep_tmp_files=true`.
+"""
+function setup_case(
     datafolder::String,
     type_of_model::Type{<:EnergyModel},
     𝒯::TimeStructure,
@@ -48,26 +118,25 @@ function setup_case_model(
         keep_tmp_files,
     )
 
-    # Create the EnergyModelsX case and model
+    # Create the EnergyModelsX modeltype and case
     modeltype = get_modeltype(casedata)
     case = create_case(modeltype, casedata)
-    m = create_model(case, modeltype)
 
     if keep_tmp_files == true
-        return m, case, modeltype, merge_folder
+        return case, modeltype, merge_folder
     else
         rm(merge_folder; recursive = true)
-        return m, case, modeltype
+        return case, modeltype
     end
 end
-function setup_case_model(
+function setup_case(
     datafolder::String,
     type_of_model::Type{<:EnergyModel},
     𝒯::TimeStructure,
     casetype::AbstractInputCase;
     keep_tmp_files::Bool = false,
 )
-    return setup_case_model(
+    return setup_case(
         datafolder,
         type_of_model,
         𝒯,

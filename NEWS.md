@@ -1,8 +1,10 @@
 # Release notes
 
-## Unversioned
+## Version 0.6.2 (2025-08-06)
 
-* Provide a concise error message if people do not include the correct resouce, node, area, transmission mode (not used in the current version).
+* Added a new function `setup_case` that does not create the `JuMP` model.
+  This function can be used when debugging `Case` creation to avoid the overhead of `JuMP` model creation.
+* Provide a concise error message if people do not include the correct resource, node, area, transmission mode (not used in the current version).
 
 ## Version 0.6.1 (2025-06-11)
 
