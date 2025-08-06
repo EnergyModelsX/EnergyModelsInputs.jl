@@ -73,7 +73,7 @@ end
 export AbstractStoryline, RefStoryline
 export BaseCase, GeoBaseCase
 
-export setup_case_model
+export setup_case, setup_case_model
 export create_input_files
 export time_profile, resource_dict, match_resource, create_data, get_stor_params
 end # module
