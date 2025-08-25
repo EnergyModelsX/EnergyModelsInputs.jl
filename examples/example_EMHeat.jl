@@ -1,7 +1,10 @@
 using Pkg
-# Activate the local environment including EnergyModelsBase, HiGHS, PrettyTables
+# Activate the local environment including EnergyModelsInputs, HiGHS, PrettyTables, and other
+# required packages
 Pkg.activate(@__DIR__)
-# Install the dependencies.
+# Use dev version if run as part of tests
+haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__,".."))
+# Install the dependencies
 Pkg.instantiate()
 
 # Import the required packages
@@ -19,23 +22,24 @@ optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 # The example is based on the example `district_heating.jl` of `EnergymodelsHeat`:
 #   https://github.com/EnergyModelsX/EnergyModelsHeat.jl/blob/main/examples/district_heating.jl
 # The data for model is located in the folder `data/EMHeat/Default`
-datafolder = joinpath(pkgdir(EnergyModelsInputs), "examples", "data", "EMHEat")
+datafolder = joinpath(pkgdir(EnergyModelsInputs), "examples", "data", "EMHeat")
 
 # Variables for the individual entries of the time structure
-op_duration = 2 # Each operational period has a duration of 1 h
-op_number = 12  # There are in total 365 operational periods in each strategic period
+op_duration = 2 # Each operational period has a duration of 2 h
+op_number = 12  # There are in total 12 operational periods in each strategic period
 operational_periods = SimpleTimes(op_number, op_duration)
 
-# The total time within a strategic period is given by 8760 h
+# The total time within a strategic period is given by 8760 h, corresponding to a full year
 # This implies that the individual operational period are scaled:
-# Each operational period is scaled with a factor of 8760/(1*12) = 730
+# Each operational period is scaled with a factor of 8760/(2*12) = 365
 op_per_strat = 8760
 
 # Creation of the time structure
-sp_duration = 1 # Each strategic period has a duration of 1 a
+sp_duration = 1 # Each strategic period has a duration of 1 year
 sp_number = 1   # There is only a single strategic period
 𝒯 = TwoLevel(sp_number, sp_duration, operational_periods; op_per_strat)
 
+# Define the case type and the file in which the case is described
 casetype = BaseCase("case_district_heat")
 
 # Building the case and model

@@ -82,4 +82,8 @@ include("utils.jl")
     @testset "Input | Renewable Producers" begin
         include("test_EMRP.jl")
     end
+
+    @testset "Input | Examples" begin
+        include("test_examples.jl")
+    end
 end

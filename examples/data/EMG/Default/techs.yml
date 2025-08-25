@@ -1,0 +1,7 @@
+default_demand_el: &default_demand_el
+  type: RefSink
+  capacity: 10
+  penalty_surplus: 0
+  penalty_deficit: 1e3
+  input: 
+    power: 1

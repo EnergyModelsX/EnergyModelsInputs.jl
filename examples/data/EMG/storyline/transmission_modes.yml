@@ -1,0 +1,4 @@
+default_power_line: &default_power_line
+  capacity: 0
+default_co2_pipeline: &default_co2_pipeline
+  capacity: 0

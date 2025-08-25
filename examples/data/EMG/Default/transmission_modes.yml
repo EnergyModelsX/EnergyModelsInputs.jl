@@ -1,0 +1,33 @@
+default_power_line: &default_power_line
+  type: RefStatic 
+  name: power_line
+  resource: power
+  capacity: 25
+  loss: 0.02
+  OPEX_variable: 0
+  OPEX_fixed: 0
+  directions: 2
+  cost_loss_type: absolute
+  additional_data: [InvestmentData]
+  invest_capacity_CAPEX: 50000
+  invest_capacity_max_installed: 10
+  invest_capacity_max_add: 10
+  invest_capacity_min_add: 0
+default_co2_pipeline: &default_co2_pipeline
+  type: PipeSimple 
+  name: co2_pipeline
+  inlet: CO2
+  outlet: CO2
+  consuming: power
+  consumption_rate: 0.01
+  capacity: 25
+  loss: 0
+  OPEX_variable: 0
+  OPEX_fixed: 0
+  cost_loss_type: absolute
+  additional_data: [InvestmentData]
+  invest_capacity_CAPEX: 260000
+  invest_capacity_max_installed: 40
+  invest_capacity_max_add: 20
+  invest_capacity_min_add: 5
+  invest_capacity_investment_mode: SemiContinuous
