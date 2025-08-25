@@ -1,7 +1,10 @@
 using Pkg
-# Activate the local environment including EnergyModelsBase, HiGHS, PrettyTables
+# Activate the local environment including EnergyModelsInputs, HiGHS, PrettyTables, and other
+# required packages
 Pkg.activate(@__DIR__)
-# Install the dependencies.
+# Use dev version if run as part of tests
+haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__,".."))
+# Install the dependencies
 Pkg.instantiate()
 
 # Import the required packages
@@ -21,8 +24,20 @@ optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 # The data for model is located in the folder `data`
 datafolder = joinpath(pkgdir(EnergyModelsInputs), "examples", "data", "EMB")
 
-# We must define the time structure and case type
-𝒯 = TwoLevel(4, 1, SimpleTimes(4, 2); op_per_strat = 8)
+# Variables for the individual entries of the time structure
+op_duration = 2 # Each operational period has a duration of 2
+op_number = 4   # There are in total 4 operational periods
+operational_periods = SimpleTimes(op_number, op_duration)
+
+# The number of operational periods times the duration of the operational periods, which
+# can also be extracted using the function `duration` of a `SimpleTimes` structure.
+# This implies, that a strategic period is 8 times longer than an operational period.
+op_per_strat = op_duration * op_number
+
+# Creation of the time structure
+𝒯 = TwoLevel(4, 1, operational_periods; op_per_strat)
+
+# Define the case type and the file in which the case is described
 casetype = BaseCase("case")
 
 # Building the case and model

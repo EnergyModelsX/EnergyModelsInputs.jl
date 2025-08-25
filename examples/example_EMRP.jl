@@ -1,7 +1,10 @@
 using Pkg
-# Activate the local environment including EnergyModelsBase, HiGHS, PrettyTables
+# Activate the local environment including EnergyModelsInputs, HiGHS, PrettyTables, and other
+# required packages
 Pkg.activate(@__DIR__)
-# Install the dependencies.
+# Use dev version if run as part of tests
+haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__,".."))
+# Install the dependencies
 Pkg.instantiate()
 
 # Import the required packages
@@ -22,17 +25,22 @@ optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 datafolder = joinpath(pkgdir(EnergyModelsInputs), "examples", "data", "EMRP")
 
 # Variables for the individual entries of the time structure
-op_duration = [1, 1, 2, 3] .* 24    # Operational period duration
+op_duration = [1, 1, 2, 3] .* 24    # Operational period duration in h
 op_number = length(op_duration)     # Number of operational periods
 operational_periods = SimpleTimes(op_number, op_duration)
 
-# The number of operational periods times the duration of the operational periods.
-# This implies, that a strategic period is 7*24 times longer than an operational period
+# The number of operational periods times the duration of the operational periods represents
+# the strategic period duration.
+# This implies, that a strategic period is 7*24 times longer than an operational period, in
+# total 168 h (1 week)
 op_per_strat = sum(op_duration)
 
-# Create the time structure and global data
-𝒯 = TwoLevel(2, 1, operational_periods; op_per_strat)
+# Creation of the time structure
+sp_duration = 1 # Each strategic period has a duration of 1 week
+sp_number = 2   # There are two strategic periods
+𝒯 = TwoLevel(sp_number, sp_duration, operational_periods; op_per_strat)
 
+# Define the case type and the file in which the case is described
 casetype = BaseCase("case_hydro_detailed")
 
 # Building the case and model

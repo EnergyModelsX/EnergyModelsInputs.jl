@@ -1,0 +1,64 @@
+default_region_a_techs: &default_region_a_techs
+  Coal_source: 
+    type: RefSource
+    capacity: 100
+    OPEX_variable: 9
+    OPEX_fixed: 0
+    output: 
+      coal: 1
+  Coal_power_plant:
+    type: RefNetworkNode
+    capacity: 25
+    OPEX_variable: 6
+    OPEX_fixed: 0.0
+    input:
+      coal: 2.5
+    output:
+      power: 1
+      CO2: 1
+    additional_data: [EmissionsData]
+    emissions_type: EmissionsEnergy
+  CO2_storage:
+    type: RefStorage
+    storage_behavior: AccumulatingEmissions
+    charge_parameters_type: StorCapOpex
+    level_parameters_type: StorCap
+    charge_capacity: 60
+    charge_OPEX_variable: 9.1
+    charge_OPEX_fixed: 0
+    level_capacity: 600
+    stored_resource: CO2
+    input: 
+      CO2: 1
+      power: 0.02
+    output:
+      CO2: 1
+  Electricity_demand:
+    <<: *default_demand_el
+
+default_region_b_techs: &default_region_b_techs
+  NG_source: 
+    type: RefSource
+    capacity: 200
+    OPEX_variable: 30
+    OPEX_fixed: 0
+    output: 
+      ng: 1
+  NG+CCS_power_plant:
+    type: RefNetworkNode
+    capacity: 25
+    OPEX_variable: 5.5
+    OPEX_fixed: 0.0
+    input:
+      ng: 2
+    output:
+      power: 1
+      CO2: 1
+    additional_data: [EmissionsData]
+    emissions_type: CaptureEnergyEmissions
+    emissions_CO2_capture: 0.9
+  Electricity_demand:
+    <<: *default_demand_el
+    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"examples","data","EMG","Default","time_series","area2_demand_el_cap.csv")'
+    penalty_surplus: 0
+    penalty_deficit: 500
