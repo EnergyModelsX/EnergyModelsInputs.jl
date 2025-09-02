@@ -49,6 +49,9 @@ Transmissions:
         name: ng_pipe_linepack
         capacity: 0
         energy_share: 0.05
+        loss: 0
+        cost_loss_type: relative
+        distance: 500
         invest_capacity_investment_mode: SemiContinuousOffset
         invest_capacity_CAPEX_offset: 50
   bgo-trd:
