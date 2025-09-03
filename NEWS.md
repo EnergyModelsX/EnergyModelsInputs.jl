@@ -1,5 +1,9 @@
 # Release notes
 
+## Version 0.6.3 (2025-09-02)
+
+* Fixed a bug in which the offset is not multiplied by the distance, if `cost_loss_type` specified as `relative`.
+
 ## Version 0.6.2 (2025-08-06)
 
 * Added a new function `setup_case` that does not create the `JuMP` model.

@@ -69,4 +69,7 @@ function update_values!(mode_data::Dict, dist_fact::Real)
     if haskey(mode_data, "invest_capacity_CAPEX")
         mode_data["invest_capacity_CAPEX"] *= dist_fact
     end
+    if haskey(mode_data, "invest_capacity_CAPEX_offset")
+        mode_data["invest_capacity_CAPEX_offset"] *= dist_fact
+    end
 end

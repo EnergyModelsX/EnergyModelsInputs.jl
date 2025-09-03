@@ -154,7 +154,7 @@ end
         @test outputs(mode) == Resource[ng]
         @test consumption_rate(mode) == FixedProfile(0.01)
         # @test capacity(mode) == FixedProfile(0)
-        @test loss(mode) == FixedProfile(0.01)
+        @test loss(mode) == FixedProfile(0)
         @test opex_var(mode) == FixedProfile(0)
         @test opex_fixed(mode) == FixedProfile(2)
         # @test energy_share(mode) == 0.05

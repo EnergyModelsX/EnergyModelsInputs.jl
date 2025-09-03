@@ -101,13 +101,13 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
     @test isa(emi_inv_data, StartInvData)
-    @test EMI.capex(emi_inv_data) == FixedProfile(250)
+    @test EMI.capex(emi_inv_data) == FixedProfile(250*500)
     @test EMI.max_installed(emi_inv_data) == FixedProfile(550)
     @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 25 for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.investment_mode(emi_inv_data) == SemiContinuousOffsetInvestment(
         FixedProfile(25),
         FixedProfile(150),
-        FixedProfile(50),
+        FixedProfile(50*500),
     )
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 end

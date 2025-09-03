@@ -57,4 +57,4 @@ default_ng_pipeline: &default_ng_pipeline
   invest_capacity_investment_mode: SemiContinuous
   invest_capacity_initial: 25
   invest_capacity_increment: null
-  invest_capacity_CAPEX_offset: null
+  invest_capacity_CAPEX_offset: 0
