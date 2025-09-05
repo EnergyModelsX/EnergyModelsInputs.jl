@@ -31,6 +31,10 @@ osl_trd = filter(l -> (l.from == Oslo) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)
 osl_bgo = filter(l -> (l.from == Oslo) && (l.to == Bergen), ℒᵗʳᵃⁿˢ)[1]
 bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
 
+dist_bgo_trd = EMInp.Distances.haversine(
+    (Bergen.lon, Bergen.lat), (Trondheim.lon, Trondheim.lat), 6372.8
+)
+
 @testset "SingleInvData" begin
     # NoStartInvData, ContinuousInvestment, UnlimitedLife
     mode = filter(tm -> (tm.id == "Oslo_Bergen-powerline_osl_bgo"), ℳ)[1]
@@ -51,7 +55,9 @@ bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿ�
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
     @test isa(emi_inv_data, NoStartInvData)
-    @test EMI.capex(emi_inv_data) == FixedProfile(500) * 655.7081
+    @test all(
+        isapprox(EMI.capex(emi_inv_data, t_inv), 500 * dist_bgo_trd, rtol=1e-6)
+    for t_inv ∈ 𝒯ᴵⁿᵛ )
     @test EMI.max_installed(emi_inv_data) == FixedProfile(1000)
     @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 50 for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.investment_mode(emi_inv_data) ==

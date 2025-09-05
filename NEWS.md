@@ -1,5 +1,9 @@
 # Release notes
 
+## Unversioned
+
+* Fixed a bug in the automatic calculation of the distances as the package `Distances.jl` uses (longitude, latitude) compared to the standard approach of (latitude, longitude).
+
 ## Version 0.6.3 (2025-09-02)
 
 * Fixed a bug in which the offset is not multiplied by the distance, if `cost_loss_type` specified as `relative`.

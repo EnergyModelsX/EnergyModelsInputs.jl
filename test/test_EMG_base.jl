@@ -34,6 +34,10 @@ osl_trd = filter(l -> (l.from == Oslo) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)
 osl_bgo = filter(l -> (l.from == Oslo) && (l.to == Bergen), ℒᵗʳᵃⁿˢ)[1]
 bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
 
+dist_bgo_trd = EMInp.Distances.haversine(
+    (Bergen.lon, Bergen.lat), (Trondheim.lon, Trondheim.lat), 6372.8
+)
+
 @testset "Number of elements" begin
     @test length(𝒜) == 3
     @test length(𝒩) == 17
@@ -102,7 +106,7 @@ end
 
         @test map_trans_resource(mode_2) == power
         @test capacity(mode_2) == FixedProfile(50)
-        @test loss(mode_2)[first(𝒯)] ≈ 0.06557081
+        @test loss(mode_2)[first(𝒯)] ≈ 0.0001 * dist_bgo_trd atol=1e-6
         @test opex_var(mode_2) == FixedProfile(0)
         @test opex_fixed(mode_2) == FixedProfile(2)
         @test directions(mode_2) == 2
