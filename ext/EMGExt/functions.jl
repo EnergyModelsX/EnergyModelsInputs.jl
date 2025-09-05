@@ -124,8 +124,8 @@ function create_transmissions(
         area_to = match_area(corr_data["to"], 𝒜)
         earth_radius = 6372.8
         dist = haversine(
-            (area_from.lat, area_from.lon),
-            (area_to.lat, area_to.lon),
+            (area_from.lon, area_from.lat),
+            (area_to.lon, area_to.lat),
             earth_radius,
         )
         dist = round(dist; digits = 4)
