@@ -53,7 +53,9 @@ Transmissions:
         cost_loss_type: relative
         distance: 500
         invest_capacity_investment_mode: SemiContinuousOffset
-        invest_capacity_CAPEX_offset: 50
+        invest_capacity_CAPEX_absolute: [100, 90, 80, 70]
+        invest_capacity_CAPEX_offset: [50, 40, 30, 20]
+        invest_capacity_CAPEX_offset_absolute: 200
   bgo-trd:
     from: Bergen
     to: Trondheim

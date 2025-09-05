@@ -68,8 +68,18 @@ function update_values!(mode_data::Dict, dist_fact::Real)
     mode_data["loss"] *= dist_fact
     if haskey(mode_data, "invest_capacity_CAPEX")
         mode_data["invest_capacity_CAPEX"] *= dist_fact
+        if haskey(mode_data, "invest_capacity_CAPEX_absolute")
+            mode_data["invest_capacity_CAPEX"] =
+                mode_data["invest_capacity_CAPEX"] .+
+                mode_data["invest_capacity_CAPEX_absolute"]
+        end
     end
     if haskey(mode_data, "invest_capacity_CAPEX_offset")
         mode_data["invest_capacity_CAPEX_offset"] *= dist_fact
+        if haskey(mode_data, "invest_capacity_CAPEX_offset_absolute")
+            mode_data["invest_capacity_CAPEX_offset"] =
+                mode_data["invest_capacity_CAPEX_offset"] .+
+                mode_data["invest_capacity_CAPEX_offset_absolute"]
+        end
     end
 end
