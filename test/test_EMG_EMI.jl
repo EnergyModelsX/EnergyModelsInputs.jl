@@ -107,14 +107,15 @@ dist_bgo_trd = EMInp.Distances.haversine(
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
     @test isa(emi_inv_data, StartInvData)
-    @test EMI.capex(emi_inv_data) == FixedProfile(250*500)
+    profile_capex = StrategicProfile(250*500 .+ [100, 90, 80, 70])
+    @test all(EMI.capex(emi_inv_data, t_inv) == profile_capex[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.max_installed(emi_inv_data) == FixedProfile(550)
     @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 25 for t_inv ∈ 𝒯ᴵⁿᵛ)
-    @test EMI.investment_mode(emi_inv_data) == SemiContinuousOffsetInvestment(
-        FixedProfile(25),
-        FixedProfile(150),
-        FixedProfile(50*500),
-    )
+    @test EMI.min_add(emi_inv_data) == FixedProfile(25)
+    @test EMI.max_add(emi_inv_data) == FixedProfile(150)
+    profile_capex_offset = StrategicProfile([50, 40, 30, 20].*500 .+ 200)
+    @test all(EMI.capex_offset(emi_inv_data, t_inv) ==
+        profile_capex_offset[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 end
 

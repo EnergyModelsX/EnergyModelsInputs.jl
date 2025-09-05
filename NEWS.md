@@ -1,6 +1,12 @@
 # Release notes
 
-## Unversioned
+## Version 0.6.4 (2025-09-05)
+
+### Transmission CAPEX
+
+* Allow for a distance independent parameter for `invest_capacity_CAPEX` and `invest_capacity_CAPEX_offset`.
+
+### Bugfix
 
 * Fixed a bug in the automatic calculation of the distances as the package `Distances.jl` uses (longitude, latitude) compared to the standard approach of (latitude, longitude).
 
