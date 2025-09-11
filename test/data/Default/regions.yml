@@ -4,18 +4,9 @@ default_region_a_techs: &default_region_a_techs
   ng_ccgt_a:
     <<: *default_ccgt_ccs
   ng_ccgt_b:
-    <<: *default_ccgt_ccs
+    <<: *default_ccgt_wo
     capacity: [10,15,20,30]
     OPEX_fixed: 0
-    input:
-      ng: 1.5
-    emissions_type: EmissionsEnergy
-    invest_capacity_CAPEX: 600
-    invest_capacity_max_installed: 200
-    invest_capacity_max_add: 200
-    invest_capacity_min_add: 10
-    invest_capacity_investment_mode: SemiContinuous
-    invest_capacity_initial: null
   demand_el:
     <<: *default_demand_el
     capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","storyline","time_series","demand_el_cap.csv")'
@@ -28,18 +19,11 @@ default_region_b_techs: &default_region_b_techs
   ng_ccgt_a:
     <<: *default_ccgt_ccs
   ng_ccgt_b:
-    <<: *default_ccgt_ccs
+    <<: *default_ccgt_wo
     capacity: [10,15,20,30]
     OPEX_fixed: 0
     input:
       ng: 1.5
-    emissions_type: EmissionsEnergy
-    invest_capacity_CAPEX: 600
-    invest_capacity_max_installed: 200
-    invest_capacity_max_add: 200
-    invest_capacity_min_add: 10
-    invest_capacity_investment_mode: SemiContinuous
-    invest_capacity_initial: null
   demand_el:
     <<: *default_demand_el
     capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","storyline","time_series","demand_el_cap.csv")'

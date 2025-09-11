@@ -1,5 +1,9 @@
 # Release notes
 
+## Unversioned
+
+* Allow for defaults used within a file through moving to `OrderedDict` from `Dict`.
+
 ## Version 0.6.4 (2025-09-05)
 
 ### Transmission CAPEX

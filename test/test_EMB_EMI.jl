@@ -48,7 +48,7 @@ co2 = filter(p -> p.id == "CO2", 𝒫)[1]
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
     @test isa(emi_inv_data, StartInvData)
-    @test EMI.capex(emi_inv_data) == FixedProfile(400)
+    @test EMI.capex(emi_inv_data) == FixedProfile(600)
     @test EMI.max_installed(emi_inv_data) == FixedProfile(50)
     @test all(EMI.start_cap(ng_ccgt_a, t_inv, emi_inv_data, :cap) == 20 for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.investment_mode(emi_inv_data) ==
@@ -60,7 +60,7 @@ co2 = filter(p -> p.id == "CO2", 𝒫)[1]
     emi_inv_data = inv_data.cap
     @test isa(inv_data, SingleInvData)
     @test isa(emi_inv_data, NoStartInvData)
-    @test EMI.capex(emi_inv_data) == FixedProfile(600)
+    @test EMI.capex(emi_inv_data) == FixedProfile(400)
     @test EMI.max_installed(emi_inv_data) == FixedProfile(200)
     prof = StrategicProfile([10, 15, 20, 30])
     @test all(

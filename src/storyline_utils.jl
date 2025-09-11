@@ -1,10 +1,10 @@
 """
-    traverse_dict(dict::Dict; path=[])
+    traverse_dict(dict::AbstractDict; path=[])
 
 Traverse a dictionary and return all paths from the root to the leaf nodes.
 
 # Arguments
-- `dict:Dict` is a dictionary that needs to be traversed.
+- `dict:AbstractDict` is a dictionary that needs to be traversed.
 
 # Conditional arguments
 - `path` is an array representing the current path from the root to the current node. The
@@ -22,12 +22,12 @@ dict = Dict("key1" => Dict("subkey1" => "value1", "subkey2" => "value2"), "key2"
 traverse_dict(dict)  # returns [["key1", "subkey1", "value1"], ["key1", "subkey2", "value2"], ["key2", "value3"]]
 ```
 """
-function traverse_dict(dict::Dict, path = [])
+function traverse_dict(dict::AbstractDict, path = [])
     result = []
     for (key, value) ∈ dict
-        newpath = copy(path)
+        newpath = deepcopy(path)
         push!(newpath, key)
-        if isa(value, Dict)
+        if isa(value, AbstractDict)
             result = vcat(result, traverse_dict(value, newpath))
         else
             push!(result, push!(newpath, value))
@@ -37,12 +37,12 @@ function traverse_dict(dict::Dict, path = [])
 end
 
 """
-    update_dict(dict::Dict, paths::Array)
+    update_dict(dict::AbstractDict, paths::Array)
 
 Update the values in a dictionary based on the provided paths.
 
 # Arguments
-- `dict::Dict` is a dictionary that needs to be updated.
+- `dict::AbstractDict` is a dictionary that needs to be updated.
 - `paths::Array` is an array of arrays, where each sub-array represents a path in the
   dictionary. The last element of each sub-array is the new value to be set, and the rest of
   the elements represent the keys leading to that value in the dictionary.
@@ -57,7 +57,7 @@ paths = [["key1", "subkey1", "new_value1"], ["key2", "new_value2"]]
 update_dict(dict, paths)  # returns Dict("key1" => Dict("subkey1" => "new_value1", "subkey2" => "value2"), "key2" => "new_value2")
 ```
 """
-function update_dict(dict::Dict, paths::Array)
+function update_dict(dict::AbstractDict, paths::Array)
     for path ∈ paths
         sub_dict = dict
         for i ∈ 1:(length(path)-2)
@@ -65,23 +65,30 @@ function update_dict(dict::Dict, paths::Array)
             if haskey(sub_dict, key)
                 sub_dict = sub_dict[key]
             else
-                @warn("Key $(key) not found in dictionary")
+                @warn(
+                    "Key $(key) not found in dictionary. This can be caused by different " *
+                    "structures in the file in `Default` and your storyline, e.g., " *
+                    "different individual subkeys."
+                )
                 break
             end
         end
         last_key = path[end-1]
-        if haskey(sub_dict, last_key)
+        if isa(sub_dict, AbstractDict) && haskey(sub_dict, last_key)
             sub_dict[last_key] = path[end]
         else
-            @warn("Key $(last_key) not found in dictionary")
+            @warn(
+                "Key $(last_key) not found in dictionary. This is caused by specifying a " *
+                "parameter in the storyline which is not present in the `Default` file."
+            )
         end
     end
     return dict
 end
 
 """
-    re_add_tags!(file_out::String, merged::Dict, tags::Dict)
-    re_add_tags!(file_out::String, merged::Dict, tags::Dict, tags_star::Dict)
+    re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict)
+    re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_star::Dict)
 
 Add missing tags to a merged YAML file and write the updated file.
 
@@ -96,7 +103,7 @@ Add missing tags to a merged YAML file and write the updated file.
   (*e.g.*, ["Region1","Test1","<<: *default_Test1"] => "<<: *default_Test1"). These tags will
   be added to the corresponding keys in the merged file, but only if the key ends with a `*`.
 """
-function re_add_tags!(file_out::String, merged::Dict, tags::Dict)
+function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict)
     # write the merged file to yaml and read it as txt
     YAML.write_file(file_out, merged)
     merged_txt = open(file_out) do f
@@ -117,7 +124,7 @@ function re_add_tags!(file_out::String, merged::Dict, tags::Dict)
         write(file, join(merged_txt, "\n"))
     end
 end
-function re_add_tags!(file_out::String, merged::Dict, tags::Dict, tags_star::Dict)
+function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_star::Dict)
     # write the merged file to yaml and read it as txt
     YAML.write_file(file_out, merged)
     merged_txt = open(file_out) do f

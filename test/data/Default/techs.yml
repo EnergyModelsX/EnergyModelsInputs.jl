@@ -42,28 +42,37 @@ default_co2_storage: &default_co2_storage
     CO2: 0.95
   additional_data:
   
-default_ccgt_ccs: &default_ccgt_ccs
+default_ccgt_wo: &default_ccgt_wo
   type: RefNetworkNode
   capacity: 25
   OPEX_variable: 5.5
   OPEX_fixed: 0.5
   input:
+    ng: 1.66
+  output:
+    power: 1
+  additional_data: [EmissionsData,InvestmentData]
+  emissions_type: EmissionsEnergy
+  invest_capacity_CAPEX: 400
+  invest_capacity_max_installed: 50
+  invest_capacity_max_add: 200
+  invest_capacity_min_add: 10
+  invest_capacity_investment_mode: SemiContinuous
+  invest_capacity_initial: 20
+
+default_ccgt_ccs: &default_ccgt_ccs
+  <<: *default_ccgt_wo
+  input:
     ng: 2
   output:
     power: 1
     CO2: 1
-  additional_data: [EmissionsData,InvestmentData]
   emissions_type: CaptureEnergyEmissions
   emissions_CO2_capture: 0.9
-  invest_capacity_CAPEX: 400
-  invest_capacity_max_installed: 50
+  invest_capacity_CAPEX: 600
   invest_capacity_max_add: 10
   invest_capacity_min_add: 0
   invest_capacity_investment_mode: Continuous
-  invest_capacity_initial: 20
-  invest_capacity_increment: null
-  invest_capacity_lifetime_mode: null
-  invest_capacity_lifetime: null
 
 default_battery: &default_battery
   type: RefStorage
