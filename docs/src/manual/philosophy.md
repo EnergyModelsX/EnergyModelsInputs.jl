@@ -75,6 +75,7 @@ ng_pp_2:
 ```
 
 Here, `OPEX_variable` and `output` remain unchanged while the other values are redefined.
+It is furthermore possible to use defaults within a single file.
 
 !!! warning "Overwriting default parameters"
     When redefining values from a default element that has more than one level, like in the example above with the `input` and `output` fields, it is important to remember that all levels higher than the one which one is replacing are redefined.
@@ -91,7 +92,12 @@ It is not necessary to use the default feature from the YAML specifications.
 Specifically, when you are not using `EnergyModelsGeography`, there is no benefit in using the default feature if you do not have different types of the same technology nodes.
 It is instead also possible to describe each technology directly within the case file.
 In this case, you can leave the file `techs.yml` empty.
-When using `EnergyModelsGeography`, this also applies to the files `transmission_modes.yml` and `areas.yml`.
+When using `EnergyModelsGeography`, this also applies to the files `transmission_modes.yml` and `regions.yml`.
+
+!!! warning "Uniqueness of default keys"
+    Default keys must be unique.
+    It is not possible that a key is present within another key.
+    As an example, you cannot define `default_ccgt` and `default_ccgt_ccs` as `default_ccgt` is present within `default_ccgt_ccs`.
 
 ## [Storylines](@id man-phil-storylines)
 
@@ -111,15 +117,21 @@ Those files should be in a subfolder of the parent directory with the name of th
 
 The values of the storyline can be replaced in the default files in two ways:
 
-- normal
-- deep
+- *normal*
+- *deep*
 
 The file `storyline_config.yml` specifies for each file in which way they should be merged.
 
 The *normal* merge has the same behaviour as the YAML default feature.
 This means that only the first level is replaced and all subsequent levels must be repeated to be kept.
-
 The *deep* merge on the other hand, goes through the whole tree structure and only replaces an existing value at the designated location.
+
+!!! warning "Storyline modes"
+    You cannot use *normal* when the file includes tags to the default description through, *e.g.*, `<<: *default_ng_power_plant`.
+    In this case, you **must** use *deep*.
+
+    In addition, you cannot add new parameters in the *deep* mode.
+
 
 !!! note "Using storylines"
     Storylines should not be confused with sensitivities.

@@ -124,8 +124,9 @@ merge_yaml!("default.yaml", "specific.yaml", "output.yaml")
 """
 function merge_yaml!(file_def::String, file_spe::String, file_out::String)
     # load files
-    default_dat = YAML.load(open(file_def))
-    spe_dat = YAML.load(open(file_spe))
+    println(file_out)
+    default_dat = YAML.load(open(file_def); dicttype=OrderedDict)
+    spe_dat = YAML.load(open(file_spe); dicttype=OrderedDict)
 
     # merge each level1 element
     merged = Dict()
@@ -209,8 +210,8 @@ function merge_yaml_deep!(file_def::String, file_spe::String, file_out::String)
     spe_txt = filter(x -> !occursin("<<:", x), spe_txt)
 
     # parse them as nested dictionary
-    def_dat = YAML.load(join(def_txt, "\n"))
-    spe_dat = YAML.load(join(spe_txt, "\n"))
+    def_dat = YAML.load(join(def_txt, "\n"); dicttype=OrderedDict)
+    spe_dat = YAML.load(join(spe_txt, "\n"); dicttype=OrderedDict)
 
     # find the elements from spec_file in filedef and update the values
     to_change = traverse_dict(spe_dat)

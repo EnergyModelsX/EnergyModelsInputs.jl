@@ -4,18 +4,11 @@ techs:
   ng_ccgt_a:
     <<: *default_ccgt_ccs
   ng_ccgt_b:
-    <<: *default_ccgt_ccs
+    <<: *default_ccgt_wo
     capacity: [10,15,20,30]
     OPEX_fixed: 0
-    input:
-      ng: 1.5
-    emissions_type: EmissionsEnergy
-    invest_capacity_CAPEX: 600
-    invest_capacity_max_installed: 200
-    invest_capacity_max_add: 200
-    invest_capacity_min_add: 10
-    invest_capacity_investment_mode: SemiContinuous
     invest_capacity_initial: null
+    invest_capacity_max_installed: 200
   ng_ccgt_c:
     <<: *default_ccgt_ccs
     emissions_type: CaptureProcessEnergyEmissions
