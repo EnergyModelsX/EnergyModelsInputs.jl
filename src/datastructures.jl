@@ -7,19 +7,42 @@ storyline.
 abstract type AbstractStoryline end
 
 """
-    struct RefStoryline <: AbstractStoryline
+    struct BaseStoryline <: AbstractStoryline
+
+The base storyline is considering the basis for all its
+
+# Fields
+- **`name_base::String`** is the name of the main folder, and hence, the base storyline used
+  in all subsequent analyses. If not provided, it utilizes the value of `Default`.
+"""
+struct BaseStoryline <: AbstractStoryline
+    name_base::String
+end
+BaseStoryline() = BaseStoryline("Default")
+
+"""
+    struct Storyline <: AbstractStoryline
 
 The storylines are used to explore specific uncertain future pathways by changing
 assumptions about, for instance, technology data, by reading different input data or using
 multiple dispatch.
 
+!!! note "Renaming"
+    We renamed `RefStoryline` to `Storyline` as it is more precise regarding what the type
+    should be used for. We kept a constructor for `RefStoryline` to simplify the transition.
+
 # Fields
-- **`name::String`** Name of the storyline and of the subfolder containing specific
+- **`name::String`** is the name of the storyline and of the subfolder containing specific
   storyline data.
+- **`name_base::String`** is the name of the main folder, and hence, the base storyline used
+  in all subsequent analyses. If not provided, it utilizes the value of `Default`.
 """
-struct RefStoryline <: AbstractStoryline
+struct Storyline <: AbstractStoryline
     name::String
+    name_base::String
 end
+Storyline(name::String) = Storyline(name, "Default")
+RefStoryline(name::String) = Storyline(name)
 
 """
     abstract type AbstractCaseDesc
@@ -280,6 +303,13 @@ Returns the name of the storyline or input case.
 """
 name(sl::AbstractStoryline) = sl.name
 name(case::AbstractInputCase) = case.case_name
+
+"""
+    name_base(sl::AbstractStoryline)
+
+Returns the base name for the storyline.
+"""
+name_base(sl::AbstractStoryline) = sl.name_base
 
 """
     AbstractSystem

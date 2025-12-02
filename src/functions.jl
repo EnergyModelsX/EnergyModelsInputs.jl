@@ -17,7 +17,8 @@ model creation and optimization.
   `OperationalModel`. It is **NOT** the instance.
 - `𝒯` is the time structure for the analysis.
 - `storyline::AbstractStoryline` is the used storyline. If the storyline is not included (it
-  is **NOT** a keyword argument), a `RefStoryline("Default")` is created.
+  is **NOT** a keyword argument), a `BaseStoryline()` is created. This requires that the
+  base folder is called `Default`.
 - `casetype::AbstractInputCase` is the considered case.
 
 # Keyword arguments
@@ -62,7 +63,7 @@ function setup_case_model(
         datafolder,
         type_of_model,
         𝒯,
-        RefStoryline("Default"),
+        BaseStoryline(),
         casetype;
         keep_tmp_files,
     )
@@ -87,7 +88,8 @@ includes data reading and [`Case`](@extref EnergyModelsBase.Case).
   `OperationalModel`. It is **NOT** the instance.
 - `𝒯` is the time structure for the analysis.
 - `storyline::AbstractStoryline` is the used storyline. If the storyline is not included (it
-  is **NOT** a keyword argument), a `RefStoryline("Default")` is created.
+  is **NOT** a keyword argument), a `BaseStoryline()` is created. This requires that the
+  base folder is called `Default`.
 - `casetype::AbstractInputCase` is the considered case.
 
 # Keyword arguments
@@ -140,7 +142,7 @@ function setup_case(
         datafolder,
         type_of_model,
         𝒯,
-        RefStoryline("Default"),
+        BaseStoryline(),
         casetype;
         keep_tmp_files,
     )
@@ -176,10 +178,10 @@ specific directory.
 # Returns
 - `casedata` is a [`CaseData`](@ref) object containing the case data correspondiong to the
   merged data of default and the storyline.
-- `merge_dir` is the path to the directory where the merged files are stored.
+- `dir_dest` is the path to the directory where the merged files are stored.
 """
 function create_casedata(
-    folder::String,
+    dir_src::String,
     type_of_model::Type{<:EnergyModel},
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
@@ -187,37 +189,30 @@ function create_casedata(
     keep_tmp_files::Bool = false,
 )
     if keep_tmp_files
-        merge_dir = joinpath(
-            folder,
+        dir_dest = joinpath(
+            dir_src,
             "merged",
             "$(String(nameof(typeof(casetype))))_$(name(storyline))",
         )
-        if !isdir(merge_dir)
-            mkpath(merge_dir)
+        if !isdir(dir_dest)
+            mkpath(dir_dest)
         end
     else
-        merge_dir = mktempdir(folder; prefix = "emx_", cleanup = true)
+        dir_dest = mktempdir(dir_src; prefix = "emx_", cleanup = true)
     end
 
-    if name(storyline) != "Default"
-        merge_inputs_storyline!(folder, merge_dir, storyline, casetype)
-    else
-        for file ∈ file_names(casetype)
-            filename = file * ".yml"
-            cp(
-                joinpath(folder, "Default", filename),
-                joinpath(merge_dir, filename);
-                force = true,
-            )
-        end
+    # Merge or copy the different files into a separate folder
+    for file ∈ file_names(casetype)
+        merge_inputs_storyline!(dir_src, dir_dest, file, storyline)
     end
-    # Merge the individual files into a single file for the applicaiton of merge keys
-    merge_case!(merge_dir, casetype, storyline)
-    merged_data = YAML.load_file(joinpath(merge_dir, name(casetype) * "_merged.yml"))
+
+    # Merge the individual files into a single file for the application of merge keys
+    merge_case!(dir_dest, casetype, storyline)
+    merged_data = YAML.load_file(joinpath(dir_dest, name(casetype) * "_merged.yml"))
 
     # Create the individual fields of `CaseData`
-    𝒫 = create_resources(merge_dir, 𝒯, storyline, casetype)
-    modeltype = create_modeltype(type_of_model, merge_dir, 𝒫, 𝒯, storyline)
+    𝒫 = create_resources(dir_dest, 𝒯, storyline, casetype)
+    modeltype = create_modeltype(type_of_model, dir_dest, 𝒫, 𝒯, storyline)
     case_desc = create_casedesc(merged_data, casetype, storyline)
 
     # Create the `CaseData` instance
@@ -231,7 +226,7 @@ function create_casedata(
         AbstractExtraCaseData[],
     )
 
-    return casedata, merge_dir
+    return casedata, dir_dest
 end
 
 """

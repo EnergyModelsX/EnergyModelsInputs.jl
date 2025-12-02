@@ -33,63 +33,77 @@ end
 
 """
     merge_inputs_storyline!(
-        folder::String,
-        merge_dir::String,
+        dir_src::String,
+        dir_dest::String,
         storyline::AbstractStoryline,
         casetype::AbstractInputCase
     )
 
-Merge input files from a default directory and a storyline-specific directory into a new
-directory.
+Merge input files from a default directory and potentially a storyline-specific directory
+into a new directory.
 
 # Arguments
-- `folder::String` is the root directory containing the default and storyline-specific directories.
-- `merge_dir::String` is the location of the merged data.
+- `dir_src::String` is the root directory containing the default and storyline-specific directories.
+- `dir_dest::String` is the location of the merged data.
+- `file::String` is the file name or directory.
 - `storyline::AbstractStoryline` is the storyline instance.
-- `casetype::AbstractInputCase` is the input case instance.
 """
 function merge_inputs_storyline!(
-    folder::String,
-    merge_dir::String,
+    dir_src::String,
+    dir_dest::String,
+    file::String,
+    storyline::BaseStoryline,
+)
+    # Extract the file names for simplified utilization later
+    file_base = joinpath(dir_src, name_base(storyline), file)
+    file_dest = joinpath(dir_dest, file)
+
+    if isfile(file_base * ".yml")
+        cp(file_base * ".yml", file_dest * ".yml"; force = true)
+
+    elseif isdir(file_base)
+        # Get all subfiles for the given type and crate the new directory
+        sub_files = filter(endswith(".yml"), readdir(file_base))
+        mkpath(joinpath(dir_dest, file))
+
+        # Copy all sub files into a new folder
+        for sub_file ∈ sub_files
+            cp(
+                joinpath(file_base, sub_file),
+                joinpath(dir_dest, file, sub_file);
+                force = true,
+            )
+        end
+    else
+        throw(ErrorException(
+            "The provided name for `" * file * "` is neither a `.yml` file, nor a directory."
+        ))
+    end
+end
+function merge_inputs_storyline!(
+    dir_src::String,
+    dir_dest::String,
+    file::String,
     storyline::AbstractStoryline,
-    casetype::AbstractInputCase,
 )
     # Load the config file for the storyline
-    config = YAML.load_file(joinpath(folder, "Default", "storyline_config.yml"))
+    config = YAML.load_file(joinpath(dir_src, name_base(storyline), "storyline_config.yml"))
 
-    # Iterate through the individual files and merge the files
-    for file ∈ file_names(casetype)
-        file_name = file * ".yml"
-        key = occursin("case", file) ? "case" : file
-        if config[key] == "deep"
-            if isfile(joinpath(folder, name(storyline), file_name))
-                merge_yaml_deep!(
-                    joinpath(folder, "Default", file_name),
-                    joinpath(folder, name(storyline), file_name),
-                    joinpath(merge_dir, file_name),
-                )
-            else
-                cp(
-                    joinpath(folder, "Default", file_name),
-                    joinpath(merge_dir, file_name);
-                    force = true,
-                )
-            end
-        elseif config[key] == "normal"
-            if isfile(joinpath(folder, name(storyline), file_name))
-                merge_yaml!(
-                    joinpath(folder, "Default", file_name),
-                    joinpath(folder, name(storyline), file_name),
-                    joinpath(merge_dir, file_name),
-                )
-            else
-                cp(
-                    joinpath(folder, "Default", file_name),
-                    joinpath(merge_dir, file_name);
-                    force = true,
-                )
-            end
+    # Extract the file names for simplified utilization later
+    file_base = joinpath(dir_src, name_base(storyline), file)
+    file_story = joinpath(dir_src, name(storyline), file)
+    file_dest = joinpath(dir_dest, file)
+
+    # Merge the corresponding file or copy it
+    conf_key = occursin("case", file) ? config["case"] : config[file]
+    if isfile(file_story * ".yml")
+        if conf_key == "deep"
+            merge_yaml_deep!(file_base * ".yml", file_story * ".yml", file_dest * ".yml")
+        elseif conf_key == "normal"
+            merge_yaml!(file_base * ".yml", file_story * ".yml", file_dest * ".yml")
         end
+    else
+        merge_inputs_storyline!(dir_src, dir_dest, file, BaseStoryline(name_base(storyline)))
     end
 end
 
@@ -120,7 +134,6 @@ merge_yaml!("default.yaml", "specific.yaml", "output.yaml")
 """
 function merge_yaml!(file_def::String, file_spe::String, file_out::String)
     # load files
-    println(file_out)
     default_dat = YAML.load(open(file_def); dicttype=OrderedDict)
     spe_dat = YAML.load(open(file_spe); dicttype=OrderedDict)
 
