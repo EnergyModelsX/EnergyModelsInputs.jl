@@ -32,26 +32,30 @@ function merge_case!(
 end
 
 """
-    merge_inputs_storyline!(
+    cp_input!(
         dir_src::String,
         dir_dest::String,
+        file::String,
+        config::AbstractConfig,
         storyline::AbstractStoryline,
-        casetype::AbstractInputCase
     )
 
-Merge input files from a default directory and potentially a storyline-specific directory
-into a new directory.
+Copy the input files from the original folder into a new folder for the subsequent merging
+of the files. If the storyline is not the `BaseStoryline`, it also merges the YAML files
+based on the provided storyline specific directory.
 
 # Arguments
 - `dir_src::String` is the root directory containing the default and storyline-specific directories.
 - `dir_dest::String` is the location of the merged data.
 - `file::String` is the file name or directory.
+- `config::AbstractConfig` is the configuration of the storyline for the given `file`.
 - `storyline::AbstractStoryline` is the storyline instance.
 """
-function merge_inputs_storyline!(
+function cp_input!(
     dir_src::String,
     dir_dest::String,
     file::String,
+    config::AbstractConfig,
     storyline::BaseStoryline,
 )
     # Extract the file names for simplified utilization later
@@ -80,14 +84,13 @@ function merge_inputs_storyline!(
         ))
     end
 end
-function merge_inputs_storyline!(
+function cp_input!(
     dir_src::String,
     dir_dest::String,
     file::String,
+    config::AbstractConfig,
     storyline::AbstractStoryline,
 )
-    # Load the config file for the storyline
-    config = YAML.load_file(joinpath(dir_src, name_base(storyline), "storyline_config.yml"))
 
     # Extract the file names for simplified utilization later
     file_base = joinpath(dir_src, name_base(storyline), file)
@@ -95,65 +98,73 @@ function merge_inputs_storyline!(
     file_dest = joinpath(dir_dest, file)
 
     # Merge the corresponding file or copy it
-    conf_key = occursin("case", file) ? config["case"] : config[file]
-    if isfile(file_story * ".yml")
-        if conf_key == "deep"
-            merge_yaml_deep!(file_base * ".yml", file_story * ".yml", file_dest * ".yml")
-        elseif conf_key == "normal"
-            merge_yaml!(file_base * ".yml", file_story * ".yml", file_dest * ".yml")
-        end
+    if isfile(file_story * ".yml") && isfile(file_base * ".yml")
+        merge_yaml!(file_base * ".yml", file_story * ".yml", file_dest * ".yml", config)
     else
-        merge_inputs_storyline!(dir_src, dir_dest, file, BaseStoryline(name_base(storyline)))
+        cp_input!(dir_src, dir_dest, file, config, BaseStoryline(name_base(storyline)))
     end
 end
 
 """
-    merge_yaml!(file_def::String, file_spe::String, file_out::String)
+    merge_yaml!(file_def::String, file_story::String, file_out::String, config::NormalConfig)
+    merge_yaml!(file_def::String, file_story::String, file_out::String, config::DeepConfig)
 
-Merge two YAML files into a single output file at the first level.
+Merge two YAML files into a single output file.
 
-This function merges two YAML files into a single output file. It first loads the contents
-of the input files as dictionaries. Then it merges each level 1 element from the specific
-file into the default file. If an element exists in the specific file but not in the default
-file, it adds that element to the merged dictionary.
+!!! tip "Normal merge - NormalConfig"
+    It first loads the contents of the input files as dictionaries. Then it merges each
+    level 1 element from the specific file into the default file. If an element exists in
+    the specific file but not in the default file, it adds that element to the merged dictionary.
 
-After merging, it reads the default file as text and finds the default tags (lines
-containing "&") in the default file. It stores these tags in a dictionary.
+    After merging, it reads the default file as text and finds the default tags (lines
+    containing "&") in the default file. It stores these tags in a dictionary.
 
-Finally, it re-adds the tags to the merged dictionary and saves the result to the output file.
+    Finally, it re-adds the tags to the merged dictionary and saves the result to the output
+    file.
+
+!!! info "Deep merge - DeepConfig"
+    It first reads the contents
+    of the input files as text. Then it retrieves the "&" tags and the "<<: *" tags from the
+    default file and stores them in dictionaries. After removing these tags from the input
+    files, it parses the remaining text as nested dictionaries. It then finds the elements
+    from the specific file in the default file and updates the values. Finally, it re-adds
+    the tags to the merged dictionary and saves the result to the output file.
 
 # Arguments
 - `file_def::String` is the path to the default YAML file.
-- `file_spe::String` is the path to the specific YAML file.
+- `file_story::String` is the path to the specific YAML file.
 - `file_out::String` is the path to the output file where the result will be written.
+- `config::AbstractConfig` is the chosen configuration file which defines how the merge is
+  to happen.
 
 # Examples
 ```julia
-merge_yaml!("default.yaml", "specific.yaml", "output.yaml")
+merge_yaml!("default.yaml", "specific.yaml", "output.yaml", NormalConfig())
+merge_yaml!("default.yaml", "specific.yaml", "output.yaml", DeepConfig())
 ```
 """
-function merge_yaml!(file_def::String, file_spe::String, file_out::String)
+function merge_yaml!(file_def::String, file_story::String, file_out::String, config::NormalConfig)
     # load files
-    default_dat = YAML.load(open(file_def); dicttype=OrderedDict)
-    spe_dat = YAML.load(open(file_spe); dicttype=OrderedDict)
+    dict_def = YAML.load(open(file_def); dicttype=OrderedDict)
+    dict_story = YAML.load(open(file_story); dicttype=OrderedDict)
 
     # merge each level1 element
-    merged = Dict()
-    for x ∈ keys(default_dat)
-        if x ∈ keys(spe_dat)
-            merged[x] = merge(default_dat[x], spe_dat[x])
+    dict_dest = Dict()
+    for x ∈ keys(dict_def)
+        if x ∈ keys(dict_story)
+            dict_dest[x] = merge(dict_def[x], dict_story[x])
         else
-            merged[x] = default_dat[x]
+            dict_dest[x] = dict_def[x]
         end
     end
 
     # read the default file as txt
-    default_txt = open(file_def) do f
+    txt_def = open(file_def) do f
         readlines(f)
     end
 
     # find the default tags in the default file
-    default_tags = filter(x -> occursin("&", x), default_txt)
+    default_tags = filter(x -> occursin("&", x), txt_def)
     tags = Dict()
     for l ∈ default_tags
         tmp = split(l, ":")
@@ -161,42 +172,20 @@ function merge_yaml!(file_def::String, file_spe::String, file_out::String)
     end
 
     # readd the tags and save the file
-    re_add_tags!(file_out, merged, tags)
+    re_add_tags!(file_out, dict_dest, tags)
 end
-
-"""
-    merge_yaml_deep!(file_def::String, file_spe::String, file_out::String)
-
-Merge two YAML files into a single output file.
-
-This function merges two YAML files into a single output file. It first reads the contents
-of the input files as text. Then it retrieves the "&" tags and the "<<: *" tags from the
-default file and stores them in dictionaries. After removing these tags from the input files,
-it parses the remaining text as nested dictionaries. It then finds the elements from the
-specific file ∈ the default file and updates the values. Finally, it re-adds the tags to the
-merged dictionary and saves the result to the output file.
-
-# Arguments
-- `file_def::String` is the path to the default YAML file.
-- `file_spe::String` is the path to the specific YAML file.
-- `file_out::String` is the path to the output file where the result will be written.
-
-# Examples
-```julia
-merge_yaml_deep!("default.yaml", "specific.yaml", "output.yaml")
-```
-"""
-function merge_yaml_deep!(file_def::String, file_spe::String, file_out::String)
+function merge_yaml!(file_def::String, file_story::String, file_out::String, config::DeepConfig)
     # read the input file as txt
-    def_txt = open(file_def) do f
+    txt_def = open(file_def) do f
         readlines(f)
     end
-    spe_txt = open(file_spe) do f
+    txt_def = [x for x ∈ txt_def if x != ""]
+    txt_story = open(file_story) do f
         readlines(f)
     end
-    def_txt = [x for x ∈ def_txt if x != ""]
+
     # retrieve the "&" tags
-    default_tags = filter(x -> occursin("&", x), def_txt)
+    default_tags = filter(x -> occursin("&", x), txt_def)
     tags = Dict()
     for l ∈ default_tags
         tmp = split(l, ":")
@@ -205,27 +194,27 @@ function merge_yaml_deep!(file_def::String, file_spe::String, file_out::String)
 
     # retrieve the "<<: *" tags
     # the <<: tag must be right under the parent for this to work
-    default_tags_star = filter(x -> occursin("<<:", x), def_txt)
+    default_tags_star = filter(x -> occursin("<<:", x), txt_def)
     tags_star = Dict()
     for l ∈ unique(default_tags_star)
-        i_s = findall(x -> x == l, def_txt)
+        i_s = findall(x -> x == l, txt_def)
         for i ∈ i_s
-            tags_star[get_path(def_txt, i)] = def_txt[i]
+            tags_star[get_path(txt_def, i)] = txt_def[i]
         end
     end
 
     # remove the tags from the default and storyline file
-    def_txt = filter(x -> !occursin("<<:", x), def_txt)
-    spe_txt = filter(x -> !occursin("<<:", x), spe_txt)
+    txt_def = filter(x -> !occursin("<<:", x), txt_def)
+    txt_story = filter(x -> !occursin("<<:", x), txt_story)
 
     # parse them as nested dictionary
-    def_dat = YAML.load(join(def_txt, "\n"); dicttype=OrderedDict)
-    spe_dat = YAML.load(join(spe_txt, "\n"); dicttype=OrderedDict)
+    dict_def = YAML.load(join(txt_def, "\n"); dicttype=OrderedDict)
+    dict_story = YAML.load(join(txt_story, "\n"); dicttype=OrderedDict)
 
     # find the elements from spec_file in filedef and update the values
-    to_change = traverse_dict(spe_dat)
-    merged = update_dict(def_dat, to_change)
+    to_change = traverse_dict(dict_story)
+    dict_dest = update_dict(dict_def, to_change)
 
     # readd the tags and save the file
-    re_add_tags!(file_out, merged, tags, tags_star)
+    re_add_tags!(file_out, dict_dest, tags, tags_star)
 end

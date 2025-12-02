@@ -406,3 +406,39 @@ Returns the `ref_element` field of a `AbstractSystem` `system`.
 """
 EMB.get_nodes(system::AbstractSystem) =
     filter(el -> isa(el, Vector{<:EMB.Node}), EMB.get_elements_vec(system))[1]
+
+"""
+    abstract type AbstractConfig
+
+Abstract supertype for different configuration options when using storylines.
+"""
+abstract type AbstractConfig end
+
+"""
+    struct DeepConfig <: AbstractConfig
+
+Concrete type for deep merging.
+"""
+struct DeepConfig <: AbstractConfig end
+
+"""
+    struct NormalConfig <: AbstractConfig
+
+Concrete type for normal merging.
+"""
+struct NormalConfig <: AbstractConfig end
+
+"""
+    StoryConfig(config::String)
+
+Translate the string `config` into a corresponding [`AbstractConfig`](@ref) type.
+A value of `deep` returns a [`DeepConfig`](@ref) while a value of `normal` returns a
+[`NormalConfig`](@ref).
+"""
+function StoryConfig(config::String)
+    if config == "deep"
+        return DeepConfig()
+    elseif config == "normal"
+        return NormalConfig()
+    end
+end

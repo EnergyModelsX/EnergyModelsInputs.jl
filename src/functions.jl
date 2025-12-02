@@ -201,9 +201,19 @@ function create_casedata(
         dir_dest = mktempdir(dir_src; prefix = "emx_", cleanup = true)
     end
 
-    # Merge or copy the different files into a separate folder
+    # Load the config file for the storyline
+    if !isa(storyline, BaseStoryline)
+        config =
+            YAML.load_file(joinpath(dir_src, name_base(storyline), "storyline_config.yml"))
+    end
     for file ∈ file_names(casetype)
-        merge_inputs_storyline!(dir_src, dir_dest, file, storyline)
+        # Extract the configuration key and copy the files
+        if !isa(storyline, BaseStoryline)
+            conf_type = StoryConfig(occursin("case", file) ? config["case"] : config[file])
+        else
+            conf_type = NormalConfig()
+        end
+        cp_input!(dir_src, dir_dest, file, conf_type, storyline)
     end
 
     # Merge the individual files into a single file for the application of merge keys
