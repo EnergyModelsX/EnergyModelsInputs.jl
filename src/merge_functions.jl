@@ -25,9 +25,7 @@ function merge_case!(
         end
     end
     # Load the merged file using YAML, this removes duplicate, keeping the data coming last
-    disable_logging(Error)
     merged_data = YAML.load_file(joinpath(folder, case_name * "_merged.yml"))
-    disable_logging(Debug)
 
     # Save this cleaned data as a yml file
     YAML.write_file(joinpath(folder, case_name * "_merged.yml"), merged_data)
@@ -57,9 +55,7 @@ function merge_inputs_storyline!(
     casetype::AbstractInputCase,
 )
     # Load the config file for the storyline
-    disable_logging(Error)
     config = YAML.load_file(joinpath(folder, "Default", "storyline_config.yml"))
-    disable_logging(Debug)
 
     # Iterate through the individual files and merge the files
     for file ∈ file_names(casetype)
