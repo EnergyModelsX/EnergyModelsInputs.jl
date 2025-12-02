@@ -1,5 +1,5 @@
 """
-    merge_case!(folder::String, casetype::AbstractInputCase, storyline::AbstractStoryline)
+    merge_case!(dir::String, casetype::AbstractInputCase, storyline::AbstractStoryline)
 
 Merges the different YAML files into a single large file to allow for the application of the
 merge key (default) concept of the YAML language. The single file has the suffix `_merged`.
@@ -8,27 +8,63 @@ The default approach for an [`AbstractInputCase`](@ref) utilizes the order speci
 [`merge_names`](@ref).
 
 # Arguments
-- `folder::String` is the directory where the YAML files are located.
+- `dir::String` is the directory where the YAML files are located.
 - `casetype::AbstractInputCase` is the specified input case file.
 - `storyline` is the storyline object.
 """
 function merge_case!(
-    folder::String,
+    dir::String,
     casetype::AbstractInputCase,
     storyline::AbstractStoryline,
 )
     case_name = name(casetype)
-    open(joinpath(folder, case_name * "_merged.yml"), "w") do file
+    open(joinpath(dir, case_name * "_merged.yml"), "w") do file
+        # Add all the standard files where we do not have to worry about modifying the
+        # entries when utilizing a directory
         for file_name ∈ merge_names(casetype)
-            write(file, read(joinpath(folder, file_name * ".yml"), String))
-            write(file, "\n")
+            file_dest = joinpath(dir, file_name)
+            if isfile(file_dest * ".yml")
+                write(file, read(file_dest * ".yml", String))
+                write(file, "\n")
+            else
+                sub_files = filter(endswith(".yml"), readdir(file_dest))
+
+                # Write all sub files into
+                for sub_file ∈ sub_files
+                    write(file, read(joinpath(file_dest, sub_file), String))
+                    write(file, "\r\n")
+                end
+            end
         end
+
+        # Add the case file
+        case_dest = joinpath(dir, case_name)
+        if isfile(case_dest * ".yml")
+            write(file, read(case_dest * ".yml", String))
+            write(file, "\n")
+        else
+            # Identify all subfiles and iterate through them
+            case_files = filter(endswith(".yml"), readdir(case_dest))
+            for element ∈ element_names(casetype)
+
+                # Identify the files for a given type
+                sub_files = filter(startswith(element), case_files)
+                !isempty(sub_files) && write(file, "$(element):\r\n")
+                for sub_file ∈ sub_files
+                    sub_str = read(joinpath(case_dest, sub_file), String)
+                    idx = findfirst("\n", sub_str)[1]
+                    write(file, sub_str[idx+1:end])
+                    write(file, "\r\n")
+                end
+            end
+        end
+
     end
     # Load the merged file using YAML, this removes duplicate, keeping the data coming last
-    merged_data = YAML.load_file(joinpath(folder, case_name * "_merged.yml"))
+    merged_data = YAML.load_file(joinpath(dir, case_name * "_merged.yml"))
 
     # Save this cleaned data as a yml file
-    YAML.write_file(joinpath(folder, case_name * "_merged.yml"), merged_data)
+    YAML.write_file(joinpath(dir, case_name * "_merged.yml"), merged_data)
 end
 
 """

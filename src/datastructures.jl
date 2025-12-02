@@ -179,10 +179,11 @@ end
 
 Returns an Array of the file names in the correct order for the copying operation.
 
-The default order is given by the file names in the fields 1) `global_data`, 2) `resource_file`,
-3) `tech_file`, and 4) `case_name` while a [`GeoBaseCase`](@ref) changes this to
-1) `global_data`, 2) `resource_file`, 3) `tech_file`, 4) `region_file`, 5) `mode_file`, and
-4) `case_name`
+The order is given by the file names in the fields
+* [`BaseCase`](@ref): 1) `global_data`, 2) `resource_file`, 3) `tech_file`, and 4)
+  `case_name`.
+* [`GeoBaseCase`](@ref): 1) `global_data`, 2) `resource_file`, 3) `tech_file`, 4)
+  `region_file`, 5) `mode_file`, and 4) `case_name`.
 """
 file_names(case::BaseCase) =
     [case.global_data_file, case.resource_file, case.tech_file, case.case_name]
@@ -193,13 +194,28 @@ file_names(case::GeoBaseCase) =
     ]
 
 """
+    element_names(case::BaseCase)
+    element_names(case::GeoBaseCase)
+
+Returns an Array of the elements names in the correct order for the merging operation.
+
+The order is given by
+* [`BaseCase`](@ref): "tech" and "link".
+* [`GeoBaseCase`](@ref): "area" and "transmission".
+"""
+element_names(case::BaseCase) = ["techs", "links"]
+element_names(case::GeoBaseCase) = ["Areas", "Transmissions"]
+
+"""
     merge_names(case::AbstractInputCase)
 
 Returns an Array of the file names in the correct order for the merging operation.
 
-The default approach uses the values provided by [`file_names`](@ref) from the third entry.
+The default approach uses the values provided by [`file_names`](@ref) from the third entry
+up to the second last. This implies it omits the `global_data_file`, the `resource_file`,
+and the `case_name` file.
 """
-merge_names(case::AbstractInputCase) = file_names(case)[3:end]
+merge_names(case::AbstractInputCase) = file_names(case)[3:end-1]
 
 """
     abstract type AbstractExtraCaseData
