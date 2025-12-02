@@ -91,7 +91,6 @@ function cp_input!(
     config::AbstractConfig,
     storyline::AbstractStoryline,
 )
-
     # Extract the file names for simplified utilization later
     file_base = joinpath(dir_src, name_base(storyline), file)
     file_story = joinpath(dir_src, name(storyline), file)
@@ -100,6 +99,39 @@ function cp_input!(
     # Merge the corresponding file or copy it
     if isfile(file_story * ".yml") && isfile(file_base * ".yml")
         merge_yaml!(file_base * ".yml", file_story * ".yml", file_dest * ".yml", config)
+    elseif isdir(file_story) && isdir(file_base)
+        # Get all subfiles for the given type and crate the new directory
+        sub_files = filter(endswith(".yml"), readdir(file_base))
+        mkpath(joinpath(dir_dest, file))
+        # Copy all sub files into a new folder
+        for sub_file ∈ sub_files
+            if isfile(joinpath(file_story, sub_file))
+                merge_yaml!(
+                    joinpath(file_base, sub_file),
+                    joinpath(file_story, sub_file),
+                    joinpath(file_dest, sub_file),
+                    config,
+                )
+            else
+                cp(
+                    joinpath(file_base, sub_file),
+                    joinpath(file_dest, sub_file);
+                    force = true,
+                )
+            end
+        end
+    elseif isfile(file_story * ".yml") && isdir(file_base)
+        throw(ErrorException(
+            "The provided `" * file * "` is a folder in the base directory " *
+            "$(name_base(storyline)) and a `.yml` file in the storyline directory " *
+            "$(name(storyline)). It must be of the same type."
+        ))
+    elseif isdir(file_story) && isfile(file_base * ".yml")
+        throw(ErrorException(
+            "The provided `" * file * "` is a `.yml` file in the directory " *
+            "$(name_base(storyline)) and a folder in the storyline directory " *
+            "$(name(storyline)). It must be of the same type."
+        ))
     else
         cp_input!(dir_src, dir_dest, file, config, BaseStoryline(name_base(storyline)))
     end
