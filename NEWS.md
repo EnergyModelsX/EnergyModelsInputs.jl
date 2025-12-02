@@ -3,6 +3,7 @@
 ## Unversioned
 
 * Allow for defaults used within a file through moving to `OrderedDict` from `Dict`.
+* Removed the logging disabling introduced in Version 0.6.0 as it is solved in `YAML.jl`.
 
 ## Version 0.6.4 (2025-09-05)
 

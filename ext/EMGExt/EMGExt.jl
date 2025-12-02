@@ -9,7 +9,6 @@ using JuMP
 using TimeStruct
 using YAML
 using Distances
-using Logging
 using OrderedCollections
 
 const EMB = EnergyModelsBase

@@ -16,7 +16,6 @@ using YAML
 using CSV
 using DataFrames
 using Distances
-using Logging
 
 const EMB = EnergyModelsBase
 
