@@ -1,0 +1,27 @@
+Areas:
+  Coal:
+    name: Coal area
+    id: "coal_area"
+    latitude: 59.921
+    longitude: 10.751
+    type: RefArea
+    techs:
+      <<: *default_region_a_techs
+  NG:
+    name: Natural gas area
+    id: "ng_area"
+    latitude: 53.45
+    longitude: 6.83
+    type: RefArea
+    techs:
+      <<: *default_region_b_techs
+
+Transmissions:
+  ng_area-coal_area:
+    from: "ng_area"
+    to: "coal_area"
+    modes:
+      powerline:
+        <<: *default_power_line
+      co2_pipe:
+        <<: *default_co2_pipeline

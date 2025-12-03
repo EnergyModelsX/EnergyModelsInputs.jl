@@ -1,0 +1,9 @@
+Areas:
+  Coal:
+    name: Coal area
+    id: "coal_area"
+    latitude: 59.921
+    longitude: 10.751
+    type: RefArea
+    techs:
+      <<: *default_region_a_techs

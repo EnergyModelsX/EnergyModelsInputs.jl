@@ -53,6 +53,9 @@ include("utils.jl")
         @testset "Investments" begin
             include("test_EMB_EMI.jl")
         end
+        @testset "Folder_structure" begin
+            include("test_EMB_folder.jl")
+        end
     end
 
     @testset "Input | Geography" begin
@@ -64,6 +67,9 @@ include("utils.jl")
         end
         @testset "Investments" begin
             include("test_EMG_EMI.jl")
+        end
+        @testset "Folder_structure" begin
+            include("test_EMG_folder.jl")
         end
     end
 

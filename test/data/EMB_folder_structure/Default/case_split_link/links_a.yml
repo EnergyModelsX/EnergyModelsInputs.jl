@@ -1,0 +1,17 @@
+links:
+  source_ng-power_plant_ng_ccgt_ccs:
+    <<: *default_direct
+    from: source_ng
+    to: power_plant_ng_ccgt_ccs
+  source_coal-power_plant_coal:
+    <<: *default_direct
+    from: source_coal
+    to: power_plant_coal
+  power_plant_coal-demand_el:
+    <<: *default_direct
+    from: power_plant_coal
+    to: demand_el
+  power_plant_ng_ccgt_ccs-demand_el:
+    <<: *default_direct
+    from: power_plant_ng_ccgt_ccs
+    to: demand_el

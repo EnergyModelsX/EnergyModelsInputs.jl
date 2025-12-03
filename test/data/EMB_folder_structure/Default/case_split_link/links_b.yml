@@ -1,0 +1,9 @@
+links:
+  power_plant_coal-co2_storage:
+    <<: *default_direct
+    from: power_plant_coal
+    to: co2_storage
+  power_plant_ng_ccgt_ccs-co2_storage:
+    <<: *default_direct
+    from: power_plant_ng_ccgt_ccs
+    to: co2_storage

@@ -1,0 +1,7 @@
+techs:
+  power_plant_ng_ccgt_ccs:
+    capacity: 0
+    additional_data: [EmissionsData, InvestmentData]
+  co2_storage:
+    charge_capacity: 0
+    additional_data: [StorageInvestmentData]

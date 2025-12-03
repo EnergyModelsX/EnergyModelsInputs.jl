@@ -1,0 +1,24 @@
+techs:
+  source_coal:
+    type: RefSource
+    capacity: 100
+    OPEX_variable: 9
+    OPEX_fixed: 0
+    output:
+      coal: 1
+  power_plant_coal:
+    type: RefNetworkNode
+    capacity: 25
+    OPEX_variable: 6
+    OPEX_fixed: 0.0
+    input:
+      coal: 2.5
+    output:
+      power: 1
+    additional_data: [EmissionsData]
+    emissions_type: EmissionsEnergy
+  demand_el:
+    <<: *default_demand_el
+    capacity: 'joinpath(pwd(),"data","EMB_folder_structure","Default","time_series","demand_el_cap.csv")'
+    penalty_surplus: 0
+    penalty_deficit: 1e6

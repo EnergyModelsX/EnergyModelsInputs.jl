@@ -1,0 +1,29 @@
+default_co2_storage: &default_co2_storage
+  type: RefStorage
+  storage_behavior: AccumulatingEmissions
+  charge_parameters_type: StorCapOpex
+  level_parameters_type: StorCap
+  charge_OPEX_variable: 9.1
+  charge_OPEX_fixed: 0
+  charge_capacity: 60
+  level_capacity: 600
+  resource_stored: CO2
+  input:
+    CO2: 1
+    power: 0.02
+  output:
+    CO2: 1
+  additional_data: []
+  invest_charge_CAPEX: 200000
+  invest_charge_max_installed: 60
+  invest_charge_max_add: 5
+  invest_charge_min_add: 0
+  invest_charge_investment_mode: Continuous
+
+default_demand_el: &default_demand_el
+  type: RefSink
+  capacity: 100
+  penalty_surplus: 0
+  penalty_deficit: 1e6
+  input:
+    power: 1
