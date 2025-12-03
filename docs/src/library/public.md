@@ -9,12 +9,13 @@ EnergyModelsInputs
 ## [Storylines](@id lib-pub-storylines)
 
 `Storylines` are used to define variations on the default case. It can be used for instance to implement different scenarios for costs or for studying various energy system compositions.
-The package exports the type `RefStoryline` but it is possible to create a specific storyline as a subtype of `AbstractStoryline` to make more systematic changes, for instance doubling the cost of all storages.
+The package exports the types `BaseStoryline` and `Storyline` but it is possible to create a specific storyline as a subtype of `AbstractStoryline` to make more systematic changes, for instance doubling the cost of all storages.
 Note that these changes are currently experimental
 
 ```@docs
 AbstractStoryline
-RefStoryline
+BaseStoryline
+Storyline
 ```
 
 ## [Cases](@id lib-pub-cases)

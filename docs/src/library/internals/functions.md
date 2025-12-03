@@ -44,6 +44,7 @@ create_single_link
 #### [General utility functions](@id lib-int-util-gen)
 
 ```@docs
+cp_input!
 match_node
 save_results
 ```
@@ -52,9 +53,7 @@ save_results
 
 ```@docs
 merge_case!
-merge_inputs_storyline!
 merge_yaml!
-merge_yaml_deep!
 ```
 
 #### [Storyline utility functions](@id lib-int-util-storyline)

@@ -26,3 +26,18 @@ In practice, you can replace in your input files all used values through the rep
 !!! warning "Using functions"
     If you utilize in your code some of the functions provided in the different packages for extracting the fields, you must be careful not to replace these.
     It is hence advised to use replace all only in the *data* folder.
+
+### [`Storyline` changes](@id how_to-update-06-story)
+
+We introduces some changes to the storyline concepts.
+We allow now for a different name for the `Default` folder and renamed RefStoryline to [`Storyline`](@ref).
+
+The potential for a different name for the default folder is introduced through the [`BaseStoryline`](@ref).
+If you do not provide an input, that is do not include it to the functions [`setup_case`](@ref) or [`setup_case_model`](@ref), it will utilize the folder name *Default* in which you must provide your case data.
+You can however also pass an argument as string to [`BaseStoryline`](@ref) and add it as input to [`setup_case`](@ref) or [`setup_case_model`](@ref).
+This string corresponds then to the folder of your default case data.
+
+If you have changed the name for your default folder, you must also provde the name to a [`Storyline`](@ref) as second argumnet.
+
+!!! note "`RefStoryline` to `Storyline`"
+    While the naming changes are not breaking as we provide constructor, we highly encourage you to replace `RefStoryline` with `Storyline` in your model to adjust for the changes.

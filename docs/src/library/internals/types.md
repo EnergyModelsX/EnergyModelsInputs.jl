@@ -33,6 +33,15 @@ EnergyModelsInputs.AbstractCaseData
 EnergyModelsInputs.CaseData
 ```
 
+## [Storyline configuration types](@id lib-int-types-stor_config)
+
+```@docs
+EnergyModelsInputs.AbstractConfig
+EnergyModelsInputs.DeepConfig
+EnergyModelsInputs.NormalConfig
+EnergyModelsInputs.StoryConfig
+```
+
 ## [Types for EMX system containers](@id lib-int-types-containers)
 
 ```@docs

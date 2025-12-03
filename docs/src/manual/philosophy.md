@@ -132,7 +132,6 @@ The *deep* merge on the other hand, goes through the whole tree structure and on
 
     In addition, you cannot add new parameters in the *deep* mode.
 
-
 !!! note "Using storylines"
     Storylines should not be confused with sensitivities.
     The aim of providing storylines is to provide general changes to technologies or time series.

@@ -3,6 +3,29 @@
 The package relies on input data using the YAML format and timeseries contained in CSV files.
 This section presents the structure those files must have to function with this package.
 
+!!! tip "Large YAML files"
+    If your YAML files are rather large, you can also split them into multiple sub files.
+    This is applicable for `techs.yml`, `areas.yml`, `transmission_modes.yml`, and your `case.yml` file.
+    In this case, you must utilize instead a folder called `techs`, `areas`, `transmission_modes` or based on you `case` name.
+
+    The names for the subfiles in the folder
+    * can have any name as long as they are YAML files in the corresponding folder for  `techs`, `areas`, or `transmission_modes` as all YAML files will be included although you cannot use the default functionality for different files, but
+    * must follow a given structure for the `case` name folder:
+      * You cannot include in a single file both `links` and `nodes` when not using `EnergyModelsGeography` or `Areas` and `Transmissions` when using `EnergyModelsGeography`.
+      * All files including `Node`s must as first line have `nodes:` and the proper indentation for the specific nodes.
+        The file must furthermore start with the prefix *nodes_*.
+      * All files including `Link`s must as first line have `links:` and the proper indentation for the specific links.
+        The file must furthermore start with the prefix *links_*.
+        The file is however not required.
+      * All files including `Area`s must as first line have `Areas:` and the proper indentation for the specific areas.
+        The file must furthermore start with the prefix *Areas_*.
+      * All files including `Transmission`s must as first line have `Transmissions:` and the proper indentation for the specific transmission corridors.
+        The file must furthermore start with the prefix *Transmissions_*.
+
+    !!! warning
+        If you utilize storylines, you must have the same structure in the *storyline* folder as in the *Default* folder.
+        It is **not** possible to utilize, *e.g.*, a file in the *Default* folder and a folder in the *storyline* folder.
+
 ## [YAML files](@id man-format-yaml)
 
 The types of YAML files may vary depending on the packages that you want to use in your model.
