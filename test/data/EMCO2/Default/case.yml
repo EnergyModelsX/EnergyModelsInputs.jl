@@ -1,18 +1,18 @@
-techs: 
+techs:
   co2_source:
     type: CO2Source
     capacity: 10
     OPEX_variable: -100
     OPEX_fixed: 0
-    output: 
-      CO2: 1
+    output:
+      co2: 1
 
   ng_source:
     type: RefSource
     capacity: 10000
     OPEX_variable: 25
     OPEX_fixed: 0
-    output: 
+    output:
       NG: 1
 
   ccgt:
@@ -28,7 +28,7 @@ techs:
     co2_proxy_resource: CO2_proxy
     emissions_type: CaptureEnergyEmissions
     emissions_CO2_capture: 1.0
-    
+
   ccs_retrofit:
     type: CCSRetroFit
     capacity: 200
@@ -37,12 +37,12 @@ techs:
     input:
       NG: 1
     output:
-      CO2: 0
+      co2: 0
     additional_data: [EmissionsData]
     co2_proxy_resource: CO2_proxy
     emissions_type: CaptureFlueGas
     emissions_CO2_capture: 0.9
-    
+
   co2_storage:
     type: CO2Storage
     charge_parameters_type: StorCapOpexVar
@@ -51,17 +51,17 @@ techs:
     level_OPEX_fixed: 10
     charge_capacity: 200
     charge_OPEX_variable: 6
-    stored_resource: CO2
-    input: 
-      CO2: 1.0
+    stored_resource: co2
+    input:
+      co2: 1.0
       Power: 0.02
-      
+
   electricity_demand:
     type: RefSink
     capacity: 500
     penalty_surplus: 0
     penalty_deficit: 500
-    input: 
+    input:
       Power: 1
     additional_data:
 

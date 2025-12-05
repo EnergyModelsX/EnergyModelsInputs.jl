@@ -40,6 +40,8 @@ CO2:
 ### [`global_data.yml`](@id man-format-yaml-global)
 
 The global data file is used to define global parameters for the study such as the discount rate (`discount_rate`) when using `EnergyModelsInvestments` or the emission limits (`emission_limit`) and emission price (`emission_price`).
+It furthermore allows the user to utilize a different name for the CO₂ resource (`co2_instance`).
+If the latter is not specified, it will assume that the name for your CO₂ resource is `CO2`.
 
 Example:
 
@@ -51,11 +53,12 @@ emission_price: # Cost associated with each unit of emissions for all ResourceEm
   CO2 : [30 ,60, 100, 150]
   NG : 0
 discount_rate: 0.07
+co2_instance: CO2
 ```
 
-!!! note "Specifying limits"
+!!! warning "Specifying limits"
     You **must** specify the fields `emission_limit` and `emission_price` for all instances of [`ResourceEmit`](@extref EnergyModelsBase.ResourceEmit) types.
-    The indiviudal types are specified in the [`resources.yml`](@ref man-format-yaml-resources) file.
+    The individual types are specified in the [`resources.yml`](@ref man-format-yaml-resources) file.
 
 ### [`techs.yml`](@id man-format-yaml-techs)
 
