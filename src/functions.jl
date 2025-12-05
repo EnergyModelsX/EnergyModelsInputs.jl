@@ -288,10 +288,11 @@ function create_modeltype(
 )
     # Read the global data and create the modeltype
     data = YAML.load_file(joinpath(folder, "global_data.yml"))
+    co2_name = haskey(data, "co2_instance") ? data["co2_instance"] : "CO2"
     return OperationalModel(
         resource_dict(Dict(data["emission_limit"]), 𝒫, 𝒯),
         resource_dict(Dict(data["emission_price"]), 𝒫, 𝒯),
-        match_resource("CO2", 𝒫),
+        match_resource(co2_name, 𝒫),
     )
 end
 

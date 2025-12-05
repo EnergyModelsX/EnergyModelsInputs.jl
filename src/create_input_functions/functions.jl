@@ -114,6 +114,7 @@ function create_global_data_file(modeltype::EnergyModel, folder_default::String,
     model_dict = OrderedDict(
         "emission_limit" => extract_values(emission_limit(modeltype), misc),
         "emission_price" => extract_values(emission_price(modeltype), misc),
+        "co2_instance" => co2_instance(modeltype),
     )
     @info "Writing $filename"
     YAML.write_file(filename, model_dict)

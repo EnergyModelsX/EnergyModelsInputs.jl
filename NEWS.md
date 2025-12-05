@@ -4,6 +4,8 @@
 
 * Allow for defaults used within a file through moving to `OrderedDict` from `Dict`.
 * Removed the logging disabling introduced in Version 0.6.0 as it is solved in `YAML.jl`.
+* Allow for a different id for the CO₂ resource through the field `co2_instance` in `global_data.yml`.
+  If not specified, it falls back to `CO2`.
 
 ## Version 0.6.4 (2025-09-05)
 
