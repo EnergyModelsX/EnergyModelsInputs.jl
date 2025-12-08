@@ -50,7 +50,7 @@ function INP.create_single_node(
             𝒯,
             storyline,
         ),
-        match_resource(node_data["stored_resource"], 𝒫),
+        match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
@@ -76,7 +76,7 @@ function INP.create_single_node(
         time_profile(node_data["OPEX_fixed"], 𝒯),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        match_resource(node_data["co2_proxy_resource"], 𝒫),
+        match_resource(node_data["resource_co2_proxy"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
 end

@@ -61,7 +61,7 @@ The individual fields of a [`SimpleHydrogenStorage`](@extref EnergyModelsHydroge
   !!! warning "Parameter types"
       `SimpleHydrogenStorage` nodes require the specification of a capacity for both the charge and level parameters.
       Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
-- **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`input`*) are the ids of the input `Resource`s and corresponding conversion values.
   The conversion value for the stored `Resource` is not considered.
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
@@ -114,8 +114,8 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
   !!! warning "Parameter types"
       `HydrogenStorage` nodes require the specification of a capacity for both the charge and level parameters.
       Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
-- **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
-- **`electricity_resource`**-(*`el_res`*) is the electricity `Resource`'s id.
+- **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`resource_electricity`**-(*`el_res`*) is the electricity `Resource`'s id.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.

@@ -71,7 +71,7 @@ The individual fields of a `HydroStor` node are described in more detail in the 
   The current implementation does not allow for a violation of the constraint, although this can be implemented in a latter stage.
   All values have to be in the range [0,1].
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
@@ -142,7 +142,7 @@ The individual fields of a `PumpedHydroStor` node are described in more detail i
   The current implementation does not allow for a violation of the constraint, although this can be implemented in a latter stage.
   All values have to be in the range [0,1].
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
@@ -192,7 +192,7 @@ The individual fields of a `HydroReservoir` node are described in more detail in
   It is depending on rivers flowing into the reservoir or rainfall.
   The inflow has to be able, in combination with the initial level, to provide the required minimum level in the first operational period of each strategic period.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
@@ -216,7 +216,7 @@ The individual fields of a `HydroGate` node are described in more detail in the 
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`water_resource`**-(*`resource`*) is the used water resource within the drainage area.
+- **`resource_water`**-(*`resource`*) is the used water resource within the drainage area.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
@@ -238,8 +238,8 @@ The fields are the same for both node types.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`electricity_resource`**-(*`resource`*) is the used electricity resource.
-- **`water_resource`**-(*`resource`*) is the used water resource within the drainage area.
+- **`resource_electricity`**-(*`resource`*) is the used electricity resource.
+- **`resource_water`**-(*`resource`*) is the used water resource within the drainage area.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
@@ -263,7 +263,7 @@ The description of the different approaches for a `ScheduleConstraint` data type
   [`MaxSchedule`](@extref EnergyModelsRenewableProducers.MaxSchedule), and
   [`EqualSchedule`](@extref EnergyModelsRenewableProducers.EqualSchedule).
 - **`schedule_resource`**-(*`resource`*) is the chosen resource type for the scheduling constraints.
-  It must be given by either the `electricity_resource` (`HydroPump` and `HydroGenerator` nodes) or `water_resource` (all detailed hydropower nodes).
+  It must be given by either the `resource_electricity` (`HydroPump` and `HydroGenerator` nodes) or `resource_water` (all detailed hydropower nodes).
 - **`schedule_value`**-(*`value`*) is the specified value *relative* to the capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`schedule_flag`**-(*`flag`*) is a flag saying whether the constraints should be active in a given operational period or not.\
@@ -321,7 +321,7 @@ The individual fields of a `Battery` node are described in more detail in the *[
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.

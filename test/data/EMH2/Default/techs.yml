@@ -1,24 +1,24 @@
 direct_link: &default_direct
-  type: Direct 
+  type: Direct
   formulation: Linear
   to:
-  from: 
+  from:
 
 el_source: &default_el_source
   type: RefSource
   capacity: 100
   OPEX_variable: 30
   OPEX_fixed: 0
-  output: 
+  output:
     power: 1
   additional_data: []
-  
+
 ng_source: &default_ng_source
   type: RefSource
   capacity: 100
   OPEX_variable: 9
   OPEX_fixed: 0
-  output: 
+  output:
     ng: 1
   additional_data: []
 
@@ -75,7 +75,7 @@ h2_storage: &default_h2_storage
   level_parameters_type: StorCap
   level_capacity: 200
   charge_capacity: 10
-  stored_resource: H2
+  resource_stored: H2
   discharge_to_charge: 2.0
   level_to_charge: 20.0
   additional_data: []
@@ -85,15 +85,15 @@ h2_demand: &default_h2_demand
   capacity: 50
   penalty_surplus: 0
   penalty_deficit: 100
-  input: 
+  input:
     H2: 1
   additional_data: []
-  
+
 co2_storage: &default_co2_storage
   type: RefSink
   capacity: 0
   penalty_surplus: 9.1
   penalty_deficit: 20
-  input: 
+  input:
     CO2: 1
   additional_data: []

@@ -106,11 +106,11 @@ function INP.input_map(node::HydrogenStorage)
     if EMB.has_level_OPEX_fixed(node)
         map["level_OPEX_fixed"] = x -> opex_fixed(level(x))
     end
-    map["stored_resource"] = storage_resource
+    map["resource_stored"] = storage_resource
 
     map["level_to_charge"] = EMH2.level_charge
     map["discharge_to_charge"] = EMH2.discharge_charge
-    map["electricity_resource"] = EMH2.electricity_resource
+    map["resource_electricity"] = EMH2.electricity_resource
     map["pressure_minimum"] = EMH2.p_min
     map["pressure_charge"] = EMH2.p_charge
     map["pressure_maximum"] = EMH2.p_max

@@ -13,8 +13,8 @@ function INP.input_map(node::HeatPump)
     map["temperature_source"] = EMHeat.t_source
     map["temperature_sink"] = EMHeat.t_sink
     map["carnot_efficiency"] = EMHeat.eff_carnot
-    map["heat_resource"] = EMHeat.heat_in_resource
-    map["driving_force_resource"] = EMHeat.driving_force_resource
+    map["resource_heat"] = EMHeat.heat_in_resource
+    map["resource_driving_force"] = EMHeat.driving_force_resource
     map["output"] = INP.output_dict
 
     return map

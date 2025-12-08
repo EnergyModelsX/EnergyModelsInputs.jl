@@ -51,7 +51,7 @@ The individual fields of a [`CO2Storage`](@extref EnergyModelsCO2.CO2Storage) no
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`stored_resource`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
@@ -88,7 +88,7 @@ The fields are the same for both node types.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`input`**-(*`input`*) are the input `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
-- **`co2_proxy_resource`**-(*`co2_proxy`) is the proxy resource used for CO₂ to avoid problems.
+- **`resource_co2_proxy`**-(*`co2_proxy`) is the proxy resource used for CO₂ to avoid problems.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\

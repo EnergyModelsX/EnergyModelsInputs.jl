@@ -106,7 +106,7 @@ function input_map(node::Storage)
             map["discharge_OPEX_fixed"] = x -> opex_fixed(discharge(x))
         end
     end
-    map["stored_resource"] = x -> storage_resource(x)
+    map["resource_stored"] = x -> storage_resource(x)
     if has_input(node)
         map["input"] = input_dict
     end

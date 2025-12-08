@@ -20,7 +20,7 @@ function INP.input_map(node::HydroReservoir)
     map["level_parameters_type"] = x -> typeof(x.vol)
     map["level_capacity"] = x -> capacity(x.vol)
     map["level_inflow"] = EMRP.vol_inflow
-    map["stored_resource"] = x -> storage_resource(x)
+    map["resource_stored"] = x -> storage_resource(x)
     return map
 end
 function INP.input_map(node::HydroGate)
@@ -29,7 +29,7 @@ function INP.input_map(node::HydroGate)
     )
     INP.add_capacity_field!(map, node)
     INP.add_opex_fields!(map, node)
-    map["water_resource"] = x -> x.resource
+    map["resource_water"] = x -> x.resource
     return map
 end
 function INP.input_map(node::EMRP.HydroUnit)
@@ -38,8 +38,8 @@ function INP.input_map(node::EMRP.HydroUnit)
     )
     INP.add_capacity_field!(map, node)
     INP.add_opex_fields!(map, node)
-    map["electricity_resource"] = EMRP.electricity_resource
-    map["water_resource"] = EMRP.water_resource
+    map["resource_electricity"] = EMRP.electricity_resource
+    map["resource_water"] = EMRP.water_resource
     map["pq_type"] = x -> typeof(EMRP.pq_curve(x))
     map["pq_power_level"] = x -> EMRP.power_level(EMRP.pq_curve(x))
     map["pq_discharge_level"] = x -> EMRP.discharge_level(EMRP.pq_curve(x))

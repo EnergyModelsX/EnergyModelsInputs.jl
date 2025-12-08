@@ -1,10 +1,10 @@
-techs: 
+techs:
   water_source:
     type: RefSource
     capacity: 0
     OPEX_variable: 0
     OPEX_fixed: 0
-    output: 
+    output:
       Water: 1
 
   reservoir_up:
@@ -13,7 +13,7 @@ techs:
     level_parameters_type: StorCap
     level_capacity: 10
     level_inflow: 0.036
-    stored_resource: Water
+    resource_stored: Water
     additional_data: [ScheduleConstraint]
 
     schedule_type: "MinSchedule"
@@ -28,7 +28,7 @@ techs:
     level_parameters_type: StorCap
     level_capacity: 10
     level_inflow: 0.0
-    stored_resource: Water
+    resource_stored: Water
 
   hydro_gen_up:
     type: HydroGenerator
@@ -36,8 +36,8 @@ techs:
     capacity: 20
     OPEX_variable: 0
     OPEX_fixed: 0
-    electricity_resource: Power
-    water_resource: Water
+    resource_electricity: Power
+    resource_water: Water
     pq_power_level: [0.0, 0.5, 1.0]
     pq_discharge_level: [0.0, 0.0018, 0.00396]
     additional_data: [ScheduleConstraint]
@@ -54,8 +54,8 @@ techs:
     capacity: 20
     OPEX_variable: 0
     OPEX_fixed: 0
-    electricity_resource: Power
-    water_resource: Water
+    resource_electricity: Power
+    resource_water: Water
     pq_power_level: [0.0, 0.5, 1.0]
     pq_discharge_level: [0.0, 0.0018, 0.00396]
 
@@ -64,8 +64,8 @@ techs:
     capacity: 30
     OPEX_variable: 0
     OPEX_fixed: 0
-    electricity_resource: Power
-    water_resource: Water
+    resource_electricity: Power
+    resource_water: Water
     pq_type: PqPoints
     pq_power_level: [0.0, 0.5, 1.0]
     pq_discharge_level: [0.0, 0.0014, 0.0024]
@@ -82,8 +82,8 @@ techs:
     capacity: 0.072
     OPEX_variable: 0
     OPEX_fixed: 0
-    water_resource: Water
-  
+    resource_water: Water
+
   ocean:
     type: RefSink
     capacity: 0
@@ -91,7 +91,7 @@ techs:
     penalty_deficit: 0
     input:
       Water: 1
- 
+
   market_sell:
     type: RefSink
     capacity: 0

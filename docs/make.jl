@@ -67,8 +67,9 @@ makedocs(
             "Hydrogen"=>"extensions/emh2.md",
             "Heat"=>"extensions/emheat.md",
         ],
-        "How-to" => Any[
+        "How to" => Any[
             "Create input files"=>"how-to/create-input-files-from-case.md",
+            "Update models"=>"how-to/update-models.md",
         ],
         "Library" => Any[
             "Public"=>"library/public.md",
