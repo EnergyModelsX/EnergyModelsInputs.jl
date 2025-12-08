@@ -1,10 +1,10 @@
-techs: 
+techs:
   water_source:
     type: RefSource
     capacity: 0
     OPEX_variable: 0
     OPEX_fixed: 0
-    output: 
+    output:
       water: 1
 
   reservoir_up:
@@ -22,8 +22,8 @@ techs:
     capacity: 30
     OPEX_variable: 0
     OPEX_fixed: 0
-    electricity_resource: power
-    water_resource: water
+    resource_electricity: power
+    resource_water: water
     pq_type: PqPoints
     pq_power_level: [0.0, 0.5, 1.0]
     pq_discharge_level: [0.0, 0.00144, 0.0024]
@@ -34,8 +34,8 @@ techs:
     capacity: 0.072
     OPEX_variable: 0
     OPEX_fixed: 0
-    water_resource: water
-  
+    resource_water: water
+
   ocean:
     type: RefSink
     capacity: 0
@@ -43,7 +43,7 @@ techs:
     penalty_deficit: 0
     input:
       water: 1
- 
+
   market_sell:
     type: RefSink
     capacity: 0

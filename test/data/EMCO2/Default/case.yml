@@ -25,7 +25,7 @@ techs:
     output:
       Power: 1
     additional_data: [EmissionsData]
-    co2_proxy_resource: CO2_proxy
+    resource_co2_proxy: CO2_proxy
     emissions_type: CaptureEnergyEmissions
     emissions_CO2_capture: 1.0
 
@@ -39,7 +39,7 @@ techs:
     output:
       co2: 0
     additional_data: [EmissionsData]
-    co2_proxy_resource: CO2_proxy
+    resource_co2_proxy: CO2_proxy
     emissions_type: CaptureFlueGas
     emissions_CO2_capture: 0.9
 
@@ -51,7 +51,7 @@ techs:
     level_OPEX_fixed: 10
     charge_capacity: 200
     charge_OPEX_variable: 6
-    stored_resource: co2
+    resource_stored: co2
     input:
       co2: 1.0
       Power: 0.02

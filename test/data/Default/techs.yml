@@ -3,7 +3,7 @@ NGSource: &default_source_ng
   capacity: 1e12
   OPEX_variable: 30
   OPEX_fixed: 0
-  output: 
+  output:
     ng: 1
   additional_data: [InvestmentData]
   invest_capacity_CAPEX: 600
@@ -21,7 +21,7 @@ default_demand_el: &default_demand_el
   capacity: 100
   penalty_surplus: 0
   penalty_deficit: 1e6
-  input: 
+  input:
     power: 1
   additional_data:
 
@@ -34,14 +34,14 @@ default_co2_storage: &default_co2_storage
   charge_OPEX_variable: 9.1
   charge_OPEX_fixed: 0.5
   level_capacity: 600
-  stored_resource: CO2
-  input: 
+  resource_stored: CO2
+  input:
     CO2: 1
     power: 0.02
   output:
     CO2: 0.95
   additional_data:
-  
+
 default_ccgt_wo: &default_ccgt_wo
   type: RefNetworkNode
   capacity: 25
@@ -84,8 +84,8 @@ default_battery: &default_battery
   charge_OPEX_variable: 0.1
   charge_OPEX_fixed: 0.2
   level_OPEX_fixed: 2
-  stored_resource: power
-  input: 
+  resource_stored: power
+  input:
     power: 1
   output:
     power: 0.95
@@ -101,7 +101,7 @@ default_battery: &default_battery
   invest_level_lifetime: null
 
 direct_link: &default_direct
-  type: Direct 
+  type: Direct
   formulation: Linear
   to:
-  from: 
+  from:

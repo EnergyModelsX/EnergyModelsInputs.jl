@@ -3,9 +3,9 @@ default_source_ng: &default_source_ng
   capacity: 1e12
   OPEX_variable: 30
   OPEX_fixed: 0
-  output: 
+  output:
     ng: 1
-    
+
 default_ccgt_ccs: &default_ccgt_ccs
   type: RefNetworkNode
   capacity: 25
@@ -32,8 +32,8 @@ default_co2_storage: &default_co2_storage
   charge_OPEX_variable: 9.1
   charge_OPEX_fixed: 0
   level_capacity: 600
-  stored_resource: CO2
-  input: 
+  resource_stored: CO2
+  input:
     CO2: 1
     power: 0.02
   output:
@@ -50,5 +50,5 @@ default_demand_el: &default_demand_el
   capacity: 100
   penalty_surplus: 0
   penalty_deficit: 1e6
-  input: 
+  input:
     power: 1

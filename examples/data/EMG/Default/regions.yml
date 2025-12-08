@@ -1,10 +1,10 @@
 default_region_a_techs: &default_region_a_techs
-  Coal_source: 
+  Coal_source:
     type: RefSource
     capacity: 100
     OPEX_variable: 9
     OPEX_fixed: 0
-    output: 
+    output:
       coal: 1
   Coal_power_plant:
     type: RefNetworkNode
@@ -27,8 +27,8 @@ default_region_a_techs: &default_region_a_techs
     charge_OPEX_variable: 9.1
     charge_OPEX_fixed: 0
     level_capacity: 600
-    stored_resource: CO2
-    input: 
+    resource_stored: CO2
+    input:
       CO2: 1
       power: 0.02
     output:
@@ -37,12 +37,12 @@ default_region_a_techs: &default_region_a_techs
     <<: *default_demand_el
 
 default_region_b_techs: &default_region_b_techs
-  NG_source: 
+  NG_source:
     type: RefSource
     capacity: 200
     OPEX_variable: 30
     OPEX_fixed: 0
-    output: 
+    output:
       ng: 1
   NG+CCS_power_plant:
     type: RefNetworkNode

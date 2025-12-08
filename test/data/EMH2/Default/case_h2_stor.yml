@@ -1,4 +1,4 @@
-techs: 
+techs:
   electricity_source:
     <<: *default_el_source
   h2_source:
@@ -6,7 +6,7 @@ techs:
     capacity: 40
     OPEX_variable: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMH2","Default","time_series","h2_price.csv")'
     OPEX_fixed: 0
-    output: 
+    output:
       H2: 1
     additional_data: []
   h2_storage_simple:
@@ -19,7 +19,7 @@ techs:
   h2_storage_advanced:
     <<: *default_h2_storage
     type: HydrogenStorage
-    electricity_resource: power
+    resource_electricity: power
     pressure_minimum: 30
     pressure_charge: 45
     pressure_maximum: 100

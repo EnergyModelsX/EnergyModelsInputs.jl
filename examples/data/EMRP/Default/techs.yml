@@ -4,7 +4,7 @@ default_reservoir: &default_reservoir
   level_parameters_type: StorCap
   level_capacity: 10
   level_inflow: 0.0
-  stored_resource: water
+  resource_stored: water
 
 default_generator: &default_generator
   type: HydroGenerator
@@ -12,14 +12,13 @@ default_generator: &default_generator
   capacity: 20
   OPEX_variable: 0
   OPEX_fixed: 0
-  electricity_resource: power
-  water_resource: water
+  resource_electricity: power
+  resource_water: water
   pq_power_level: [0.0, 0.5, 1.0]
   pq_discharge_level: [0.0, 0.0018, 0.00396]
-  
+
 direct_link: &default_direct
-  type: Direct 
+  type: Direct
   formulation: Linear
   to:
   from:
-

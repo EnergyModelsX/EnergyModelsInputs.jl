@@ -42,6 +42,7 @@ Depth = 1
 ```@contents
 Pages = [
     "how-to/create-input-files-from-case.md",
+    "how-to/update-models.md",
 ]
 Depth = 1
 ```

@@ -55,7 +55,7 @@ function INP.create_single_node(
         time_profile(node_data["level_initial"], 𝒯),
         time_profile(node_data["level_inflow"], 𝒯),
         time_profile(node_data["level_min"], 𝒯),
-        match_resource(node_data["stored_resource"], 𝒫),
+        match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
@@ -102,7 +102,7 @@ function INP.create_single_node(
         time_profile(node_data["level_initial"], 𝒯),
         time_profile(node_data["level_inflow"], 𝒯),
         time_profile(node_data["level_min"], 𝒯),
-        match_resource(node_data["stored_resource"], 𝒫),
+        match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
@@ -133,7 +133,7 @@ function INP.create_single_node(
             storyline,
         ),
         time_profile(node_data["level_inflow"], 𝒯),
-        match_resource(node_data["stored_resource"], 𝒫),
+        match_resource(node_data["resource_stored"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
     return tmp
@@ -156,7 +156,7 @@ function INP.create_single_node(
         time_profile(node_data["capacity"], 𝒯),
         time_profile(node_data["OPEX_variable"], 𝒯),
         time_profile(node_data["OPEX_fixed"], 𝒯),
-        match_resource(node_data["water_resource"], 𝒫),
+        match_resource(node_data["resource_water"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
     return tmp
@@ -186,8 +186,8 @@ function INP.create_single_node(
         ),
         time_profile(node_data["OPEX_variable"], 𝒯),
         time_profile(node_data["OPEX_fixed"], 𝒯),
-        match_resource(node_data["electricity_resource"], 𝒫),
-        match_resource(node_data["water_resource"], 𝒫),
+        match_resource(node_data["resource_electricity"], 𝒫),
+        match_resource(node_data["resource_water"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
     return tmp
@@ -217,8 +217,8 @@ function INP.create_single_node(
         ),
         time_profile(node_data["OPEX_variable"], 𝒯),
         time_profile(node_data["OPEX_fixed"], 𝒯),
-        match_resource(node_data["electricity_resource"], 𝒫),
-        match_resource(node_data["water_resource"], 𝒫),
+        match_resource(node_data["resource_electricity"], 𝒫),
+        match_resource(node_data["resource_water"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
     return tmp
@@ -259,7 +259,7 @@ function INP.create_single_node(
             𝒯,
             storyline,
         ),
-        match_resource(node_data["stored_resource"], 𝒫),
+        match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
         get_battery_life(
@@ -309,7 +309,7 @@ function INP.create_single_node(
             𝒯,
             storyline,
         ),
-        match_resource(node_data["stored_resource"], 𝒫),
+        match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
         get_battery_life(

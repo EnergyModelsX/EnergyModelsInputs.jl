@@ -9,5 +9,5 @@ function INP.add_additional_fields!(map::OrderedDict{String,Any}, ::DHPipe)
     map["pipeline_length"] = EMHeat.pipe_length
     map["pipeline_loss_factor"] = EMHeat.pipe_loss_factor
     map["temperature_ground"] = EMHeat.t_ground
-    map["heat_resource"] = EMHeat.resource_heat
+    map["resource_heat"] = EMHeat.resource_heat
 end

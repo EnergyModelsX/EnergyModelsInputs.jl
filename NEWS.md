@@ -2,6 +2,22 @@
 
 ## Unversioned
 
+### Breaking changes
+
+* Renamed resources:
+  * After some internal consideration, we decided to rename all fields that correspond to a resource.
+  * These fields now start with `resource_` to highlight that they are a resource, instead of ending with it.
+  * The following resources were renamed:
+    * `stored_resource` to `resource_stored`,
+    * `water_resource` to `resource_water`,
+    * `electricity_resource` to `resource_electricity`,
+    * `co2_proxy_resource` to `resource_co2_proxy`,
+    * `heat_resource` to `resource_heat`, and
+    * `driving_force_resource` to `resource_driving_force`.
+  * The exception to this practice is `schedule_resource`, as in this case, `schedule` is a prefix for determining that we are using scheduling data.
+
+### Miscellaneous changes
+
 * Allow for defaults used within a file through moving to `OrderedDict` from `Dict`.
 * Removed the logging disabling introduced in Version 0.6.0 as it is solved in `YAML.jl`.
 * Allow for a different id for the CO₂ resource through the field `co2_instance` in `global_data.yml`.

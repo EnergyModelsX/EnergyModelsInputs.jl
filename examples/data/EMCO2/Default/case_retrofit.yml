@@ -4,7 +4,7 @@ techs:
     capacity: 1000
     OPEX_variable: 5.5
     OPEX_fixed: 0
-    output: 
+    output:
       ng: 1
   ccgt:
     type: RefNetworkNodeRetrofit
@@ -13,9 +13,9 @@ techs:
     OPEX_fixed: 0
     input:
       ng: 1.66
-    output: 
+    output:
       power: 1
-    co2_proxy_resource: CO2_proxy
+    resource_co2_proxy: CO2_proxy
     additional_data: [EmissionsData]
     emissions_type: CaptureEnergyEmissions
     emissions_CO2_capture: 1.0
@@ -27,9 +27,9 @@ techs:
     input:
       ng: 1
       CO2_proxy: 0
-    output: 
+    output:
       CO2: 0
-    co2_proxy_resource: CO2_proxy
+    resource_co2_proxy: CO2_proxy
     additional_data: [EmissionsData]
     emissions_type: CaptureEnergyEmissions
     emissions_CO2_capture: 0.9
@@ -40,8 +40,8 @@ techs:
     charge_capacity: 200
     charge_OPEX_variable: 9.1
     charge_OPEX_fixed: 0
-    level_capacity: 1e8 
-    stored_resource: CO2
+    level_capacity: 1e8
+    resource_stored: CO2
     input:
       CO2: 1
   electricity_demand:
