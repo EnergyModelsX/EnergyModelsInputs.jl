@@ -6,7 +6,6 @@
         casename::String = "case_base",
         profile_threshold::Int64 = 10,
         default_map::OrderedDict = OrderedDict(),
-        folder_eval::String = raw"joinpath(pwd(),\"generated_files\",\"Default\",\"",
     )
 
 Creates input files for the given `case` and `modeltype` in the specified `folder`.
@@ -47,8 +46,6 @@ Creates input files for the given `case` and `modeltype` in the specified `folde
   ```
   The string `"default_element_id"` represents here the key of the default element in the
   yml-file and `"default_element_anchor"` is the anchor used in the case file.
-- `folder_eval::String = raw"joinpath(pwd(),\"test\",\"generated_files\",\"Default\",\"")`
-  The folder where the CSV files should be created.
 """
 function create_input_files(
     case::Case,
@@ -57,7 +54,6 @@ function create_input_files(
     casename::String = "case_base",
     profile_threshold::Int64 = 10,
     default_map::OrderedDict = OrderedDict(),
-    folder_eval::String = raw"joinpath(pwd(),\"generated_files\",\"Default\",\"",
 )
     # Create the output folder if it does not exist
     folder_default = joinpath(folder, "Default")
@@ -70,7 +66,6 @@ function create_input_files(
         :nested_field => [],
         :time_series_folder => joinpath(folder_default, "time_series"),
         :output_file => "",
-        :folder_eval => folder_eval,
         :case => case,
         :default_map => default_map,
     )

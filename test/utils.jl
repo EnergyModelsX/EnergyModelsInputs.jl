@@ -41,9 +41,7 @@ function test_create_input_files(
 
     # Create two temporary directories for modified initial input files and the generated
     # files
-    folder_eval = "joinpath(pkgdir(EnergyModelsInputs),\"test\",\"data\",\""
-    folder_eval *= "$(casename)_gen\",\""
-    tmp_generated = eval(Meta.parse(folder_eval*"\")"))
+    tmp_generated = joinpath(pkgdir(EnergyModelsInputs), "test", "data"," $(casename)_gen")
     if !isdir(tmp_generated)
         mkdir(tmp_generated)
     end
@@ -53,7 +51,6 @@ function test_create_input_files(
         joinpath(tmp_copy, "Default");
         force = true,
     )
-    folder_eval *= "Default\",\""
 
     # Modify the copied case file
     techs = YAML.load_file(joinpath(tmp_copy, "Default", "techs.yml"))
@@ -103,7 +100,6 @@ function test_create_input_files(
         modeltype,
         tmp_generated;
         default_map,
-        folder_eval,
         casename,
         profile_threshold = 3,
     )
