@@ -227,6 +227,7 @@ function create_casedata(
 
     # Create the `CaseData` instance
     casedata = CaseData(
+        abspath(dir_src),
         casetype,
         storyline,
         case_desc,
