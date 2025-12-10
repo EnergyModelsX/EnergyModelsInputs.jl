@@ -222,7 +222,7 @@ function create_casedata(
 
     # Create the individual fields of `CaseData`
     𝒫 = create_resources(dir_dest, 𝒯, storyline, casetype)
-    modeltype = create_modeltype(type_of_model, dir_dest, 𝒫, 𝒯, storyline)
+    modeltype = create_modeltype(type_of_model, abspath(dir_src), dir_dest, 𝒫, 𝒯, storyline)
     case_desc = create_casedesc(merged_data, casetype, storyline)
 
     # Create the `CaseData` instance
@@ -268,7 +268,8 @@ end
 """
     create_modeltype(
         type::Type{OperationalModel},
-        folder::String,
+        dir_data::String,
+        dir_dest::String,
         𝒫::Vector{<:Resource},
         𝒯::TimeStructure,
         storyline::AbstractStoryline,
@@ -279,7 +280,8 @@ the energy model.
 
 # Arguments
 - `type::Type{<:EnergyModel}` is the type of the energy model that should be created.
-- `folder::String` is the directory where the YAML file is located.
+- `dir_data::String` is the absolute path of the main directory.
+- `dir_dest::String` is the directory where the YAML file is located.
 - `𝒫::Vector{<:Resource}` is the vector of [`Resource`](@extref EnergyModelsBase.Resource)s
   used in the model.
 - `𝒯::TimeStructure` is the chosen time structure for the model.
@@ -287,17 +289,18 @@ the energy model.
 """
 function create_modeltype(
     type::Type{OperationalModel},
-    folder::String,
+    dir_data::String,
+    dir_dest::String,
     𝒫::Vector{<:Resource},
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
     # Read the global data and create the modeltype
-    data = YAML.load_file(joinpath(folder, "global_data.yml"))
+    data = YAML.load_file(joinpath(dir_dest, "global_data.yml"))
     co2_name = haskey(data, "co2_instance") ? data["co2_instance"] : "CO2"
     return OperationalModel(
-        resource_dict(Dict(data["emission_limit"]), 𝒫, 𝒯),
-        resource_dict(Dict(data["emission_price"]), 𝒫, 𝒯),
+        resource_dict(Dict(data["emission_limit"]), 𝒫, 𝒯, dir_data),
+        resource_dict(Dict(data["emission_price"]), 𝒫, 𝒯, dir_data),
         match_resource(co2_name, 𝒫),
     )
 end

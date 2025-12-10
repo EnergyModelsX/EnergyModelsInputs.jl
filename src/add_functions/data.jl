@@ -99,11 +99,12 @@ function create_emission_data(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the emission data
     return data_type(
         Dict{ResourceEmit,TimeProfile}(
-            resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯),
+            resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯, dir_data),
         ),
         node_data["emissions_CO2_capture"],
     )
@@ -123,12 +124,13 @@ function create_emission_data(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the emission data
     if "emissions_process" ∈ keys(node_data)
         return CaptureEnergyEmissions(
             Dict{ResourceEmit,TimeProfile}(
-                resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯),
+                resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯, dir_data),
             ),
             node_data["emissions_CO2_capture"],
         )
@@ -153,12 +155,13 @@ function create_emission_data(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the emission data
     if "emissions_process" ∈ keys(node_data)
         return EmissionsProcess(
             Dict{ResourceEmit,TimeProfile}(
-                resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯),
+                resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯, dir_data),
             ),
         )
     else

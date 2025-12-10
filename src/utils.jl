@@ -1,10 +1,10 @@
 """
     resource_dict(dict::Dict, 𝒫::Array{<:Resource})
-    resource_dict(dict::Dict, 𝒫::Array{<:Resource}, ts::TimeStructure)
-    resource_dict(dict::Dict, 𝒫::Array{<:ResourcEmit}, ts::TimeStructure)
+    resource_dict(dict::Dict, 𝒫::Array{<:Resource}, 𝒯::TimeStructure, dir_data::String)
 
-Converts the strings or symbols that are keys inside a dict to elements of type `Resource`
-from the package `EnergyModelsBase`.
+Returns a dictionary with the resources specified as keys and the corresponding values as
+either a value or as `TimeProfile` if the time structure `𝒯` and the data directroy `dir_data`
+are specified.
 """
 function resource_dict(dict::Dict, 𝒫::Array{<:Resource})
     new_dict = Dict{Resource,Real}()
@@ -16,11 +16,11 @@ function resource_dict(dict::Dict, 𝒫::Array{<:Resource})
     T_val = typejoin(typeof.(collect(values(new_dict)))...)
     return Dict{T_key,T_val}(new_dict)
 end
-function resource_dict(dict::Dict, 𝒫::Array{<:Resource}, ts::TimeStructure)
+function resource_dict(dict::Dict, 𝒫::Array{<:Resource}, 𝒯::TimeStructure, dir_data::String)
     new_dict = Dict{Resource,TimeProfile}()
     for (p_string, val) ∈ dict
         p = match_resource(p_string, 𝒫)
-        new_dict[p] = time_profile(val, ts)
+        new_dict[p] = time_profile(val, 𝒯, dir_data)
     end
     new_dict = convert(
         Dict{typejoin(typeof.(keys(new_dict))...),typejoin(typeof.(values(new_dict))...)},
@@ -49,33 +49,42 @@ function match_resource(p_id::AbstractString, 𝒫::Array{<:Resource})
 end
 
 """
-    function time_profile(string::String, 𝒯::TimeStructure)
+    time_profile(x::String, 𝒯::TimeStructure, dir_data::String)
+    time_profile(x::Real, ts::TimeStructure, _::String)
+    time_profile(x::Vector{<:Real}, ts::TimeStructure, _::String)
+    time_profile(x::Vector{Vector{T}}, ts::TimeStructure, _::String) where {T<:Real}
+    time_profile(x::Nothing, ts::TimeStructure, _::String)
 
-Creates a timeprofile for a given input `String` string corresponding to the directory of
-the CSV file and `TimeStructure` 𝒯.
+Returns a `TimeProfile` for a given input. The type of the time profile is depending on the
+type of the input `x`:
 
-The function automatically creates the minimum viable `TimeProfile` of the input data for
-the given `TimeStructure`. The type of the `TimeProfile` is automatically deduced from the
-headers of the column.
+- **`x::String`**:
+  A minimum viable `TimeProfile` of the input data for the given `TimeStructure`. The type
+  of the `TimeProfile` is automatically deduced from the headers of the column.
 
-It is possible to include only, *e.g.*, only operational variations, even if the
-`TimeStructure` has also representative periods. This approach is discouraged and it is
-beneficial to not skip variations.
+  It is possible to include only, *e.g.*, only operational variations, even if the
+  `TimeStructure` has also representative periods. This approach is discouraged and it is
+  beneficial to not skip variations.
 
-If the input is a `Real` or `Vector{<:Real}`, it will create a `FixedProfile` or a simple
-`StrategicProfile`. This simplifies as well the usage of the input data.
+  If the input is a `Real` or `Vector{<:Real}`, it will create a `FixedProfile` or a simple
+  `StrategicProfile`. This simplifies as well the usage of the input data.
 
-The required headers are:
-- **`val`**: The value of the `TimeProfile` at the corresponding periods.
+  The required headers are:
+  - **`val`**: The value of the `TimeProfile` at the corresponding periods.
 
-The conditional headers are:
-- **`sp`**: The `TimeProfile` has variations in strategic periods.
-- **`rp`**: The `TimeProfile` has variations in representative periods.
-- **`scp`**: The `TimeProfile` has variations in operational scenarios.
-- **`op`**: The `TimeProfile` has variations in operational periods.
+  The conditional headers are:
+  - **`sp`**: The `TimeProfile` has variations in strategic periods.
+  - **`rp`**: The `TimeProfile` has variations in representative periods.
+  - **`scp`**: The `TimeProfile` has variations in operational scenarios.
+  - **`op`**: The `TimeProfile` has variations in operational periods.
+- **`x::Real`**: A `FixedProfile(x)`.
+- **`x::Vector{<:Real}`**: A `StrategicProfile(x)`.
+- **`x::Vector{Vector{T}}`**: A `StrategicProfile{OperationalProfile}` for the given input
+  in which the values of each operational profile is determined by the inner `Vector`.
+- **`x::Nothing`**: A `FixedProfile(0)`.
 """
-function time_profile(string::String, ts::TwoLevel)
-    df = CSV.read(eval(Meta.parse(string)), DataFrame, comment = "#")
+function time_profile(x::String, ts::TimeStructure, dir_data::String)
+    df = CSV.read(joinpath(dir_data, normpath(x)), DataFrame, comment = "#")
     sort!(df)
     return _time_profile(df, ts)
 end
@@ -131,11 +140,11 @@ function _time_profile(df::DataFrame, ts::SimpleTimes)
     return FixedProfile(vals[1])
 end
 
-time_profile(x::Real, ts::TimeStructure) = FixedProfile(x)
-time_profile(x::Vector{<:Real}, ts::TimeStructure) = StrategicProfile(x)
-time_profile(x::Vector{Vector{T}}, ts::TimeStructure) where {T<:Real} =
+time_profile(x::Real, ts::TimeStructure, _::String) = FixedProfile(x)
+time_profile(x::Vector{<:Real}, ts::TimeStructure, _::String) = StrategicProfile(x)
+time_profile(x::Vector{Vector{T}}, ts::TimeStructure, _::String) where {T<:Real} =
     StrategicProfile([OperationalProfile(y) for y ∈ x])
-time_profile(x::Nothing, ts::TimeStructure) = FixedProfile(0)
+time_profile(x::Nothing, ts::TimeStructure, _::String) = FixedProfile(0)
 
 """
     match_node(node_id::String, 𝒩::Vector{<:EMB.Node})

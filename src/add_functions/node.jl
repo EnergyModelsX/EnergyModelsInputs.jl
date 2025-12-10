@@ -105,13 +105,14 @@ function create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     return node_type(
         id,
-        time_profile(node_data["capacity"], 𝒯),
-        time_profile(node_data["OPEX_variable"], 𝒯),
-        time_profile(node_data["OPEX_fixed"], 𝒯),
+        time_profile(node_data["capacity"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_fixed"], 𝒯, dir_data),
         resource_dict(Dict(node_data["output"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
@@ -127,13 +128,14 @@ function create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     return node_type(
         id,
-        time_profile(node_data["capacity"], 𝒯),
-        time_profile(node_data["OPEX_variable"], 𝒯),
-        time_profile(node_data["OPEX_fixed"], 𝒯),
+        time_profile(node_data["capacity"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_fixed"], 𝒯, dir_data),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
@@ -150,6 +152,7 @@ function create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     return RefStorage{STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
@@ -158,6 +161,7 @@ function create_single_node(
             STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -165,12 +169,13 @@ function create_single_node(
             STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
         match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
-        resource_dict(Dict(node_data["output"]), 𝒫),
+        resource_dict(Dict(node_data["output"]), 𝒫,),
         create_data(node_type, node_data, case_data, modeltype),
     )
 end
@@ -185,14 +190,15 @@ function create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     return RefSink(
         id,
-        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["capacity"], 𝒯, dir_data),
         Dict(
-            :surplus => time_profile(node_data["penalty_surplus"], 𝒯),
-            :deficit => time_profile(node_data["penalty_deficit"], 𝒯),
+            :surplus => time_profile(node_data["penalty_surplus"], 𝒯, dir_data),
+            :deficit => time_profile(node_data["penalty_deficit"], 𝒯, dir_data),
         ),
         resource_dict(Dict(node_data["input"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
@@ -204,6 +210,7 @@ end
         stor_params_type::Type{...},
         capacity::String,
         node_data::Dict,
+        dir_data::String,
         𝒯::TimeStructure,
         storyline::AbstractStoryline,
     )
@@ -215,6 +222,7 @@ based on the provided `stor_params_type` and `capacity` string.
 - `stor_params_type::Type{...}` is the specified storage parameter type.
 - `capacity::String` is the chosen capacity.
 - `node_data::Dict` is the dictionary with the specific information of the node.
+- `dir_data::String` is the absolute path of the main directory.
 - `𝒯::TimeStructure` is the time structure of the case.
 - `storyline::AbstractStoryline` is the used storyline. It is not used in default, but can
   be used for changing all instances of a node type within a `Storyline`. In this case, it
@@ -231,54 +239,61 @@ function get_stor_params(
     stor_params_type::Type{StorCapOpex},
     capacity::String,
     node_data::Dict,
+    dir_data::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
     return StorCapOpex(
-        time_profile(node_data[capacity*"_capacity"], 𝒯),
-        time_profile(node_data[capacity*"_OPEX_variable"], 𝒯),
-        time_profile(node_data[capacity*"_OPEX_fixed"], 𝒯),
+        time_profile(node_data[capacity*"_capacity"], 𝒯, dir_data),
+        time_profile(node_data[capacity*"_OPEX_variable"], 𝒯, dir_data),
+        time_profile(node_data[capacity*"_OPEX_fixed"], 𝒯, dir_data),
     )
 end
 function get_stor_params(
     stor_params_type::Type{StorCap},
     capacity::String,
     node_data::Dict,
+    dir_data::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
-    return StorCap(time_profile(node_data[capacity*"_capacity"], 𝒯))
+    return StorCap(time_profile(node_data[capacity*"_capacity"], 𝒯, dir_data))
 end
 function get_stor_params(
     stor_params_type::Type{StorCapOpexVar},
     capacity::String,
     node_data::Dict,
+    dir_data::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
     return StorCapOpexVar(
-        time_profile(node_data[capacity*"_capacity"], 𝒯),
-        time_profile(node_data[capacity*"_OPEX_variable"], 𝒯),
+        time_profile(node_data[capacity*"_capacity"], 𝒯, dir_data),
+        time_profile(node_data[capacity*"_OPEX_variable"], 𝒯, dir_data),
     )
 end
 function get_stor_params(
     stor_params_type::Type{StorCapOpexFixed},
     capacity::String,
     node_data::Dict,
+    dir_data::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
     return StorCapOpexFixed(
-        time_profile(node_data[capacity*"_capacity"], 𝒯),
-        time_profile(node_data[capacity*"_OPEX_fixed"], 𝒯),
+        time_profile(node_data[capacity*"_capacity"], 𝒯, dir_data),
+        time_profile(node_data[capacity*"_OPEX_fixed"], 𝒯, dir_data),
     )
 end
 function get_stor_params(
     stor_params_type::Type{StorOpexVar},
     capacity::String,
     node_data::Dict,
+    dir_data::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
-    return StorOpexVar(time_profile(node_data[capacity*"_OPEX_variable"], 𝒯))
+    return StorOpexVar(
+        time_profile(node_data[capacity*"_OPEX_variable"], 𝒯, dir_data),
+    )
 end
