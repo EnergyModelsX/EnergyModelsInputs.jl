@@ -221,7 +221,7 @@ function create_casedata(
     merged_data = YAML.load_file(joinpath(dir_dest, name(casetype) * "_merged.yml"))
 
     # Create the individual fields of `CaseData`
-    𝒫 = create_resources(dir_dest, 𝒯, storyline, casetype)
+    𝒫 = create_resources(abspath(dir_src), dir_dest, 𝒯, storyline, casetype)
     modeltype = create_modeltype(type_of_model, abspath(dir_src), dir_dest, 𝒫, 𝒯, storyline)
     case_desc = create_casedesc(merged_data, casetype, storyline)
 
