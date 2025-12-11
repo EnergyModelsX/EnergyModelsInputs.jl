@@ -1,11 +1,11 @@
-techs: 
+techs:
   electricity_source:
     <<: *default_el_source
   ng_source:
     <<: *default_ng_source
   h2_demand:
     <<: *default_h2_demand
-    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMH2","Default","time_series","h2_demand.csv")'
+    capacity: "Default/time_series/h2_demand.csv"
     penalty_deficit: 200
   co2_storage:
     <<: *default_co2_storage

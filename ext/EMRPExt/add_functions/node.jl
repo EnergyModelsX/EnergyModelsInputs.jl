@@ -9,14 +9,15 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = NonDisRES(
         id,
-        time_profile(node_data["capacity"], 𝒯),
-        time_profile(node_data["profile"], 𝒯),
-        time_profile(node_data["OPEX_variable"], 𝒯),
-        time_profile(node_data["OPEX_fixed"], 𝒯),
+        time_profile(node_data["capacity"], 𝒯, dir_data),
+        time_profile(node_data["profile"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_fixed"], 𝒯, dir_data),
         resource_dict(Dict(node_data["output"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
@@ -34,6 +35,7 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = HydroStor{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
@@ -42,6 +44,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -49,12 +52,13 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
             "discharge",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
-        time_profile(node_data["level_initial"], 𝒯),
-        time_profile(node_data["level_inflow"], 𝒯),
-        time_profile(node_data["level_min"], 𝒯),
+        time_profile(node_data["level_initial"], 𝒯, dir_data),
+        time_profile(node_data["level_inflow"], 𝒯, dir_data),
+        time_profile(node_data["level_min"], 𝒯, dir_data),
         match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
@@ -74,6 +78,7 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = PumpedHydroStor{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
@@ -82,6 +87,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -89,6 +95,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -96,12 +103,13 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
             "discharge",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
-        time_profile(node_data["level_initial"], 𝒯),
-        time_profile(node_data["level_inflow"], 𝒯),
-        time_profile(node_data["level_min"], 𝒯),
+        time_profile(node_data["level_initial"], 𝒯, dir_data),
+        time_profile(node_data["level_inflow"], 𝒯, dir_data),
+        time_profile(node_data["level_min"], 𝒯, dir_data),
         match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
@@ -121,6 +129,7 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = HydroReservoir{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
@@ -129,10 +138,11 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
-        time_profile(node_data["level_inflow"], 𝒯),
+        time_profile(node_data["level_inflow"], 𝒯, dir_data),
         match_resource(node_data["resource_stored"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
@@ -149,13 +159,14 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = HydroGate(
         id,
-        time_profile(node_data["capacity"], 𝒯),
-        time_profile(node_data["OPEX_variable"], 𝒯),
-        time_profile(node_data["OPEX_fixed"], 𝒯),
+        time_profile(node_data["capacity"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_fixed"], 𝒯, dir_data),
         match_resource(node_data["resource_water"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
@@ -172,11 +183,12 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = HydroGenerator(
         id,
-        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["capacity"], 𝒯, dir_data),
         get_pq_curve(
             PQ_MAP[node_data["pq_type"]],
             node_data,
@@ -184,8 +196,8 @@ function INP.create_single_node(
             𝒯,
             storyline,
         ),
-        time_profile(node_data["OPEX_variable"], 𝒯),
-        time_profile(node_data["OPEX_fixed"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_fixed"], 𝒯, dir_data),
         match_resource(node_data["resource_electricity"], 𝒫),
         match_resource(node_data["resource_water"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
@@ -203,11 +215,12 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = HydroPump(
         id,
-        time_profile(node_data["capacity"], 𝒯),
+        time_profile(node_data["capacity"], 𝒯, dir_data),
         get_pq_curve(
             PQ_MAP[node_data["pq_type"]],
             node_data,
@@ -215,8 +228,8 @@ function INP.create_single_node(
             𝒯,
             storyline,
         ),
-        time_profile(node_data["OPEX_variable"], 𝒯),
-        time_profile(node_data["OPEX_fixed"], 𝒯),
+        time_profile(node_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_fixed"], 𝒯, dir_data),
         match_resource(node_data["resource_electricity"], 𝒫),
         match_resource(node_data["resource_water"], 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
@@ -234,6 +247,7 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = Battery{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
@@ -242,6 +256,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -249,6 +264,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -256,6 +272,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
             "discharge",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -284,6 +301,7 @@ function INP.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     tmp = ReserveBattery{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
@@ -292,6 +310,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -299,6 +318,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -306,6 +326,7 @@ function INP.create_single_node(
             INP.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
             "discharge",
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -315,6 +336,7 @@ function INP.create_single_node(
         get_battery_life(
             BAT_LIFE_MAP[node_data["battery_life_type"]],
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -347,12 +369,13 @@ end
 function get_battery_life(
     _::Type{CycleLife},
     node_data::Dict,
+    dir_data::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
     return CycleLife(
         node_data["battery_life_cycles"],
         node_data["battery_life_degradation"],
-        time_profile(node_data["battery_life_stack_cost"], 𝒯),
+        time_profile(node_data["battery_life_stack_cost"], 𝒯, dir_data),
     )
 end
