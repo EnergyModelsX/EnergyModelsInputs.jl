@@ -56,7 +56,7 @@ get_elements_vec(system::INP.AbstractSystem)
 Functions for creating the `Case` type:
 
 ```@docs
-INP.create_modeltype(type::Type{InvestmentModel}, folder::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
+INP.create_modeltype(type::Type{InvestmentModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
 INP.create_single_data(data_type::Type{<:InvestmentData}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
 ```
 

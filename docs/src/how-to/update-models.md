@@ -1,10 +1,26 @@
 # [Update your model to the latest versions](@id how_to-update)
 
-`EnergyModelsInouts` is still in a pre-release version.
+`EnergyModelsInputs` is still in a pre-release version.
 Hence, there are frequently breaking changes occuring, although we plan to keep backwards compatibility.
 This document is designed to provide users with information regarding how they have to adjust their models to keep compatibility to the latest changes.
 
 ## [Adjustments from 0.6.x](@id how_to-update-06)
+
+### [Time profile approach](@id how_to-update-06-time)
+
+We allow for the incorporation of time profiles using CSV files as outlined in the section *[CSV files](@ref man-format-csv)*.
+Previously, we utilized an approach in which the string was evaluated within the model and was relative to the path from which the case was created.
+This was problematic as it did not allow for running functions from other directories without updating the paths.
+
+In 0.7, we introduce a new approach in which the path is *relative* to the main folder specified in the argument `datafolder` of the functions [`setup_case`](@ref) and [`setup_case_model`](@ref).
+We furthermore removed the potential for using functions within the string as we do no longer evaluate the provided string.
+
+!!! warning "Required changes"
+    1. You must update all strings representing CSV files in your model to be relative to the `datafolder`.
+       It is furthermore important that it is a pure string that does not require evaluation in the package.
+       You can use in this case `/`, `//`, `\` (Only if you do not specify it as string directrly through the application of `""` around the value), or `\\` as separators between the individual folders.
+    2. If you created methods in which you call the function [`time_profile`](@ref) or [`resource_dict`](@ref) (when using the method including the time structure), you must adjusted the input arguments.
+       Note that this is normally the case if you created new methods for the functions [`create_single_node`](@ref EnergyModelsInputs.create_single_node), [`create_single_resource`](@ref EnergyModelsInputs.create_single_resource), [`create_single_area`](@ref EMGExt.create_single_area), or [`create_single_transmission_mode`](@ref EMGExt.create_single_transmission_mode).
 
 ### [Resource naming](@id how_to-update-06-case)
 

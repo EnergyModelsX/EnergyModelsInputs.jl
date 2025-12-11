@@ -23,7 +23,7 @@ create_case(modeltype::EnergyModel, casedata::CaseData)
 The following functions are incoporated for adding all instances for a given type:
 
 ```@docs
-create_modeltype(type::Type{OperationalModel}, folder::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
+create_modeltype(type::Type{OperationalModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
 create_resources
 create_nodes(case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
 create_links

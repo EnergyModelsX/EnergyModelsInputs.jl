@@ -5,4 +5,4 @@ techs:
     emissions_process:
       CO2: 0.6
   demand_el:
-    capacity: "storyline/time_series/demand_el_cap.csv"
+    capacity: storyline//time_series//demand_el_cap.csv
