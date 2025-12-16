@@ -104,13 +104,13 @@ function cp_input!(
     elseif isdir(file_base)
         # Get all subfiles for the given type and crate the new directory
         sub_files = filter(endswith(".yml"), readdir(file_base))
-        mkpath(joinpath(dir_dest, file))
+        mkpath(file_dest)
 
         # Copy all sub files into a new folder
         for sub_file ∈ sub_files
             cp(
                 joinpath(file_base, sub_file),
-                joinpath(dir_dest, file, sub_file);
+                joinpath(file_dest, sub_file);
                 force = true,
             )
         end
@@ -138,7 +138,7 @@ function cp_input!(
     elseif isdir(file_story) && isdir(file_base)
         # Get all subfiles for the given type and crate the new directory
         sub_files = filter(endswith(".yml"), readdir(file_base))
-        mkpath(joinpath(dir_dest, file))
+        mkpath(file_dest)
         # Copy all sub files into a new folder
         for sub_file ∈ sub_files
             if isfile(joinpath(file_story, sub_file))

@@ -18,7 +18,7 @@
 
 ### Folder structure for files
 
-* We introduced now the potential for splitting the individual YAML files.
+* We introduce the potential for splitting the individual YAML files.
 * This is achieved through subfolders, but requires care with respect to the naming and structures of the individual subfiles.
 * The approach is explained in detail in the documentation.
 
