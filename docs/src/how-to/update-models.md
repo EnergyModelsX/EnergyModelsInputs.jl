@@ -18,7 +18,7 @@ We furthermore removed the potential for using functions within the string as we
 !!! warning "Required changes"
     1. You must update all strings representing CSV files in your model to be relative to the `datafolder`.
        It is furthermore important that it is a pure string that does not require evaluation in the package.
-       You can use in this case `/`, `//`, `\` (Only if you do not specify it as string directrly through the application of `""` around the value), or `\\` as separators between the individual folders.
+       You can use in this case `/` and `//`  as separators between the individual folders.
     2. If you created methods in which you call the function [`time_profile`](@ref) or [`resource_dict`](@ref) (when using the method including the time structure), you must adjusted the input arguments.
        Note that this is normally the case if you created new methods for the functions [`create_single_node`](@ref EnergyModelsInputs.create_single_node), [`create_single_resource`](@ref EnergyModelsInputs.create_single_resource), [`create_single_area`](@ref EMGExt.create_single_area), or [`create_single_transmission_mode`](@ref EMGExt.create_single_transmission_mode).
 

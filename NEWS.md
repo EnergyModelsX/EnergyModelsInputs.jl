@@ -19,8 +19,7 @@
   * Paths are now relative to the specified main folder (argument `datafolder`) input to the functions `create_case` and `create_case_modeltype`.
   * Removal of `eval(Meta.parse())` in the path specifications, implying that one can no longer use `joinpath`.
     Instead, you must specify the path.
-    Both `\`, `/`, `\\` and `//` are working.
-    `\` is however only working if you do not specify it as string, *i.e.*, introducing a profile as `Default/time_series/demand_el_cap.csv` instead of `"Default/time_series/demand_el_cap.csv"`.
+    Both `/` and `//` are working on Windows and Linux systems.
   * If you created new methods in which you utilize the function, `time_profile`, *e.g.*, through the function `create_single_case`, then you must adjust your functions.
 
 ### Folder structure for files

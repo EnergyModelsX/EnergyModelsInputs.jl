@@ -95,15 +95,15 @@ techs:
   market_sell:
     type: RefSink
     capacity: 0
-    penalty_surplus: Default\\time_series\\surplus.csv
-    penalty_deficit: Default\\time_series\\deficit.csv
+    penalty_surplus: Default//time_series//surplus.csv
+    penalty_deficit: Default//time_series//deficit.csv
     input:
       Power: 1
 
   market_buy:
     type: RefSource
     capacity: 1000
-    OPEX_variable: Default\\time_series\\market_buy.csv
+    OPEX_variable: Default//time_series//market_buy.csv
     OPEX_fixed: 0
     output:
       Power: 1
