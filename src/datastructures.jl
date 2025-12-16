@@ -204,7 +204,7 @@ The order is given by
 * [`GeoBaseCase`](@ref): "area" and "transmission".
 """
 element_names(case::BaseCase) = ["techs", "links"]
-element_names(case::GeoBaseCase) = ["Areas", "Transmissions"]
+element_names(case::GeoBaseCase) = ["areas", "transmissions"]
 
 """
     merge_names(case::AbstractInputCase)

@@ -20,11 +20,11 @@ function INP._to_dict(
     inv_default_map::OrderedDict = OrderedDict(),
 )
     yaml_data = OrderedDict(
-        "Areas" => OrderedDict(
+        "areas" => OrderedDict(
             area.id => INP._to_dict(area, misc; inv_default_map) for
             area ∈ EMG.get_areas(misc[:case])
         ),
-        "Transmissions" => OrderedDict(
+        "transmissions" => OrderedDict(
             "$(trans.from)-$(trans.to)" =>
                 INP._to_dict(trans, misc; inv_default_map) for
             trans ∈ EMG.get_transmissions(misc[:case])

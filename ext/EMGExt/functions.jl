@@ -14,7 +14,7 @@ function INP.create_casedesc(
     casetype::AbstractGeoInputCase,
     storyline::AbstractStoryline,
 )
-    return GeoCaseDesc(copy(data["Areas"]), copy(data["Transmissions"]))
+    return GeoCaseDesc(copy(data["areas"]), copy(data["transmissions"]))
 end
 
 """

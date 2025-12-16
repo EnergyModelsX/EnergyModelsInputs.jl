@@ -11,15 +11,15 @@ This section presents the structure those files must have to function with this 
     The names for the subfiles in the folder
     * can have any name as long as they are YAML files in the corresponding folder for  `techs`, `areas`, or `transmission_modes` as all YAML files will be included although you cannot use the default functionality for different files, but
     * must follow a given structure for the `case` name folder:
-      * You cannot include in a single file both `links` and `nodes` when not using `EnergyModelsGeography` or `Areas` and `Transmissions` when using `EnergyModelsGeography`.
+      * You cannot include in a single file both `links` and `nodes` when not using `EnergyModelsGeography` or `areas` and `transmissions` when using `EnergyModelsGeography`.
       * All files including `Node`s must as first line have `nodes:` and the proper indentation for the specific nodes.
         The file must furthermore start with the prefix *nodes_*.
       * All files including `Link`s must as first line have `links:` and the proper indentation for the specific links.
         The file must furthermore start with the prefix *links_*.
         The file is however not required.
-      * All files including `Area`s must as first line have `Areas:` and the proper indentation for the specific areas.
+      * All files including `Area`s must as first line have `areas:` and the proper indentation for the specific areas.
         The file must furthermore start with the prefix *Areas_*.
-      * All files including `Transmission`s must as first line have `Transmissions:` and the proper indentation for the specific transmission corridors.
+      * All files including `Transmission`s must as first line have `transmissions:` and the proper indentation for the specific transmission corridors.
         The file must furthermore start with the prefix *Transmissions_*.
 
     !!! warning
@@ -239,8 +239,8 @@ This includes that a name of one technology is not allowed to occur in the name 
 #### [Case file with `EnergyModelsGeography`](@id man-format-yaml-case-geo)
 
 When using `EnergyModelsGeography`, the structure of the case file is different.
-The first level is now `Areas` and `Transmissions`.
-`Areas` is used to define the location of each area, with their name (`name` and `id`), and then, their coordinates(`longitude` and `latitude`), the type of area (`type`) and other parameters for this type of area (not shown in the example)
+The first level is now `areas` and `transmissions`.
+`areas` is used to define the location of each area, with their name (`name` and `id`), and then, their coordinates(`longitude` and `latitude`), the type of area (`type`) and other parameters for this type of area (not shown in the example)
 The fields `techs` and `links`, as for the *[case without `EnergyModelsGeography`](@ref man-format-yaml-case-standard)*, define the energy system inside each area.
 This implies that the areas can include differing topologies.
 
@@ -251,7 +251,7 @@ References to default technologies, default areas, and default transmission mode
 Example:
 
 ```yaml
-Areas: # Section of case file for Areas, this name must be used
+areas: # Section of case file for areas, this name must be used
   Berg: # Internal name for area, used for id and name field if not specified
     name: Bergen # Name of the area
     id: BGO # ID of the area
@@ -269,7 +269,7 @@ Areas: # Section of case file for Areas, this name must be used
     # as for case files without `EnergyModelsGeography`
       <<: *default_region # Use nodes defined in default_region
 
-Transmissions: # Transmissions section, this name must be used
+transmissions: # transmissions section, this name must be used
   Ber-Tro: # Name of the transmission
     from: Bergen # Origin area, the value has to correspond to the `name` field
     to: Trondheim # Destination area
