@@ -1,0 +1,9 @@
+Transmissions:
+  ng_area-coal_area:
+    from: "ng_area"
+    to: "coal_area"
+    modes:
+      powerline:
+        <<: *default_power_line
+      co2_pipe:
+        <<: *default_co2_pipeline

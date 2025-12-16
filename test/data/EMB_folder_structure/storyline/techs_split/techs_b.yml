@@ -1,0 +1,3 @@
+default_co2_storage: &default_co2_storage
+  charge_capacity: 0
+  additional_data: [StorageInvestmentData]

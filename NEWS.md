@@ -16,6 +16,12 @@
     * `driving_force_resource` to `resource_driving_force`.
   * The exception to this practice is `schedule_resource`, as in this case, `schedule` is a prefix for determining that we are using scheduling data.
 
+### Folder structure for files
+
+* We introduce the potential for splitting the individual YAML files.
+* This is achieved through subfolders, but requires care with respect to the naming and structures of the individual subfiles.
+* The approach is explained in detail in the documentation.
+
 ### Miscellaneous changes
 
 * Allow for defaults used within a file through moving to `OrderedDict` from `Dict`.

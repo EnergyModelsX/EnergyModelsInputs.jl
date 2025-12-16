@@ -1,0 +1,60 @@
+default_source_ng: &default_source_ng
+  type: RefSource
+  capacity: 1e12
+  OPEX_variable: 30
+  OPEX_fixed: 0
+  output:
+    ng: 1
+
+default_ccgt_ccs: &default_ccgt_ccs
+  type: RefNetworkNode
+  capacity: 25
+  OPEX_variable: 5.5
+  OPEX_fixed: 0.0
+  input:
+    ng: 2
+  output:
+    power: 1
+    CO2: 1
+  emissions_type: CaptureEnergyEmissions
+  emissions_CO2_capture: 0.9
+  invest_capacity_CAPEX: 600000
+  invest_capacity_max_installed: 40
+  invest_capacity_max_add: 40
+  invest_capacity_min_add: 5
+  invest_capacity_investment_mode: SemiContinuous
+
+default_co2_storage: &default_co2_storage
+  type: RefStorage
+  storage_behavior: AccumulatingEmissions
+  charge_parameters_type: StorCapOpex
+  level_parameters_type: StorCap
+  charge_OPEX_variable: 9.1
+  charge_OPEX_fixed: 0
+  level_capacity: 600
+  resource_stored: CO2
+  input:
+    CO2: 1
+    power: 0.02
+  output:
+    CO2: 1
+  invest_charge_CAPEX: 200000
+  invest_charge_max_installed: 60
+  invest_charge_max_add: 5
+  invest_charge_min_add: 0
+  invest_charge_investment_mode: Continuous
+
+
+default_demand_el: &default_demand_el
+  type: RefSink
+  capacity: 100
+  penalty_surplus: 0
+  penalty_deficit: 1e6
+  input:
+    power: 1
+
+direct_link: &default_direct
+  type: Direct
+  formulation: Linear
+  to:
+  from:

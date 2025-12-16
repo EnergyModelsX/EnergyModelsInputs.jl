@@ -1,0 +1,12 @@
+techs:
+  source_ng:
+    <<: *default_source_ng
+    capacity: 100
+  power_plant_ng_ccgt_ccs:
+    <<: *default_ccgt_ccs
+    capacity: 25
+    additional_data: [EmissionsData]
+  co2_storage:
+    <<: *default_co2_storage
+    charge_capacity: 60
+    additional_data: []

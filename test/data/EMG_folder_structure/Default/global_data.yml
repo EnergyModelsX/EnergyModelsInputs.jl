@@ -1,0 +1,5 @@
+emission_limit: 
+  CO2: [200, 100]
+emission_price: 
+  CO2: 0
+discount_rate: 0.07

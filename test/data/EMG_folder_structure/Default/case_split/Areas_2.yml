@@ -1,0 +1,9 @@
+Areas:
+  NG:
+    name: Natural gas area
+    id: "ng_area"
+    latitude: 53.45
+    longitude: 6.83
+    type: RefArea
+    techs:
+      <<: *default_region_b_techs

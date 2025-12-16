@@ -15,6 +15,7 @@ CurrentModule = EnergyModelsInputs
 ```@docs
 file_names
 merge_names
+element_names
 ```
 
 The following function is also declared for [`AbstractStoryline`](@ref):
@@ -30,4 +31,10 @@ case
 storyline
 case_desc
 get_modeltype
+```
+
+## [`Storyline`](@id lib-int-met_field-storyline)
+
+```@docs
+name_base
 ```

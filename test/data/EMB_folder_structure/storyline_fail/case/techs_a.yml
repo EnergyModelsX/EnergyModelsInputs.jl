@@ -1,0 +1,3 @@
+default_ccgt_ccs: &default_ccgt_ccs
+    capacity: 0
+    additional_data: [EmissionsData, InvestmentData]

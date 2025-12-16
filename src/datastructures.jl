@@ -7,19 +7,42 @@ storyline.
 abstract type AbstractStoryline end
 
 """
-    struct RefStoryline <: AbstractStoryline
+    struct BaseStoryline <: AbstractStoryline
+
+The base storyline is the default `Storyline`. It utilizes the data within the main folder.
+
+# Fields
+- **`name_base::String`** is the name of the main folder, and hence, the base storyline used
+  in all subsequent analyses. If not provided, it utilizes the value of `Default`.
+"""
+struct BaseStoryline <: AbstractStoryline
+    name_base::String
+end
+BaseStoryline() = BaseStoryline("Default")
+
+"""
+    struct Storyline <: AbstractStoryline
 
 The storylines are used to explore specific uncertain future pathways by changing
 assumptions about, for instance, technology data, by reading different input data or using
 multiple dispatch.
 
+!!! note "Renaming"
+    We renamed `RefStoryline` to `Storyline` as it is more precise regarding what the type
+    should be used for. We kept a constructor for `RefStoryline` to simplify the transition.
+
 # Fields
-- **`name::String`** Name of the storyline and of the subfolder containing specific
+- **`name::String`** is the name of the storyline and of the subfolder containing specific
   storyline data.
+- **`name_base::String`** is the name of the main folder, and hence, the base storyline used
+  in all subsequent analyses. If not provided, it utilizes the value of `Default`.
 """
-struct RefStoryline <: AbstractStoryline
+struct Storyline <: AbstractStoryline
     name::String
+    name_base::String
 end
+Storyline(name::String) = Storyline(name, "Default")
+RefStoryline(name::String) = Storyline(name)
 
 """
     abstract type AbstractCaseDesc
@@ -156,10 +179,11 @@ end
 
 Returns an Array of the file names in the correct order for the copying operation.
 
-The default order is given by the file names in the fields 1) `global_data`, 2) `resource_file`,
-3) `tech_file`, and 4) `case_name` while a [`GeoBaseCase`](@ref) changes this to
-1) `global_data`, 2) `resource_file`, 3) `tech_file`, 4) `region_file`, 5) `mode_file`, and
-4) `case_name`
+The order is given by the file names in the fields
+* [`BaseCase`](@ref): 1) `global_data`, 2) `resource_file`, 3) `tech_file`, and 4)
+  `case_name`.
+* [`GeoBaseCase`](@ref): 1) `global_data`, 2) `resource_file`, 3) `tech_file`, 4)
+  `region_file`, 5) `mode_file`, and 4) `case_name`.
 """
 file_names(case::BaseCase) =
     [case.global_data_file, case.resource_file, case.tech_file, case.case_name]
@@ -170,13 +194,28 @@ file_names(case::GeoBaseCase) =
     ]
 
 """
+    element_names(case::BaseCase)
+    element_names(case::GeoBaseCase)
+
+Returns an Array of the elements names in the correct order for the merging operation.
+
+The order is given by
+* [`BaseCase`](@ref): "tech" and "link".
+* [`GeoBaseCase`](@ref): "area" and "transmission".
+"""
+element_names(case::BaseCase) = ["techs", "links"]
+element_names(case::GeoBaseCase) = ["Areas", "Transmissions"]
+
+"""
     merge_names(case::AbstractInputCase)
 
 Returns an Array of the file names in the correct order for the merging operation.
 
-The default approach uses the values provided by [`file_names`](@ref) from the third entry.
+The default approach uses the values provided by [`file_names`](@ref) from the third entry
+up to the second last. This implies it omits the `global_data_file`, the `resource_file`,
+and the `case_name` file.
 """
-merge_names(case::AbstractInputCase) = file_names(case)[3:end]
+merge_names(case::AbstractInputCase) = file_names(case)[3:end-1]
 
 """
     abstract type AbstractExtraCaseData
@@ -282,6 +321,13 @@ name(sl::AbstractStoryline) = sl.name
 name(case::AbstractInputCase) = case.case_name
 
 """
+    name_base(sl::AbstractStoryline)
+
+Returns the base name for the storyline.
+"""
+name_base(sl::AbstractStoryline) = sl.name_base
+
+"""
     AbstractSystem
 
 Supertype for EnergyModelsGUI objects representing a sub system of a Case.
@@ -376,3 +422,39 @@ Returns the `ref_element` field of a `AbstractSystem` `system`.
 """
 EMB.get_nodes(system::AbstractSystem) =
     filter(el -> isa(el, Vector{<:EMB.Node}), EMB.get_elements_vec(system))[1]
+
+"""
+    abstract type AbstractConfig
+
+Abstract supertype for different configuration options when using storylines.
+"""
+abstract type AbstractConfig end
+
+"""
+    struct DeepConfig <: AbstractConfig
+
+Concrete type for deep merging.
+"""
+struct DeepConfig <: AbstractConfig end
+
+"""
+    struct NormalConfig <: AbstractConfig
+
+Concrete type for normal merging.
+"""
+struct NormalConfig <: AbstractConfig end
+
+"""
+    StoryConfig(config::String)
+
+Translate the string `config` into a corresponding [`AbstractConfig`](@ref) type.
+A value of `deep` returns a [`DeepConfig`](@ref) while a value of `normal` returns a
+[`NormalConfig`](@ref).
+"""
+function StoryConfig(config::String)
+    if config == "deep"
+        return DeepConfig()
+    elseif config == "normal"
+        return NormalConfig()
+    end
+end
