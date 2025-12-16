@@ -49,15 +49,16 @@ function create_single_transmission_mode(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the transmission mode
     return RefStatic(
         id,
         match_resource(mode_data["resource"], 𝒫),
-        time_profile(mode_data["capacity"], 𝒯),
-        time_profile(mode_data["loss"], 𝒯),
-        time_profile(mode_data["OPEX_variable"], 𝒯),
-        time_profile(mode_data["OPEX_fixed"], 𝒯),
+        time_profile(mode_data["capacity"], 𝒯, dir_data),
+        time_profile(mode_data["loss"], 𝒯, dir_data),
+        time_profile(mode_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(mode_data["OPEX_fixed"], 𝒯, dir_data),
         mode_data["directions"],
         create_data(mode_type, mode_data, case_data, modeltype),
     )
@@ -74,15 +75,16 @@ function create_single_transmission_mode(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the transmission mode
     return RefDynamic(
         id,
         match_resource(mode_data["resource"], 𝒫),
-        time_profile(mode_data["capacity"], 𝒯),
-        time_profile(mode_data["loss"], 𝒯),
-        time_profile(mode_data["OPEX_variable"], 𝒯),
-        time_profile(mode_data["OPEX_fixed"], 𝒯),
+        time_profile(mode_data["capacity"], 𝒯, dir_data),
+        time_profile(mode_data["loss"], 𝒯, dir_data),
+        time_profile(mode_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(mode_data["OPEX_fixed"], 𝒯, dir_data),
         mode_data["directions"],
         create_data(mode_type, mode_data, case_data, modeltype),
     )
@@ -99,6 +101,7 @@ function create_single_transmission_mode(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the transmission mode
     return PipeSimple(
@@ -106,11 +109,11 @@ function create_single_transmission_mode(
         match_resource(mode_data["inlet"], 𝒫),
         match_resource(mode_data["outlet"], 𝒫),
         match_resource(mode_data["consuming"], 𝒫),
-        time_profile(mode_data["consumption_rate"], 𝒯),
-        time_profile(mode_data["capacity"], 𝒯),
-        time_profile(mode_data["loss"], 𝒯),
-        time_profile(mode_data["OPEX_variable"], 𝒯),
-        time_profile(mode_data["OPEX_fixed"], 𝒯),
+        time_profile(mode_data["consumption_rate"], 𝒯, dir_data),
+        time_profile(mode_data["capacity"], 𝒯, dir_data),
+        time_profile(mode_data["loss"], 𝒯, dir_data),
+        time_profile(mode_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(mode_data["OPEX_fixed"], 𝒯, dir_data),
         create_data(mode_type, mode_data, case_data, modeltype),
     )
 end
@@ -126,6 +129,7 @@ function create_single_transmission_mode(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the transmission mode
     return PipeLinepackSimple(
@@ -133,11 +137,11 @@ function create_single_transmission_mode(
         match_resource(mode_data["inlet"], 𝒫),
         match_resource(mode_data["outlet"], 𝒫),
         match_resource(mode_data["consuming"], 𝒫),
-        time_profile(mode_data["consumption_rate"], 𝒯),
-        time_profile(mode_data["capacity"], 𝒯),
-        time_profile(mode_data["loss"], 𝒯),
-        time_profile(mode_data["OPEX_variable"], 𝒯),
-        time_profile(mode_data["OPEX_fixed"], 𝒯),
+        time_profile(mode_data["consumption_rate"], 𝒯, dir_data),
+        time_profile(mode_data["capacity"], 𝒯, dir_data),
+        time_profile(mode_data["loss"], 𝒯, dir_data),
+        time_profile(mode_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(mode_data["OPEX_fixed"], 𝒯, dir_data),
         mode_data["energy_share"],
         create_data(mode_type, mode_data, case_data, modeltype),
     )

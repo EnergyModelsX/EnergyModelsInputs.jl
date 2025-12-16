@@ -10,16 +10,17 @@ function INP.create_single_link(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the link_data
     return DHPipe(
         string(from.id, "-", to.id),
         from,
         to,
-        time_profile(link_data["capacity"], 𝒯),
+        time_profile(link_data["capacity"], 𝒯, dir_data),
         link_data["pipeline_length"],
         link_data["pipeline_loss_factor"],
-        time_profile(link_data["temperature_ground"], 𝒯),
+        time_profile(link_data["temperature_ground"], 𝒯, dir_data),
         match_resource(link_data["resource_heat"], 𝒫),
         INP.LINK_MAP[link_data["formulation"]](),
         create_data(link_type, link_data, case_data, modeltype),

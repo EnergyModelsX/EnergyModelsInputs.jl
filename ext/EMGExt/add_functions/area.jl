@@ -55,6 +55,7 @@ function create_single_area(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the area
     return LimitedExchangeArea(
@@ -63,6 +64,6 @@ function create_single_area(
         area_data["longitude"],
         area_data["latitude"],
         avail,
-        resource_dict(Dict(area_data["exchange_limit"]), 𝒫, 𝒯),
+        resource_dict(Dict(area_data["exchange_limit"]), 𝒫, 𝒯, dir_data),
     )
 end

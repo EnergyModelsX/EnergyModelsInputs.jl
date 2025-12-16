@@ -4,7 +4,7 @@ techs:
   h2_source:
     type: RefSource
     capacity: 40
-    OPEX_variable: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMH2","Default","time_series","h2_price.csv")'
+    OPEX_variable: "Default/time_series/h2_price.csv"
     OPEX_fixed: 0
     output:
       H2: 1
@@ -25,5 +25,5 @@ techs:
     pressure_maximum: 100
   h2_demand:
     <<: *default_h2_demand
-    capacity: 'joinpath(pkgdir(EnergyModelsInputs),"test","data","EMH2","Default","time_series","h2_demand.csv")'
+    capacity: "Default/time_series/h2_demand.csv"
     penalty_deficit: 200

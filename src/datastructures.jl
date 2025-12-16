@@ -237,6 +237,7 @@ abstract type AbstractCaseData end
 Defines all the necessary data for running the case.
 
 # Fields
+- **`data_path::String` is the absolute path to the main folder for the input data.
 - **`case::AbstractInputCase`** is the used case.
 - **`storyline::AbstractStoryline`** is the used `Storyline`.
 - **`case_desc::T`** is the description of the case, incl. technologies.
@@ -246,6 +247,7 @@ Defines all the necessary data for running the case.
   data needed in other packages.
 """
 struct CaseData{T<:AbstractCaseDesc} <: AbstractCaseData
+    data_path::String
     case::AbstractInputCase
     storyline::AbstractStoryline
     case_desc::T
@@ -254,6 +256,13 @@ struct CaseData{T<:AbstractCaseDesc} <: AbstractCaseData
     modeltype::EnergyModel
     extra_case_data::Vector{AbstractExtraCaseData}
 end
+
+"""
+    data_path(casedata::AbstractCaseData)
+
+Returns the data path of the case data.
+"""
+data_path(casedata::AbstractCaseData) = casedata.data_path
 
 """
     case(casedata::AbstractCaseData)

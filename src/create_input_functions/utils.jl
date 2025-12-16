@@ -307,7 +307,7 @@ function extract_values(profile::TimeProfile, misc::Dict)
         filename = join(misc[:nested_field], "_") * ".csv"
         misc[:output_file] = joinpath(time_series_folder, filename)
         profile_to_csv(profile, misc[:output_file])
-        return misc[:folder_eval] * "time_series\",\"" * filename * "\")"
+        return joinpath(misc[:time_series_folder], filename)
     else
         if eltype(profile.vals) <: TimeProfile
             return [extract_values(p, misc) for p ∈ profile.vals]
