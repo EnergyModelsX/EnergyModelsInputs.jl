@@ -9,7 +9,7 @@ abstract type AbstractStoryline end
 """
     struct BaseStoryline <: AbstractStoryline
 
-The base storyline is considering the basis for all its
+The base storyline is the default `Storyline`. It utilizes the data within the main folder.
 
 # Fields
 - **`name_base::String`** is the name of the main folder, and hence, the base storyline used
