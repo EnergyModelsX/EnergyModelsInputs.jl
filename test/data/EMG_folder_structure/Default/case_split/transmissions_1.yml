@@ -1,4 +1,4 @@
-Transmissions:
+transmissions:
   ng_area-coal_area:
     from: "ng_area"
     to: "coal_area"

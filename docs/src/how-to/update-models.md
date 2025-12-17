@@ -6,6 +6,15 @@ This document is designed to provide users with information regarding how they h
 
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 
+### [Case field names](@id how_to-update-06-case_field)
+
+We changed the naming for the fields in the main file when using `EnergyModelsGeography`:
+
+| Old name | New name |
+| :------- | :------- |
+| `Areas` | `areas` |
+| `Transmissions` | `transmissions` |
+
 ### [Time profile approach](@id how_to-update-06-time)
 
 We allow for the incorporation of time profiles using CSV files as outlined in the section *[CSV files](@ref man-format-csv)*.

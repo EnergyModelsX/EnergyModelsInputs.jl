@@ -1,4 +1,4 @@
-Areas:
+areas:
   Coal:
     name: Coal area
     id: "coal_area"
@@ -16,11 +16,11 @@ Areas:
     techs:
       <<: *default_region_b_techs
 
-Transmissions: 
+transmissions:
   ng_area-coal_area:
     from: "ng_area"
     to: "coal_area"
-    modes: 
+    modes:
       powerline:
         <<: *default_power_line
       co2_pipe:

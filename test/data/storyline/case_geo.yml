@@ -1,11 +1,11 @@
-Areas:
+areas:
   Oslo:
     exchange_limit:
       power: [300,300,300,300]
 
-Transmissions: 
+transmissions:
   osl-bgo:
-    modes: 
+    modes:
       powerline:
         distance: 20
 

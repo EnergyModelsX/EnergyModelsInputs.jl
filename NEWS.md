@@ -4,6 +4,11 @@
 
 ### Breaking changes
 
+* Renamed fields in cases:
+  * We unified the first level names in case files.
+  * The following names were adjusted for cases with `EnergyModelsGeography`:
+    * `Areas` to `areas` and
+    * `Transmissions` to `transmissions`.
 * Renamed resources:
   * After some internal consideration, we decided to rename all fields that correspond to a resource.
   * These fields now start with `resource_` to highlight that they are a resource, instead of ending with it.

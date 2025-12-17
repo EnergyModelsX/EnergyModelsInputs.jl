@@ -1,4 +1,4 @@
-Areas:
+areas:
   Oslo:
     latitude: 59.921
     longitude: 10.751
@@ -25,11 +25,11 @@ Areas:
     techs:
       <<: *default_region_a_techs
 
-Transmissions: 
+transmissions:
   osl-bgo:
     from: Oslo
     to: Bergen
-    modes: 
+    modes:
       powerline:
         <<: *default_power_line
         name: powerline_osl_bgo
@@ -59,7 +59,7 @@ Transmissions:
   bgo-trd:
     from: Bergen
     to: Trondheim
-    modes: 
+    modes:
       powerline:
         <<: *default_power_line
       lng_ship:
