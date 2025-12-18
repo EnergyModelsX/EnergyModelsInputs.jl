@@ -6,6 +6,47 @@ This document is designed to provide users with information regarding how they h
 
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 
+### [Scheduling constraints types](@id how_to-update-06-sched_con)
+
+We reworked the [`ScheduleConstraint`](@extref EnergyModelsRenewableProducers.ScheduleConstraint) introduced through `EnergyModelsRenewableProduces` as it was not able to include two different types of [`ScheduleConstraint`](@extref EnergyModelsRenewableProducers.ScheduleConstraint).
+
+To this end, we changed the naming of the following fields depending on the chosen `schedule_type`.
+Furthermore, the field `schedule_type` is no longer required.
+Instead, you have to use the value you used for `schedule_type` within the array of `additional_data`.
+
+1. `schedule_type = EqualSchedule`:
+   * The name in `additional_data` was changed from `ScheduleConstraints` to `EqualSchedule`
+   * Name changes for the specifications:
+
+     | Old name | New name |
+     | :------- | :------- |
+     | `schedule_resource` | `schedule_equal_resource` |
+     | `schedule_value` | `schedule_equal_value` |
+     | `schedule_flag` | `schedule_equal_flag` |
+     | `schedule_penalty` | `schedule_equal_penalty` |
+
+2. `schedule_type = MaxSchedule`:
+   * The name in `additional_data` was changed from `ScheduleConstraints` to `MaxSchedule`
+   * Name changes for the specifications:
+
+     | Old name | New name |
+     | :------- | :------- |
+     | `schedule_resource` | `schedule_maximum_resource` |
+     | `schedule_value` | `schedule_maximum_value` |
+     | `schedule_flag` | `schedule_maximum_flag` |
+     | `schedule_penalty` | `schedule_maximum_penalty` |
+
+3. `schedule_type = MinSchedule`:
+   * The name in `additional_data` was changed from `ScheduleConstraints` to `MinSchedule`
+   * Name changes for the specifications:
+
+     | Old name | New name |
+     | :------- | :------- |
+     | `schedule_resource` | `schedule_minimum_resource` |
+     | `schedule_value` | `schedule_minimum_value` |
+     | `schedule_flag` | `schedule_minimum_flag` |
+     | `schedule_penalty` | `schedule_minimum_penalty` |
+
 ### [Case field names](@id how_to-update-06-case_field)
 
 We changed the naming for the fields in the main file when using `EnergyModelsGeography`:

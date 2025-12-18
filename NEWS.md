@@ -9,6 +9,15 @@
   * The following names were adjusted for cases with `EnergyModelsGeography`:
     * `Areas` to `areas` and
     * `Transmissions` to `transmissions`.
+* Reworked `ScheduleConstraint` implementation:
+  * The current system only allows for a single type of `ScheduleConstraint` while it may be beneficial to have both `MinSchedule` and `MaxSchedule` to provide minimum and maximum bounds at the same time.
+  * `ScheduleConstraint` are implemented now as `MinSchedule`, `MaxSchedule`, or `EqualSchedule` in the field `additional_data`.
+  * The field `schedule_type` is removed as it is no longer required.
+  * All schedule fields are renamed to:
+    * `schedule_resource` to `schedule_equal_resource`, `schedule_maximum_resource`, or `schedule_minimum_resource`,
+    * `schedule_value` to `schedule_equal_value` `schedule_maximum_value`, or `schedule_minimum_value`,
+    * `schedule_flag` to `schedule_equal_flag` `schedule_maximum_flag`, or `schedule_minimum_flag`, and
+    * `schedule_penalty` to `schedule_equal_penalty` `schedule_maximum_penalty`, or `schedule_minimum_penalty`.
 * Renamed resources:
   * After some internal consideration, we decided to rename all fields that correspond to a resource.
   * These fields now start with `resource_` to highlight that they are a resource, instead of ending with it.
