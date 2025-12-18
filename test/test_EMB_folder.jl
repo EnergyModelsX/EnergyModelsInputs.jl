@@ -9,7 +9,8 @@ subfolder = joinpath(datafolder, "EMB_folder_structure")
 
 ############################################################################################
 # Create the reference case
-m_full, _, _ = setup_case_model(subfolder, OperationalModel, 𝒯, BaseCase("case"))
+m_full, _, _, merge_folder =
+    setup_case_model(subfolder, OperationalModel, 𝒯, BaseCase("case"); keep_tmp_files=true)
 
 # Run and solve the model
 set_optimizer(m_full, optimizer)
@@ -18,6 +19,9 @@ optimize!(m_full)
 # Test for solving the model
 @test termination_status(m_full) == MOI.OPTIMAL
 @test objective_value(m_full) ≈ -4356.8755
+
+# Remove the tmp folder
+rm(merge_folder; recursive = true)
 
 ############################################################################################
 # Test the case-tech split to be equal

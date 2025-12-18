@@ -322,11 +322,13 @@ get_modeltype(casedata::AbstractCaseData) = casedata.modeltype
 
 """
     name(sl::AbstractStoryline)
+    name(sl::BaseStoryline)
     name(case::AbstractInputCase)
 
 Returns the name of the storyline or input case.
 """
 name(sl::AbstractStoryline) = sl.name
+name(sl::BaseStoryline) = sl.name_base
 name(case::AbstractInputCase) = case.case_name
 
 """

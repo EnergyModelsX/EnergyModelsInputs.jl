@@ -1,5 +1,11 @@
 # Release notes
 
+## Version 0.7.1 (2025-12-18)
+
+### Bugfix
+
+* Fixed a bug when `keep_tmp_files = true`.
+
 ## Version 0.7.0 (2025-12-18)
 
 ### Breaking changes
