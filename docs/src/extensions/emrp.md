@@ -196,7 +196,7 @@ The individual fields of a `HydroReservoir` node are described in more detail in
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
-  The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
+  The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded) and the individual *[scheduling constraints types](@ref ext-EMRP-det_hydro_power-sched-con)* (`EqualSchedule`, `MaxSchedule`, and `MinSchedule`).
 
 The following parameters are optional and depend on the chosen `level_parameters_type` and `discharge_parameters_type`.
 
@@ -220,7 +220,7 @@ The individual fields of a `HydroGate` node are described in more detail in the 
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
-  The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
+  The currently implemented strings are `EmissionsData`, the individual *[scheduling constraints types](@ref ext-EMRP-det_hydro_power-sched-con)* (`EqualSchedule`, `MaxSchedule`, and `MinSchedule`), and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
 ### [HydroGenerator and HydroPump](@id ext-EMRP-det_hydro_power-HydroGenerator_HydroPump)
 
@@ -243,7 +243,7 @@ The fields are the same for both node types.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
-  The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
+  The currently implemented strings are `EmissionsData`, the individual *[scheduling constraints types](@ref ext-EMRP-det_hydro_power-sched-con)* (`EqualSchedule`, `MaxSchedule`, and `MinSchedule`), and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
 The following parameters are required for the PQ curve calculation.
 
@@ -253,25 +253,21 @@ The following parameters are required for the PQ curve calculation.
 ### [Scheduling constraints](@id ext-EMRP-det_hydro_power-sched-con)
 
 Scheduling constraints are added through the data field.
-It is hence necessary that you add `ScheduleConstraint` to the `additional_data` field of the input data.
+It is hence necessary that you add the chosen schedule constraint to the `additional_data` field of the input data.
+The implemented types are [`EqualSchedule`](@extref EnergyModelsRenewableProducers.EqualSchedule), [`MaxSchedule`](@extref EnergyModelsRenewableProducers.MaxSchedule), and [`MinSchedule`](@extref EnergyModelsRenewableProducers.MinSchedule).
 The description of the different approaches for a `ScheduleConstraint` data type are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-det_hydro_power-phil-con)*.
+All types have their different field names to allow the inclusion of multiple schedule constraints to a single node.
 
-- **`schedule_type`**-(*`-`*) is the used type of the scheduling constraints.
-  They are defined in `SCHEDULE_MAP`.\
-  The currently implemented strings are
-  [`MinSchedule`](@extref EnergyModelsRenewableProducers.MinSchedule),
-  [`MaxSchedule`](@extref EnergyModelsRenewableProducers.MaxSchedule), and
-  [`EqualSchedule`](@extref EnergyModelsRenewableProducers.EqualSchedule).
-- **`schedule_resource`**-(*`resource`*) is the chosen resource type for the scheduling constraints.
+- **`schedule_equal_resource`**, **`schedule_maximum_resource`**, and **`schedule_minimum_resource`**-(*`resource`*) is the chosen resource type for the scheduling constraints.
   It must be given by either the `resource_electricity` (`HydroPump` and `HydroGenerator` nodes) or `resource_water` (all detailed hydropower nodes).
-- **`schedule_value`**-(*`value`*) is the specified value *relative* to the capacity.\
+- **`schedule_equal_value`**, **`schedule_maximum_value`**, and **`schedule_minimum_value`**-(*`value`*) is the specified value *relative* to the capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`schedule_flag`**-(*`flag`*) is a flag saying whether the constraints should be active in a given operational period or not.\
+- **`schedule_equal_flag`**, **`schedule_maximum_flag`**, and **`schedule_minimum_flag`**-(*`flag`*) is a flag saying whether the constraints should be active in a given operational period or not.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
   !!! warning "Values"
       The flag **must** be provided as boolean.
       This implies that it must be either `true` or `false`.
-- **`schedule_penalty`**-(*`penalty`*) is the penalty for violating the constraints.\
+- **`schedule_equal_penalty`**, **`schedule_maximum_penalty`**, and **`schedule_minimum_penalty`**-(*`penalty`*) is the penalty for violating the constraints.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
 ## [[Battery nodes](@extref EnergyModelsRenewableProducers nodes-battery)](@id ext-EMRP-battery)

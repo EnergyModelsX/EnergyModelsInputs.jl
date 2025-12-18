@@ -19,7 +19,6 @@ include(joinpath("create_input_functions", "data.jl"))
 
 PQ_MAP = Dict{String,Any}()
 BAT_LIFE_MAP = Dict{String,Any}()
-SCHEDULE_MAP = Dict{String,Any}()
 
 # Type Map
 function __init__()
@@ -35,16 +34,14 @@ function __init__()
     INP.NODE_MAP["Battery"] = Battery
     INP.NODE_MAP["ReserveBattery"] = ReserveBattery
 
-    INP.EXTRADATA_MAP["ScheduleConstraint"] = ScheduleConstraint
+    INP.EXTRADATA_MAP["MinSchedule"] = MinSchedule
+    INP.EXTRADATA_MAP["MaxSchedule"] = MaxSchedule
+    INP.EXTRADATA_MAP["EqualSchedule"] = EqualSchedule
 
     PQ_MAP["PqPoints"] = PqPoints
 
     BAT_LIFE_MAP["InfLife"] = InfLife
     BAT_LIFE_MAP["CycleLife"] = CycleLife
-
-    SCHEDULE_MAP["MinSchedule"] = MinSchedule
-    SCHEDULE_MAP["MaxSchedule"] = MaxSchedule
-    SCHEDULE_MAP["EqualSchedule"] = EqualSchedule
 end
 
 end
