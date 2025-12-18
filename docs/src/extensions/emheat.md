@@ -31,7 +31,7 @@ The individual fields of a [`DHPipe`](@extref EnergyModelsHeat.DHPipe) node are 
   The currently implemented string is
   [`Linear`](@extref EnergyModelsBase.Linear),
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
   Emission data is not allowed for this node type.\
   The currently implemented string is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
@@ -60,7 +60,7 @@ The individual fields of [`HeatPump`](@extref EnergyModelsHeat.HeatPump) nodes a
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
   Emission data is not allowed for this node type.\
   The currently implemented string is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
@@ -97,7 +97,7 @@ The individual fields of a [`ThermalEnergyStorage`](@extref EnergyModelsHeat.The
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
   The conversion values for all `Resource`s are not considered.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\

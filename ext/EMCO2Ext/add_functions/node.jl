@@ -1,4 +1,4 @@
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{CO2Source},
     id,
     node_data::Dict,
@@ -22,7 +22,7 @@ function INP.create_single_node(
     )
 end
 
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{CO2Storage},
     id,
     node_data::Dict,
@@ -39,7 +39,7 @@ function INP.create_single_node(
     return CO2Storage(
         id,
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             dir_data,
@@ -47,7 +47,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
             dir_data,
@@ -60,7 +60,7 @@ function INP.create_single_node(
     )
 end
 
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Union{Type{RefNetworkNodeRetrofit},Type{CCSRetroFit}},
     id,
     node_data::Dict,

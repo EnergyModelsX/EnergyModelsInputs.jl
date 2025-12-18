@@ -1,6 +1,6 @@
 
 """
-    INP.create_casedesc(data::Dict, casetype::AbstractGeoInputCase, storyline::AbstractStoryline)
+    EMInp.create_casedesc(data::Dict, casetype::AbstractGeoInputCase, storyline::AbstractStoryline)
 
 Returns a [`GeoCaseDesc`](@ref) object containing the areas and tranmissions data based on
 the loaded merged case file, loaded in `data`.
@@ -9,7 +9,7 @@ the loaded merged case file, loaded in `data`.
 - `data::Dict` is the data loaded from the merged YAML file.
 - `casetype::AbstractGeoInputCase` is the geographical input case.
 """
-function INP.create_casedesc(
+function EMInp.create_casedesc(
     data::Dict,
     casetype::AbstractGeoInputCase,
     storyline::AbstractStoryline,
@@ -31,11 +31,11 @@ function create_areas_nodes_links(case_data::CaseData{GeoCaseDesc}, modeltype::E
 
     for (area_id, area_data) ∈ get_areas(case_data)
         # Create the case description for the technologies and links within the area
-        area_case_desc = INP.create_casedesc(area_data)
+        area_case_desc = EMInp.create_casedesc(area_data)
 
         # Create both the individual nodes and links as well as the area
-        sub_nodes = INP.create_nodes(area_id, case_data, area_case_desc, modeltype)
-        sub_links = INP.create_links(sub_nodes, case_data, area_case_desc, modeltype)
+        sub_nodes = EMInp.create_nodes(area_id, case_data, area_case_desc, modeltype)
+        sub_links = EMInp.create_links(sub_nodes, case_data, area_case_desc, modeltype)
         push!(
             𝒜,
             create_single_area(
@@ -45,7 +45,7 @@ function create_areas_nodes_links(case_data::CaseData{GeoCaseDesc}, modeltype::E
                 area_data,
                 filter(n -> isa(n, Availability), sub_nodes)[1],
                 case_data,
-                INP.storyline(case_data),
+                EMInp.storyline(case_data),
                 modeltype,
             ),
         )
@@ -70,7 +70,7 @@ Returns a `Vector{Node}` consisting of all nodes in the specified `case_desc` fo
 If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified, it creates
 a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailability) node
 """
-function INP.create_nodes(
+function EMInp.create_nodes(
     area_id,
     case_data::CaseData{GeoCaseDesc},
     case_desc::AbstractCaseDesc,
@@ -83,12 +83,12 @@ function INP.create_nodes(
     for (id, node_data) ∈ get_nodes(case_desc)
         push!(
             𝒩,
-            INP.create_single_node(
-                INP.NODE_MAP[node_data["type"]],
+            EMInp.create_single_node(
+                EMInp.NODE_MAP[node_data["type"]],
                 "$(area_id)_$(id)",
                 node_data,
                 case_data,
-                INP.storyline(case_data),
+                EMInp.storyline(case_data),
                 modeltype,
             ),
         )
@@ -146,7 +146,7 @@ function create_transmissions(
                     mode_data,
                     dist_fact,
                     case_data,
-                    INP.storyline(case_data),
+                    EMInp.storyline(case_data),
                     modeltype,
                 ),
             )
@@ -159,7 +159,7 @@ function create_transmissions(
     return ℒᵗʳᵃⁿˢ
 end
 
-function INP.create_case(modeltype::EnergyModel, case_data::CaseData{GeoCaseDesc})
+function EMInp.create_case(modeltype::EnergyModel, case_data::CaseData{GeoCaseDesc})
     # Create (or extract) the individual entries for the `Case` type
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)

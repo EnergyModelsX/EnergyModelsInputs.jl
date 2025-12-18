@@ -1,5 +1,5 @@
 """
-    INP.create_modeltype(
+    EMInp.create_modeltype(
         type::Type{InvestmentModel},
     dir_src::String,
     dir_dest::String,
@@ -20,7 +20,7 @@ instance for the energy model.
 - `𝒯::TimeStructure` is the chosen time structure for the model.
 - `storyline::AbstractStoryline` is the storyline object.
 """
-function INP.create_modeltype(
+function EMInp.create_modeltype(
     type::Type{<:InvestmentModel},
     dir_src::String,
     dir_dest::String,

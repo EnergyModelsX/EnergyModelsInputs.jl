@@ -1,32 +1,32 @@
 """
-    EMG.get_areas(system::INP.SystemGeo)
+    EMG.get_areas(system::EMInp.SystemGeo)
 
-Returns the vector of areas of the INP.SystemGeo `system`.
+Returns the vector of areas of the EMInp.SystemGeo `system`.
 """
-EMG.get_areas(system::INP.SystemGeo) =
-    filter(el -> isa(el, Vector{<:Area}), INP.get_elements_vec(system))[1]
+EMG.get_areas(system::EMInp.SystemGeo) =
+    filter(el -> isa(el, Vector{<:Area}), EMInp.get_elements_vec(system))[1]
 
 """
-    INP._to_dict(::INP.SystemGeo, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    EMInp._to_dict(::EMInp.SystemGeo, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
 
-Converts an `INP.SystemGeo` to a YAML representation.
+Converts an `EMInp.SystemGeo` to a YAML representation.
 The `misc` dictionary contains additional information for creating csv-files if needed.
 
 The `inv_default_map` is used to check if the element is a default entry.
 """
-function INP._to_dict(
-    ::INP.SystemGeo,
+function EMInp._to_dict(
+    ::EMInp.SystemGeo,
     misc::Dict;
     inv_default_map::OrderedDict = OrderedDict(),
 )
     yaml_data = OrderedDict(
         "areas" => OrderedDict(
-            area.id => INP._to_dict(area, misc; inv_default_map) for
+            area.id => EMInp._to_dict(area, misc; inv_default_map) for
             area ∈ EMG.get_areas(misc[:case])
         ),
         "transmissions" => OrderedDict(
             "$(trans.from)-$(trans.to)" =>
-                INP._to_dict(trans, misc; inv_default_map) for
+                EMInp._to_dict(trans, misc; inv_default_map) for
             trans ∈ EMG.get_transmissions(misc[:case])
         ),
     )
@@ -34,15 +34,15 @@ function INP._to_dict(
 end
 
 """
-    INP._to_dict(node::Area, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
-    INP._to_dict(node::Transmission, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
-    INP._to_dict(mode::TransmissionMode, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    EMInp._to_dict(node::Area, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    EMInp._to_dict(node::Transmission, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    EMInp._to_dict(mode::TransmissionMode, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
 
 Converts an `Area`, `Transmission` or a `TransmissionMode` to a YAML representation.
 The `misc` dictionary contains additional information for creating csv-files if needed.
 The `inv_default_map` is used to check if the element is a default entry.
 """
-function INP._to_dict(
+function EMInp._to_dict(
     area::Area,
     misc::Dict;
     inv_default_map::OrderedDict = OrderedDict(),
@@ -51,9 +51,9 @@ function INP._to_dict(
     yaml_data["type"] = nameof(typeof(area))
 
     push!(misc[:nested_field], string(area.id))
-    for (key, fun) ∈ INP.input_map(area)
+    for (key, fun) ∈ EMInp.input_map(area)
         push!(misc[:nested_field], string(key))
-        yaml_data[key] = INP.extract_values(fun(area), misc)
+        yaml_data[key] = EMInp.extract_values(fun(area), misc)
         pop!(misc[:nested_field])
     end
     pop!(misc[:nested_field])
@@ -62,11 +62,11 @@ function INP._to_dict(
     case = misc[:case]
     area_nodes, area_links = nodes_in_area(area, get_links(case))
 
-    INP.add_techs_and_links!(yaml_data, area_nodes, area_links, misc, inv_default_map)
+    EMInp.add_techs_and_links!(yaml_data, area_nodes, area_links, misc, inv_default_map)
 
     return yaml_data
 end
-function INP._to_dict(
+function EMInp._to_dict(
     trans::Transmission,
     misc::Dict;
     inv_default_map::OrderedDict = OrderedDict(),
@@ -78,12 +78,12 @@ function INP._to_dict(
 
     # Add the type field (or an anchor if it's a default entry)
     yaml_data[:modes] = OrderedDict(
-        mode.id => INP._to_dict(mode, misc; inv_default_map) for mode ∈ modes(trans)
+        mode.id => EMInp._to_dict(mode, misc; inv_default_map) for mode ∈ modes(trans)
     )
 
     return yaml_data
 end
-function INP._to_dict(
+function EMInp._to_dict(
     mode::TransmissionMode,
     misc::Dict;
     inv_default_map::OrderedDict = OrderedDict(),
@@ -91,13 +91,13 @@ function INP._to_dict(
     yaml_data = OrderedDict()
 
     # Add the type field (or an anchor if it's a default entry)
-    INP.add_anchor!(yaml_data, mode, inv_default_map)
+    EMInp.add_anchor!(yaml_data, mode, inv_default_map)
 
     push!(misc[:nested_field], string(mode.id))
-    INP.add_fields_input_map!(yaml_data, mode, mode, misc, inv_default_map)
+    EMInp.add_fields_input_map!(yaml_data, mode, mode, misc, inv_default_map)
 
     # Add data fields (if any)
-    INP.add_data!(yaml_data, mode, misc, inv_default_map)
+    EMInp.add_data!(yaml_data, mode, misc, inv_default_map)
 
     pop!(misc[:nested_field])
 

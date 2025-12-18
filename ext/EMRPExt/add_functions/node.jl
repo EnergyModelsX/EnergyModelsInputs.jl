@@ -1,4 +1,4 @@
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{NonDisRES},
     id,
     node_data::Dict,
@@ -24,7 +24,7 @@ function INP.create_single_node(
 
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{HydroStor},
     id,
     node_data::Dict,
@@ -38,10 +38,10 @@ function INP.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = HydroStor{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    tmp = HydroStor{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
             dir_data,
@@ -49,7 +49,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
             "discharge",
             node_data,
             dir_data,
@@ -67,7 +67,7 @@ function INP.create_single_node(
 
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{PumpedHydroStor},
     id,
     node_data::Dict,
@@ -81,10 +81,10 @@ function INP.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = PumpedHydroStor{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    tmp = PumpedHydroStor{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             dir_data,
@@ -92,7 +92,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
             dir_data,
@@ -100,7 +100,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
             "discharge",
             node_data,
             dir_data,
@@ -118,7 +118,7 @@ function INP.create_single_node(
 
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{HydroReservoir},
     id,
     node_data::Dict,
@@ -132,10 +132,10 @@ function INP.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = HydroReservoir{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    tmp = HydroReservoir{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
             dir_data,
@@ -148,7 +148,7 @@ function INP.create_single_node(
     )
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{HydroGate},
     id,
     node_data::Dict,
@@ -172,7 +172,7 @@ function INP.create_single_node(
     )
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{HydroGenerator},
     id,
     node_data::Dict,
@@ -204,7 +204,7 @@ function INP.create_single_node(
     )
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{HydroPump},
     id,
     node_data::Dict,
@@ -236,7 +236,7 @@ function INP.create_single_node(
     )
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{Battery},
     id,
     node_data::Dict,
@@ -250,10 +250,10 @@ function INP.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = Battery{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    tmp = Battery{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             dir_data,
@@ -261,7 +261,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
             dir_data,
@@ -269,7 +269,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
             "discharge",
             node_data,
             dir_data,
@@ -290,7 +290,7 @@ function INP.create_single_node(
 
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{ReserveBattery},
     id,
     node_data::Dict,
@@ -304,10 +304,10 @@ function INP.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = ReserveBattery{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    tmp = ReserveBattery{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             dir_data,
@@ -315,7 +315,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
             dir_data,
@@ -323,7 +323,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
             "discharge",
             node_data,
             dir_data,

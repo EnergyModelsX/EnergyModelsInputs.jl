@@ -1,4 +1,4 @@
-function INP.create_single_link(
+function EMInp.create_single_link(
     link_type::Type{DHPipe},
     from::EMB.Node,
     to::EMB.Node,
@@ -22,7 +22,7 @@ function INP.create_single_link(
         link_data["pipeline_loss_factor"],
         time_profile(link_data["temperature_ground"], 𝒯, dir_data),
         match_resource(link_data["resource_heat"], 𝒫),
-        INP.LINK_MAP[link_data["formulation"]](),
+        EMInp.LINK_MAP[link_data["formulation"]](),
         create_data(link_type, link_data, case_data, modeltype),
     )
 end

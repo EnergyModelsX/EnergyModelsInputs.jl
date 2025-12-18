@@ -22,7 +22,7 @@ These fields are identical.
 - **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
   Emission data is not allowed for this node type.\
   The currently implemented string is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
@@ -67,7 +67,7 @@ The individual fields of a [`SimpleHydrogenStorage`](@extref EnergyModelsHydroge
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
   The conversion values for all `Resource`s are not considered.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, power or mass flow.\
@@ -117,7 +117,7 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`resource_electricity`**-(*`el_res`*) is the electricity `Resource`'s id.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, power or mass flow.\
@@ -169,7 +169,7 @@ The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer) n
 - **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded)
 - **`minimum_load`**-(*`min`* of the `LoadLimit` type) is the minimum load at which the electrolyzer unit must operate.

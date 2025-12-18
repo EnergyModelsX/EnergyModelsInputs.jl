@@ -38,7 +38,7 @@ include("storyline_utils.jl")
 RESOURCE_MAP = Dict{String,Any}()
 NODE_MAP = Dict{String,Any}()
 LINK_MAP = Dict{String,Any}()
-EXTRADATA_MAP = Dict{String,Any}()
+EXTDATA_MAP = Dict{String,Any}()
 EMISSIONSDATA_MAP = Dict{String,Any}()
 STORAGEBEHAVIOR_MAP = Dict{String,Any}()
 STORAGEPARAMETERS_MAP = Dict{String,Any}()
@@ -53,7 +53,7 @@ function __init__()
     NODE_MAP["RefSink"] = RefSink
     LINK_MAP["Direct"] = Direct
     LINK_MAP["Linear"] = Linear
-    EXTRADATA_MAP["EmissionsData"] = EmissionsData
+    EXTDATA_MAP["EmissionsData"] = EmissionsData
     EMISSIONSDATA_MAP["CaptureProcessEnergyEmissions"] = CaptureProcessEnergyEmissions
     EMISSIONSDATA_MAP["CaptureProcessEmissions"] = CaptureProcessEmissions
     EMISSIONSDATA_MAP["CaptureEnergyEmissions"] = CaptureEnergyEmissions

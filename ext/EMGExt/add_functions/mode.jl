@@ -5,7 +5,7 @@
         mode_data::Dict,
         dist_fact::Real,
         case_data::CaseData{GeoCaseDesc},
-        storyline::INP.AbstractStoryline,
+        storyline::EMInp.AbstractStoryline,
         modeltype::EnergyModel,
     )
 
@@ -43,7 +43,7 @@ function create_single_transmission_mode(
     mode_data::Dict,
     dist_fact::Real,
     case_data::CaseData{GeoCaseDesc},
-    storyline::INP.AbstractStoryline,
+    storyline::EMInp.AbstractStoryline,
     modeltype::EnergyModel,
 )
     # Extract the time structure and the resources
@@ -69,7 +69,7 @@ function create_single_transmission_mode(
     mode_data::Dict,
     dist_fact::Real,
     case_data::CaseData{GeoCaseDesc},
-    storyline::INP.AbstractStoryline,
+    storyline::EMInp.AbstractStoryline,
     modeltype::EnergyModel,
 )
     # Extract the time structure and the resources
@@ -95,7 +95,7 @@ function create_single_transmission_mode(
     mode_data::Dict,
     dist_fact::Real,
     case_data::CaseData{GeoCaseDesc},
-    storyline::INP.AbstractStoryline,
+    storyline::EMInp.AbstractStoryline,
     modeltype::EnergyModel,
 )
     # Extract the time structure and the resources
@@ -123,7 +123,7 @@ function create_single_transmission_mode(
     mode_data::Dict,
     dist_fact::Real,
     case_data::CaseData{GeoCaseDesc},
-    storyline::INP.AbstractStoryline,
+    storyline::EMInp.AbstractStoryline,
     modeltype::EnergyModel,
 )
     # Extract the time structure and the resources

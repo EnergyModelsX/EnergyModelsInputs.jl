@@ -12,7 +12,7 @@ using OrderedCollections
 
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
-const INP = EnergyModelsInputs
+const EMInp = EnergyModelsInputs
 
 include("datastructures.jl")
 include(joinpath("add_functions", "area.jl"))
@@ -28,7 +28,7 @@ TRANSMODE_MAP = Dict{String,Any}()
 AREA_MAP = Dict{String,Any}()
 
 function __init__()
-    INP.NODE_MAP["GeoAvailability"] = GeoAvailability
+    EMInp.NODE_MAP["GeoAvailability"] = GeoAvailability
 
     TRANSMODE_MAP["RefStatic"] = RefStatic
     TRANSMODE_MAP["RefDynamic"] = RefDynamic

@@ -46,7 +46,7 @@ add_investment_mode_fields!
 ### [Functions for accessing different information](@id lib-int-EMB-fun_field)
 
 ```@docs
-get_elements_vec(system::INP.AbstractSystem)
+get_elements_vec(system::EMInp.AbstractSystem)
 ```
 
 ## [EnergyModelsInputs](@id lib-int-EMIExt-EMInp)
@@ -56,13 +56,13 @@ get_elements_vec(system::INP.AbstractSystem)
 Functions for creating the `Case` type:
 
 ```@docs
-INP.create_modeltype(type::Type{InvestmentModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
-INP.create_single_data(data_type::Type{<:InvestmentData}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+EMInp.create_modeltype(type::Type{InvestmentModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
+EMInp.create_single_data(data_type::Type{<:InvestmentData}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
 ```
 
 Functions for writing input files:
 
 ```@docs
-INP.create_global_data_file(model::InvestmentModel, folder_default::String, misc::Dict)
-INP.input_map(data::SingleInvData)
+EMInp.create_global_data_file(model::InvestmentModel, folder_default::String, misc::Dict)
+EMInp.input_map(data::SingleInvData)
 ```

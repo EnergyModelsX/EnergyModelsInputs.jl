@@ -1,11 +1,11 @@
 """
-    INP.input_map(data::ScheduleConstraint{EqualSchedule})
-    INP.input_map(data::ScheduleConstraint{MaxSchedule})
-    INP.input_map(data::ScheduleConstraint{MinSchedule})
+    EMInp.input_map(data::ScheduleConstraint{EqualSchedule})
+    EMInp.input_map(data::ScheduleConstraint{MaxSchedule})
+    EMInp.input_map(data::ScheduleConstraint{MinSchedule})
 
 Create a map of functions that can be used to generate the fields of a `ScheduleConstraint`.
 """
-function INP.input_map(::ScheduleConstraint{EqualSchedule})
+function EMInp.input_map(::ScheduleConstraint{EqualSchedule})
     map = OrderedDict{String,Any}()
     map["schedule_equal_resource"] = EMRP.resource
     map["schedule_equal_value"] = x -> x.value
@@ -13,7 +13,7 @@ function INP.input_map(::ScheduleConstraint{EqualSchedule})
     map["schedule_equal_penalty"] = x -> x.penalty
     return map
 end
-function INP.input_map(::ScheduleConstraint{MaxSchedule})
+function EMInp.input_map(::ScheduleConstraint{MaxSchedule})
     map = OrderedDict{String,Any}()
     map["schedule_maximum_resource"] = EMRP.resource
     map["schedule_maximum_value"] = x -> x.value
@@ -21,7 +21,7 @@ function INP.input_map(::ScheduleConstraint{MaxSchedule})
     map["schedule_maximum_penalty"] = x -> x.penalty
     return map
 end
-function INP.input_map(::ScheduleConstraint{MinSchedule})
+function EMInp.input_map(::ScheduleConstraint{MinSchedule})
     map = OrderedDict{String,Any}()
     map["schedule_minimum_resource"] = EMRP.resource
     map["schedule_minimum_value"] = x -> x.value

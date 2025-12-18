@@ -10,7 +10,7 @@ using YAML
 
 const EMB = EnergyModelsBase
 const EMI = EnergyModelsInvestments
-const INP = EnergyModelsInputs
+const EMInp = EnergyModelsInputs
 
 include(joinpath("add_functions", "data.jl"))
 include(joinpath("create_input_functions", "data.jl"))
@@ -23,8 +23,8 @@ INVMODEFIELDS_MAP = Dict{Union{Nothing,Any},Array{String}}()
 LIFEMODE_MAP = Dict{Union{Nothing,String},Any}()
 
 function __init__()
-    INP.EXTRADATA_MAP["InvestmentData"] = SingleInvData
-    INP.EXTRADATA_MAP["StorageInvestmentData"] = StorageInvData
+    EMInp.EXTDATA_MAP["InvestmentData"] = SingleInvData
+    EMInp.EXTDATA_MAP["StorageInvestmentData"] = StorageInvData
     INVTYPE_MAP["Binary"] = BinaryInvestment
     INVTYPE_MAP["Discrete"] = DiscreteInvestment
     INVTYPE_MAP[nothing] = ContinuousInvestment

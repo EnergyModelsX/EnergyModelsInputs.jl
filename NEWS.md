@@ -1,9 +1,12 @@
 # Release notes
 
-## Unversioned
+## Version 0.7.0 (2025-12-18)
 
 ### Breaking changes
 
+* Renamed mapping for `ExtensionData`:
+  * The name for `Data` was changed to `ExtensionData` in EMB v0.9.1.
+  * The mapping change from `EXTRADATA_MAP` to `EXTDATA_MAP` represents that better.
 * Renamed fields in cases:
   * We unified the first level names in case files.
   * The following names were adjusted for cases with `EnergyModelsGeography`:

@@ -9,7 +9,7 @@ using OrderedCollections
 
 const EMB = EnergyModelsBase
 const EMH2 = EnergyModelsHydrogen
-const INP = EnergyModelsInputs
+const EMInp = EnergyModelsInputs
 
 # Include
 include(joinpath("add_functions", "node.jl"))
@@ -22,11 +22,11 @@ RAMP_MAP = Dict{String,Any}()
 function __init__()
     LOAD_MAP["LoadLimits"] = LoadLimits
 
-    INP.NODE_MAP["SimpleElectrolyzer"] = SimpleElectrolyzer
-    INP.NODE_MAP["Electrolyzer"] = Electrolyzer
-    INP.NODE_MAP["SimpleHydrogenStorage"] = SimpleHydrogenStorage
-    INP.NODE_MAP["HydrogenStorage"] = HydrogenStorage
-    INP.NODE_MAP["Reformer"] = Reformer
+    EMInp.NODE_MAP["SimpleElectrolyzer"] = SimpleElectrolyzer
+    EMInp.NODE_MAP["Electrolyzer"] = Electrolyzer
+    EMInp.NODE_MAP["SimpleHydrogenStorage"] = SimpleHydrogenStorage
+    EMInp.NODE_MAP["HydrogenStorage"] = HydrogenStorage
+    EMInp.NODE_MAP["Reformer"] = Reformer
 
     RAMP_MAP["RampBi"] = RampBi
     RAMP_MAP["RampUp"] = RampUp

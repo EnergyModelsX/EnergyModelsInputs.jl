@@ -1,9 +1,9 @@
 """
-    INP.add_additional_fields!(map::OrderedDict{String,Any}, ::DHPipe)
+    EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::DHPipe)
 
 Add additional fields to the map for a `::DHPipe` (compared to `Link`).
 """
-function INP.add_additional_fields!(map::OrderedDict{String,Any}, ::DHPipe)
+function EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::DHPipe)
     map["formulation"] = x -> nameof(typeof(formulation(x)))
     map["capacity"] = capacity
     map["pipeline_length"] = EMHeat.pipe_length

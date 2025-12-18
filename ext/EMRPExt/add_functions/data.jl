@@ -1,4 +1,4 @@
-function INP.create_single_data(
+function EMInp.create_single_data(
     data_type::Type{EqualSchedule},
     element_type,
     element_data::Dict,
@@ -18,7 +18,7 @@ function INP.create_single_data(
         time_profile(element_data["schedule_equal_penalty"], 𝒯, dir_data),
     )
 end
-function INP.create_single_data(
+function EMInp.create_single_data(
     data_type::Type{MaxSchedule},
     element_type,
     element_data::Dict,
@@ -38,7 +38,7 @@ function INP.create_single_data(
         time_profile(element_data["schedule_maximum_penalty"], 𝒯, dir_data),
     )
 end
-function INP.create_single_data(
+function EMInp.create_single_data(
     data_type::Type{MinSchedule},
     element_type,
     element_data::Dict,
