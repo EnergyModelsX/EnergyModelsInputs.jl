@@ -52,7 +52,7 @@ If you have an extra field on top of these you can add such a field with
 using TimeStruct
 using EnergyModelsBase
 using EnergyModelsInput
-const INP = EnergyModelsInput
+const EMInp = EnergyModelsInput
 struct LimitedFlexibleInput <: NetworkNode
     id::Any
     cap::TimeProfile
@@ -63,7 +63,7 @@ struct LimitedFlexibleInput <: NetworkNode
     output::Dict{<:Resource,<:Real}
     data::Vector{<:Data}
 end
-function INP.add_additional_fields!(map::OrderedDict{String,Any}, ::LimitedFlexibleInput)
+function EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::LimitedFlexibleInput)
     map["limit"] = x -> x.limit
 end
 ```
@@ -74,7 +74,7 @@ A similar exercise must be done for `Link`s, `Area`s, `TransmissionMode`s, `Tran
 If some fields must be removed or the user wants full flexibility (*e.g.*, changing the names), one can create the functionality for the full node as follows
 
 ```julia
-function INP.input_map(node::LimitedFlexibleInput)
+function EMInp.input_map(node::LimitedFlexibleInput)
     return OrderedDict{String,Any}(
         "type" => x -> nameof(typeof(x)),
         "capacity_limited" => capacity,
@@ -89,7 +89,7 @@ The funcctions above are utilized for translating a [`Case`](@extref EnergyModel
 You **must** also create the corresponding translation from the input file format to a [`Case`](@extref EnergyModelsBase.Case) type through providing a new method to the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node):
 
 ```julia
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{LimitedFlexibleInput},
     id,
     node_data::Dict,
@@ -110,12 +110,12 @@ function INP.create_single_node(
         resource_dict(Dict(node_data["limit"]), 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
-        INP.create_data(node_type, node_data, case_data, modeltype),
+        EMInp.create_data(node_type, node_data, case_data, modeltype),
     )
 end
 ```
 
-In addition, you **must** add the type mapping to the global dictionary `NODE_MAP`, *e.g.*, as  `INP.NODE_MAP["LimitedFlexibleInput"] = LimitedFlexibleInput`.
+In addition, you **must** add the type mapping to the global dictionary `NODE_MAP`, *e.g.*, as  `EMInp.NODE_MAP["LimitedFlexibleInput"] = LimitedFlexibleInput`.
 
 For a full example in extending `EnergyModelsInput` to your package, see one of the already implemented extensions of this package.
 

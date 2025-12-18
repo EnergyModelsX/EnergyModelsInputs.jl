@@ -1,4 +1,4 @@
-function INP.create_single_resource(
+function EMInp.create_single_resource(
     resourcetype::Type{ResourceHeat},
     p_data::Dict,
     dir_data::String,

@@ -1,4 +1,4 @@
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Union{Type{SimpleElectrolyzer},Type{Electrolyzer}},
     id,
     node_data::Dict,
@@ -28,7 +28,7 @@ function INP.create_single_node(
 
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{SimpleHydrogenStorage},
     id,
     node_data::Dict,
@@ -42,10 +42,10 @@ function INP.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = SimpleHydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    tmp = SimpleHydrogenStorage{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             dir_data,
@@ -53,7 +53,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
             dir_data,
@@ -70,7 +70,7 @@ function INP.create_single_node(
 
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{HydrogenStorage},
     id,
     node_data::Dict,
@@ -84,10 +84,10 @@ function INP.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = HydrogenStorage{INP.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    tmp = HydrogenStorage{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
         id,
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
             "charge",
             node_data,
             dir_data,
@@ -95,7 +95,7 @@ function INP.create_single_node(
             storyline,
         ),
         get_stor_params(
-            INP.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
             "level",
             node_data,
             dir_data,
@@ -114,7 +114,7 @@ function INP.create_single_node(
 
     return tmp
 end
-function INP.create_single_node(
+function EMInp.create_single_node(
     node_type::Type{Reformer},
     id,
     node_data::Dict,

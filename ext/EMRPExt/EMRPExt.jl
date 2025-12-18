@@ -9,7 +9,7 @@ using OrderedCollections
 
 const EMB = EnergyModelsBase
 const EMRP = EnergyModelsRenewableProducers
-const INP = EnergyModelsInputs
+const EMInp = EnergyModelsInputs
 
 # Include
 include(joinpath("add_functions", "node.jl"))
@@ -22,21 +22,21 @@ BAT_LIFE_MAP = Dict{String,Any}()
 
 # Type Map
 function __init__()
-    INP.NODE_MAP["NonDisRES"] = NonDisRES
-    INP.NODE_MAP["HydroStor"] = HydroStor
-    INP.NODE_MAP["PumpedHydroStor"] = PumpedHydroStor
+    EMInp.NODE_MAP["NonDisRES"] = NonDisRES
+    EMInp.NODE_MAP["HydroStor"] = HydroStor
+    EMInp.NODE_MAP["PumpedHydroStor"] = PumpedHydroStor
 
-    INP.NODE_MAP["HydroReservoir"] = HydroReservoir
-    INP.NODE_MAP["HydroGate"] = HydroGate
-    INP.NODE_MAP["HydroGenerator"] = HydroGenerator
-    INP.NODE_MAP["HydroPump"] = HydroPump
+    EMInp.NODE_MAP["HydroReservoir"] = HydroReservoir
+    EMInp.NODE_MAP["HydroGate"] = HydroGate
+    EMInp.NODE_MAP["HydroGenerator"] = HydroGenerator
+    EMInp.NODE_MAP["HydroPump"] = HydroPump
 
-    INP.NODE_MAP["Battery"] = Battery
-    INP.NODE_MAP["ReserveBattery"] = ReserveBattery
+    EMInp.NODE_MAP["Battery"] = Battery
+    EMInp.NODE_MAP["ReserveBattery"] = ReserveBattery
 
-    INP.EXTRADATA_MAP["MinSchedule"] = MinSchedule
-    INP.EXTRADATA_MAP["MaxSchedule"] = MaxSchedule
-    INP.EXTRADATA_MAP["EqualSchedule"] = EqualSchedule
+    EMInp.EXTDATA_MAP["MinSchedule"] = MinSchedule
+    EMInp.EXTDATA_MAP["MaxSchedule"] = MaxSchedule
+    EMInp.EXTDATA_MAP["EqualSchedule"] = EqualSchedule
 
     PQ_MAP["PqPoints"] = PqPoints
 

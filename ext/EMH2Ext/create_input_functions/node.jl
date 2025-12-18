@@ -1,10 +1,10 @@
 """
-    INP.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.AbstractElectrolyzer)
-    INP.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.AbstractReformer)
+    EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.AbstractElectrolyzer)
+    EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.AbstractReformer)
 
 Add additional fields to the map for a given type compared to a `RefNetworkNode`.
 """
-function INP.add_additional_fields!(
+function EMInp.add_additional_fields!(
     map::OrderedDict{String,Any},
     ::EMH2.AbstractElectrolyzer,
 )
@@ -15,7 +15,7 @@ function INP.add_additional_fields!(
     map["degradation_rate"] = EMH2.degradation_rate
     map["stack_lifetime"] = EMH2.stack_lifetime
 end
-function INP.add_additional_fields!(
+function EMInp.add_additional_fields!(
     map::OrderedDict{String,Any},
     node::EMH2.AbstractReformer,
 )
@@ -29,33 +29,33 @@ function INP.add_additional_fields!(
     map["commit_offline_OPEX"] = EMH2.opex_off
     map["commit_offline_time"] = EMH2.time_off
     map["ramp_parameter_type"] = x -> nameof(typeof(EMH2.ramp_limit(x)))
-    INP.add_additional_fields!(map, EMH2.ramp_limit(node))
+    EMInp.add_additional_fields!(map, EMH2.ramp_limit(node))
 end
 
 """
-    INP.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampDown)
-    INP.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampUp)
-    INP.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampBi)
+    EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampDown)
+    EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampUp)
+    EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampBi)
 
 Add additional fields to the map for a `EMH2.AbstractRampParameters`.
 """
-function INP.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampDown)
+function EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampDown)
     map["ramp_limit_down"] = EMH2.ramp_down
 end
-function INP.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampUp)
+function EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampUp)
     map["ramp_limit_up"] = EMH2.ramp_up
 end
-function INP.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampBi)
+function EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::EMH2.RampBi)
     map["ramp_limit_down"] = EMH2.ramp_down
     map["ramp_limit_up"] = EMH2.ramp_up
 end
 
 """
-    INP.add_additional_fields!(map::OrderedDict{String,Any}, node::SimpleHydrogenStorage)
+    EMInp.add_additional_fields!(map::OrderedDict{String,Any}, node::SimpleHydrogenStorage)
 
 Add additional fields to the map for a `SimpleHydrogenStorage` compared to a `RefStorage`.
 """
-function INP.add_additional_fields!(
+function EMInp.add_additional_fields!(
     map::OrderedDict{String,Any},
     ::SimpleHydrogenStorage,
 )
@@ -64,11 +64,11 @@ function INP.add_additional_fields!(
 end
 
 """
-    INP.input_map(node::HydrogenStorage)
+    EMInp.input_map(node::HydrogenStorage)
 
 Create a map of functions that can be used to generate the fields of a `node::HydrogenStorage`.
 """
-function INP.input_map(node::HydrogenStorage)
+function EMInp.input_map(node::HydrogenStorage)
     map = OrderedDict{String,Any}(
         "type" => x -> nameof(typeof(x)),
         "storage_behavior" =>

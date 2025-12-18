@@ -14,12 +14,12 @@ end
 
 Create a map of functions that can be used to generate the fields of an `InvestmentData`.
 """
-function INP.input_map(data::SingleInvData)
+function EMInp.input_map(data::SingleInvData)
     return OrderedDict{String,Any}(
         key => x -> val(x.cap) for (key, val) ∈ input_map(data.cap, "invest_capacity")
     )
 end
-function INP.input_map(data::StorageInvData)
+function EMInp.input_map(data::StorageInvData)
     map = OrderedDict{String,Any}()
     if !isnothing(data.charge)
         for (key, val) ∈ input_map(data.charge, "invest_charge")
@@ -46,7 +46,7 @@ function input_map(data::EMI.AbstractInvData, prefix::String)
     # Add investment mode fields
     invmode = investment_mode(data)
     map[prefix*"_investment_mode"] =
-        _ -> Symbol(INP.find_first_key(INVTYPE_MAP, v -> isa(invmode, v)))
+        _ -> Symbol(EMInp.find_first_key(INVTYPE_MAP, v -> isa(invmode, v)))
     add_investment_mode_fields!(map, invmode, prefix)
 
     if isa(data, StartInvData)
@@ -58,7 +58,7 @@ function input_map(data::EMI.AbstractInvData, prefix::String)
     # Add lifetime mode fields
     lifetimemode = EMI.lifetime_mode(data)
     map[prefix*"_lifetime_mode"] =
-        _ -> Symbol(INP.find_first_key(LIFEMODE_MAP, v -> isa(lifetimemode, v)))
+        _ -> Symbol(EMInp.find_first_key(LIFEMODE_MAP, v -> isa(lifetimemode, v)))
     if !isa(lifetimemode, UnlimitedLife)
         map[prefix*"_lifetime"] = EMI.lifetime
     end

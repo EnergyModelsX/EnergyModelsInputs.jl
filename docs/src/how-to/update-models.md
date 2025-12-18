@@ -69,8 +69,8 @@ We furthermore removed the potential for using functions within the string as we
     1. You must update all strings representing CSV files in your model to be relative to the `datafolder`.
        It is furthermore important that it is a pure string that does not require evaluation in the package.
        You can use in this case `/` and `//`  as separators between the individual folders.
-    2. If you created methods in which you call the function [`time_profile`](@ref) or [`resource_dict`](@ref) (when using the method including the time structure), you must adjusted the input arguments.
-       Note that this is normally the case if you created new methods for the functions [`create_single_node`](@ref EnergyModelsInputs.create_single_node), [`create_single_resource`](@ref EnergyModelsInputs.create_single_resource), [`create_single_area`](@ref EMGExt.create_single_area), or [`create_single_transmission_mode`](@ref EMGExt.create_single_transmission_mode).
+    2. If you created methods in which you call the function [`time_profile`](@ref) or [`resource_dict`](@ref) (when using the method including the time structure), you must adjust the input arguments.
+       This is normally the case if you created new methods for the functions [`create_single_node`](@ref EnergyModelsInputs.create_single_node), [`create_single_resource`](@ref EnergyModelsInputs.create_single_resource), [`create_single_area`](@ref EMGExt.create_single_area), or [`create_single_transmission_mode`](@ref EMGExt.create_single_transmission_mode).
 
 ### [Resource naming](@id how_to-update-06-case)
 
@@ -103,7 +103,7 @@ If you do not provide an input, that is do not include it to the functions [`set
 You can however also pass an argument as string to [`BaseStoryline`](@ref) and add it as input to [`setup_case`](@ref) or [`setup_case_model`](@ref).
 This string corresponds then to the folder of your default case data.
 
-If you have changed the name for your default folder, you must also provde the name to a [`Storyline`](@ref) as second argumnet.
+If you have changed the name for your default folder, you must also provde the name to a [`Storyline`](@ref) as second argument.
 
 !!! note "`RefStoryline` to `Storyline`"
     While the naming changes are not breaking as we provide constructor, we highly encourage you to replace `RefStoryline` with `Storyline` in your model to adjust for the changes.

@@ -21,7 +21,7 @@ The individual fields of a `NonDisRES` node are described in more detail in the 
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
@@ -75,7 +75,7 @@ The individual fields of a `HydroStor` node are described in more detail in the 
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 
@@ -146,7 +146,7 @@ The individual fields of a `PumpedHydroStor` node are described in more detail i
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 
@@ -194,7 +194,7 @@ The individual fields of a `HydroReservoir` node are described in more detail in
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded) and the individual *[scheduling constraints types](@ref ext-EMRP-det_hydro_power-sched-con)* (`EqualSchedule`, `MaxSchedule`, and `MinSchedule`).
 
@@ -218,7 +218,7 @@ The individual fields of a `HydroGate` node are described in more detail in the 
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`resource_water`**-(*`resource`*) is the used water resource within the drainage area.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData`, the individual *[scheduling constraints types](@ref ext-EMRP-det_hydro_power-sched-con)* (`EqualSchedule`, `MaxSchedule`, and `MinSchedule`), and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
@@ -241,7 +241,7 @@ The fields are the same for both node types.
 - **`resource_electricity`**-(*`resource`*) is the used electricity resource.
 - **`resource_water`**-(*`resource`*) is the used water resource within the drainage area.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData`, the individual *[scheduling constraints types](@ref ext-EMRP-det_hydro_power-sched-con)* (`EqualSchedule`, `MaxSchedule`, and `MinSchedule`), and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
@@ -321,7 +321,7 @@ The individual fields of a `Battery` node are described in more detail in the *[
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 

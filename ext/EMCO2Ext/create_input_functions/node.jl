@@ -1,10 +1,10 @@
 """
-    INP.add_additional_fields!(map::OrderedDict{String,Any}, node::Union{CCSRetroFit, NetworkNodeWithRetrofit})
+    EMInp.add_additional_fields!(map::OrderedDict{String,Any}, node::Union{CCSRetroFit, NetworkNodeWithRetrofit})
 
 Add additional fields to the map for a `CCSRetroFit` or a `NetworkNodeWithRetrofit`
 compared to a `RefNetworkNode`.
 """
-function INP.add_additional_fields!(
+function EMInp.add_additional_fields!(
     map::OrderedDict{String,Any},
     ::Union{CCSRetroFit,NetworkNodeWithRetrofit},
 )

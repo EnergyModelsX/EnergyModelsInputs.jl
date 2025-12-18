@@ -1,4 +1,4 @@
-function INP.create_emission_data(
+function EMInp.create_emission_data(
     datatype::Type{CaptureFlueGas},
     element_type,
     node_data::Dict,

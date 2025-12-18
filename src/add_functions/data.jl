@@ -17,9 +17,9 @@ function create_data(
     extra_data = Data[]
     if "additional_data" ∈ keys(element_data) && !isnothing(element_data["additional_data"])
         for key ∈ element_data["additional_data"]
-            if key ∈ keys(EXTRADATA_MAP)
+            if key ∈ keys(EXTDATA_MAP)
                 data = create_single_data(
-                    EXTRADATA_MAP[key],
+                    EXTDATA_MAP[key],
                     element_type,
                     element_data,
                     case_data,
@@ -28,7 +28,7 @@ function create_data(
                 !isnothing(data) && push!(extra_data, data)
             else
                 @warn(
-                    "The data_type for $(key) is missing from `EXTRADATA_MAP`" *
+                    "The data_type for $(key) is missing from `EXTDATA_MAP`" *
                     "It is hence not included",
                 )
             end

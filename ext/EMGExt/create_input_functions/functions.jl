@@ -1,6 +1,6 @@
 """
-    INP.create_case_file(
-        case_system::INP.SystemGeo,
+    EMInp.create_case_file(
+        case_system::EMInp.SystemGeo,
         folder::String,
         casename::String,
         misc::Dict,
@@ -12,8 +12,8 @@ The `misc` dictionary contains additional information for creating csv-files if 
 
 The `inv_default_map` is used to check if the element is a default entry.
 """
-function INP.create_case_file(
-    case_system::INP.SystemGeo,
+function EMInp.create_case_file(
+    case_system::EMInp.SystemGeo,
     folder::String,
     casename::String,
     misc::Dict,
@@ -25,19 +25,19 @@ function INP.create_case_file(
     modes_dict = OrderedDict()
     for dict ∈ default_entries
         if isa(dict["element"], Union{TransmissionMode})
-            modes_dict[dict["id"]] = INP._to_dict(dict["element"], misc)
+            modes_dict[dict["id"]] = EMInp._to_dict(dict["element"], misc)
         end
     end
 
     yaml_string = YAML.write(modes_dict)
 
     # Add YAML anchors to be used in the case_geo.yml file
-    yaml_string = INP.add_anchor_to_yaml_string(yaml_string, default_map)
+    yaml_string = EMInp.add_anchor_to_yaml_string(yaml_string, default_map)
 
     filename = joinpath(folder, "transmission_modes.yml")
     @info "Writing $filename"
     open(filename, "w") do io
-        write(io, INP.add_empty_lines(yaml_string; level_threshold = 1))
+        write(io, EMInp.add_empty_lines(yaml_string; level_threshold = 1))
     end
 
     # Create regions.yml file
@@ -48,12 +48,12 @@ function INP.create_case_file(
             area_nodes, area_links = nodes_in_area(dict["element"], get_links(case))
             if dict["anchor"][(end-5):end] == "_techs"
                 regions_dict[dict["id"]] = OrderedDict(
-                    node.id => INP._to_dict(node, misc; inv_default_map) for
+                    node.id => EMInp._to_dict(node, misc; inv_default_map) for
                     node ∈ area_nodes
                 )
             elseif dict["anchor"][(end-5):end] == "_links"
                 regions_dict[dict["id"]] = OrderedDict(
-                    link.id => INP._to_dict(link, misc; inv_default_map) for
+                    link.id => EMInp._to_dict(link, misc; inv_default_map) for
                     link ∈ area_links
                 )
             end
@@ -63,20 +63,20 @@ function INP.create_case_file(
     yaml_string = YAML.write(regions_dict)
 
     # Add YAML anchors to be used in the case_geo.yml file
-    yaml_string = INP.add_anchor_to_yaml_string(yaml_string, default_map)
+    yaml_string = EMInp.add_anchor_to_yaml_string(yaml_string, default_map)
 
     filename = joinpath(folder, "regions.yml")
     @info "Writing $filename"
     open(filename, "w") do io
-        write(io, INP.add_empty_lines(yaml_string; level_threshold = 1))
+        write(io, EMInp.add_empty_lines(yaml_string; level_threshold = 1))
     end
 
-    case_base = INP._to_dict(case_system, misc; inv_default_map)
+    case_base = EMInp._to_dict(case_system, misc; inv_default_map)
 
     yaml_string = YAML.write(case_base)
     filename = joinpath(folder, casename * ".yml")
     @info "Writing $filename"
     open(filename, "w") do io
-        write(io, INP.add_empty_lines(yaml_string; level_threshold = 1))
+        write(io, EMInp.add_empty_lines(yaml_string; level_threshold = 1))
     end
 end

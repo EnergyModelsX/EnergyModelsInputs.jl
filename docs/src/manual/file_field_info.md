@@ -46,7 +46,7 @@ The individual fields of a `RefSource` node are described in more detail in the 
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
@@ -64,7 +64,7 @@ The individual fields of a `RefNetworkNode` node are described in more detail in
 - **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
@@ -97,7 +97,7 @@ The individual fields of a `RefStorage` node are described in more detail in the
 - **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
   The conversion values for all `Resource`s are not considered.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
@@ -129,7 +129,7 @@ The individual fields of a `RefSink` node are described in more detail in the *[
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`input`**-(*`input`*) are the ids of input `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.\
   The currently implemented string is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
 ### [Additional emission data](@id man-field_info-emb-emdata)
@@ -233,7 +233,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`directions`**-(*`directions`*) is the number of directions the resource can be transported, 1 is unidirectional (A->B) or 2 is bidirectional (A<->B).
 - **`additional_data`**-(*`data`*) is the additional data in an array
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.\
   The currently implemented string for transmission modes is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
   Providing `EmissionsData` is not supported for these types.
@@ -259,7 +259,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`directions`**-(*`directions`*) is the number of directions the resource can be transported, 1 is unidirectional (A->B) or 2 is bidirectional (A<->B).
 - **`additional_data`**-(*`data`*) is the additional data in an array
-  The elements of the array correspond to the types of `ExtraData` as defined in `EXTRADATA_MAP`.\
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.\
   The currently implemented string for transmission modes is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
   Providing `EmissionsData` is not supported for these types.

@@ -117,7 +117,7 @@ function add_data!(
     if :data ∈ fieldnames(typeof(element))
         data = element.data
         additional_data_field =
-            [Symbol(find_first_key(EXTRADATA_MAP, v -> isa(d, v))) for d ∈ data]
+            [Symbol(find_first_key(EXTDATA_MAP, v -> isa(d, v))) for d ∈ data]
         if !(
             element ∈ keys(inv_default_map)
             && haskey(inv_default_map[element]["element_data"], "additional_data")

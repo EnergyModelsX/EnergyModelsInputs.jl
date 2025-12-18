@@ -1,5 +1,5 @@
 """
-    INP.create_single_data(
+    EMInp.create_single_data(
         data_type::Type{<:InvestmentData},
         element_type,
         element_data::Dict,
@@ -18,7 +18,7 @@ it insteads returns either an instance of [`SingleInvData`](@extref EnergyModels
 (for all nodes except for `Storage` nodes and all transmission modes) or
 [`StorageInvData`](@extref EnergyModelsBase.StorageInvData) (for storage nodes).
 """
-function INP.create_single_data(
+function EMInp.create_single_data(
     data_type::Type{<:InvestmentData},
     element_type,
     element_data::Dict,
@@ -27,7 +27,7 @@ function INP.create_single_data(
 )
     return nothing
 end
-function INP.create_single_data(
+function EMInp.create_single_data(
     data_type::Type{SingleInvData},
     element_type,
     element_data::Dict,
@@ -36,12 +36,12 @@ function INP.create_single_data(
 )
     # Extract the time structure
     𝒯 = get_time_struct(case_data)
-    dir_data = INP.data_path(case_data)
+    dir_data = EMInp.data_path(case_data)
 
     # Create the investment data
     return SingleInvData(get_inv_data(element_type, element_data, dir_data, 𝒯))
 end
-function INP.create_single_data(
+function EMInp.create_single_data(
     data_type::Type{StorageInvData},
     element_type,
     element_data::Dict,
@@ -50,7 +50,7 @@ function INP.create_single_data(
 )
     # Extract the time structure
     𝒯 = get_time_struct(case_data)
-    dir_data = INP.data_path(case_data)
+    dir_data = EMInp.data_path(case_data)
 
     # Create and fill a dictionary for the different fields of a storage investment data
     inv_data = Dict()
