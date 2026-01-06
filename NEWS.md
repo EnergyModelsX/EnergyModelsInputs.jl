@@ -5,6 +5,7 @@
 ### Bugfix
 
 * Fix issue with writing empty `regions.yml` and `transmissions_modes.yml` files.
+* Fix bug that forced the string `CO2` on the `co2_instance` when using `EnergyModelsInvestments`.
 
 ### Miscellaneous
 
