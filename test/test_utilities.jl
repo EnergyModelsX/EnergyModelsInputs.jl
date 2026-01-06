@@ -244,6 +244,52 @@
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
     end
 
+    # Mixed time profile structure
+    function test_mixed(ts)
+        tp_read = time_profile("t_mixed.csv", ts, dir_src)
+        tp_hard = StrategicProfile([
+            RepresentativeProfile([
+                ScenarioProfile([
+                    FixedProfile(1111),
+                    OperationalProfile([1121, 1122, 1123, 1124]),
+                ]),
+                OperationalProfile([1211, 1212, 1213, 1214]),
+            ]),
+            ScenarioProfile([
+                OperationalProfile([2111, 2112, 2113, 2114]),
+                OperationalProfile([2121, 2122, 2123, 2124]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([
+                    OperationalProfile([3111, 3112, 3113, 3114]),
+                    OperationalProfile([3121, 3122, 3123, 3124]),
+                ]),
+                ScenarioProfile([
+                    OperationalProfile([3211, 3212, 3213, 3214]),
+                    OperationalProfile([3221, 3222, 3223, 3224]),
+                ]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([
+                    OperationalProfile([4111, 4112, 4113, 4114]),
+                    OperationalProfile([4121, 4122, 4123, 4124]),
+                ]),
+                ScenarioProfile([
+                    OperationalProfile([4211, 4212, 4213, 4214]),
+                    OperationalProfile([4221, 4222, 4223, 4224]),
+                ]),
+            ]),
+        ])
+        @test isa(tp_read, StrategicProfile{Int64, TimeProfile{Int64}})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+
+
+        EMInp.profile_to_csv(tp_hard, "test.csv", ["#"])
+        tp_write = time_profile("test.csv", ts, "")
+        @test all(tp_read[t]== tp_write[t] for t ∈ ts)
+        rm("test.csv")
+    end
+
     # SimpleTimes Structure
     ts = SimpleTimes(4, 1)
     test_op(ts)
@@ -296,6 +342,7 @@
     test_sprpop(ts)
     test_sprpscp(ts)
     test_sprpscpop(ts)
+    test_mixed(ts)
 end
 
 @testset "Other utilities" begin

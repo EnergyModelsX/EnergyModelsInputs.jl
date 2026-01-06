@@ -6,12 +6,22 @@
 
 * Fix issue with writing empty `regions.yml` and `transmissions_modes.yml` files.
 * Fix bug that forced the string `CO2` on the `co2_instance` when using `EnergyModelsInvestments`.
+* Resovled incompatibility between `create_input_files` and reading the resulting files when having nested profiles with verying depth (*e.g.*, `StrategicProfile([FixedProfile(0.0), RepresentativeProfile([FixedProfile(0.2), FixedProfile(2.0)])])`).
+  This was resolved by enforcing writing nested profiles to .csv files by setting `max_length(::TimeProfile) = typemax(Int64)` for such profiles.
+
+### Enhancement
+
+* Enable control of the default metadata to be printed on the top lines of the generated `.csv`-files.
+* Enable reading nested time profiles with, *e.g.*, a combination of `FixedProfile`s and `OperationalProfile`s inside a `StrategicProfile`.
+  The input files can then set `op`, `scp`, or `rp` as 1 without needing to add redundant new rows for other `op` values within the same parent period.
+  This simplifies the input .csv-files.
 
 ### Miscellaneous
 
 * Used `JuliaFormatter` for the code with selective acceptance:
   * Some parts do not make sense in my opinion.
   * Added `whitespace_in_kwargs = false`.
+* Set the desired order of the columns in `csv`-files to be "sp", "rp", "scp", "op", and "val".
 
 ## Version 0.7.1 (2025-12-18)
 

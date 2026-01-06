@@ -6,6 +6,12 @@
         casename::String = "case_base",
         profile_threshold::Int64 = 10,
         default_map::OrderedDict = OrderedDict(),
+        default_metadata::Vector{String} = [
+            "#metadata: data name and description",
+            "#metadata: ref to data source with timestamp",
+            "#metadata: processing of the data from the source",
+            "#metadata: Unit",
+        ],
     )
 
 Creates input files for the given `case` and `modeltype` in the specified `folder`.
@@ -26,7 +32,14 @@ Creates input files for the given `case` and `modeltype` in the specified `folde
 - `casename::String = "case_base"` - The name of the case file to be created.
 - `profile_threshold::Int64 = 10` - The threshold for creating CSV files for
   TimeProfiles. If the length of a TimeProfile exceeds this threshold, it will be written to
-  a CSV file.
+  a CSV file. This is the maxium length of the given time profile, that is an
+
+  ```julia
+  StrategicProfile([OperationalProfile(ones(10)), OperationalProfile(zeros(10))])
+  ```
+
+  has a length of 10. This approach is only working for a combination of `StrategicProfile`
+  with either `FixedProfile` or `OperationalProfile`.
 - `default_map::OrderedDict = OrderedDict()` - A map of default values with anchors to be
   used in the case file. The keys are dictionaries with the keys `:id`, `:anchor`, and
   `:element`. The values are lists of elements that should use the default values.
@@ -36,7 +49,7 @@ Creates input files for the given `case` and `modeltype` in the specified `folde
   from an element `default_element`, you can create a default map like this:
 
   ```julia
-  OrderedDict(
+  default_map = OrderedDict(
       Dict(
           "element" => default_element,
           "anchor" => "default_element_anchor",
@@ -44,8 +57,12 @@ Creates input files for the given `case` and `modeltype` in the specified `folde
       ) => [element1, element2],
   ),
   ```
+
   The string `"default_element_id"` represents here the key of the default element in the
   yml-file and `"default_element_anchor"` is the anchor used in the case file.
+
+- `default_metadata::Vector{String}` - The default set of meta data to populate the first
+  lines of `.csv`-files.
 """
 function create_input_files(
     case::Case,
@@ -54,6 +71,12 @@ function create_input_files(
     casename::String         = "case_base",
     profile_threshold::Int64 = 10,
     default_map::OrderedDict = OrderedDict(),
+    default_metadata::Vector{String} = [
+        "#metadata: data name and description",
+        "#metadata: ref to data source with timestamp",
+        "#metadata: processing of the data from the source",
+        "#metadata: Unit",
+    ],
 )
     # Create the output folder if it does not exist
     folder_default = joinpath(folder, "Default")
@@ -68,6 +91,7 @@ function create_input_files(
         :output_file => "",
         :case => case,
         :default_map => default_map,
+        :default_metadata => default_metadata,
     )
 
     # Create the global_data.yml file
