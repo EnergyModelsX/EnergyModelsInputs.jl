@@ -57,7 +57,7 @@ function EMInp.create_single_data(
     for field ∈ ["charge", "level", "discharge"]
         if any(key -> occursin("invest_" * field, key), keys(element_data))
             inv_data[Symbol(field)] =
-                get_inv_data(element_type, element_data, dir_data, 𝒯; str = field)
+                get_inv_data(element_type, element_data, dir_data, 𝒯; str=field)
         end
     end
     return StorageInvData(; inv_data...)
@@ -91,7 +91,7 @@ function get_inv_data(
     element_data::Dict,
     dir_data::String,
     𝒯::TimeStructure;
-    str = nothing,
+    str=nothing,
 )
     # Extract the investment mode and lifetime mode type for the given element
     lifetime_mode = get_lifetime_mode(element_data::Dict, str)

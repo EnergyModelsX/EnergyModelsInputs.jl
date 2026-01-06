@@ -42,7 +42,7 @@ function match_resource(p_id::AbstractString, 𝒫::Array{<:Resource})
     catch BoundsError
         error(
             "The resource string `$(p_id)` is used within a declaration, but not defined" *
-            " in the file `resources.yml`. Please check that you do not have a typo."
+            " in the file `resources.yml`. Please check that you do not have a typo.",
         )
     end
     return p
@@ -84,7 +84,7 @@ type of the input `x`:
 - **`x::Nothing`**: A `FixedProfile(0)`.
 """
 function time_profile(x::String, ts::TimeStructure, dir_data::String)
-    df = CSV.read(joinpath(dir_data, normpath(x)), DataFrame, comment = "#")
+    df = CSV.read(joinpath(dir_data, normpath(x)), DataFrame, comment="#")
     sort!(df)
     return _time_profile(df, ts)
 end
@@ -157,7 +157,7 @@ function match_node(node_id::String, 𝒩::Vector{<:EMB.Node})
     catch BoundsError
         error(
             "The node string `$(node_id)` is used within a declaration, but not defined " *
-            "in the case file. Please check that you do not have a typo."
+            "in the case file. Please check that you do not have a typo.",
         )
     end
     return n
@@ -170,7 +170,7 @@ Saves the model results of all variables as CSV files. The model results are sav
 If no directory is specified, it will create, if necessary, a new directory "csv_files" in the current
 working directory and save the files in said directory.
 """
-function save_results(model::Model; directory = joinpath(pwd(), "csv_files"))
+function save_results(model::Model; directory=joinpath(pwd(), "csv_files"))
     vars = collect(keys(object_dictionary(model)))
 
     if !ispath(directory)

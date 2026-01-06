@@ -53,12 +53,11 @@ function merge_case!(
                 for sub_file ∈ sub_files
                     sub_str = read(joinpath(case_dest, sub_file), String)
                     idx = findfirst("\n", sub_str)[1]
-                    write(file, sub_str[idx+1:end])
+                    write(file, sub_str[(idx+1):end])
                     write(file, "\r\n")
                 end
             end
         end
-
     end
     # Load the merged file using YAML, this removes duplicate, keeping the data coming last
     merged_data = YAML.load_file(joinpath(dir, case_name * "_merged.yml"))
@@ -99,7 +98,7 @@ function cp_input!(
     file_dest = joinpath(dir_dest, file)
 
     if isfile(file_base * ".yml")
-        cp(file_base * ".yml", file_dest * ".yml"; force = true)
+        cp(file_base * ".yml", file_dest * ".yml"; force=true)
 
     elseif isdir(file_base)
         # Get all subfiles for the given type and crate the new directory
@@ -111,13 +110,16 @@ function cp_input!(
             cp(
                 joinpath(file_base, sub_file),
                 joinpath(file_dest, sub_file);
-                force = true,
+                force=true,
             )
         end
     else
-        throw(ErrorException(
-            "The provided name for `" * file * "` is neither a `.yml` file, nor a directory."
-        ))
+        throw(
+            ErrorException(
+                "The provided name for `" * file *
+                "` is neither a `.yml` file, nor a directory.",
+            ),
+        )
     end
 end
 function cp_input!(
@@ -152,22 +154,26 @@ function cp_input!(
                 cp(
                     joinpath(file_base, sub_file),
                     joinpath(file_dest, sub_file);
-                    force = true,
+                    force=true,
                 )
             end
         end
     elseif isfile(file_story * ".yml") && isdir(file_base)
-        throw(ErrorException(
-            "The provided `" * file * "` is a folder in the base directory " *
-            "$(name_base(storyline)) and a `.yml` file in the storyline directory " *
-            "$(name(storyline)). It must be of the same type."
-        ))
+        throw(
+            ErrorException(
+                "The provided `" * file * "` is a folder in the base directory " *
+                "$(name_base(storyline)) and a `.yml` file in the storyline directory " *
+                "$(name(storyline)). It must be of the same type.",
+            ),
+        )
     elseif isdir(file_story) && isfile(file_base * ".yml")
-        throw(ErrorException(
-            "The provided `" * file * "` is a `.yml` file in the directory " *
-            "$(name_base(storyline)) and a folder in the storyline directory " *
-            "$(name(storyline)). It must be of the same type."
-        ))
+        throw(
+            ErrorException(
+                "The provided `" * file * "` is a `.yml` file in the directory " *
+                "$(name_base(storyline)) and a folder in the storyline directory " *
+                "$(name(storyline)). It must be of the same type.",
+            ),
+        )
     else
         cp_input!(dir_src, dir_dest, file, config, BaseStoryline(name_base(storyline)))
     end
@@ -211,7 +217,12 @@ merge_yaml!("default.yaml", "specific.yaml", "output.yaml", NormalConfig())
 merge_yaml!("default.yaml", "specific.yaml", "output.yaml", DeepConfig())
 ```
 """
-function merge_yaml!(file_def::String, file_story::String, file_out::String, config::NormalConfig)
+function merge_yaml!(
+    file_def::String,
+    file_story::String,
+    file_out::String,
+    config::NormalConfig,
+)
     # load files
     dict_def = YAML.load(open(file_def); dicttype=OrderedDict)
     dict_story = YAML.load(open(file_story); dicttype=OrderedDict)
@@ -242,7 +253,12 @@ function merge_yaml!(file_def::String, file_story::String, file_out::String, con
     # readd the tags and save the file
     re_add_tags!(file_out, dict_dest, tags)
 end
-function merge_yaml!(file_def::String, file_story::String, file_out::String, config::DeepConfig)
+function merge_yaml!(
+    file_def::String,
+    file_story::String,
+    file_out::String,
+    config::DeepConfig,
+)
     # read the input file as txt
     txt_def = open(file_def) do f
         readlines(f)

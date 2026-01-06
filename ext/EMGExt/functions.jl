@@ -128,7 +128,7 @@ function create_transmissions(
             (area_to.lon, area_to.lat),
             earth_radius,
         )
-        dist = round(dist; digits = 4)
+        dist = round(dist; digits=4)
 
         # Create the transmission modes of the corridors
         ℳ = TransmissionMode[]

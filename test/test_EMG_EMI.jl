@@ -32,7 +32,7 @@ osl_bgo = filter(l -> (l.from == Oslo) && (l.to == Bergen), ℒᵗʳᵃⁿˢ)[1]
 bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
 
 dist_bgo_trd = EMInp.Distances.haversine(
-    (Bergen.lon, Bergen.lat), (Trondheim.lon, Trondheim.lat), 6372.8
+    (Bergen.lon, Bergen.lat), (Trondheim.lon, Trondheim.lat), 6372.8,
 )
 
 @testset "SingleInvData" begin
@@ -57,7 +57,7 @@ dist_bgo_trd = EMInp.Distances.haversine(
     @test isa(emi_inv_data, NoStartInvData)
     @test all(
         isapprox(EMI.capex(emi_inv_data, t_inv), 500 * dist_bgo_trd, rtol=1e-6)
-    for t_inv ∈ 𝒯ᴵⁿᵛ )
+    for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.max_installed(emi_inv_data) == FixedProfile(1000)
     @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 50 for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.investment_mode(emi_inv_data) ==
@@ -113,9 +113,11 @@ dist_bgo_trd = EMInp.Distances.haversine(
     @test all(EMI.start_cap(mode, t_inv, emi_inv_data, :cap) == 25 for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.min_add(emi_inv_data) == FixedProfile(25)
     @test EMI.max_add(emi_inv_data) == FixedProfile(150)
-    profile_capex_offset = StrategicProfile([50, 40, 30, 20].*500 .+ 200)
-    @test all(EMI.capex_offset(emi_inv_data, t_inv) ==
-        profile_capex_offset[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
+    profile_capex_offset = StrategicProfile([50, 40, 30, 20] .* 500 .+ 200)
+    @test all(
+        EMI.capex_offset(emi_inv_data, t_inv) ==
+        profile_capex_offset[t_inv]
+    for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 end
 
@@ -131,5 +133,5 @@ test_create_input_files(
     default_map,
     default_to_tech,
     default_regions,
-    objective_addition = 122.65494160912931,
+    objective_addition=122.65494160912931,
 )

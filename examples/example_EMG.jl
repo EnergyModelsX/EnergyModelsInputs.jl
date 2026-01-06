@@ -3,7 +3,7 @@ using Pkg
 # required packages
 Pkg.activate(@__DIR__)
 # Use dev version if run as part of tests
-haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__,".."))
+haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__, ".."))
 # Install the dependencies
 Pkg.instantiate()
 
@@ -69,61 +69,62 @@ function process_network_results(m, case)
 
     # Transmission variables
     pl_in = sort(                   # Inlet to the power line
-            JuMP.Containers.rowtable(
-                value,
-                m[:trans_in][power_line, :];
-                header = [:t, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:trans_in][power_line, :];
+            header=[:t, :val],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
     pl_out = sort(                  # Outlet from the power line
-            JuMP.Containers.rowtable(
-                value,
-                m[:trans_out][power_line, :];
-                header = [:t, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:trans_out][power_line, :];
+            header=[:t, :val],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
     coal_pp_cap_use = sort(        # coal pp capacity usage
-            JuMP.Containers.rowtable(
-                value,
-                m[:cap_use][coal_pp, :];
-                header = [:t, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:cap_use][coal_pp, :];
+            header=[:t, :val],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
     ng_ccs_pp_cap_use = sort(       # CCGT capacity usage
-            JuMP.Containers.rowtable(
-                value,
-                m[:cap_use][ng_ccs_pp, :];
-                header = [:t, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:cap_use][ng_ccs_pp, :];
+            header=[:t, :val],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
     deficit_1 = sort(               # Deficit of the demand in area 1
-            JuMP.Containers.rowtable(
-                value,
-                m[:sink_deficit][demand_1, :];
-                header = [:t, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:sink_deficit][demand_1, :];
+            header=[:t, :val],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
     deficit_2 = sort(               # Deficit of the demand in area 2
-            JuMP.Containers.rowtable(
-                value,
-                m[:sink_deficit][demand_2, :];
-                header = [:t, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:sink_deficit][demand_2, :];
+            header=[:t, :val],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
 
     # Set up the individual named tuples as a single named tuple
-    table = [(
-            t = repr(con_1.t),
-            power_line_in = round(con_1.val; digits=1),
+    table = [
+        (
+            t              = repr(con_1.t),
+            power_line_in  = round(con_1.val; digits=1),
             power_line_out = round(con_2.val; digits=1),
-            usage_coal_pp = round(con_3.val; digits=1),
-            usage_ng_pp = round(con_4.val; digits=1),
+            usage_coal_pp  = round(con_3.val; digits=1),
+            usage_ng_pp    = round(con_4.val; digits=1),
             deficit_area_1 = round(con_5.val; digits=1),
             deficit_area_2 = round(con_6.val; digits=1),
         ) for (con_1, con_2, con_3, con_4, con_5, con_6) ∈
@@ -157,7 +158,7 @@ pretty_table(table)
 #   https://github.com/EnergyModelsX/EnergyModelsGeography.jl/blob/main/examples/investments.jl
 
 # We must update the time structure and devlare the storyline type
-𝒯 = TwoLevel(2, 1, SimpleTimes(4, 4); op_per_strat = 8760)
+𝒯 = TwoLevel(2, 1, SimpleTimes(4, 4); op_per_strat=8760)
 storyline = RefStoryline("storyline")
 
 # Building the case and model
@@ -185,55 +186,56 @@ function process_investment_results(m, case)
 
     # Transmission variables
     pl_add = sort(                  # Added capacity of the power line
-            JuMP.Containers.rowtable(
-                value,
-                m[:trans_cap_add][power_line, :];
-                header = [:t_inv, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:trans_cap_add][power_line, :];
+            header=[:t_inv, :val],
         ),
-        by = x -> x.t_inv,
+        by=x -> x.t_inv,
     )
     pl_inst = sort(                  # Total capacity of the power line
-            JuMP.Containers.rowtable(
-                value,
-                m[:trans_cap_current][power_line, :];
-                header = [:t_inv, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:trans_cap_current][power_line, :];
+            header=[:t_inv, :val],
         ),
-        by = x -> x.t_inv,
+        by=x -> x.t_inv,
     )
     pl_max_use = [
-        (t_inv = sp_1, val = maximum([-value.(m[:trans_in])[power_line, t] for t ∈ sp_1]))
-        (t_inv = sp_2, val = maximum([value.(m[:trans_out])[power_line, t] for t ∈ sp_2]))
+        (t_inv=sp_1, val=maximum([-value.(m[:trans_in])[power_line, t] for t ∈ sp_1]))
+        (t_inv=sp_2, val=maximum([value.(m[:trans_out])[power_line, t] for t ∈ sp_2]))
     ]
     co2_add = sort(                  # Added capacity of the CO₂ pipeline
-            JuMP.Containers.rowtable(
-                value,
-                m[:trans_cap_add][co2_pipe, :];
-                header = [:t_inv, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:trans_cap_add][co2_pipe, :];
+            header=[:t_inv, :val],
         ),
-        by = x -> x.t_inv,
+        by=x -> x.t_inv,
     )
     co2_inst = sort(                  # Total capacity of the CO₂ pipeline
-            JuMP.Containers.rowtable(
-                value,
-                m[:trans_cap_current][co2_pipe, :];
-                header = [:t_inv, :val],
+        JuMP.Containers.rowtable(
+            value,
+            m[:trans_cap_current][co2_pipe, :];
+            header=[:t_inv, :val],
         ),
-        by = x -> x.t_inv,
+        by=x -> x.t_inv,
     )
     co2_max_use = [
-        (t_inv = sp_1, val = maximum([value.(m[:trans_in])[co2_pipe, t] for t ∈ sp_1]))
-        (t_inv = sp_2, val = maximum([value.(m[:trans_in])[co2_pipe, t] for t ∈ sp_2]))
+        (t_inv=sp_1, val=maximum([value.(m[:trans_in])[co2_pipe, t] for t ∈ sp_1]))
+        (t_inv=sp_2, val=maximum([value.(m[:trans_in])[co2_pipe, t] for t ∈ sp_2]))
     ]
 
     # Set up the individual named tuples as a single named tuple
-    table = [(
-            t_inv = repr(con_1.t_inv),
-            power_line_add = round(con_2.val; digits=1),
-            power_line_inst = round(con_1.val; digits=1),
-            power_line_max_use = round(con_3.val; digits=1),
-            co2_pipe_add = round(con_5.val; digits=1),
-            co2_pipe_inst = round(con_4.val; digits=1),
-            co2_pipe_max_use = round(con_6.val; digits=1),
+    table = [
+        (
+            t_inv=repr(con_1.t_inv),
+            power_line_add=round(con_2.val; digits=1),
+            power_line_inst=round(con_1.val; digits=1),
+            power_line_max_use=round(con_3.val; digits=1),
+            co2_pipe_add=round(con_5.val; digits=1),
+            co2_pipe_inst=round(con_4.val; digits=1),
+            co2_pipe_max_use=round(con_6.val; digits=1),
         ) for (con_1, con_2, con_3, con_4, con_5, con_6) ∈
         zip(pl_inst, pl_add, pl_max_use, co2_inst, co2_add, co2_max_use)
     ]

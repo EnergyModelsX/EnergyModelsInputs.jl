@@ -22,7 +22,7 @@ dict = Dict("key1" => Dict("subkey1" => "value1", "subkey2" => "value2"), "key2"
 traverse_dict(dict)  # returns [["key1", "subkey1", "value1"], ["key1", "subkey2", "value2"], ["key2", "value3"]]
 ```
 """
-function traverse_dict(dict::AbstractDict, path = [])
+function traverse_dict(dict::AbstractDict, path=[])
     result = []
     for (key, value) ∈ dict
         newpath = deepcopy(path)

@@ -51,7 +51,7 @@ function create_input_files(
     case::Case,
     modeltype::EnergyModel,
     folder::String;
-    casename::String = "case_base",
+    casename::String         = "case_base",
     profile_threshold::Int64 = 10,
     default_map::OrderedDict = OrderedDict(),
 )
@@ -169,7 +169,7 @@ function create_techs_file(folder_default::String, misc::Dict)
 
     @info "Writing $filename"
     open(filename, "w") do io
-        write(io, add_empty_lines(yaml_string; level_threshold = 0))
+        write(io, add_empty_lines(yaml_string; level_threshold=0))
     end
     return inv_default_map
 end
@@ -201,7 +201,7 @@ function create_case_file(
     yaml_string = YAML.write(case_base)
     @info "Writing $filename"
     open(filename, "w") do io
-        write(io, add_empty_lines(yaml_string; level_threshold = 1))
+        write(io, add_empty_lines(yaml_string; level_threshold=1))
     end
 end
 

@@ -3,7 +3,7 @@
 
 Adds empty lines to a YAML string `yaml_text` to separate blocks of indentations up to `level_threshold`.
 """
-function add_empty_lines(yaml_text::String; level_threshold::Int64 = 1)
+function add_empty_lines(yaml_text::String; level_threshold::Int64=1)
     lines = split(yaml_text, "\n")
     new_lines = String[]
     prev_level = -1
@@ -44,7 +44,7 @@ The `inv_default_map` is used to check if the element is a default entry.
 function _to_dict(
     node::EMB.Node,
     misc::Dict;
-    inv_default_map::OrderedDict = OrderedDict(),
+    inv_default_map::OrderedDict=OrderedDict(),
 )
     yaml_data = OrderedDict()
 
@@ -64,7 +64,7 @@ end
 function _to_dict(
     link::Link,
     misc::Dict;
-    inv_default_map::OrderedDict = OrderedDict(),
+    inv_default_map::OrderedDict=OrderedDict(),
 )
     yaml_data = OrderedDict()
 
@@ -84,7 +84,7 @@ end
 function _to_dict(
     res::Resource,
     misc::Dict;
-    inv_default_map::OrderedDict = OrderedDict(),
+    inv_default_map::OrderedDict=OrderedDict(),
 )
     yaml_data = OrderedDict()
 
@@ -144,7 +144,7 @@ The `inv_default_map` is used to check if the element is a default entry.
 function _to_dict(
     system::AbstractSystem,
     misc::Dict;
-    inv_default_map::OrderedDict = OrderedDict(),
+    inv_default_map::OrderedDict=OrderedDict(),
 )
     yaml_data = OrderedDict()
     add_techs_and_links!(
@@ -352,7 +352,7 @@ Converts a `TimeProfile` into a CSV file starting with `metadata` (being a `Vect
 function profile_to_csv(
     profile::TimeProfile,
     filename::String;
-    metadata::Vector{String} = [
+    metadata::Vector{String}=[
         "#metadata: data name and description",
         "#metadata: ref to data source with timestamp",
         "#metadata: processing of the data from the source",
@@ -368,7 +368,7 @@ function profile_to_csv(
         for line ∈ metadata
             println(io, line)
         end
-        CSV.write(io, df; append = true, writeheader = true)
+        CSV.write(io, df; append=true, writeheader=true)
     end
 end
 
@@ -405,11 +405,11 @@ function profile_to_df(profile::ScenarioProfile)
     return vcat(dfs...)
 end
 function profile_to_df(profile::OperationalProfile)
-    return DataFrame(op = 1:length(profile.vals), val = profile.vals)
+    return DataFrame(op=1:length(profile.vals), val=profile.vals)
 end
 
 function profile_to_df(profile::FixedProfile)
-    return DataFrame(val = [profile.val])
+    return DataFrame(val=[profile.val])
 end
 
 """
@@ -446,7 +446,7 @@ function add_anchor_to_yaml_string(yaml_string::String, default_map::OrderedDict
     for dict ∈ keys(default_map)
         id = dict["id"]
         yaml_string =
-            replace(yaml_string, Regex(id * ":") => "$id: &$(dict["anchor"])"; count = 1)
+            replace(yaml_string, Regex(id * ":") => "$id: &$(dict["anchor"])"; count=1)
     end
     return yaml_string
 end

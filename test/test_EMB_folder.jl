@@ -5,12 +5,23 @@ subfolder = joinpath(datafolder, "EMB_folder_structure")
 𝒯ᴵⁿᵛ = strategic_periods(𝒯)
 
 # Test that the handling throws an error exception, if the name is wrong
-@test_throws ErrorException setup_case_model(subfolder, OperationalModel, 𝒯, BaseCase("case_base"))
+@test_throws ErrorException setup_case_model(
+    subfolder,
+    OperationalModel,
+    𝒯,
+    BaseCase("case_base"),
+)
 
 ############################################################################################
 # Create the reference case
 m_full, _, _, merge_folder =
-    setup_case_model(subfolder, OperationalModel, 𝒯, BaseCase("case"); keep_tmp_files=true)
+    setup_case_model(
+        subfolder,
+        OperationalModel,
+        𝒯,
+        BaseCase("case");
+        keep_tmp_files=true,
+    )
 
 # Run and solve the model
 set_optimizer(m_full, optimizer)
@@ -21,7 +32,7 @@ optimize!(m_full)
 @test objective_value(m_full) ≈ -4356.8755
 
 # Remove the tmp folder
-rm(merge_folder; recursive = true)
+rm(merge_folder; recursive=true)
 
 ############################################################################################
 # Test the case-tech split to be equal
@@ -70,7 +81,7 @@ optimize!(m_techs)
 
 ############################################################################################
 # Create the reference storyline
-𝒯 = TwoLevel(4, 1, SimpleTimes(4, 2); op_per_strat = 8760)
+𝒯 = TwoLevel(4, 1, SimpleTimes(4, 2); op_per_strat=8760)
 storyline = Storyline("storyline")
 
 # Building the case and model
@@ -118,8 +129,8 @@ optimize!(m_techs)
 # Test the wrong input provides errors
 storyline = Storyline("storyline_fail")
 @test_throws ErrorException setup_case_model(
-    subfolder, InvestmentModel, 𝒯, storyline, BaseCase("case_split_node")
+    subfolder, InvestmentModel, 𝒯, storyline, BaseCase("case_split_node"),
 )
 @test_throws ErrorException setup_case_model(
-    subfolder, InvestmentModel, 𝒯, storyline, BaseCase("case")
+    subfolder, InvestmentModel, 𝒯, storyline, BaseCase("case"),
 )

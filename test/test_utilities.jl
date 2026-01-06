@@ -307,7 +307,8 @@ end
     𝒫 = [co2, power, water]
 
     @test power == EMInp.match_resource("Power", 𝒫)
-    msg = "The resource string `H₂` is used within a declaration, but not defined " *
+    msg =
+        "The resource string `H₂` is used within a declaration, but not defined " *
         "in the file `resources.yml`. Please check that you do not have a typo."
     @test_throws msg EMInp.match_resource("H₂", 𝒫)
 
@@ -319,7 +320,8 @@ end
     𝒩 = [src, snk]
 
     @test snk == EMInp.match_node("snk", 𝒩)
-    msg = "The node string `solar_PV` is used within a declaration, but not defined " *
+    msg =
+        "The node string `solar_PV` is used within a declaration, but not defined " *
         "in the case file. Please check that you do not have a typo."
     @test_throws msg EMInp.match_node("solar_PV", 𝒩)
 
@@ -332,7 +334,8 @@ end
 
     @test oslo == EMGExt.match_area("Oslo", 𝒜)
     @test oslo == EMGExt.match_area("OSL", 𝒜)
-    msg = "The area string `Bergen` is used within a declaration for a transmission" *
+    msg =
+        "The area string `Bergen` is used within a declaration for a transmission" *
         " corridor, but not defined in the case file. Please check that you do not" *
         " have a typo."
     @test_throws msg EMGExt.match_area("Bergen", 𝒜)
@@ -344,8 +347,8 @@ end
     ℳ = [pl, pipe]
 
     @test pipe == EMGExt.match_mode("CO₂ pipe", ℳ)
-    msg = "The mode string `H₂ pipe` is used within a declaration, but not defined" *
+    msg =
+        "The mode string `H₂ pipe` is used within a declaration, but not defined" *
         " in the case file. Please check that you do not have a typo."
     @test_throws msg EMGExt.match_mode("H₂ pipe", ℳ)
-
 end

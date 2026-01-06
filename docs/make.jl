@@ -34,23 +34,23 @@ DocMeta.setdocmeta!(
     EnergyModelsInputs,
     :DocTestSetup,
     :(using EnergyModelsInputs);
-    recursive = true,
+    recursive=true,
 )
 
 makedocs(
-    sitename = "EnergyModelsInputs",
-    format = Documenter.HTML(;
-        prettyurls = get(ENV, "CI", "false") == "true",
-        edit_link = "main",
-        assets = String[],
-        canonical = "https://clean_export.pages.sintef.no/energymodelsinputs.jl/",
+    sitename="EnergyModelsInputs",
+    format=Documenter.HTML(;
+        prettyurls=get(ENV, "CI", "false") == "true",
+        edit_link="main",
+        assets=String[],
+        canonical="https://clean_export.pages.sintef.no/energymodelsinputs.jl/",
     ),
-    modules = [
+    modules=[
         EnergyModelsInputs,
         Base.get_extension(EnergyModelsInputs, :EMGExt),
         Base.get_extension(EnergyModelsInputs, :EMIExt),
     ],
-    pages = [
+    pages=[
         "Home" => "index.md",
         "Manual" => Any[
             "Quick Start"=>"manual/quick-start.md",
@@ -83,8 +83,8 @@ makedocs(
             ],
         ],
     ],
-    plugins = [links],
-    repo = "https://gitlab.sintef.no/clean_export/energymodelsinputs.jl/blob/{commit}{path}#{line}",
+    plugins=[links],
+    repo="https://gitlab.sintef.no/clean_export/energymodelsinputs.jl/blob/{commit}{path}#{line}",
 )
 
 # deploydocs(;

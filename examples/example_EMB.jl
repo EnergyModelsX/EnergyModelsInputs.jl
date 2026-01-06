@@ -3,7 +3,7 @@ using Pkg
 # required packages
 Pkg.activate(@__DIR__)
 # Use dev version if run as part of tests
-haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__,".."))
+haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__, ".."))
 # Install the dependencies
 Pkg.instantiate()
 
@@ -56,7 +56,7 @@ pretty_table(
     JuMP.Containers.rowtable(
         value,
         m[:cap_use][coal_pp, :];
-        header = [:t, :Value],
+        header=[:t, :Value],
     ),
 )
 @info("Capacity usage of the natural gas + CCS power plant")
@@ -64,7 +64,7 @@ pretty_table(
     JuMP.Containers.rowtable(
         value,
         m[:cap_use][ng_ccs_pp, :];
-        header = [:t, :Value],
+        header=[:t, :Value],
     ),
 )
 
@@ -74,7 +74,7 @@ pretty_table(
 #   https://github.com/EnergyModelsX/EnergyModelsBase.jl/blob/main/examples/network_invest.jl
 
 # We must update the time structure and devlare the storyline type
-𝒯 = TwoLevel(4, 1, SimpleTimes(4, 2); op_per_strat = 8760)
+𝒯 = TwoLevel(4, 1, SimpleTimes(4, 2); op_per_strat=8760)
 storyline = RefStoryline("storyline")
 
 # Building the case and model
@@ -95,7 +95,7 @@ pretty_table(
     JuMP.Containers.rowtable(
         value,
         m[:cap_add][ng_ccs_pp, :];
-        header = [:StrategicPeriod, :InvestCapacity],
+        header=[:StrategicPeriod, :InvestCapacity],
     ),
 )
 @info(
@@ -105,6 +105,6 @@ pretty_table(
     JuMP.Containers.rowtable(
         value,
         m[:stor_charge_add][CO2_stor, :];
-        header = [:StrategicPeriod, :InvestCapacity],
+        header=[:StrategicPeriod, :InvestCapacity],
     ),
 )
