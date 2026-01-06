@@ -2,6 +2,10 @@
 
 ## Unversion
 
+### Bugfix
+
+* Fix issue with writing empty `regions.yml` and `transmissions_modes.yml` files.
+
 ### Miscellaneous
 
 * Used `JuliaFormatter` for the code with selective acceptance:

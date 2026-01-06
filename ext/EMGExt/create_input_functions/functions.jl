@@ -28,8 +28,7 @@ function EMInp.create_case_file(
             modes_dict[dict["id"]] = EMInp._to_dict(dict["element"], misc)
         end
     end
-
-    yaml_string = YAML.write(modes_dict)
+    yaml_string = isempty(modes_dict) ? "" : YAML.write(modes_dict)
 
     # Add YAML anchors to be used in the case_geo.yml file
     yaml_string = EMInp.add_anchor_to_yaml_string(yaml_string, default_map)
@@ -59,8 +58,7 @@ function EMInp.create_case_file(
             end
         end
     end
-
-    yaml_string = YAML.write(regions_dict)
+    yaml_string = isempty(regions_dict) ? "" : YAML.write(regions_dict)
 
     # Add YAML anchors to be used in the case_geo.yml file
     yaml_string = EMInp.add_anchor_to_yaml_string(yaml_string, default_map)
