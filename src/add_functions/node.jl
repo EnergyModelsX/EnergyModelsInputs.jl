@@ -175,7 +175,7 @@ function create_single_node(
         ),
         match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
-        resource_dict(Dict(node_data["output"]), 𝒫,),
+        resource_dict(Dict(node_data["output"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
     )
 end

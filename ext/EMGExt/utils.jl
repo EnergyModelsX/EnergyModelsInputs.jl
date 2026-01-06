@@ -10,7 +10,7 @@ function match_area(area_id::String, 𝒜::Vector{<:Area})
         error(
             "The area string `$(area_id)` is used within a declaration for a transmission " *
             "corridor, but not defined in the case file. Please check that you do not " *
-            "have a typo."
+            "have a typo.",
         )
     end
     return a
@@ -27,7 +27,7 @@ function match_mode(mode_id::String, ℳ::Vector{<:TransmissionMode})
     catch BoundsError
         error(
             "The mode string `$(mode_id)` is used within a declaration, but not defined " *
-            "in the case file. Please check that you do not have a typo."
+            "in the case file. Please check that you do not have a typo.",
         )
     end
     return tm

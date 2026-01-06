@@ -1,5 +1,5 @@
 # Create the case and run the case study
-𝒯 = TwoLevel(4, 1, SimpleTimes(12, 2); op_per_strat = 8760.0)
+𝒯 = TwoLevel(4, 1, SimpleTimes(12, 2); op_per_strat=8760.0)
 casetype = BaseCase("case")
 type_of_model = OperationalModel
 

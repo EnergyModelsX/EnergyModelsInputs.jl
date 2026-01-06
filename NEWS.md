@@ -1,5 +1,13 @@
 # Release notes
 
+## Unversion
+
+### Miscellaneous
+
+* Used `JuliaFormatter` for the code with selective acceptance:
+  * Some parts do not make sense in my opinion.
+  * Added `whitespace_in_kwargs = false`.
+
 ## Version 0.7.1 (2025-12-18)
 
 ### Bugfix

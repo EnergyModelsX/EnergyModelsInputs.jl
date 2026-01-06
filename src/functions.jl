@@ -38,7 +38,7 @@ function setup_case_model(
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
     casetype::AbstractInputCase;
-    keep_tmp_files::Bool = false,
+    keep_tmp_files::Bool=false,
 )
     # Create the EnergyModelsX case and model
     case_modeltype = setup_case(
@@ -57,7 +57,7 @@ function setup_case_model(
     type_of_model::Type{<:EnergyModel},
     𝒯::TimeStructure,
     casetype::AbstractInputCase;
-    keep_tmp_files::Bool = false,
+    keep_tmp_files::Bool=false,
 )
     return setup_case_model(
         datafolder,
@@ -108,7 +108,7 @@ function setup_case(
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
     casetype::AbstractInputCase;
-    keep_tmp_files::Bool = false,
+    keep_tmp_files::Bool=false,
 )
     # Create the CaseData which stores all information
     casedata, merge_folder = create_casedata(
@@ -127,7 +127,7 @@ function setup_case(
     if keep_tmp_files == true
         return case, modeltype, merge_folder
     else
-        rm(merge_folder; recursive = true)
+        rm(merge_folder; recursive=true)
         return case, modeltype
     end
 end
@@ -136,7 +136,7 @@ function setup_case(
     type_of_model::Type{<:EnergyModel},
     𝒯::TimeStructure,
     casetype::AbstractInputCase;
-    keep_tmp_files::Bool = false,
+    keep_tmp_files::Bool=false,
 )
     return setup_case(
         datafolder,
@@ -186,7 +186,7 @@ function create_casedata(
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
     casetype::AbstractInputCase;
-    keep_tmp_files::Bool = false,
+    keep_tmp_files::Bool=false,
 )
     if keep_tmp_files
         dir_dest = joinpath(
@@ -198,7 +198,7 @@ function create_casedata(
             mkpath(dir_dest)
         end
     else
-        dir_dest = mktempdir(dir_src; prefix = "emx_", cleanup = true)
+        dir_dest = mktempdir(dir_src; prefix="emx_", cleanup=true)
     end
 
     # Load the config file for the storyline

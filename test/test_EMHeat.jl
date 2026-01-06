@@ -1,7 +1,7 @@
 # Create a sample test case for the system
 # The example is based on the example from the package
 # Run and solve the model
-𝒯 = TwoLevel(4, 4, SimpleTimes(12, 2); op_per_strat = 8760)
+𝒯 = TwoLevel(4, 4, SimpleTimes(12, 2); op_per_strat=8760)
 m, case, modeltype = setup_case_model(
     joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMHeat"),
     OperationalModel,

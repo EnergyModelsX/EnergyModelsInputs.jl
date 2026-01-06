@@ -13,7 +13,7 @@ end
     # The example is based on the example from the package
     function test_electrolysis(name, type)
         # Run and solve the model
-        𝒯 = TwoLevel(4, 4, SimpleTimes(5, 2); op_per_strat = 8760)
+        𝒯 = TwoLevel(4, 4, SimpleTimes(5, 2); op_per_strat=8760)
         m, case, modeltype = test_case_hydrogen(name, 𝒯)
         set_optimizer(m, optimizer_scip)
         optimize!(m)
@@ -53,8 +53,8 @@ end
             BaseCase,
             m,
             𝒯;
-            optimizer = optimizer_scip,
-            create_default_elements_from_techs = false,
+            optimizer=optimizer_scip,
+            create_default_elements_from_techs=false,
         )
     end
 
@@ -70,7 +70,7 @@ end
 @testset "SimpleHydrogenStorage and HydrogenStorage" begin
     # Create a sample test case for the system
     # The test case is based on the example from the package
-    𝒯 = TwoLevel(4, 4, SimpleTimes(25, 2); op_per_strat = 8760)
+    𝒯 = TwoLevel(4, 4, SimpleTimes(25, 2); op_per_strat=8760)
 
     # Test of the H2 storage cases
     m, case, modeltype = test_case_hydrogen("case_h2_stor", 𝒯)
@@ -130,15 +130,15 @@ end
         BaseCase,
         m,
         𝒯;
-        optimizer = optimizer_scip,
-        create_default_elements_from_techs = false,
+        optimizer=optimizer_scip,
+        create_default_elements_from_techs=false,
     )
 end
 
 @testset "Reformer" begin
     # Create a sample test case for the system
     # The test case is based on the example from the package
-    𝒯 = TwoLevel(4, 4, SimpleTimes(25, 2); op_per_strat = 8760)
+    𝒯 = TwoLevel(4, 4, SimpleTimes(25, 2); op_per_strat=8760)
 
     # Test of the reformer case
     m, case, modeltype = test_case_hydrogen("case_reformer", 𝒯)
@@ -254,7 +254,7 @@ end
         BaseCase,
         m,
         𝒯;
-        optimizer = optimizer_scip,
-        create_default_elements_from_techs = false,
+        optimizer=optimizer_scip,
+        create_default_elements_from_techs=false,
     )
 end

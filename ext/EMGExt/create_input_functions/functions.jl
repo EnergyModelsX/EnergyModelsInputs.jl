@@ -37,7 +37,7 @@ function EMInp.create_case_file(
     filename = joinpath(folder, "transmission_modes.yml")
     @info "Writing $filename"
     open(filename, "w") do io
-        write(io, EMInp.add_empty_lines(yaml_string; level_threshold = 1))
+        write(io, EMInp.add_empty_lines(yaml_string; level_threshold=1))
     end
 
     # Create regions.yml file
@@ -68,7 +68,7 @@ function EMInp.create_case_file(
     filename = joinpath(folder, "regions.yml")
     @info "Writing $filename"
     open(filename, "w") do io
-        write(io, EMInp.add_empty_lines(yaml_string; level_threshold = 1))
+        write(io, EMInp.add_empty_lines(yaml_string; level_threshold=1))
     end
 
     case_base = EMInp._to_dict(case_system, misc; inv_default_map)
@@ -77,6 +77,6 @@ function EMInp.create_case_file(
     filename = joinpath(folder, casename * ".yml")
     @info "Writing $filename"
     open(filename, "w") do io
-        write(io, EMInp.add_empty_lines(yaml_string; level_threshold = 1))
+        write(io, EMInp.add_empty_lines(yaml_string; level_threshold=1))
     end
 end

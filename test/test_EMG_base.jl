@@ -35,7 +35,7 @@ osl_bgo = filter(l -> (l.from == Oslo) && (l.to == Bergen), ℒᵗʳᵃⁿˢ)[1]
 bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
 
 dist_bgo_trd = EMInp.Distances.haversine(
-    (Bergen.lon, Bergen.lat), (Trondheim.lon, Trondheim.lat), 6372.8
+    (Bergen.lon, Bergen.lat), (Trondheim.lon, Trondheim.lat), 6372.8,
 )
 
 @testset "Number of elements" begin
@@ -221,5 +221,5 @@ test_create_input_files(
     default_map,
     default_to_tech,
     default_regions,
-    objective_addition = 140.0,
+    objective_addition=140.0,
 )

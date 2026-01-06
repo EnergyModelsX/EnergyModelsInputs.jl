@@ -3,7 +3,7 @@ using Pkg
 # required packages
 Pkg.activate(@__DIR__)
 # Use dev version if run as part of tests
-haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__,".."))
+haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__, ".."))
 # Install the dependencies
 Pkg.instantiate()
 
@@ -75,50 +75,50 @@ function process_district_heating_results(m, case)
     DHPipe_input = JuMP.Containers.rowtable(        # Flow into the link
         value,
         m[:link_in][dh_pipe, collect(𝒯), HeatLT];
-        header = [:t, :DHPipe_input],
+        header=[:t, :DHPipe_input],
     )
     DHPipe_output = JuMP.Containers.rowtable(       # Flow from the link
         value,
         m[:link_out][dh_pipe, collect(𝒯), HeatLT];
-        header = [:t, :DHPipe_output],
+        header=[:t, :DHPipe_output],
     )
 
     # Heatpump and storage variables
     hp_use = JuMP.Containers.rowtable(              # Capacity utilization heat pump
         value,
         m[:cap_use][heat_pump, collect(𝒯)];
-        header = [:t, :cap_use],
+        header=[:t, :cap_use],
     )
     dem_use = JuMP.Containers.rowtable(             # Demand satisfaction
         value,
         m[:cap_use][heat_demand, collect(𝒯)];
-        header = [:t, :cap_use],
+        header=[:t, :cap_use],
     )
     stor_lvl = JuMP.Containers.rowtable(            # Storage level
         value,
         m[:stor_level][TES, collect(𝒯)];
-        header = [:t, :level],
+        header=[:t, :level],
     )
 
     # Electricity variables
-    el_price = [(t = op, price = opex_var(electricity_source, op)) for op ∈ 𝒯]
+    el_price = [(t=op, price=opex_var(electricity_source, op)) for op ∈ 𝒯]
     el_use = JuMP.Containers.rowtable(             # Demand satisfaction
         value,
         m[:cap_use][electricity_source, collect(𝒯)];
-        header = [:t, :cap_use],
+        header=[:t, :cap_use],
     )
 
     # Set up the individual named tuples as a single named tuple
     table = [
         (
-            t = repr(con_1.t),
-            pipe_input = round(con_1.DHPipe_input, digits = 2),
-            pipe_output = round(con_2.DHPipe_output, digits = 2),
-            HP_use = round(con_3.cap_use, digits = 2),
-            demand = round(con_4.cap_use, digits = 2),
-            TES_level = round(con_5.level, digits = 2),
-            power_cost = round(con_6.price, digits = 2),
-            power_use = round(con_7.cap_use, digits = 2),
+            t=repr(con_1.t),
+            pipe_input=round(con_1.DHPipe_input, digits=2),
+            pipe_output=round(con_2.DHPipe_output, digits=2),
+            HP_use=round(con_3.cap_use, digits=2),
+            demand=round(con_4.cap_use, digits=2),
+            TES_level=round(con_5.level, digits=2),
+            power_cost=round(con_6.price, digits=2),
+            power_use=round(con_7.cap_use, digits=2),
         ) for (con_1, con_2, con_3, con_4, con_5, con_6, con_7) ∈
         zip(DHPipe_input, DHPipe_output, hp_use, dem_use, stor_lvl, el_price, el_use)
     ]

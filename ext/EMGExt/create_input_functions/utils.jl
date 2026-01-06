@@ -17,7 +17,7 @@ The `inv_default_map` is used to check if the element is a default entry.
 function EMInp._to_dict(
     ::EMInp.SystemGeo,
     misc::Dict;
-    inv_default_map::OrderedDict = OrderedDict(),
+    inv_default_map::OrderedDict=OrderedDict(),
 )
     yaml_data = OrderedDict(
         "areas" => OrderedDict(
@@ -45,7 +45,7 @@ The `inv_default_map` is used to check if the element is a default entry.
 function EMInp._to_dict(
     area::Area,
     misc::Dict;
-    inv_default_map::OrderedDict = OrderedDict(),
+    inv_default_map::OrderedDict=OrderedDict(),
 )
     yaml_data = OrderedDict()
     yaml_data["type"] = nameof(typeof(area))
@@ -69,7 +69,7 @@ end
 function EMInp._to_dict(
     trans::Transmission,
     misc::Dict;
-    inv_default_map::OrderedDict = OrderedDict(),
+    inv_default_map::OrderedDict=OrderedDict(),
 )
     yaml_data::OrderedDict{Symbol,Any} = OrderedDict(
         :from => EMG.name(trans.from),
@@ -86,7 +86,7 @@ end
 function EMInp._to_dict(
     mode::TransmissionMode,
     misc::Dict;
-    inv_default_map::OrderedDict = OrderedDict(),
+    inv_default_map::OrderedDict=OrderedDict(),
 )
     yaml_data = OrderedDict()
 

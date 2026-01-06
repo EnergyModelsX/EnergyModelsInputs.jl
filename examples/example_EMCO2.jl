@@ -2,7 +2,7 @@ using Pkg
 # Activate the local environment including EnergyModelsCO2, HiGHS, PrettyTables
 Pkg.activate(@__DIR__)
 # Use dev version if run as part of tests
-haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__,".."))
+haskey(ENV, "EMX_TEST") && Pkg.develop(path=joinpath(@__DIR__, ".."))
 # Install the dependencies
 Pkg.instantiate()
 
@@ -66,36 +66,36 @@ function process_co2_retrofit_results(m, case)
     ng = EMInp.match_resource("ng", 𝒫)
 
     ccgt_out = sort(                    # Outlet CO₂ flow from the CCGT
-            JuMP.Containers.rowtable(
-                value,
-                m[:flow_out][ccgt, :, CO2_proxy];
-                header = [:t, :outlet],
+        JuMP.Containers.rowtable(
+            value,
+            m[:flow_out][ccgt, :, CO2_proxy];
+            header=[:t, :outlet],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
     ccs_in = sort(                      # Inlet natural gas flow to the CO₂ capture unit
-            JuMP.Containers.rowtable(
-                value,
-                m[:flow_in][ccs, :, ng];
-                header = [:t, :inlet],
+        JuMP.Containers.rowtable(
+            value,
+            m[:flow_in][ccs, :, ng];
+            header=[:t, :inlet],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
     ccs_out = sort(                      # Outlet CO₂ flow from the CO₂ capture unit
-            JuMP.Containers.rowtable(
-                value,
-                m[:flow_out][ccs, :, CO2];
-                header = [:t, :outlet],
+        JuMP.Containers.rowtable(
+            value,
+            m[:flow_out][ccs, :, CO2];
+            header=[:t, :outlet],
         ),
-        by = x -> x.t,
+        by=x -> x.t,
     )
 
-
     # Set up the individual named tuples as a single named tuple
-    table = [(
-            t = repr(con_1.t), ccgt_c02_out = round(Int64, con_1.outlet),
-            ccs_ng_in = round(Int64, con_2.inlet),
-            ccs_C02_out = round(con_3.outlet; digits=2),
+    table = [
+        (
+            t=repr(con_1.t), ccgt_c02_out=round(Int64, con_1.outlet),
+            ccs_ng_in=round(Int64, con_2.inlet),
+            ccs_C02_out=round(con_3.outlet; digits=2),
         ) for (con_1, con_2, con_3) ∈ zip(ccgt_out, ccs_in, ccs_out)
     ]
     return table

@@ -215,7 +215,7 @@ The default approach uses the values provided by [`file_names`](@ref) from the t
 up to the second last. This implies it omits the `global_data_file`, the `resource_file`,
 and the `case_name` file.
 """
-merge_names(case::AbstractInputCase) = file_names(case)[3:end-1]
+merge_names(case::AbstractInputCase) = file_names(case)[3:(end-1)]
 
 """
     abstract type AbstractExtraCaseData
@@ -395,7 +395,7 @@ function SystemGeo(case::Case)
     )
 end
 
-Base.show(io::IO, system::AbstractSystem) = dump(io, system; maxdepth = 1)
+Base.show(io::IO, system::AbstractSystem) = dump(io, system; maxdepth=1)
 
 """
     EMB.get_time_struct(system::AbstractSystem)

@@ -20,13 +20,13 @@ function test_create_input_files(
     type_of_case::Type{<:AbstractCase},
     m::Model,
     𝒯::TimeStructure;
-    default_map::OrderedDict = OrderedDict(),
-    default_to_tech::OrderedDict = OrderedDict(),
-    default_regions::Vector{EMG.Area} = Vector{EMG.Area}(),
-    remove_generated_files::Bool = true,
-    optimizer = optimizer,
-    objective_addition::Real = 0.0, # Hack to add missing contribution from disconnected nodes
-    create_default_elements_from_techs::Bool = true,
+    default_map::OrderedDict=OrderedDict(),
+    default_to_tech::OrderedDict=OrderedDict(),
+    default_regions::Vector{EMG.Area}=Vector{EMG.Area}(),
+    remove_generated_files::Bool=true,
+    optimizer=optimizer,
+    objective_addition::Real=0.0, # Hack to add missing contribution from disconnected nodes
+    create_default_elements_from_techs::Bool=true,
 )
     # Get the global logger and set the loglevel to Error
     logger_org = global_logger()
@@ -41,15 +41,15 @@ function test_create_input_files(
 
     # Create two temporary directories for modified initial input files and the generated
     # files
-    tmp_generated = joinpath(pkgdir(EnergyModelsInputs), "test", "data"," $(casename)_gen")
+    tmp_generated = joinpath(pkgdir(EnergyModelsInputs), "test", "data", " $(casename)_gen")
     if !isdir(tmp_generated)
         mkdir(tmp_generated)
     end
-    tmp_copy = mktempdir(datafolder; prefix = "copy_files_", cleanup = true)
+    tmp_copy = mktempdir(datafolder; prefix="copy_files_", cleanup=true)
     cp(
         joinpath(datafolder, "Default"),
         joinpath(tmp_copy, "Default");
-        force = true,
+        force=true,
     )
 
     # Modify the copied case file
@@ -101,7 +101,7 @@ function test_create_input_files(
         tmp_generated;
         default_map,
         casename,
-        profile_threshold = 3,
+        profile_threshold=3,
     )
     m_input, case_input, modeltype_input =
         setup_case_model(tmp_generated, type_of_model, 𝒯, type_of_case(casename))
@@ -112,7 +112,7 @@ function test_create_input_files(
 
     # Remove the temporary directory
     if remove_generated_files
-        rm(tmp_generated; recursive = true)
+        rm(tmp_generated; recursive=true)
     end
 
     # Reset the loglevel
