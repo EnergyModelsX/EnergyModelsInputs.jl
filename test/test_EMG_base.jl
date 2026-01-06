@@ -223,3 +223,15 @@ test_create_input_files(
     default_regions,
     objective_addition=140.0,
 )
+
+# Also test with empty regions.yml, techs.yml and transmission_modes.yml files
+test_create_input_files(
+    case,
+    modeltype,
+    datafolder,
+    "case_geo",
+    GeoBaseCase,
+    m,
+    𝒯;
+    objective_addition = 140.0,
+)
