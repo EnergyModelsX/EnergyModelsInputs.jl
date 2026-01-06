@@ -306,7 +306,7 @@ function extract_values(profile::TimeProfile, misc::Dict)
         end
         filename = join(misc[:nested_field], "_") * ".csv"
         misc[:output_file] = joinpath(time_series_folder, filename)
-        profile_to_csv(profile, misc[:output_file])
+        profile_to_csv(profile, misc[:output_file], misc[:default_metadata])
         return joinpath(misc[:time_series_folder], filename)
     else
         if eltype(profile.vals) <: TimeProfile
@@ -324,26 +324,25 @@ function extract_values(val::Any, ::Dict)
 end
 
 """
-    max_length(profile::TimeProfile)
+    max_length(::TimeProfile)
     max_length(profile::OperationalProfile)
+    max_length(profile::StrategicProfile{T, FixedProfile{T}}) where {T}
     max_length(::FixedProfile)
 
-Return the length of the largest operational profile within `profile`.
+Return the total length of the profile within `profile`.
 """
-max_length(profile::TimeProfile) = maximum(max_length(val) for val ∈ profile.vals)
+max_length(::TimeProfile) = typemax(Int64)
 max_length(profile::OperationalProfile) = length(profile.vals)
 max_length(::FixedProfile) = 1
+function max_length(profile::StrategicProfile{T,FixedProfile{T}}) where {T}
+    return maximum(max_length(val) for val ∈ profile.vals)
+end
 
 """
     profile_to_csv(
         profile::TimeProfile,
-        filename::String;
-        metadata::Vector{String} = [
-            "#metadata: data name and description",
-            "#metadata: ref to data source with timestamp",
-            "#metadata: processing of the data from the source",
-            "#metadata: Unit"
-        ]
+        filename::String,
+        metadata::Vector{String},
     )
 
 Converts a `TimeProfile` into a CSV file starting with `metadata` (being a `Vector` of
@@ -351,16 +350,15 @@ Converts a `TimeProfile` into a CSV file starting with `metadata` (being a `Vect
 """
 function profile_to_csv(
     profile::TimeProfile,
-    filename::String;
-    metadata::Vector{String}=[
-        "#metadata: data name and description",
-        "#metadata: ref to data source with timestamp",
-        "#metadata: processing of the data from the source",
-        "#metadata: Unit",
-    ],
+    filename::String,
+    metadata::Vector{String},
 )
     # Create a DataFrame from the profile
     df = profile_to_df(profile)
+
+    # Sort the columns in the desired order
+    desired_order = ["sp", "rp", "scp", "op", "val"]
+    cols = intersect(desired_order, names(df))
 
     # Write the metadata and profile to a CSV file
     @info "Writing $filename"
@@ -368,7 +366,7 @@ function profile_to_csv(
         for line ∈ metadata
             println(io, line)
         end
-        CSV.write(io, df; append=true, writeheader=true)
+        CSV.write(io, df[:, cols]; append=true, writeheader=true)
     end
 end
 
@@ -384,7 +382,7 @@ function profile_to_df(profile::StrategicProfile)
         insertcols!(df, 1, :sp => sp)
         push!(dfs, df)
     end
-    return vcat(dfs...)
+    return coalesce.(vcat(dfs...; cols = :union), 1)
 end
 function profile_to_df(profile::RepresentativeProfile)
     dfs::Vector{DataFrame} = []
@@ -393,7 +391,7 @@ function profile_to_df(profile::RepresentativeProfile)
         insertcols!(df, 1, :rp => rp)
         push!(dfs, df)
     end
-    return vcat(dfs...)
+    return coalesce.(vcat(dfs...; cols = :union), 1)
 end
 function profile_to_df(profile::ScenarioProfile)
     dfs::Vector{DataFrame} = []
@@ -402,7 +400,7 @@ function profile_to_df(profile::ScenarioProfile)
         insertcols!(df, 1, :scp => scp)
         push!(dfs, df)
     end
-    return vcat(dfs...)
+    return coalesce.(vcat(dfs...; cols = :union), 1)
 end
 function profile_to_df(profile::OperationalProfile)
     return DataFrame(op=1:length(profile.vals), val=profile.vals)

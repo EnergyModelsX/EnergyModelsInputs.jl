@@ -94,7 +94,7 @@ filter_rp(df::DataFrame, rp::Int64) = filter(r -> r.rp == rp, df)
 filter_scp(df::DataFrame, scp::Int64) = filter(r -> r.scp == scp, df)
 
 function _time_profile(df::DataFrame, ts::TwoLevel)
-    if !("sp" in names(df))
+    if !("sp" in names(df)) || all(df.sp .== 1)
         return _time_profile(df, first(ts.operational))
     end
 
@@ -104,7 +104,7 @@ function _time_profile(df::DataFrame, ts::TwoLevel)
 end
 
 function _time_profile(df::DataFrame, ts::RepresentativePeriods)
-    if !("rp" in names(df))
+    if !("rp" in names(df)) || all(df.rp .== 1)
         return _time_profile(df, first(ts.rep_periods))
     end
 
@@ -114,7 +114,7 @@ function _time_profile(df::DataFrame, ts::RepresentativePeriods)
 end
 
 function _time_profile(df::DataFrame, ts::OperationalScenarios)
-    if !("scp" in names(df))
+    if !("scp" in names(df)) || all(df.scp .== 1)
         return _time_profile(df, first(ts.scenarios))
     end
 
@@ -134,7 +134,11 @@ function _time_profile(df::DataFrame, ts::SimpleTimes)
     end
 
     if "op" in names(df)
-        return OperationalProfile(vals)
+        if length(vals) == 1
+            return FixedProfile(vals[1])
+        else
+            return OperationalProfile(vals)
+        end
     end
 
     return FixedProfile(vals[1])
