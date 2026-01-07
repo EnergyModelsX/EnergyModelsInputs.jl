@@ -10,6 +10,7 @@ optimize!(m)
 
 # Test for solving the model
 @test termination_status(m) == MOI.OPTIMAL
+@test objective_value(m) ≈ -1.575214246e8
 
 # Extract the required values fom the model
 𝒫 = get_products(case)
@@ -57,7 +58,7 @@ dist_bgo_trd = EMInp.Distances.haversine(
     @test length(findall(n -> occursin("Oslo", n.id), 𝒩)) == 7
 end
 
-@testset "Area" begin
+@testset "Area and availability" begin
     # Check the type of the areas
     @test isa(Bergen, RefArea)
     @test isa(Trondheim, RefArea)
@@ -68,17 +69,28 @@ end
     @test Bergen.lat == 60.389
     @test Bergen.lon == 5.334
     @test availability_node(Bergen) == avail_bgo
+    @test isa(availability_node(Bergen), GeoAvailability)
     @test Trondheim.id == "Trondheim"
     @test Trondheim.lat == 63.437
     @test Trondheim.lon == 10.398
     @test availability_node(Trondheim) == avail_trd
+    @test isa(availability_node(Trondheim), GeoAvailability)
     @test Oslo.id == "Oslo"
     @test Oslo.lat == 59.921
     @test Oslo.lon == 10.751
     @test availability_node(Oslo) == avail_osl
+    @test isa(availability_node(Oslo), GeoAvailability)
     prof = StrategicProfile([100, 100, 100, 100])
     @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
     @test all(exchange_limit(Oslo, ng, t_inv) == prof[t_inv]*2 for t_inv ∈ 𝒯ᴵⁿᵛ)
+
+    # Check that not all resources are included in the availability nodes
+    @test isempty(setdiff([power, ng, co2], inputs(avail_bgo)))
+    @test isempty(setdiff(inputs(avail_bgo), [power, ng, co2]))
+    @test isempty(setdiff([power, ng, co2], inputs(avail_trd)))
+    @test isempty(setdiff(inputs(avail_trd), [power, ng, co2]))
+    @test isempty(setdiff([power, ng, co2], inputs(avail_osl)))
+    @test isempty(setdiff(inputs(avail_osl), [power, ng, co2]))
 end
 
 @testset "Transmission" begin
@@ -233,5 +245,5 @@ test_create_input_files(
     GeoBaseCase,
     m,
     𝒯;
-    objective_addition = 140.0,
+    objective_addition=140.0,
 )

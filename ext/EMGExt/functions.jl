@@ -18,24 +18,34 @@ function EMInp.create_casedesc(
 end
 
 """
-    create_areas_nodes_links(case_data::CaseData{GeoCaseDesc}, modeltype::EnergyModel)
+    create_areas_nodes_links(casedata::CaseData{GeoCaseDesc}, modeltype::EnergyModel)
 
 Returns all the areas (𝒜), nodes (𝒩), and links (ℒ) described in the `CaseData`
-`case_data`.
+`casedata`.
 """
-function create_areas_nodes_links(case_data::CaseData{GeoCaseDesc}, modeltype::EnergyModel)
+function create_areas_nodes_links(casedata::CaseData{GeoCaseDesc}, modeltype::EnergyModel)
     # Instantiate the vectors
     𝒩 = EMB.Node[]
     ℒ = Link[]
     𝒜 = Area[]
 
-    for (area_id, area_data) ∈ get_areas(case_data)
+    for (area_id, area_data) ∈ get_areas(casedata)
         # Create the case description for the technologies and links within the area
         area_case_desc = EMInp.create_casedesc(area_data)
 
-        # Create both the individual nodes and links as well as the area
-        sub_nodes = EMInp.create_nodes(area_id, case_data, area_case_desc, modeltype)
-        sub_links = EMInp.create_links(sub_nodes, case_data, area_case_desc, modeltype)
+        # Create both the individual nodes and direct links
+        𝒩ᵃ = EMInp.create_nodes("$(area_id)_", casedata, area_case_desc, modeltype)
+        ℒᵈⁱʳ, 𝒩ᵈⁱʳ, 𝒫ᵈⁱʳ = EMInp.create_links(𝒩ᵃ, casedata, area_case_desc, modeltype)
+
+        # Add the availability node, if necessary
+        n_av = filter(n -> isa(n, Availability), 𝒩ᵃ)
+        𝒩ᵃᵛ = setdiff(𝒩ᵃ, vcat(𝒩ᵈⁱʳ, n_av))
+        if isempty(n_av)
+            𝒩ᵃ, ℒᵃᵛ  = EMInp.create_availability_links(casedata, 𝒩ᵃ, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ, area_id)
+        else
+            𝒩ᵃ, ℒᵃᵛ = EMInp.create_availability_links(𝒩ᵃ, 𝒩ᵃᵛ, n_av[1])
+        end
+        ℒᵃ = vcat(ℒᵈⁱʳ, ℒᵃᵛ)
         push!(
             𝒜,
             create_single_area(
@@ -43,64 +53,17 @@ function create_areas_nodes_links(case_data::CaseData{GeoCaseDesc}, modeltype::E
                 ("id" ∈ keys(area_data) ? area_data["id"] : area_id),
                 ("name" ∈ keys(area_data) ? area_data["name"] : area_id),
                 area_data,
-                filter(n -> isa(n, Availability), sub_nodes)[1],
-                case_data,
-                EMInp.storyline(case_data),
+                filter(n -> isa(n, Availability), 𝒩ᵃ)[1],
+                casedata,
+                EMInp.storyline(casedata),
                 modeltype,
             ),
         )
-        append!(𝒩, sub_nodes)
-        append!(ℒ, sub_links)
+        append!(𝒩, 𝒩ᵃ)
+        append!(ℒ, ℒᵃ)
     end
 
     return 𝒜, 𝒩, ℒ
-end
-
-"""
-    create_nodes(
-        area_id,
-        case_data::CaseData{GeoCaseDesc},
-        case_desc::AbstractCaseDesc,
-        modeltype::EnergyModel
-    )
-
-Returns a `Vector{Node}` consisting of all nodes in the specified `case_desc` for a
-`CaseData{GeoCaseDesc}`. The `area_id` is added as prefix to the node id.
-
-If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified, it creates
-a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailability) node
-"""
-function EMInp.create_nodes(
-    area_id,
-    case_data::CaseData{GeoCaseDesc},
-    case_desc::AbstractCaseDesc,
-    modeltype::EnergyModel,
-)
-    # Instantiate the vector
-    𝒩 = EMB.Node[]
-
-    # Create all specified nodes
-    for (id, node_data) ∈ get_nodes(case_desc)
-        push!(
-            𝒩,
-            EMInp.create_single_node(
-                EMInp.NODE_MAP[node_data["type"]],
-                "$(area_id)_$(id)",
-                node_data,
-                case_data,
-                EMInp.storyline(case_data),
-                modeltype,
-            ),
-        )
-    end
-    # Create an availability node, if required
-    if isempty(filter(n -> isa(n, Availability), 𝒩))
-        push!(
-            𝒩,
-            GeoAvailability("$(area_id)_availability", get_products(case_data)),
-        )
-    end
-    return 𝒩
 end
 
 """
@@ -172,4 +135,66 @@ function EMInp.create_case(modeltype::EnergyModel, case_data::CaseData{GeoCaseDe
         [𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ],
         [[get_nodes, get_links], [get_areas, get_transmissions]],
     )
+end
+
+"""
+    EMInp.create_availability_links(
+        casedata::CaseData{GeoCaseDesc},
+        𝒩::Vector{<:EMB.Node},
+        𝒩ᵃᵛ::Vector{<:EMB.Node},
+        𝒫ᵈⁱʳ::Vector{<:Resource},
+        area_id::String,
+    )
+
+If the model includes `EnergyModelsGeography` through specifying a [`GeoBaseCase`](@ref),
+the function returns the complete set of nodes `𝒩` within a given area and the links between
+the [`Availability`](@extref EnergyModelsBase.Availability) node to `Node`s without
+specified `Link`s.
+
+If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified in the input
+data, it creates a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailability) with
+the resources required based on the specified links and transmission corridors.
+"""
+function EMInp.create_availability_links(
+    casedata::CaseData{GeoCaseDesc},
+    𝒩::Vector{<:EMB.Node},
+    𝒩ᵃᵛ::Vector{<:EMB.Node},
+    𝒫ᵈⁱʳ::Vector{<:Resource},
+    area_id::String,
+)
+    # Identify the reessources in the availability links
+    𝒫ᵃᵛ = Resource[]
+    for n ∈ 𝒩ᵃᵛ
+        has_output(n) && append!(𝒫ᵃᵛ, outputs(n))
+        has_input(n) && append!(𝒫ᵃᵛ, inputs(n))
+    end
+
+    # Find all resources exchanged with the area
+    𝒫 = get_products(casedata)
+    𝒫ᶠˡᵒʷ = Resource[]
+    area = get_areas(casedata)[area_id]
+    area_name = haskey(area, "name") ? area["name"] : area_id
+    for transmission ∈ values(get_transmissions(casedata))
+        if area_name == transmission["to"]
+            for mode_data ∈ values(transmission["modes"])
+                mode_type = TRANSMODE_MAP[mode_data["type"]]
+                append!(𝒫ᶠˡᵒʷ, get_outlet_resources(mode_type, mode_data, 𝒫))
+            end
+        elseif area_name == transmission["from"]
+            for mode_data ∈ values(transmission["modes"])
+                mode_type = TRANSMODE_MAP[mode_data["type"]]
+                append!(𝒫ᶠˡᵒʷ, get_inlet_resources(mode_type, mode_data, 𝒫))
+            end
+        end
+    end
+
+    # Identify whether the availability node is needed and create it in this case
+    𝒫 = unique(vcat(𝒫ᵈⁱʳ, 𝒫ᵃᵛ, 𝒫ᶠˡᵒʷ))
+    if isempty(𝒫)
+        ℒᵃᵛ = Link[]
+    else
+        n_av = GeoAvailability("$(area_id)_availability", 𝒫)
+        𝒩, ℒᵃᵛ = EMInp.create_availability_links(push!(𝒩, n_av), 𝒩ᵃᵛ, n_av)
+    end
+    return  𝒩, ℒᵃᵛ
 end

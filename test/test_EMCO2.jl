@@ -82,6 +82,9 @@ end
 
     # Test that the CO₂ is charging in all periods
     @test all(value.(m[:stor_charge_use][co2_stor, t]) > 10 for t ∈ 𝒯)
+
+    # Test that there is no availability node
+    @test isempty(filter(n -> isa(n, Availability), 𝒩))
 end
 
 @testset "CO2Source" begin

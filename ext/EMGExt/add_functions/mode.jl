@@ -146,3 +146,60 @@ function create_single_transmission_mode(
         create_data(mode_type, mode_data, case_data, modeltype),
     )
 end
+
+"""
+    get_inlet_resources(mode_type::Type{<:TransmissionMode}, mode_data::Dict, 𝒫::Vector{<:Resource})
+    get_inlet_resources(mode_type::Type{<:PipeMode}, mode_data::Dict, 𝒫::Vector{<:Resource})
+
+Returns the inlet resources of the transmission mode specified with the given `mode_type`
+and resources `𝒫`.
+
+!!! tip "New `TransmissionMode`s"
+    If you create a new `TransmissionMode` with different names for specifiying the resources,
+    that is `resource` for all subtypes of `TransmissionMode` and both `inlet` and `consuming`
+    for all subtypes of `PipeMode`, you must create a new method for this function.
+"""
+function get_inlet_resources(
+    mode_type::Type{<:TransmissionMode},
+    mode_data::Dict,
+    𝒫::Vector{<:Resource},
+)
+    return Resource[match_resource(mode_data["resource"], 𝒫)]
+end
+function get_inlet_resources(
+    mode_type::Type{<:PipeMode},
+    mode_data::Dict,
+    𝒫::Vector{<:Resource},
+)
+    return Resource[
+        match_resource(mode_data["inlet"], 𝒫),
+        match_resource(mode_data["consuming"], 𝒫),
+    ]
+end
+
+"""
+    get_outlet_resources(mode_type::Type{<:TransmissionMode}, mode_data::Dict, 𝒫::Vector{<:Resource})
+    get_outlet_resources(mode_type::Type{<:PipeMode}, mode_data::Dict, 𝒫::Vector{<:Resource})
+
+Returns the outlet resources of the transmission mode specified with the given `mode_type`
+and resources `𝒫`.
+
+!!! tip "New `TransmissionMode`s"
+    If you create a new `TransmissionMode` with different names for specifiying the resources,
+    that is `resource` for all subtypes of `TransmissionMode` and `outlet` for all subtypes
+    of `PipeMode`, you must create a new method for this function.
+"""
+function get_outlet_resources(
+    mode_type::Type{<:TransmissionMode},
+    mode_data::Dict,
+    𝒫::Vector{<:Resource},
+)
+    return Resource[match_resource(mode_data["resource"], 𝒫)]
+end
+function get_outlet_resources(
+    mode_type::Type{<:PipeMode},
+    mode_data::Dict,
+    𝒫::Vector{<:Resource},
+)
+    return Resource[match_resource(mode_data["outlet"], 𝒫)]
+end

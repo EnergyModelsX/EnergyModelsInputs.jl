@@ -6,8 +6,9 @@
         modeltype::EnergyModel,
     )
 
-Returns a `Vector{Link}` consisting of all links for the specified node set. The direct
-specification for the links is included in the `case_desc`.
+Returns a `Vector{Link}` consisting of all specified links for the node set, a
+`Vector{Node}` of the `Node`s with specified links, and the unique `Vector{Resource}` of
+the resources coupled to the availability node.
 """
 function create_links(
     𝒩::Vector{<:EMB.Node},
@@ -16,8 +17,9 @@ function create_links(
     modeltype::EnergyModel,
 )
     # Instantiate the vectors
-    ℒ = Link[]
-    𝒩ᵈⁱʳᵉᶜᵗ = EMB.Node[]
+    ℒᵈⁱʳ = Link[]
+    𝒩ᵈⁱʳ = EMB.Node[]
+    𝒫ᵈⁱʳ = Resource[]
 
     # Create all specified links
     if !isempty(get_links(case_desc))
@@ -25,7 +27,7 @@ function create_links(
             from = match_node(link_data["from"], 𝒩)
             to = match_node(link_data["to"], 𝒩)
             push!(
-                ℒ,
+                ℒᵈⁱʳ,
                 create_single_link(
                     LINK_MAP[link_data["type"]],
                     from,
@@ -36,19 +38,12 @@ function create_links(
                     modeltype,
                 ),
             )
-            append!(𝒩ᵈⁱʳᵉᶜᵗ, [from, to])
+            append!(𝒩ᵈⁱʳ, [from, to])
+            isa(from, Availability) && append!(𝒫ᵈⁱʳ, inputs(to))
+            isa(to, Availability) && append!(𝒫ᵈⁱʳ, outputs(from))
         end
     end
-
-    # Create the unspecified links with the availability node
-    avail = filter(n -> isa(n, Availability), 𝒩)[1]
-    remaining_nodes = setdiff(𝒩, unique(vcat(𝒩ᵈⁱʳᵉᶜᵗ, EMB.Node[avail])))
-    for n ∈ remaining_nodes
-        has_output(n) && push!(ℒ, create_single_link(n, avail))
-        has_input(n) && push!(ℒ, create_single_link(avail, n))
-    end
-
-    return ℒ
+    return ℒᵈⁱʳ, unique(𝒩ᵈⁱʳ), unique(𝒫ᵈⁱʳ)
 end
 
 """

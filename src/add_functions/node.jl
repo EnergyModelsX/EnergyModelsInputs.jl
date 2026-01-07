@@ -1,12 +1,11 @@
 """
-    create_nodes(case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
+    create_nodes(prefix::String, case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
 
 Returns a `Vector{Node}` consisting of all nodes in the specified `case_desc`.
-
-If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified, it creates
-a [`GenAvailability`](@extref EnergyModelsBase.GenAvailability) node
+The nodes utilize the id specified in the YAML file with a given `prefix`.
 """
 function create_nodes(
+    prefix::String,
     case_data::AbstractCaseData,
     case_desc::AbstractCaseDesc,
     modeltype::EnergyModel,
@@ -20,19 +19,12 @@ function create_nodes(
             𝒩,
             create_single_node(
                 NODE_MAP[node_data["type"]],
-                id,
+                prefix * "$(id)",
                 node_data,
                 case_data,
                 storyline(case_data),
                 modeltype,
             ),
-        )
-    end
-    # Create an availability node, if required
-    if isempty(filter(n -> isa(n, Availability), 𝒩))
-        push!(
-            𝒩,
-            GenAvailability("availability", get_products(case_data)),
         )
     end
     return 𝒩

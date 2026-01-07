@@ -25,8 +25,9 @@ The following functions are incoporated for adding all instances for a given typ
 ```@docs
 create_modeltype(type::Type{OperationalModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
 create_resources
-create_nodes(case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
+create_nodes(prefix::String, case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
 create_links
+create_availability_links
 ```
 
 For each individual type, you can provide new methods for the following functions:

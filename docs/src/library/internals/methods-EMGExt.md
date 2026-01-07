@@ -36,6 +36,8 @@ match_area
 match_mode
 get_distance_factor
 update_values!
+get_inlet_resources
+get_outlet_resources
 ```
 
 ## [EnergyModelsInputs](@id lib-int-EMGExt-EMInp)
@@ -55,7 +57,7 @@ Functions for creating the `Case` type:
 ```@docs
 EMInp.create_casedesc(data::Dict, casetype::EMInp.AbstractGeoInputCase, storyline::AbstractStoryline)
 EMInp.create_case(modeltype::EnergyModel, case_data::CaseData{GeoCaseDesc})
-EMInp.create_nodes(area_id, case_data::CaseData{GeoCaseDesc}, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
+EMInp.create_availability_links(casedata::CaseData{GeoCaseDesc}, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource}, area_id::String)
 ```
 
 Functions for writing input files:

@@ -318,8 +318,66 @@ function create_case(modeltype::EnergyModel, casedata::CaseData)
     # Create (or extract) the individual entries for the `Case` type
     𝒯 = get_time_struct(casedata)
     𝒫 = get_products(casedata)
-    𝒩 = create_nodes(casedata, case_desc(casedata), modeltype)
-    ℒ = create_links(𝒩, casedata, case_desc(casedata), modeltype)
+    𝒩 = create_nodes("", casedata, case_desc(casedata), modeltype)
+    ℒᵈⁱʳ, 𝒩ᵈⁱʳ, 𝒫ᵈⁱʳ = create_links(𝒩, casedata, case_desc(casedata), modeltype)
+
+    # Add the availability node, if necessary
+    n_av = filter(n -> isa(n, Availability), 𝒩)
+    𝒩ᵃᵛ = setdiff(𝒩, vcat(𝒩ᵈⁱʳ, n_av))
+    if isempty(n_av)
+        𝒩, ℒᵃᵛ  = create_availability_links(casedata, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
+    else
+        𝒩, ℒᵃᵛ = create_availability_links(𝒩, 𝒩ᵃᵛ, n_av[1])
+    end
+    ℒ = vcat(ℒᵈⁱʳ, ℒᵃᵛ)
 
     return Case(𝒯, 𝒫, [𝒩, ℒ])
+end
+
+"""
+    create_availability_links(casedata::CaseData, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
+    create_availability_links(𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, n_av::Availability)
+
+Returns the complete set of nodes `𝒩` and the links between the
+[`Availability`](@extref EnergyModelsBase.Availability) node to `Node`s without specified
+`Link`s.
+
+If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified in the input
+data, it creates a [`GenAvailability`](@extref EnergyModelsBase.GenAvailability) with the
+resources required based on the specified links.
+"""
+function create_availability_links(
+    casedata::CaseData,
+    𝒩::Vector{<:EMB.Node},
+    𝒩ᵃᵛ::Vector{<:EMB.Node},
+    𝒫ᵈⁱʳ::Vector{<:Resource},
+)
+    # Identify the ressources in the availability links
+    𝒫ᵃᵛ = Resource[]
+    for n ∈ 𝒩ᵃᵛ
+        has_output(n) && append!(𝒫ᵃᵛ, outputs(n))
+        has_input(n) && append!(𝒫ᵃᵛ, inputs(n))
+    end
+
+    # Identify whether the availability node is needed and create it in this case
+    𝒫 = unique(vcat(𝒫ᵈⁱʳ, 𝒫ᵃᵛ))
+    if isempty(𝒫)
+        ℒᵃᵛ = Link[]
+    else
+        n_av = GenAvailability("availability", 𝒫)
+        𝒩, ℒᵃᵛ = create_availability_links(push!(𝒩, n_av), 𝒩ᵃᵛ, n_av)
+    end
+    return  𝒩, ℒᵃᵛ
+end
+function create_availability_links(
+    𝒩::Vector{<:EMB.Node},
+    𝒩ᵃᵛ::Vector{<:EMB.Node},
+    n_av::Availability,
+)
+    ℒᵃᵛ = Link[]
+    for n ∈ 𝒩ᵃᵛ
+        has_output(n) && push!(ℒᵃᵛ, create_single_link(n, n_av))
+        has_input(n) && push!(ℒᵃᵛ, create_single_link(n_av, n))
+    end
+    return 𝒩, ℒᵃᵛ
 end

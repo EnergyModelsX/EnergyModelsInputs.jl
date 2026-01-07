@@ -1,6 +1,6 @@
 # Release notes
 
-## Unversion
+## Version 0.7.2 (2026-01-08)
 
 ### Bugfix
 
@@ -15,6 +15,10 @@
 * Enable reading nested time profiles with, *e.g.*, a combination of `FixedProfile`s and `OperationalProfile`s inside a `StrategicProfile`.
   The input files can then set `op`, `scp`, or `rp` as 1 without needing to add redundant new rows for other `op` values within the same parent period.
   This simplifies the input .csv-files.
+* Limit the resources in the availability nodes to the actual resources required based on the connections:
+  * This reduces the number of variables, especially when using `EnergyModelsGeography` with regions with different systems.
+  * `Availability` nodes are furthermore only created, if required.
+    This is important for systems without `EnergyModelsGeography` in which the full network is specified.
 
 ### Miscellaneous
 
