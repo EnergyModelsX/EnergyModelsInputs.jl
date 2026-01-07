@@ -64,11 +64,24 @@ The following mapping dictionary and functions must be updated for implementing 
 
 | Type  | Map   | Function |
 |:------|:------|:---------|
-| `Node`    | `NODE_MAP`    | [`create_single_node`](@ref EnergyModelsInputs.create_single_node)  |
-| `Link`    | `LINK_MAP`    | [`create_single_link`](@ref EnergyModelsInputs.create_single_link)  |
-| `Data`    | `EXTDATA_MAP`    | [`create_single_data`](@ref EnergyModelsInputs.create_single_data)  |
-| `Area`    | `AREA_MAP`    | [`create_single_area`](@ref EMGExt.create_single_area)  |
-| `Transmission Mode`   | `TRANSMODE_MAP`   | [`create_single_transmission_mode`](@ref EMGExt.create_single_transmission_mode) |
+| `Node`    | `NODE_MAP`    | [`create_single_node`](@ref EnergyModelsInputs.create_single_node) |
+| `Link`    | `LINK_MAP`    | [`create_single_link`](@ref EnergyModelsInputs.create_single_link) |
+| `Data`    | `EXTDATA_MAP` | [`create_single_data`](@ref EnergyModelsInputs.create_single_data) |
+| `Area`    | `AREA_MAP`    | [`create_single_area`](@ref EMGExt.create_single_area) |
+| `TransmissionMode` | `TRANSMODE_MAP` | [`create_single_transmission_mode`](@ref EMGExt.create_single_transmission_mode) |
+
+For `TransmissionMode`s, you must furthermore create new methods for the functions [`get_inlet_resources`](@ref EMGExt.get_inlet_resources) and [`get_outlet_resources`](@ref EMGExt.get_outlet_resources) if you use different names than specified for the subtypes of `PipeMode` and `TransmissionMode`, see the *[description of `EnergyModelsGeography`](@ref man-field_info-emg-emg).
 
 Note that the mapping dictionary is declared within `EnergyModelsInputs`.
 You must hence use, *e.g.*, `EnergyModelsInputs.NODE_MAP` when you plan to add a new type or when creating a new method for `create_single_node`.
+
+Both `AREA_MAP` and `TRANSMODE_MAP` are declared within the extension.
+You can access them through:
+
+```julia
+const EMGExt = Base.get_extension(EnergyModelsInputs, :EMGExt)
+EMGExt.AREA_MAP # To acces the area map
+EMGExt.TRANSMODE_MAP # To acces the transmission mode map
+```
+
+if the extension is loaded.

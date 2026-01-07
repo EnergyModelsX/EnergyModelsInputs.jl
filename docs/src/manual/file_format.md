@@ -218,7 +218,7 @@ techs: # Section of case file for technologies/nodes in the case, this name must
     penalty_surplus: 0
     penalty_deficit: 1e6
     input:
-      Resource1: 1
+      NG: 1
     additional_data:
 
 links: # Section of case file for manually defined links in the case, this name must be used
@@ -228,6 +228,12 @@ links: # Section of case file for manually defined links in the case, this name 
     from: source_ng
     to: sink
 ```
+
+!!! warning "Specifying links"
+    `Node`s coupled by specified `Link`s will not be connected automatically an `Availability` node.
+    This implies that you must also specify the `Availability` node in this case to avoid isolated networks.
+
+    In above's example, we would not create the availability node as there are no nodes that do not have a specified `Link`.
 
 As it is the case for *[`regions.yml`](@ref man-format-yaml-regions)*, it is necessary to have unique names for each technology.
 This includes that a name of one technology is not allowed to occur in the name of another technology.

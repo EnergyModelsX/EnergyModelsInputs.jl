@@ -29,7 +29,13 @@ It provides a large variety of individual types that represent different technol
 
 #### [[GenAvailability](@extref EnergyModelsBase EnergyModelsBase.GenAvailability)](@id man-field_info-emb-node-GenAvailability)
 
-Availability nodes are defined by default by the package and do not require specific inputs. The string corresponding to the type of nodes are defined in the mapping `NODE_MAP`. The string for a [`GenAvailability`](@extref EnergyModelsBase.GenAvailability) is `GenAvailability`.
+`Availability` nodes are defined by default by the package and do not require specific inputs.
+It can however be beneficial to specify them explicitly.
+This is the case when you want a specified energy system as outlined in *[Case file](@ref man-format-yaml-case)*.
+The required input for specifiying a `GenAvailability` are:
+
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `GenAvailability`.
+- **`resources`**-(*`input`* and *`output`*) are the ids of the `Resource`s.
 
 The individual fields of a `GenAvailability` node are described in more detail in the *[documentation of `EnergyModelsBase`](@extref EnergyModelsBase nodes-availability)*.
 
@@ -182,6 +188,11 @@ The individual fields of the different emisssion data types are described as wel
 
 `EnergyModelsGeography` extends `EnergyModelsBase` with additional geographical information.
 The additional required information is for `Area`s, `Transmission` corridors, and `TransmissionMode`s.
+
+If you want to have a specified network, you must also specify a [`GeoAvailability`](@extref EnergyModelsGeography area_mode-areas-availability) node with the following input:
+
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `GeoAvailability`.
+- **`resources`**-(*`input`* and *`output`*) are the ids of the `Resource`s.
 
 ### [[Area](@extref EnergyModelsGeography area_mode-areas-areas)](@id man-field_info-emg-area)
 
