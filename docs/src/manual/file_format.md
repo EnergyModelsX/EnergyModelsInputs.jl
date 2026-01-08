@@ -18,9 +18,9 @@ This section presents the structure those files must have to function with this 
         The file must furthermore start with the prefix *links_*.
         The file is however not required.
       * All files including `Area`s must as first line have `areas:` and the proper indentation for the specific areas.
-        The file must furthermore start with the prefix *Areas_*.
+        The file must furthermore start with the prefix *areas_*.
       * All files including `Transmission`s must as first line have `transmissions:` and the proper indentation for the specific transmission corridors.
-        The file must furthermore start with the prefix *Transmissions_*.
+        The file must furthermore start with the prefix *transmissions_*.
 
     !!! warning
         If you utilize storylines, you must have the same structure in the *storyline* folder as in the *Default* folder.
@@ -309,6 +309,11 @@ case: deep
 The package can handle references to CSV files.
 At the lowest level, data can be given as single values, arrays or strings.
 In the case of strings, it will assume it is a path and looks for a csv file at the given location.
+
+!!! note "Relative path"
+    The chosen path is *relative* to the main folder specified in the argument `datafolder` of the functions [`setup_case`](@ref) and [`setup_case_model`](@ref).
+    You can use in this case `/` and `//`  as separators between the individual folders.
+    `\` and `\\` are only working on Windows.
 
 The file starts with metadata rows starting with #.
 The metadata covers the name of the serie, the reference to the source, potential processing, and a unit.
