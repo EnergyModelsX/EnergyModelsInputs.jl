@@ -1,5 +1,11 @@
 # Release notes
 
+## Version 0.7.3 (2026-02-02)
+
+### Bugfix
+
+* Fixed a bug for `Battery` with `CycleLife` and `ReserveBattery` with `InfLife`, introduced in commit `c974d3f5aee5a26675aeb1b7aac6a0dacad6a482`.
+
 ## Version 0.7.2 (2026-01-08)
 
 ### Bugfix

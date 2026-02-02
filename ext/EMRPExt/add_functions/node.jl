@@ -282,6 +282,7 @@ function EMInp.create_single_node(
         get_battery_life(
             BAT_LIFE_MAP[node_data["battery_life_type"]],
             node_data,
+            dir_data,
             𝒯,
             storyline,
         ),
@@ -361,6 +362,7 @@ end
 function get_battery_life(
     _::Type{InfLife},
     node_data::Dict,
+    dir_data::String,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )

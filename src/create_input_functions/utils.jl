@@ -366,7 +366,7 @@ function profile_to_csv(
         for line ∈ metadata
             println(io, line)
         end
-        CSV.write(io, df[:, cols]; append=true, writeheader=true)
+        CSV.write(io, df[:, cols]; append=true, header=true)
     end
 end
 

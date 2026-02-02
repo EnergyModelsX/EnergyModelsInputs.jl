@@ -7,13 +7,12 @@ techs:
     output:
       Power: 1
 
-  simple_battery:
+  simple_battery_inf:
     type: Battery
     storage_behavior: CyclicStrategic
     charge_parameters_type: StorCap
     level_parameters_type: StorCap
     discharge_parameters_type: StorCap
-    battery_life_type: InfLife
     level_capacity: 100
     charge_capacity: 50
     discharge_capacity: 50
@@ -22,14 +21,33 @@ techs:
       Power: 0.9
     output:
       Power: 0.95
+    battery_life_type: InfLife
 
-  reserve_battery:
+  simple_battery_cycle:
+    type: Battery
+    storage_behavior: CyclicStrategic
+    charge_parameters_type: StorCap
+    level_parameters_type: StorCap
+    discharge_parameters_type: StorCap
+    level_capacity: 100
+    charge_capacity: 50
+    discharge_capacity: 50
+    resource_stored: Power
+    input:
+      Power: 0.9
+    output:
+      Power: 0.95
+    battery_life_type: CycleLife
+    battery_life_cycles: 900
+    battery_life_degradation: 0.2
+    battery_life_stack_cost: 2e5
+
+  reserve_battery_inf:
     type: ReserveBattery
     storage_behavior: CyclicStrategic
     charge_parameters_type: StorCap
     level_parameters_type: StorCap
     discharge_parameters_type: StorCap
-    battery_life_type: CycleLife
     level_capacity: 100
     charge_capacity: 50
     discharge_capacity: 50
@@ -40,6 +58,25 @@ techs:
       Power: 0.95
     reserve_up: [reserve_up]
     reserve_down: [reserve_down]
+    battery_life_type: InfLife
+
+  reserve_battery_cycle:
+    type: ReserveBattery
+    storage_behavior: CyclicStrategic
+    charge_parameters_type: StorCap
+    level_parameters_type: StorCap
+    discharge_parameters_type: StorCap
+    level_capacity: 100
+    charge_capacity: 50
+    discharge_capacity: 50
+    resource_stored: Power
+    input:
+      Power: 0.9
+    output:
+      Power: 0.95
+    reserve_up: [reserve_up]
+    reserve_down: [reserve_down]
+    battery_life_type: CycleLife
     battery_life_cycles: 900
     battery_life_degradation: 0.2
     battery_life_stack_cost: 2e5
