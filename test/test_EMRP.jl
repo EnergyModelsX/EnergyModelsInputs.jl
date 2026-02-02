@@ -266,7 +266,7 @@ end
 
     @testset "Battery" begin
         # Extract the node and check its type
-        bat = filter(x -> x.id == "simple_battery", 𝒩)[1]
+        bat = filter(x -> x.id == "simple_battery_inf", 𝒩)[1]
         @test isa(bat, Battery{CyclicStrategic})
         @test isa(charge(bat), StorCap)
         @test isa(level(bat), StorCap)
@@ -282,11 +282,52 @@ end
         @test inputs(bat, power) == 0.9
         @test outputs(bat) == Resource[power]
         @test outputs(bat, power) == 0.95
+
+        # Extract the node and check its type
+        bat = filter(x -> x.id == "simple_battery_cycle", 𝒩)[1]
+        @test isa(bat, Battery{CyclicStrategic})
+        @test isa(charge(bat), StorCap)
+        @test isa(level(bat), StorCap)
+        @test isa(discharge(bat), StorCap)
+        @test isa(EMRP.battery_life(bat), CycleLife)
+
+        # Check data transformation and values in the node
+        @test capacity(charge(bat)) == FixedProfile(50)
+        @test capacity(level(bat)) == FixedProfile(100)
+        @test capacity(discharge(bat)) == FixedProfile(50)
+        @test storage_resource(bat) == power
+        @test inputs(bat) == Resource[power]
+        @test inputs(bat, power) == 0.9
+        @test outputs(bat) == Resource[power]
+        @test outputs(bat, power) == 0.95
+        @test EMRP.cycles(bat) == 900
+        @test EMRP.degradation(bat) == 0.2
+        @test EMRP.stack_cost(bat) == FixedProfile(2e5)
     end
 
     @testset "ReserveBattery" begin
         # Extract the node and check its type
-        res_bat = filter(x -> x.id == "reserve_battery", 𝒩)[1]
+        res_bat = filter(x -> x.id == "reserve_battery_inf", 𝒩)[1]
+        @test isa(res_bat, ReserveBattery{CyclicStrategic})
+        @test isa(charge(res_bat), StorCap)
+        @test isa(level(res_bat), StorCap)
+        @test isa(discharge(res_bat), StorCap)
+        @test isa(EMRP.battery_life(res_bat), InfLife)
+
+        # Check data transformation and values in the node
+        @test capacity(charge(res_bat)) == FixedProfile(50)
+        @test capacity(level(res_bat)) == FixedProfile(100)
+        @test capacity(discharge(res_bat)) == FixedProfile(50)
+        @test storage_resource(res_bat) == power
+        @test inputs(res_bat) == Resource[power]
+        @test inputs(res_bat, power) == 0.9
+        @test outputs(res_bat) == Resource[power, res_up, res_down]
+        @test outputs(res_bat, power) == 0.95
+        @test outputs(res_bat, res_up) == 0
+        @test outputs(res_bat, res_down) == 0
+
+        # Extract the node and check its type
+        res_bat = filter(x -> x.id == "reserve_battery_cycle", 𝒩)[1]
         @test isa(res_bat, ReserveBattery{CyclicStrategic})
         @test isa(charge(res_bat), StorCap)
         @test isa(level(res_bat), StorCap)
