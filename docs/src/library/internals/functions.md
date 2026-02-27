@@ -15,7 +15,7 @@ CurrentModule = EnergyModelsInputs
 ```@docs
 create_casedata
 create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline)
-create_case(modeltype::EnergyModel, casedata::CaseData)
+create_case(casedata::CaseData, modeltype::EnergyModel)
 ```
 
 ## [Extension functions](@id lib-int-fun-ext)
@@ -27,6 +27,7 @@ create_modeltype(type::Type{OperationalModel}, dir_data::String, dir_dest::Strin
 create_resources
 create_nodes(prefix::String, case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
 create_links
+create_node_links
 create_availability_links
 ```
 

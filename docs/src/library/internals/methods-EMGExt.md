@@ -44,9 +44,10 @@ get_outlet_resources
 
 ### [Types](@id lib-int-EMGExt-EMInp-typ)
 
-The following type is introduced for simplifying the the internal calculations.
+The following types are introduced for simplifying the internal calculations.
 
 ```@docs
+AbstractGeoCaseDesc
 GeoCaseDesc
 ```
 
@@ -56,8 +57,8 @@ Functions for creating the `Case` type:
 
 ```@docs
 EMInp.create_casedesc(data::Dict, casetype::EMInp.AbstractGeoInputCase, storyline::AbstractStoryline)
-EMInp.create_case(modeltype::EnergyModel, case_data::CaseData{GeoCaseDesc})
-EMInp.create_availability_links(casedata::CaseData{GeoCaseDesc}, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource}, area_id::String)
+EMInp.create_case(case_data::CaseData{<:AbstractGeoCaseDesc}, modeltype::EnergyModel)
+EMInp.create_availability_links(prefix::String, casedata::CaseData{<:AbstractGeoCaseDesc}, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
 ```
 
 Functions for writing input files:

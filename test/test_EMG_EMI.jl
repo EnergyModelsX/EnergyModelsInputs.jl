@@ -5,7 +5,7 @@ m, case, modeltype =
     setup_case_model(datafolder, InvestmentModel, 𝒯, GeoBaseCase("case_geo"))
 
 # Run and solve the model
-set_optimizer(m, optimizer)
+set_optimizer(m, optimizer_scip)
 optimize!(m)
 
 # Test for solving the model
@@ -133,5 +133,6 @@ test_create_input_files(
     default_map,
     default_to_tech,
     default_regions,
+    optimizer=optimizer_scip,
     objective_addition=122.65494160912931,
 )

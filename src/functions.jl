@@ -122,7 +122,7 @@ function setup_case(
 
     # Create the EnergyModelsX modeltype and case
     modeltype = get_modeltype(casedata)
-    case = create_case(modeltype, casedata)
+    case = create_case(casedata, modeltype)
 
     if keep_tmp_files == true
         return case, modeltype, merge_folder
@@ -306,7 +306,7 @@ function create_modeltype(
 end
 
 """
-    create_case(modeltype::EnergyModel, casedata::CaseData)
+    create_case(casedata::AbstractCaseData, modeltype::EnergyModel)
 
 Returns an instance of [`Case`](@extref EnergyModelsBase.Case) which can be used for a model
 in `EnergyModelsX`.
@@ -314,28 +314,47 @@ in `EnergyModelsX`.
 The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`same
 and `Link`s. The function can be extended through the model type.
 """
-function create_case(modeltype::EnergyModel, casedata::CaseData)
+function create_case(casedata::AbstractCaseData, modeltype::EnergyModel)
     # Create (or extract) the individual entries for the `Case` type
     𝒯 = get_time_struct(casedata)
     𝒫 = get_products(casedata)
-    𝒩 = create_nodes("", casedata, case_desc(casedata), modeltype)
-    ℒᵈⁱʳ, 𝒩ᵈⁱʳ, 𝒫ᵈⁱʳ = create_links(𝒩, casedata, case_desc(casedata), modeltype)
-
-    # Add the availability node, if necessary
-    n_av = filter(n -> isa(n, Availability), 𝒩)
-    𝒩ᵃᵛ = setdiff(𝒩, vcat(𝒩ᵈⁱʳ, n_av))
-    if isempty(n_av)
-        𝒩, ℒᵃᵛ  = create_availability_links(casedata, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
-    else
-        𝒩, ℒᵃᵛ = create_availability_links(𝒩, 𝒩ᵃᵛ, n_av[1])
-    end
-    ℒ = vcat(ℒᵈⁱʳ, ℒᵃᵛ)
+    𝒩, ℒ = create_node_links("", casedata, modeltype)
 
     return Case(𝒯, 𝒫, [𝒩, ℒ])
 end
 
 """
-    create_availability_links(casedata::CaseData, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
+    create_node_links(prefix::String, casedata::AbstractCaseData, modeltype::EnergyModel)
+    create_node_links(prefix::String, casedata::AbstractCaseData, casedesc::AbstractCaseDesc, modeltype::EnergyModel)
+
+Returns the complete set of nodes `𝒩` and links `ℒ` for the given case data `casedata`.
+"""
+create_node_links(prefix::String, casedata::AbstractCaseData, modeltype::EnergyModel) =
+    create_node_links(prefix, casedata, case_desc(casedata), modeltype)
+function create_node_links(
+    prefix::String,
+    casedata::AbstractCaseData,
+    casedesc::AbstractCaseDesc,
+    modeltype::EnergyModel,
+)
+    # Create the nodes and the direct links
+    𝒩 = create_nodes(prefix, casedata, casedesc, modeltype)
+    ℒᵈⁱʳ, 𝒩ᵈⁱʳ, 𝒫ᵈⁱʳ = create_links(𝒩, casedata, casedesc, modeltype)
+
+    # Add the availability node, if necessary
+    n_av = filter(n -> isa(n, Availability), 𝒩)
+    𝒩ᵃᵛ = setdiff(𝒩, vcat(𝒩ᵈⁱʳ, n_av))
+    if isempty(n_av)
+        𝒩, ℒᵃᵛ  = create_availability_links(prefix, casedata, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
+    else
+        𝒩, ℒᵃᵛ = create_availability_links(𝒩, 𝒩ᵃᵛ, n_av[1])
+    end
+    ℒ = vcat(ℒᵈⁱʳ, ℒᵃᵛ)
+    return 𝒩, ℒ
+end
+
+"""
+    create_availability_links(prefix::String, casedata::CaseData, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
     create_availability_links(𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, n_av::Availability)
 
 Returns the complete set of nodes `𝒩` and the links between the
@@ -347,6 +366,7 @@ data, it creates a [`GenAvailability`](@extref EnergyModelsBase.GenAvailability)
 resources required based on the specified links.
 """
 function create_availability_links(
+    prefix::String,
     casedata::CaseData,
     𝒩::Vector{<:EMB.Node},
     𝒩ᵃᵛ::Vector{<:EMB.Node},

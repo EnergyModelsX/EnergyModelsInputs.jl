@@ -4,7 +4,7 @@
         id,
         mode_data::Dict,
         dist_fact::Real,
-        case_data::CaseData{GeoCaseDesc},
+        case_data::CaseData{<:AbstractGeoCaseDesc},
         storyline::EMInp.AbstractStoryline,
         modeltype::EnergyModel,
     )
@@ -20,8 +20,8 @@ The function can be redispatched for specific storylines or cases.
 - `mode_data::Dict` is the dictionary with the specific information of the transmission mode.
 - `dist_fact::Real` is the distance factor. It is currently not used, but can be utilized ny
   the user for novel `TransmissionMode`s.
-- `case_data::CaseData{GeoCaseDesc}` is the case data. It is necessary to include it to
-  extract the used time structur and resources.
+- `case_data::CaseData{<:AbstractGeoCaseDesc}` is the case data. It is necessary to include
+  it to extract the used time structure and resources.
 - `storyline::AbstractStoryline` is the used storyline. It is not used in default, but can
   be used for changing all instances of a node type within a `Storyline`. In this case, it
   is necessary to create a new method.
@@ -42,7 +42,7 @@ function create_single_transmission_mode(
     id,
     mode_data::Dict,
     dist_fact::Real,
-    case_data::CaseData{GeoCaseDesc},
+    case_data::CaseData{<:AbstractGeoCaseDesc},
     storyline::EMInp.AbstractStoryline,
     modeltype::EnergyModel,
 )
@@ -68,7 +68,7 @@ function create_single_transmission_mode(
     id,
     mode_data::Dict,
     dist_fact::Real,
-    case_data::CaseData{GeoCaseDesc},
+    case_data::CaseData{<:AbstractGeoCaseDesc},
     storyline::EMInp.AbstractStoryline,
     modeltype::EnergyModel,
 )
@@ -94,7 +94,7 @@ function create_single_transmission_mode(
     id,
     mode_data::Dict,
     dist_fact::Real,
-    case_data::CaseData{GeoCaseDesc},
+    case_data::CaseData{<:AbstractGeoCaseDesc},
     storyline::EMInp.AbstractStoryline,
     modeltype::EnergyModel,
 )
@@ -122,7 +122,7 @@ function create_single_transmission_mode(
     id,
     mode_data::Dict,
     dist_fact::Real,
-    case_data::CaseData{GeoCaseDesc},
+    case_data::CaseData{<:AbstractGeoCaseDesc},
     storyline::EMInp.AbstractStoryline,
     modeltype::EnergyModel,
 )

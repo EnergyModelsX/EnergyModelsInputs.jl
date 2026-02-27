@@ -18,12 +18,12 @@ function EMInp.create_casedesc(
 end
 
 """
-    create_areas_nodes_links(casedata::CaseData{GeoCaseDesc}, modeltype::EnergyModel)
+    create_areas_nodes_links(casedata::CaseData{<:AbstractGeoCaseDesc}, modeltype::EnergyModel)
 
 Returns all the areas (𝒜), nodes (𝒩), and links (ℒ) described in the `CaseData`
 `casedata`.
 """
-function create_areas_nodes_links(casedata::CaseData{GeoCaseDesc}, modeltype::EnergyModel)
+function create_areas_nodes_links(casedata::CaseData{<:AbstractGeoCaseDesc}, modeltype::EnergyModel)
     # Instantiate the vectors
     𝒩 = EMB.Node[]
     ℒ = Link[]
@@ -31,21 +31,12 @@ function create_areas_nodes_links(casedata::CaseData{GeoCaseDesc}, modeltype::En
 
     for (area_id, area_data) ∈ get_areas(casedata)
         # Create the case description for the technologies and links within the area
-        area_case_desc = EMInp.create_casedesc(area_data)
+        area_casedesc = EMInp.create_casedesc(area_data)
+        𝒩ᵃ, ℒᵃ = EMInp.create_node_links("$(area_id)_", casedata, area_casedesc, modeltype)
+        append!(𝒩, 𝒩ᵃ)
+        append!(ℒ, ℒᵃ)
 
-        # Create both the individual nodes and direct links
-        𝒩ᵃ = EMInp.create_nodes("$(area_id)_", casedata, area_case_desc, modeltype)
-        ℒᵈⁱʳ, 𝒩ᵈⁱʳ, 𝒫ᵈⁱʳ = EMInp.create_links(𝒩ᵃ, casedata, area_case_desc, modeltype)
-
-        # Add the availability node, if necessary
-        n_av = filter(n -> isa(n, Availability), 𝒩ᵃ)
-        𝒩ᵃᵛ = setdiff(𝒩ᵃ, vcat(𝒩ᵈⁱʳ, n_av))
-        if isempty(n_av)
-            𝒩ᵃ, ℒᵃᵛ  = EMInp.create_availability_links(casedata, 𝒩ᵃ, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ, area_id)
-        else
-            𝒩ᵃ, ℒᵃᵛ = EMInp.create_availability_links(𝒩ᵃ, 𝒩ᵃᵛ, n_av[1])
-        end
-        ℒᵃ = vcat(ℒᵈⁱʳ, ℒᵃᵛ)
+        # Add the new area
         push!(
             𝒜,
             create_single_area(
@@ -59,28 +50,26 @@ function create_areas_nodes_links(casedata::CaseData{GeoCaseDesc}, modeltype::En
                 modeltype,
             ),
         )
-        append!(𝒩, 𝒩ᵃ)
-        append!(ℒ, ℒᵃ)
     end
 
     return 𝒜, 𝒩, ℒ
 end
 
 """
-    create_transmissions(case_data::CaseData{GeoCaseDesc}, areas::Vector{<:Area}, modeltype::EnergyModel)
+    create_transmissions(casedata::CaseData{<:AbstractGeoCaseDesc}, areas::Vector{<:Area}, modeltype::EnergyModel)
 
 Returns all [`Transmission`](@extref EnergyModelsGeography area_mode-trans_corr) corridors
 of the case.
 """
 function create_transmissions(
-    case_data::CaseData{GeoCaseDesc},
+    casedata::CaseData{<:AbstractGeoCaseDesc},
     𝒜::Vector{<:Area},
     modeltype::EnergyModel,
 )
     # Instantiate the vector
     ℒᵗʳᵃⁿˢ = Transmission[]
 
-    for (id_t, corr_data) ∈ get_transmissions(case_data)
+    for (id_t, corr_data) ∈ get_transmissions(casedata)
 
         # Calculate the distance between the areas
         area_from = match_area(corr_data["from"], 𝒜)
@@ -108,8 +97,8 @@ function create_transmissions(
                     "$(corr_data["from"])_$(corr_data["to"])-$(mode_data["name"])",
                     mode_data,
                     dist_fact,
-                    case_data,
-                    EMInp.storyline(case_data),
+                    casedata,
+                    EMInp.storyline(casedata),
                     modeltype,
                 ),
             )
@@ -122,12 +111,12 @@ function create_transmissions(
     return ℒᵗʳᵃⁿˢ
 end
 
-function EMInp.create_case(modeltype::EnergyModel, case_data::CaseData{GeoCaseDesc})
+function EMInp.create_case(casedata::CaseData{<:AbstractGeoCaseDesc}, modeltype::EnergyModel)
     # Create (or extract) the individual entries for the `Case` type
-    𝒯 = get_time_struct(case_data)
-    𝒫 = get_products(case_data)
-    𝒜, 𝒩, ℒ = create_areas_nodes_links(case_data, modeltype)
-    ℒᵗʳᵃⁿˢ = create_transmissions(case_data, 𝒜, modeltype)
+    𝒯 = get_time_struct(casedata)
+    𝒫 = get_products(casedata)
+    𝒜, 𝒩, ℒ = create_areas_nodes_links(casedata, modeltype)
+    ℒᵗʳᵃⁿˢ = create_transmissions(casedata, 𝒜, modeltype)
 
     return Case(
         𝒯,
@@ -139,7 +128,7 @@ end
 
 """
     EMInp.create_availability_links(
-        casedata::CaseData{GeoCaseDesc},
+        casedata::CaseData{<:AbstractGeoCaseDesc},
         𝒩::Vector{<:EMB.Node},
         𝒩ᵃᵛ::Vector{<:EMB.Node},
         𝒫ᵈⁱʳ::Vector{<:Resource},
@@ -156,11 +145,11 @@ data, it creates a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailabi
 the resources required based on the specified links and transmission corridors.
 """
 function EMInp.create_availability_links(
-    casedata::CaseData{GeoCaseDesc},
+    prefix::String,
+    casedata::CaseData{<:AbstractGeoCaseDesc},
     𝒩::Vector{<:EMB.Node},
     𝒩ᵃᵛ::Vector{<:EMB.Node},
     𝒫ᵈⁱʳ::Vector{<:Resource},
-    area_id::String,
 )
     # Identify the reessources in the availability links
     𝒫ᵃᵛ = Resource[]
@@ -170,6 +159,7 @@ function EMInp.create_availability_links(
     end
 
     # Find all resources exchanged with the area
+    area_id = prefix[1:end-1]
     𝒫 = get_products(casedata)
     𝒫ᶠˡᵒʷ = Resource[]
     area = get_areas(casedata)[area_id]
@@ -193,7 +183,7 @@ function EMInp.create_availability_links(
     if isempty(𝒫)
         ℒᵃᵛ = Link[]
     else
-        n_av = GeoAvailability("$(area_id)_availability", 𝒫)
+        n_av = GeoAvailability("$(prefix)" * "availability", 𝒫)
         𝒩, ℒᵃᵛ = EMInp.create_availability_links(push!(𝒩, n_av), 𝒩ᵃᵛ, n_av)
     end
     return  𝒩, ℒᵃᵛ
