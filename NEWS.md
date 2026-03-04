@@ -1,5 +1,16 @@
 # Release notes
 
+## Version 0.7.4 (2026-02-04)
+
+### Added support for [`EnergyModelsRecedingHorizon`](https://github.com/EnergyModelsX/EnergyModelsRecedingHorizon.jl)
+
+* Added support for `FutureValue` types:
+  * `TypeFutureValue` allows (theoretically) to have a future value for all types, although the implementation in `EMRH` only supports `Node`s.
+  * `StorageValueCuts` introduced to provide an approach for valuation of the storage value in the last opreational period with two potential approaches for incorporating the individual `StorageValueCut`s.
+* Added support for `RecHorOperationalModel`.
+* Added support for `InitData` and `RecedingAccumulating`.
+* All methods work as well with `EnergyModelsGeography`.
+
 ## Version 0.7.3 (2026-02-02)
 
 ### Bugfix

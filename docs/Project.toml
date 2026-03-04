@@ -1,8 +1,9 @@
 [deps]
-EnergyModelsInputs = "f190300a-855a-48ab-be64-39eb4dc6a2a2"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 DocumenterInterLinks = "d12716ef-a0f6-4df4-a9f1-a5a34e75c656"
 EnergyModelsBase = "5d7e687e-f956-46f3-9045-6f5a5fd49f50"
 EnergyModelsGeography = "3f775d88-a4da-46c4-a2cc-aa9f16db6708"
+EnergyModelsInputs = "f190300a-855a-48ab-be64-39eb4dc6a2a2"
 EnergyModelsInvestments = "fca3f8eb-b383-437d-8e7b-aac76bb2004f"
+EnergyModelsRecedingHorizon = "37ec17de-8561-4b6b-83ee-0529988fea82"
 TimeStruct = "f9ed5ce0-9f41-4eaa-96da-f38ab8df101c"

@@ -13,7 +13,7 @@ EnergyModelsInputs.AbstractInputCase
 EnergyModelsInputs.AbstractGeoInputCase
 ```
 
-## [`CaseDescrption` types](@id lib-int-types-extra_case_data)
+## [`CaseDescription` types](@id lib-int-types-extra_case_data)
 
 ```@docs
 EnergyModelsInputs.AbstractCaseDesc

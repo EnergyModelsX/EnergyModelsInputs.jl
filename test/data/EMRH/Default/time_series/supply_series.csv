@@ -1,0 +1,29 @@
+#metadata: data name and description
+#metadata: ref to data source with timestamp
+#metadata: processing of the data from the source
+#metadata: Unit
+op,val
+1,0
+2,10
+3,10
+4,40
+5,85
+6,90
+7,95
+8,90
+9,40
+10,30
+11,30
+12,30
+13,10
+14,60
+15,55
+16,35
+17,0
+18,-5
+19,-5
+20,80
+21,32
+22,32
+23,32
+24,32

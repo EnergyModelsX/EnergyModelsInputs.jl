@@ -1,0 +1,95 @@
+areas:
+  Oslo:
+    latitude: 59.921
+    longitude: 10.751
+    type: RefArea
+    techs:
+      source_ng:
+        <<: *default_source_ng
+      ng_ccgt_ccs:
+        <<: *default_ccgt_ccs
+      demand_h2:
+        type: RefSink
+        capacity: 0
+        penalty_surplus: -25
+        penalty_deficit: 1000
+        input:
+          h2: 1
+  Trondheim:
+    latitude: 63.437
+    longitude: 10.398
+    type: RefArea
+    techs:
+      co2_storage:
+        <<: *default_co2_storage
+        additional_data: ["InitialData"]
+        initial_data_value:
+          stor_level: 1
+      src_h2:
+        type: RefSource
+        capacity: 10
+        OPEX_variable: "Default/time_series/supply_series.csv"
+        OPEX_fixed: 0
+        output:
+          h2: 1
+      demand_el:
+        <<: *default_demand_el
+        capacity: 0
+        penalty_surplus: "Default/time_series/demand_series.csv"
+        penalty_deficit: 1000
+
+transmissions:
+  osl-trd:
+    from: Oslo
+    to: Trondheim
+    modes:
+      co2_pipe:
+        type: PipeSimple
+        name: ng_pipe_35
+        inlet: h2
+        outlet: h2
+        consuming: power
+        consumption_rate: 0.02
+        capacity: 35
+        loss: 0.01
+        OPEX_variable: 0
+        OPEX_fixed: 2
+      power_line:
+        type: RefStatic
+        name: power_line
+        resource: power
+        capacity: 1000
+        loss: 0.0001
+        OPEX_variable: 0
+        OPEX_fixed: 2
+        directions: 2
+        cost_loss_type: relative
+  trd-osl:
+    from: Trondheim
+    to: Oslo
+    modes:
+      h2_pipe:
+        type: PipeSimple
+        name: ng_pipe_35
+        inlet: h2
+        outlet: h2
+        consuming: power
+        consumption_rate: 0.01
+        capacity: 35
+        loss: 0.01
+        OPEX_variable: 0
+        OPEX_fixed: 2
+
+future_values:
+  src_type:
+    type: TypeFutureValue
+    element: Node
+    element_type: RefSource
+    future_value:
+      cap_use: -2
+  sink_type:
+    type: TypeFutureValue
+    element: Node
+    element_type: RefSink
+    future_value:
+      cap_use: 10

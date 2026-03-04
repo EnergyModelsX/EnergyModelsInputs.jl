@@ -15,6 +15,7 @@ using EnergyModelsInvestments
 using EnergyModelsCO2
 using EnergyModelsHeat
 using EnergyModelsHydrogen
+using EnergyModelsRecedingHorizon
 using EnergyModelsRenewableProducers
 
 using EnergyModelsInputs
@@ -26,6 +27,7 @@ const EMGExt = Base.get_extension(EMInp, :EMGExt)
 const EMHeat = EnergyModelsHeat
 const EMH2 = EnergyModelsHydrogen
 const EMI = EnergyModelsInvestments
+const EMRH = EnergyModelsRecedingHorizon
 const EMRP = EnergyModelsRenewableProducers
 
 datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "data")
@@ -53,8 +55,11 @@ include("utils.jl")
         @testset "Investments" begin
             include("test_EMB_EMI.jl")
         end
-        @testset "Folder_structure" begin
+        @testset "Folder structure" begin
             include("test_EMB_folder.jl")
+        end
+        @testset "Receding Horizon" begin
+            include("test_EMB_EMRH.jl")
         end
     end
 
@@ -68,8 +73,11 @@ include("utils.jl")
         @testset "Investments" begin
             include("test_EMG_EMI.jl")
         end
-        @testset "Folder_structure" begin
+        @testset "Folder structure" begin
             include("test_EMG_folder.jl")
+        end
+        @testset "Receding Horizon" begin
+            include("test_EMG_EMRH.jl")
         end
     end
 

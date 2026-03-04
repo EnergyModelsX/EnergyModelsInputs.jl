@@ -1,0 +1,100 @@
+# Identify the path for the receding horizon model
+data_EMRH = joinpath(pkgdir(EMInp), "test", "data", "EMRH")
+
+# Create a sample test case for the system
+𝒯 = TwoLevel(1, 1, SimpleTimes(24, 1); op_per_strat=24)
+𝒯ᴵⁿᵛ = strategic_periods(𝒯)
+case, modeltype =
+    setup_case(data_EMRH, RecHorOperationalModel, 𝒯, BaseCase("case_base"))
+
+case.misc[:horizons] = PeriodHorizons([duration(t) for t ∈ 𝒯], 8, 4)
+
+# Run and solve the model
+m = run_model(case, modeltype, optimizer)
+
+# Test for solving the model
+@test termination_status(m) == MOI.OPTIMAL
+
+# Extract the required values fom the model
+𝒩 = get_nodes(case)
+𝒫 = get_products(case)
+𝒩 = get_nodes(case)
+𝒱 = get_future_value(case)
+𝒳_𝒳 = get_couplings(case)
+co2_stor = filter(n -> n.id == "co2_storage", 𝒩)[1]
+el_stor = filter(n -> n.id == "el_storage", 𝒩)[1]
+
+@testset "Subtypes of existing types" begin
+    # Test the initial data and storage behavior
+    @test isa(co2_stor, RefStorage{RecedingAccumulating})
+    @test isa(data_init(co2_stor), InitData)
+    @test EMRH.init_level(co2_stor) == 1
+
+    # Test the modeltype
+    ng = filter(p -> p.id == "ng", 𝒫)[1]
+    co2 = filter(p -> p.id == "CO2", 𝒫)[1]
+    @test isa(modeltype, RecHorOperationalModel)
+    @test isempty(setdiff([ng, co2], keys(emission_limit(modeltype))))
+    @test isempty(setdiff(keys(emission_limit(modeltype)), [ng, co2]))
+    @test emission_limit(modeltype, ng).val == 1e6
+    @test emission_limit(modeltype, co2).val == 450
+
+    @test isempty(setdiff([ng, co2], keys(emission_price(modeltype))))
+    @test isempty(setdiff(keys(emission_price(modeltype)), [ng, co2]))
+    @test emission_price(modeltype, ng).val == 0
+    @test emission_price(modeltype, co2).val == 30
+end
+
+
+@testset "FutureValue types" begin
+    @testset "TypeFutureValue" begin
+        # Extract the future values
+        fut_val_RefSource = filter(v -> repr(v) == "fut_val_RefSource", 𝒱)[1]
+        fut_val_RefSink = filter(v -> repr(v) == "fut_val_RefSink", 𝒱)[1]
+
+        # Test the future value implementation
+        @test EMRH.element_type(fut_val_RefSource) == RefSource
+        @test EMRH.element_type(fut_val_RefSink) == RefSink
+        @test EMRH.coefficients(fut_val_RefSource) == Dict(:cap_use => -2)
+        @test EMRH.coefficients(fut_val_RefSink) == Dict(:cap_use => 10)
+
+        # Test that the couplings are correctly included
+        @test [get_future_value, get_nodes] ∈ 𝒳_𝒳 || [get_nodes, get_future_value] ∈ 𝒳_𝒳
+    end
+
+    @testset "StorageValueCuts" begin
+        # Extract the future values
+        fut_val_time_0 = filter(v -> repr(v) == "fut_val_time_0", 𝒱)[1]
+        cuts_0 = EMRH.cuts(fut_val_time_0)
+        fut_val_time_24 = filter(v -> repr(v) == "fut_val_time_24", 𝒱)[1]
+        cuts_24 = EMRH.cuts(fut_val_time_24)
+
+        # Test the future value implementation
+        @test EMRH.weight(fut_val_time_0) == 1
+        @test EMRH.time_weight(fut_val_time_0) == 1
+        @test EMRH.cuts_time(fut_val_time_0) == 0
+        @test EMRH.cut_rhs(cuts_0[1]) == 0
+        @test (co2_stor, 50) ∈ EMRH.coefficients(cuts_0[1])
+        @test (el_stor, -50) ∈ EMRH.coefficients(cuts_0[1])
+        @test (co2_stor, 40) ∈ EMRH.coefficients(cuts_0[2])
+        @test (el_stor, -40) ∈ EMRH.coefficients(cuts_0[2])
+
+        @test EMRH.weight(fut_val_time_24) == 1
+        @test EMRH.time_weight(fut_val_time_24) == 1
+        @test EMRH.cuts_time(fut_val_time_24) == 24
+
+        rhs = [0, 250, 750, 1400, 2150, 2600, 3100]
+        @test all(EMRH.cut_rhs(cuts_24[k]) == val for (k, val) ∈ enumerate(rhs))
+
+        coeffs = [100, 80, 60, 40, 20, 10, 0]
+        @test all(
+            (co2_stor, val) ∈ EMRH.coefficients(cuts_24[k])
+        for (k, val) ∈ enumerate(coeffs))
+        @test all(
+            (el_stor, -val) ∈ EMRH.coefficients(cuts_24[k])
+        for (k, val) ∈ enumerate(coeffs))
+
+        # Test that the couplings are correctly included
+        @test [get_future_value] ∈ 𝒳_𝒳
+    end
+end
