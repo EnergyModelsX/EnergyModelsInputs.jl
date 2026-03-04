@@ -1,0 +1,79 @@
+techs:
+  source_ng:
+    <<: *default_source_ng
+  ng_ccgt_ccs:
+    <<: *default_ccgt_ccs
+  demand_el:
+    <<: *default_demand_el
+    capacity: 0
+    penalty_surplus: "Default/time_series/demand_series.csv"
+    penalty_deficit: 1000
+  co2_storage:
+    <<: *default_co2_storage
+    additional_data: ["InitialData"]
+    initial_data_value:
+      stor_level: 1
+  el_storage:
+    type: RefStorage
+    storage_behavior: RecedingAccumulating
+    charge_parameters_type: StorCap
+    level_parameters_type: StorCap
+    charge_capacity: 10
+    level_capacity: 100
+    resource_stored: power
+    input:
+      power: 1
+    output:
+      power: 1
+    additional_data: ["InitialData"]
+    initial_data_value:
+      stor_level: 0
+  src_h2:
+    type: RefSource
+    capacity: 10
+    OPEX_variable: "Default/time_series/supply_series.csv"
+    OPEX_fixed: 0
+    output:
+      h2: 1
+  demand_h2:
+    type: RefSink
+    capacity: 0
+    penalty_surplus: -25
+    penalty_deficit: 1000
+    input:
+      h2: 1
+
+future_values:
+  src_type:
+    type: TypeFutureValue
+    element: Node
+    element_type: RefSource
+    future_value:
+      cap_use: -2
+  sink_type:
+    type: TypeFutureValue
+    element_type: RefSink
+    future_value:
+      cap_use: 10
+  time_0:
+    type: StorageValueCuts
+    element: Node
+    time: 0
+    weight: 1
+    cuts:
+      - coefficients:
+          co2_storage: 50
+          el_storage: -50
+        bound: 0
+      - coefficients:
+          co2_storage: 40
+          el_storage: -40
+        bound: 250
+  time_24:
+    type: StorageValueCuts
+    time: 24
+    weight: 1
+    time_weight: 1
+    cuts:
+      coefficients: "Default/stor_cuts/cut_24_coeffs.csv"
+      bounds: "Default/stor_cuts/cut_24_bounds.csv"

@@ -14,7 +14,14 @@ function EMInp.create_casedesc(
     casetype::AbstractGeoInputCase,
     storyline::AbstractStoryline,
 )
-    return GeoCaseDesc(copy(data["areas"]), copy(data["transmissions"]))
+    data_areas = copy(data["areas"])
+    data_transmissions = copy(data["transmissions"])
+
+    if haskey(data, "future_values")
+        return FVGeoCaseDesc(data_areas, data_transmissions, copy(data["future_values"]))
+    else
+        return GeoCaseDesc(data_areas, data_transmissions)
+    end
 end
 
 """

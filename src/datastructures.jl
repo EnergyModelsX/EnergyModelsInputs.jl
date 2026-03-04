@@ -58,11 +58,30 @@ abstract type AbstractCaseDesc end
 Description of the energy system in the case, i.e. list of technologies technologies used.
 
 # Fields
-- **`techs::Array`** Array of technologies present in the case study.
+- **`techs::Dict{Any,Any}`** is the dictionary of technologies present in the case study.
+- **`links::Dict{Any,Any}`** is the dictionary of links present in the case study.
 """
 struct CaseDesc <: AbstractCaseDesc
     techs::Dict{Any,Any}
     links::Dict{Any,Any}
+end
+
+"""
+    struct FVCaseDesc <: AbstractCaseDesc
+
+Description of the energy system in the case, *i.e.*, the list of technologies, their links,
+and potential future values.
+
+# Fields
+- **`techs::Dict{Any,Any}`** is the dictionary of technologies present in the case study.
+- **`links::Dict{Any,Any}`** is the dictionary of links present in the case study.
+- **`fut_val::Dict{Any, Any}`** is the dictionary of future value types present in the case
+  study.
+"""
+struct FVCaseDesc <: AbstractCaseDesc
+    techs::Dict{Any,Any}
+    links::Dict{Any,Any}
+    fut_val::Dict{Any,Any}
 end
 
 """
@@ -200,11 +219,11 @@ file_names(case::GeoBaseCase) =
 Returns an Array of the elements names in the correct order for the merging operation.
 
 The order is given by
-* [`BaseCase`](@ref): "tech" and "link".
-* [`GeoBaseCase`](@ref): "area" and "transmission".
+* [`BaseCase`](@ref): "techs", "links", and "future_values".
+* [`GeoBaseCase`](@ref): "areas", "transmissions", and "future_values".
 """
-element_names(case::BaseCase) = ["techs", "links"]
-element_names(case::GeoBaseCase) = ["areas", "transmissions"]
+element_names(case::BaseCase) = ["techs", "links", "future_values"]
+element_names(case::GeoBaseCase) = ["areas", "transmissions", "future_values"]
 
 """
     merge_names(case::AbstractInputCase)

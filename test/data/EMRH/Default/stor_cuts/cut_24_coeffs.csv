@@ -1,0 +1,15 @@
+cut,element,value
+1,co2_storage,100
+2,co2_storage,80
+3,co2_storage,60
+4,co2_storage,40
+5,co2_storage,20
+6,co2_storage,10
+7,co2_storage,0
+1,el_storage,-100
+2,el_storage,-80
+3,el_storage,-60
+4,el_storage,-40
+5,el_storage,-20
+6,el_storage,-10
+7,el_storage,0

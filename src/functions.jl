@@ -259,10 +259,14 @@ If the input is limited to a dictionary, it utilizes the default behavior
 create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline) =
     create_casedesc(data)
 function create_casedesc(data::Dict)
-    return CaseDesc(
-        copy(data["techs"]),
-        ("links" ∈ keys(data) ? copy(data["links"]) : Dict()),
-    )
+    data_techs = copy(data["techs"])
+    data_links = haskey(data, "links") ? copy(data["links"]) : Dict()
+
+    if haskey(data, "future_values")
+        return FVCaseDesc(data_techs, data_links, copy(data["future_values"]))
+    else
+        return CaseDesc(data_techs, data_links)
+    end
 end
 
 """
@@ -345,7 +349,7 @@ function create_node_links(
     n_av = filter(n -> isa(n, Availability), 𝒩)
     𝒩ᵃᵛ = setdiff(𝒩, vcat(𝒩ᵈⁱʳ, n_av))
     if isempty(n_av)
-        𝒩, ℒᵃᵛ  = create_availability_links(prefix, casedata, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
+        𝒩, ℒᵃᵛ = create_availability_links(prefix, casedata, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
     else
         𝒩, ℒᵃᵛ = create_availability_links(𝒩, 𝒩ᵃᵛ, n_av[1])
     end

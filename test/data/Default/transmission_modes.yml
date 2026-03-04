@@ -1,5 +1,5 @@
 default_power_line: &default_power_line
-  type: RefStatic 
+  type: RefStatic
   name: power_line_50
   resource: power
   capacity: 50
@@ -13,13 +13,13 @@ default_power_line: &default_power_line
   invest_capacity_max_installed: 1000
   invest_capacity_max_add: 1000
   invest_capacity_min_add: 0
-  invest_capacity_investment_mode: null 
+  invest_capacity_investment_mode: null
   invest_capacity_initial: null
   invest_capacity_increment: null
   invest_capacity_CAPEX_offset: 0
 
 default_lng_ship: &default_lng_ship
-  type: RefDynamic 
+  type: RefDynamic
   name: lng_ship_100
   resource: ng
   capacity: 100
@@ -39,7 +39,7 @@ default_lng_ship: &default_lng_ship
   invest_capacity_CAPEX_offset: 0
 
 default_ng_pipeline: &default_ng_pipeline
-  type: PipeSimple 
+  type: PipeSimple
   name: ng_pipe_35
   inlet: ng
   outlet: ng
