@@ -168,7 +168,7 @@ default_to_tech::OrderedDict{String,Dict} = OrderedDict(
 test_create_input_files(
     case,
     modeltype,
-    joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMHeat"),
+    joinpath(pkgdir(EnergyModelsInputs), "test", "data", "EMCO2"),
     "case",
     BaseCase,
     m,

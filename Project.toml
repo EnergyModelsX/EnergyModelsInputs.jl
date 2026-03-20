@@ -1,6 +1,6 @@
 name = "EnergyModelsInputs"
 uuid = "f190300a-855a-48ab-be64-39eb4dc6a2a2"
-version = "0.7.3"
+version = "0.7.4"
 authors = ["Dimitri Quentin Alexis Pinel <dimitri.pinel@sintef.no>"]
 
 [deps]
@@ -39,7 +39,7 @@ Distances = "0.10.11"
 EnergyModelsBase = "0.9"
 EnergyModelsCO2 = "0.7.6"
 EnergyModelsGeography = "0.11.5"
-EnergyModelsHeat = "0.1.2"
+EnergyModelsHeat = "0.1.3"
 EnergyModelsHydrogen = "0.8.1"
 EnergyModelsInvestments = "0.8.1"
 EnergyModelsRecedingHorizon = "0.1.2"

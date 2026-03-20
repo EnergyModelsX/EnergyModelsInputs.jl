@@ -1,5 +1,20 @@
+default_tes: &default_tes
+  type: ThermalEnergyStorage
+  storage_behavior: CyclicStrategic
+  level_parameters_type: StorCap
+  level_capacity: 200
+  charge_parameters_type: StorCap
+  charge_capacity: 10
+  resource_stored: heat_ht
+  heat_loss_factor: 0.02
+  input:
+    heat_ht: 1
+  output:
+    heat_ht: 1
+  additional_data: []
+
 direct_link: &default_direct
-  type: Direct 
+  type: Direct
   formulation: Linear
   to:
-  from: 
+  from:
