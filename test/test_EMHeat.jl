@@ -53,7 +53,7 @@ end
 # Testset for the introduced ThermalEnergyStorage node
 @testset "ThermalEnergyStorage" begin
     # Extract the node and check its type
-    ts = filter(x -> x.id == "thermal_storage", 𝒩)[1]
+    ts = filter(x -> x.id == "tes_wo_dis", 𝒩)[1]
     @test isa(ts, ThermalEnergyStorage{CyclicStrategic})
     @test isa(charge(ts), StorCap)
     @test isa(level(ts), StorCap)
@@ -68,6 +68,45 @@ end
     @test outputs(ts, heat_ht) == 1
 
     @test EMHeat.heat_loss_factor(ts) == 0.02
+
+    # Extract the node and check its type
+    ts = filter(x -> x.id == "tes_w_dis", 𝒩)[1]
+    @test isa(ts, ThermalEnergyStorage{CyclicStrategic})
+    @test isa(charge(ts), StorCap)
+    @test isa(level(ts), StorCap)
+    @test isa(discharge(ts), StorCap)
+
+    # Check data transformation and values in node
+    @test capacity(charge(ts)) == FixedProfile(10)
+    @test capacity(level(ts)) == FixedProfile(200)
+    @test capacity(discharge(ts)) == FixedProfile(20)
+    @test storage_resource(ts) == heat_ht
+    @test inputs(ts) == Resource[heat_ht]
+    @test inputs(ts, heat_ht) == 1
+    @test outputs(ts) == Resource[heat_ht]
+    @test outputs(ts, heat_ht) == 1
+
+    @test EMHeat.heat_loss_factor(ts) == 0.02
+end
+
+# Testset for the introduced BoundRateTES node
+@testset "BoundRateTES" begin
+    # Extract the node and check its type
+    ts = filter(x -> x.id == "bound_rate_tes", 𝒩)[1]
+    @test isa(ts, BoundRateTES{CyclicStrategic})
+    @test isa(level(ts), StorCap)
+
+    # Check data transformation and values in node
+    @test capacity(level(ts)) == FixedProfile(200)
+    @test storage_resource(ts) == heat_ht
+    @test inputs(ts) == Resource[heat_ht]
+    @test inputs(ts, heat_ht) == 1
+    @test outputs(ts) == Resource[heat_ht]
+    @test outputs(ts, heat_ht) == 1
+
+    @test EMHeat.heat_loss_factor(ts) == 0.02
+    @test EMHeat.level_charge(ts) == 1.0
+    @test EMHeat.level_discharge(ts) == 0.5
 end
 
 # Testset for the introduced DHPipe link
@@ -90,6 +129,11 @@ default_to_tech::OrderedDict{String,Dict} = OrderedDict(
         :ids => [l.id for l ∈ get_links(case) if isa(l, Direct)],
         :anchor => "default_direct",
         :id => "direct_link",
+    ),
+    "default_tes" => Dict(
+        :ids => [n.id for n ∈ get_nodes(case) if isa(n, AbstractTES)],
+        :anchor => "default_tes",
+        :id => "default_tes",
     ),
 )
 test_create_input_files(

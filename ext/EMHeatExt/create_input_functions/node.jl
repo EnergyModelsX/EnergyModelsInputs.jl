@@ -31,3 +31,35 @@ function EMInp.add_additional_fields!(
 )
     map["heat_loss_factor"] = EMHeat.heat_loss_factor
 end
+
+"""
+    EMInp.input_map(node::BoundRateTES)
+
+Create a map of functions that can be used to generate the fields of a `BoundRateTES`.
+"""
+function EMInp.input_map(node::BoundRateTES)
+    map = OrderedDict{String,Any}(
+        "type" => x -> nameof(typeof(x)),
+        "storage_behavior" =>
+            x -> nameof(Base.unwrap_unionall(typeof(x)).parameters[1]),
+    )
+    map["level_parameters_type"] = x -> typeof(level(x))
+    map["level_capacity"] = x -> capacity(level(x))
+    if EMB.has_level_OPEX_var(node)
+        map["level_OPEX_variable"] = x -> opex_var(level(x))
+    end
+    if EMB.has_level_OPEX_fixed(node)
+        map["level_OPEX_fixed"] = x -> opex_fixed(level(x))
+    end
+    map["resource_stored"] = x -> storage_resource(x)
+    if has_input(node)
+        map["input"] = EMInp.input_dict
+    end
+    if has_output(node)
+        map["output"] = EMInp.output_dict
+    end
+    map["charge_to_level_capacity_ratio"] = EMHeat.level_charge
+    map["discharge_to_level_capacity_ratio"] = EMHeat.level_discharge
+
+    return map
+end

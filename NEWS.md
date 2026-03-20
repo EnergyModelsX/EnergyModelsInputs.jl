@@ -1,6 +1,11 @@
 # Release notes
 
-## Version 0.7.4 (2026-02-04)
+## Version 0.7.4 (2026-03-20)
+
+### Added support for new or changed nodes in `EnergyModelsHeat`
+
+* `ThermalEnergyStorage` now have the potential for discharge parameters through the field `discharge_parameters_type`.
+* Added support for `BoundRateTES`.
 
 ### Added support for [`EnergyModelsRecedingHorizon`](https://github.com/EnergyModelsX/EnergyModelsRecedingHorizon.jl)
 

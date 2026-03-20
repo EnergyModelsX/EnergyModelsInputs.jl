@@ -91,6 +91,16 @@ The individual fields of a [`ThermalEnergyStorage`](@extref EnergyModelsHeat.The
   !!! warning "Parameter types"
       `ThermalEnergyStorage` nodes require the specification of a capacity for level parameters.
       Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
+- **`discharge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the charge capacity of the storage node. They are defined in `STORAGEPARAMETERS_MAP`.\
+  The currently implemented strings are
+  [`StorCap`](@extref EnergyModelsBase.StorCap),
+  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
+  [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
+  [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed), and
+  [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar).
+  !!! warning "Conditional field"
+      `ThermalEnergyStorage` nodes do not require the specification of discharge parameters.
+      If you do not specify the field `discharge_parameters_type`, it will assume that the discharge is unlimited wihtout any costs.
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`input`*) are the ids of the input `Resource`s and corresponding conversion values.
   The conversion value for the stored `Resource` is not considered.
@@ -104,12 +114,61 @@ The individual fields of a [`ThermalEnergyStorage`](@extref EnergyModelsHeat.The
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`heat_loss_factor`**-(*`heat_loss_factor`*) is the relative heat loss factor within a duration of 1 of an operational period.
 
+The following parameters are optional and depend on the chosen `level_parameters_type`, `charge_parameters_type`, and  `discharge_parameters_type`.
+
 - **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, the maximum heat flow into the storage node.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
+- **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+- **`discharge_capacity`**-(*`capacity`*) is the installed storage discharge capacity, that is, *e.g.*, the maximum heat flow from the storage node.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for discharging the storage node.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the discharge capacity.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
+
+## [[BoundRateTES](@extref EnergyModelsHeat nodes-TES)](@id ext-EMHeat-nodes-brate_TES)
+
+The individual fields of a [`BoundRateTES`](@extref EnergyModelsHeat.BoundRateTES) node are described in more detail in the *[documentation of `EnergyModelsHeat`](@extref EnergyModelsHeat nodes-TES)*.
+
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `BoundRateTES`.
+- **`storage_behavior`**-(*`-`*): the storage behaviour, see *[Storage Behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*. They are defined in `STORAGEBEHAVIOR_MAP`.\
+  The currently implemented strings are
+  [`AccumulatingEmissions`](@extref EnergyModelsBase.AccumulatingEmissions),
+  [`CyclicRepresentative`](@extref EnergyModelsBase.CyclicRepresentative), and
+  [`CyclicStrategic`](@extref EnergyModelsBase.CyclicStrategic).
+- **`level_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the level capacity of the storage node. They are defined in `STORAGEPARAMETERS_MAP`.\
+  The currently implemented strings are
+  [`StorCap`](@extref EnergyModelsBase.StorCap),
+  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
+  [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar), and
+  [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
+  !!! warning "Parameter types"
+      `BoundRateTES` nodes require the specification of a capacity for level parameters.
+      Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
+- **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
+- **`input`**-(*`input`*) are the ids of the input `Resource`s and corresponding conversion values.
+  The conversion value for the stored `Resource` is not considered.
+- **`output`**-(*`output`*) are the ids of the generated (output) `Resource`s and corresponding conversion values.
+  The conversion values for all `Resource`s are not considered.
+- **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
+  The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
+  If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
+  The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
+- **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`heat_loss_factor`**-(*`heat_loss_factor`*) is the relative heat loss factor within a duration of 1 of an operational period.
+- **`charge_to_level_capacity_ratio`**-(*`level_charge`*) is the ratio between the maximum charge rate of the storage and the storage level capacity with a unit of ``1/duration of 1 of an operational period``.
+- **`discharge_to_level_capacity_ratio`**-(*`level_discharge`*) is the ratio between the maximum discharge rate of the storage and the storage level capacity with a unit of ``1/duration of 1 of an operational period``.
+
+The following parameters are optional and depend on the chosen `level_parameters_type`.
+
 - **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\

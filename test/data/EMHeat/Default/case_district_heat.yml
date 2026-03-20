@@ -29,20 +29,19 @@ techs:
     output:
       heat_ht: 1
     additional_data: []
-  thermal_storage:
-    type: ThermalEnergyStorage
-    storage_behavior: CyclicStrategic
+  tes_wo_dis:
+    <<: *default_tes
+  tes_w_dis:
+    <<: *default_tes
     charge_parameters_type: StorCap
-    level_parameters_type: StorCap
-    level_capacity: 200
+    discharge_parameters_type: StorCap
     charge_capacity: 10
-    resource_stored: heat_ht
-    heat_loss_factor: 0.02
-    input:
-      heat_ht: 1
-    output:
-      heat_ht: 1
-    additional_data: []
+    discharge_capacity: 20
+  bound_rate_tes:
+    <<: *default_tes
+    type: BoundRateTES
+    charge_to_level_capacity_ratio: 1.0
+    discharge_to_level_capacity_ratio: 0.5
   ht_heat_demand:
     type: RefSink
     capacity: "Default/time_series/heat_demand.csv"
@@ -68,15 +67,15 @@ links:
     temperature_ground: 10
     resource_heat: heat_lt
     additional_data: []
-  heat_pump-thermal_storage:
+  tes_wo_dis-thermal_storage:
     <<: *default_direct
     from: heat_pump
-    to: thermal_storage
+    to: tes_wo_dis
   heat_pump-ht_heat_demand:
     <<: *default_direct
     from: heat_pump
     to: ht_heat_demand
-  thermal_storage-ht_heat_demand:
+  tes_wo_dis-ht_heat_demand:
     <<: *default_direct
-    from: thermal_storage
+    from: tes_wo_dis
     to: ht_heat_demand

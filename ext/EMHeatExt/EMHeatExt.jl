@@ -25,6 +25,7 @@ function __init__()
 
     EMInp.NODE_MAP["HeatPump"] = HeatPump
     EMInp.NODE_MAP["ThermalEnergyStorage"] = ThermalEnergyStorage
+    EMInp.NODE_MAP["BoundRateTES"] = BoundRateTES
 
     EMInp.LINK_MAP["DHPipe"] = DHPipe
 end
