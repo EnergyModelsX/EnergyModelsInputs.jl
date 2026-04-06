@@ -74,6 +74,7 @@ type of the input `x`:
 
   The conditional headers are:
   - **`sp`**: The `TimeProfile` has variations in strategic periods.
+  - **`branch`**: The `TimeProfile` has variations in the branches of a strategic period.
   - **`rp`**: The `TimeProfile` has variations in representative periods.
   - **`scp`**: The `TimeProfile` has variations in operational scenarios.
   - **`op`**: The `TimeProfile` has variations in operational periods.
@@ -90,8 +91,31 @@ function time_profile(x::String, ts::TimeStructure, dir_data::String)
 end
 
 filter_sp(df::DataFrame, sp::Int64) = filter(r -> r.sp == sp, df)
+filter_sp_branch(df::DataFrame, sp::Int64, branch::Int64) =
+    filter(r -> r.sp == sp && r.branch == branch, df)
 filter_rp(df::DataFrame, rp::Int64) = filter(r -> r.rp == rp, df)
 filter_scp(df::DataFrame, scp::Int64) = filter(r -> r.scp == scp, df)
+
+function _time_profile(df::DataFrame, ts::TwoLevelTree)
+    if !("sp" in names(df)) && !("branch" in names(df))
+        return _time_profile(df, ts.root.operational)
+    elseif !("branch" in names(df))
+        sps = strategic_periods(first(strategic_scenarios(ts)))
+        return StrategicProfile([
+            _time_profile(filter_sp(df, i), op_ts.operational)
+            for (i, op_ts) ∈ enumerate(sps)
+        ])
+    else
+        return StrategicStochasticProfile([
+            [
+                _time_profile(
+                    filter_sp_branch(df, sp, branch),
+                    TS.get_strat_node(ts, sp, branch).operational,
+                )
+            for branch ∈ 1:n_branches(ts, sp)]
+        for sp ∈ 1:n_strat_per(ts)])
+    end
+end
 
 function _time_profile(df::DataFrame, ts::TwoLevel)
     if !("sp" in names(df)) || all(df.sp .== 1)

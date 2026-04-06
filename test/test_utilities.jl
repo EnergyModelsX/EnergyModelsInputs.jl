@@ -290,6 +290,21 @@
         rm("test.csv")
     end
 
+    # StrategicStochasticProfile{OperationalProfile}
+    function test_tree(ts)
+        tp_read = time_profile("t_strat_tree.csv", ts, dir_src)
+        op = OperationalProfile([11, 12, 13, 14])
+        tp_hard = StrategicStochasticProfile([
+            [op+100],
+            [op+200, op+210],
+            [op+300, op+310, op+320, op+330],
+            [op+400, op+410, op+420, op+430],
+        ])
+
+        @test isa(tp_read, StrategicStochasticProfile{Int64, OperationalProfile{Int64}})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+    end
+
     # SimpleTimes Structure
     ts = SimpleTimes(4, 1)
     test_op(ts)
@@ -343,6 +358,12 @@
     test_sprpscp(ts)
     test_sprpscpop(ts)
     test_mixed(ts)
+
+    # TwoLevelTree structure with SimpleTimes
+    ts = TwoLevelTree(1, [2, 2, 1], SimpleTimes(4, 1))
+    test_op(ts)
+    test_spop(ts)
+    test_tree(ts)
 end
 
 @testset "Other utilities" begin

@@ -18,6 +18,7 @@ using DataFrames
 using Distances
 
 const EMB = EnergyModelsBase
+const TS = TimeStruct
 
 include("datastructures.jl")
 include(joinpath("add_functions", "data.jl"))

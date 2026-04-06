@@ -1,10 +1,14 @@
 # Release notes
 
+## Unversioned
+
+* Added support for profile reading for `StrategicStochasticProfile`.
+
 ## Version 0.7.4 (2026-03-20)
 
 ### Added support for new or changed nodes in `EnergyModelsHeat`
 
-* `ThermalEnergyStorage` now have the potential for discharge parameters through the field `discharge_parameters_type`.
+* `ThermalEnergyStorage` nodes have the potential for discharge parameters through the field `discharge_parameters_type`.
 * Added support for `BoundRateTES`.
 
 ### Added support for [`EnergyModelsRecedingHorizon`](https://github.com/EnergyModelsX/EnergyModelsRecedingHorizon.jl)
