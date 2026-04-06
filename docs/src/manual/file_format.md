@@ -324,11 +324,18 @@ The data can be in different format depending on the timestructure chose.
 The header and data must at least contain a row `val` but can also contain:
 
 - **`sp`**: The `TimeProfile` has variations in strategic periods.
+- **`branch`**: The `TimeProfile` has variations in the branches of a strategic period.
 - **`rp`**: The `TimeProfile` has variations in representative periods.
 - **`scp`**: The `TimeProfile` has variations in operational scenarios.
 - **`op`**: The `TimeProfile` has variations in operational periods.
 
-See the documentation of the [`time_profile`](@ref EnergyModelsInputs.time_profile) function and of [`TimeStruct`](https://sintefore.github.io/TimeStruct.jl/).
+See the documentation of the [`time_profile`](@ref EnergyModelsInputs.time_profile) function and of [`TimeStruct`](https://sintefore.github.io/TimeStruct.jl/) for an improved understanding of the respective types.
+
+!!! warning "`TwoLevelTree` support"
+    EnergyModelsInputs supports the generation of `StrategicStochasticProfile`s.
+    This is however only the case when you provide as input a `TwoLevelTree` time structure.
+    It is not possible to provide the header `branch` for `TwoLevelTree` time structure.
+    In this case, all subsequent branches will be attached to the first branch resulting in an assert error in the checks of `EnergyModelsBase`.
 
 An example of a csv file can be found in the tests and a template in the examples.
 
