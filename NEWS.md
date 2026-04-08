@@ -3,6 +3,11 @@
 ## Unversioned
 
 * Added support for profile reading for `StrategicStochasticProfile`.
+* Improved the documentation:
+  * Added a description for distance utilization for `TransmissionMode`s.
+  * Added an improved description on how to utilize the package.
+  * Fixed errors in the description of `PumpeHydroStor` and `HydroStor`.
+  * Added a more detailed description of potential problems with storylines.
 
 ## Version 0.7.4 (2026-03-20)
 

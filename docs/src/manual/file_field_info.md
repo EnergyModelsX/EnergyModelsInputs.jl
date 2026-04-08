@@ -3,7 +3,7 @@
 The name of the fields that must be used for the respective structure parameter is provided in this section.
 A short description of each field is also given.
 A link to the respective documentation is provided for further details.
-In the following list, the name of field is given first, then the name of the corresponding structure parameter in the original packages, as follows: **fieldname**-(*`paramname`*). This can be useful for debugging for instance. The following structures are supported:
+In the following list, the name of field is given first, then the name of the corresponding structure parameter in the original packages, as follows: **fieldname**-(*`paramname`*).
 
 ## Index
 
@@ -228,6 +228,28 @@ The individual fields of a `Transmission` corddior are described in more detail 
 
 The individual fields of the `TransmissionMode`s are described in more detail in the *[documentation of `EnergyModelsGeography`](@extref EnergyModelsGeography area_mode-trans_mode)*.
 
+!!! tip "Calculation of parameters"
+    `TransmissionMode`s behave slightly different compared to `Node`s or `Area`s.
+    Some parameters for `TransmissionMode`s are theoretically both dependent on the installed capacity and the distance between two areas.
+    While `EnergyModelsGeography` does not include the distance in the calculation of these parameters, `EnergyModelsInputs` allows the user to specifiy the chosen calculation option.
+    By default, the parameters are absolute to the distance.
+
+    The parameters affected by the distance are in the current implementation the *loss* and the *capital expenses*.
+
+    You can change the behaviour for each `TransmissionMode` through the additional fields:
+
+    - **`cost_loss_type`** specifies whether the cost and loss should be relative or absolute.\
+      1. If the value is not specified, it assumes that the specified parameters are absolute and not affected by the distance.
+         The same holds if the value is specified as `absolute`.
+      2. A value of `relative` implies that the parameter is relative to the distance with a unit `x/km` in which `x` stands for the unit of the parameter of the `TransmissionMode`.
+         If you specify the distance (see next field), it utilizes the specified distance.
+         This approach allows you to also use other units than `x/km`.
+         If you do not specifiy the distance, it utilizes the calculated distance from the coordinates of the two areas.
+         In this case, you **must** specify the parameters `x/km`.
+    - **`distance`** specifies the distance for a given `TransmissionMode`.\
+      The parameter `distance` is only considered when you utilize `cost_loss_type = "relative"`.
+      In this case, the provided value is used for scaling the cost and loss parameters, see above.
+
 #### [[RefDynamic](@extref EnergyModelsGeography EnergyModelsGeography.RefDynamic) and [RefStatic](@extref EnergyModelsGeography EnergyModelsGeography.RefStatic)](@id man-field_info-emg-tm-dynamic_static)
 
 - **`type`**-(*`-`*) is the type of `TransmissionMode`with the composite type name as defined in `TRANSMODE_MAP`.
@@ -237,7 +259,8 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 - **`resource`**-(*`resource`*) is the `id` of the `Resource` that is transported.
 - **`capacity`**-(*`trans_cap`*) is the installed capacity of the transmission mode.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`loss`**-(*`trans_loss`*) is the loss of the transported resource during transmission, modelled as a ratio.
+- **`loss`**-(*`trans_loss`*) is the loss of the transported resource during transmission, modelled as a ratio of the input parameter.
+  Depending on the chosen value for `cost_loss_type` (see above), it is either relative or absolute.
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit transported.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense per installed transmission capacity.\
@@ -264,11 +287,11 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 - **`capacity`**-(*`trans_cap`*) is the capacity of the transmission mode.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`loss`**-(*`trans_loss`*) is the loss of the transported resource during transmission, modelled as a ratio.
+  Depending on the chosen value for `cost_loss_type` (see above), it is either relative or absolute.
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit transported.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense per installed transmission capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`directions`**-(*`directions`*) is the number of directions the resource can be transported, 1 is unidirectional (A->B) or 2 is bidirectional (A<->B).
 - **`additional_data`**-(*`data`*) is the additional data in an array
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.\
   The currently implemented string for transmission modes is `InvestmentData` (if `EnergyModelsInvestments` is loaded).

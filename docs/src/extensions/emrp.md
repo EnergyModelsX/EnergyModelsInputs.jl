@@ -59,8 +59,8 @@ The individual fields of a `HydroStor` node are described in more detail in the 
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period as a fraction of the installed storage capacity.\
-  All values have to be in the range [0,1].
+- **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period.\
+  All values have to be non-negative and less than the installed capacity.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
@@ -130,8 +130,8 @@ The individual fields of a `PumpedHydroStor` node are described in more detail i
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period as a fraction of the installed storage capacity.\
-  All values have to be in the range [0,1].
+- **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period.\
+  All values have to be non-negative and less than the installed capacity.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
