@@ -76,8 +76,12 @@ function create_single_node(
     # Extract the resources
     𝒫 = get_products(case_data)
 
-    # Create the node
-    res = Resource[match_resource(p, 𝒫) for p ∈ node_data["resources"]]
+    # Create the node – fall back to all products when `resources` is not specified
+    if haskey(node_data, "resources")
+        res = Resource[match_resource(p, 𝒫) for p ∈ node_data["resources"]]
+    else
+        res = collect(𝒫)
+    end
     T = typejoin(typeof.(res)...)
     tmp = node_type(
         id,

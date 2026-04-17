@@ -1,6 +1,12 @@
 # Release notes
 
-## Unversioned
+## Version 0.7.5 (2026-04-17)
+
+### Bug fixes
+
+* Fixed a bug when `GenAvailability` or `GeoAvailability` was used for direct link specification without specifying the field `resource`.
+
+### Additional updates
 
 * Added support for profile reading for `StrategicStochasticProfile`.
 * Improved the documentation:
