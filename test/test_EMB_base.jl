@@ -156,6 +156,13 @@ end
     @test inputs(demand_el, power) == 1
 end
 
+@testset "GenAvailability" begin
+    # The explicit GenAvailability node without `resources` should use all products
+    @test isa(avail, GenAvailability)
+    @test isempty(setdiff(𝒫, inputs(avail)))
+    @test isempty(setdiff(inputs(avail), 𝒫))
+end
+
 @testset "Links" begin
     # Check the number of links and their types
     @test length(ℒ) == 19

@@ -1,6 +1,6 @@
 name = "EnergyModelsInputs"
 uuid = "f190300a-855a-48ab-be64-39eb4dc6a2a2"
-version = "0.7.4"
+version = "0.7.5"
 authors = ["Dimitri Quentin Alexis Pinel <dimitri.pinel@sintef.no>"]
 
 [deps]

@@ -76,6 +76,9 @@ techs:
     charge_parameters_type: StorOpexVar
     level_parameters_type: StorCap
 
+  availability:
+    type: GenAvailability
+
   co2_storage:
     <<: *default_co2_storage
     
@@ -102,3 +105,11 @@ links:
     <<: *default_direct
     from: source_coal
     to: demand_coal
+  availability-battery_b:
+    <<: *default_direct
+    from: availability
+    to: battery_b
+  battery_b-availability:
+    <<: *default_direct
+    from: battery_b
+    to: availability
