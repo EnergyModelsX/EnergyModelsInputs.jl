@@ -1,5 +1,14 @@
 # Release notes
 
+## Version 0.8.0 (2026-04-17)
+
+### Breaking changes
+
+* Adjusted to the changes introduced in [`EnergyModelsInvestments` 0.9](https://github.com/EnergyModelsX/EnergyModelsInvestments.jl/releases/tag/v0.9.0):
+  * Breaking change required as early retirement is now allowed.
+  * Early retirement changes the model behavior.
+* All dependencies increased.
+
 ## Version 0.7.5 (2026-04-17)
 
 ### Bug fixes
