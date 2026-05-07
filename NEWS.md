@@ -1,5 +1,11 @@
 # Release notes
 
+## Unversion
+
+### Documentation
+
+* Updated the descriptions for investments in storage capacities.
+
 ## Version 0.8.0 (2026-04-17)
 
 ### Breaking changes

@@ -372,6 +372,14 @@ The [`RefStorage`](@extref EnergyModelsBase.RefStorage) node has both a storage 
 `EnergyModelsInputs` supports this as well by changing `charge` or `level` to `discharge`.
 You only have to specify the parameters for the capacity you want to have investments included.
 
+!!! note "Availabale capacities"
+    Not all nodes include all mentioned capacities.
+    The available capacities are specified in the individiual nodal pages.
+
+!!! warning "Investments in a subset of capacities"
+    If you want to limit the investments to, *e.g.*, only the level capacity, you cannot specify any field starting with `invest_charge_` or `invest_discharge_`.
+    The reason for this limitation is that we identify whether investment data should be created for a capacity by comparing the available fields.
+
 The following parameters are specifed for the charge capacity:
 
 - **`invest_charge_CAPEX`**-(*`capex`*) is the capital expenditure for the storage charge capacity in each strategic period.
@@ -445,8 +453,8 @@ The following parameters are specifed for the storage volume (level) capacity:
   [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
-- **`invest_charge_initial`**-(*`initial`*): Storage volume (level) already present as value or array.
-- **`invest_charge_add`**-(*`cap`*): Storage volume (level) addition on top of initial storage volume  in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
+- **`invest_level_initial`**-(*`initial`*): Storage volume (level) already present as value or array.
+- **`invest_level_add`**-(*`cap`*): Storage volume (level) addition on top of initial storage volume  in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
 - **`invest_level_increment`**-(*`increment`*) is the storage volume (level) increment used in the case of `Discrete`.\
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_level_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost in the storage volume (level).\
@@ -460,4 +468,49 @@ The following parameters are specifed for the storage volume (level) capacity:
   [`Period`](@extref EnergyModelsInvestments.StudyLife), and
   [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
 - **`invest_level_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
+  It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+
+The following parameters are specifed for the discharge capacity:
+
+- **`invest_discharge_CAPEX`**-(*`capex`*) is the capital expenditure for the storage discharge capacity in each strategic period.
+  It is a relative value to the capacity.\
+  It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`invest_discharge_max_installed`**-(*`max_inst`*) is the maximum possible installed storage discharge capacity in each strategic period.\
+  It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`invest_discharge_investment_mode`**-(*`inv_mode`*) is the type of the storage discharge capacity investment, see *[Investment Modes](@extref EnergyModelsInvestments lib-pub-inv_mode)*
+  The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
+  The currently implemented strings are
+  [`Binary`](@extref EnergyModelsInvestments.BinaryInvestment),
+  [`Discrete`](@extref EnergyModelsInvestments.DiscreteInvestment),
+  [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
+  [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment),
+  [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment), and
+  [`Fixed`](@extref EnergyModelsInvestments.FixedInvestment).
+- **`invest_discharge_max_add`**-(*`max_add`*) is the maximum storage discharge capacity addition in a strategic period.\
+  It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It is required for
+  [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
+  [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
+  [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
+- **`invest_discharge_min_add`**-(*`min_add`*) is the minimum storage discharge capacity addition in a strategic period.\
+  It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It is required for
+  [`Continuous`](@extref EnergyModelsInvestments.ContinuousInvestment),
+  [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
+  [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
+- **`invest_discharge_initial`**-(*`initial`*): Storage discharge capacity already present as value or array.
+- **`invest_discharge_add`**-(*`cap`*): Storage discharge capacity addition on top of initial storage discharge capacity in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
+- **`invest_discharge_increment`**-(*`increment`*) is the storage discharge capacity increment used in the case of `Discrete`.\
+  It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
+- **`invest_discharge_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost in the storage discharge capacity.\
+  It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
+  It is required for [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
+- **`invest_discharge_lifetime_mode`**-(*`life_mode`*): Type for how the lifetime is incorporated for the storage discharge capacity, see *[Lifetime Modes](@extref EnergyModelsInvestments lib-pub-life_mode)*.
+  The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
+  The currently implemented strings are
+  [`Unlimited`](@extref EnergyModelsInvestments.UnlimitedLife),
+  [`Study`](@extref EnergyModelsInvestments.PeriodLife),
+  [`Period`](@extref EnergyModelsInvestments.StudyLife), and
+  [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
+- **`invest_discharge_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).

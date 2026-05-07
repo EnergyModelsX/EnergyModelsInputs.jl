@@ -92,8 +92,8 @@ function get_lifetime(element_data::Dict, str)
 end
 
 """
-    inv_type(capex::TimeProfile, max_inst::TimeProfile,initial::TimeProfile, inv_mode::Investment)
-    inv_type(capex::TimeProfile, max_inst::TimeProfile,initial::TimeProfile, inv_mode::Investment, life_mode::LifetimeMode)
+    inv_type(capex::TimeProfile, max_inst::TimeProfile, inv_mode::Investment, life_mode::LifetimeMode)
+    inv_type(capex::TimeProfile, max_inst::TimeProfile, initial::TimeProfile, inv_mode::Investment, life_mode::LifetimeMode)
 
 Returns either [`NoStartInvData`](@extref EnergyModelsInvestments.NoStartInvData) or
 [`StartInvData`](@extref EnergyModelsInvestments.StartInvData) for a given input structure.
