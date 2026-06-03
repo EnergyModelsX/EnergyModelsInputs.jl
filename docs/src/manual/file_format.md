@@ -6,31 +6,34 @@ This section presents the structure those files must have to function with this 
 !!! tip "Large YAML files"
     If your YAML files are rather large, you can also split them into multiple sub files.
     This is applicable for `techs.yml`, `areas.yml`, `transmission_modes.yml`, and your `case.yml` file.
-    In this case, you must utilize instead a folder called `techs`, `areas`, `transmission_modes` or based on you `case` name.
+    In this case, you **must** utilize instead a folder called `techs`, `areas`, `transmission_modes` or based on you `case` name.
 
     The names for the subfiles in the folder
     * can have any name as long as they are YAML files in the corresponding folder for  `techs`, `areas`, or `transmission_modes` as all YAML files will be included although you cannot use the default functionality for different files, but
-    * must follow a given structure for the `case` name folder:
+    * **must** follow a given structure for the `case` name folder:
       * You cannot include in a single file both `links` and `nodes` when not using `EnergyModelsGeography` or `areas` and `transmissions` when using `EnergyModelsGeography`.
-      * All files including `Node`s must as first line have `nodes:` and the proper indentation for the specific nodes.
-        The file must furthermore start with the prefix *nodes_*.
-      * All files including `Link`s must as first line have `links:` and the proper indentation for the specific links.
-        The file must furthermore start with the prefix *links_*.
+      * All files including `Node`s **must** as first line have `nodes:` and the proper indentation for the specific nodes.
+        The file **must** furthermore start with the prefix *nodes_*.
+      * All files including `Link`s **must** as first line have `links:` and the proper indentation for the specific links.
+        The file **must** furthermore start with the prefix *links_*.
         The file is however not required.
-      * All files including `Area`s must as first line have `areas:` and the proper indentation for the specific areas.
-        The file must furthermore start with the prefix *areas_*.
-      * All files including `Transmission`s must as first line have `transmissions:` and the proper indentation for the specific transmission corridors.
-        The file must furthermore start with the prefix *transmissions_*.
+      * All files including `Area`s **must** as first line have `areas:` and the proper indentation for the specific areas.
+        The file **must** furthermore start with the prefix *areas_*.
+      * All files including `Transmission`s **must** as first line have `transmissions:` and the proper indentation for the specific transmission corridors.
+        The file **must** furthermore start with the prefix *transmissions_*.
+      * You **must** include a file `settings.yml` if you want to use the approach for specifying the time profile path explicitly through the field `path_time_profiles` field (as *[explained below](@ref man-format-csv)*).
+        In this case, you specify the field `path_time_profiles` in the file `settings.yml` and not in any other file in the `case` name folder.
+        If you do not want to specify the path to the time profiles, you do not have to add the the file `settings.yml`.
 
     !!! warning
-        If you utilize storylines, you must have the same structure in the *storyline* folder as in the *Default* folder.
+        If you utilize storylines, you **must** have the same structure in the *storyline* folder as in the *Default* folder.
         It is **not** possible to utilize, *e.g.*, a file in the *Default* folder and a folder in the *storyline* folder.
 
 ## [YAML files](@id man-format-yaml)
 
 The types of YAML files may vary depending on the packages that you want to use in your model.
 The different YAML files and when to include them are presented in the following sections.
-The indentation of the file is important and each sublevel must be indented with "  ".
+The indentation of the file is important and each sublevel must be indented with two spaces: "  ".
 For more examples of the file format, please refer to the example input files.
 Information regarding the meaning of the fields of each type, can also be found in the documentation of the corresponding package.
 
@@ -314,6 +317,46 @@ In the case of strings, it will assume it is a path and looks for a csv file at 
     The chosen path is *relative* to the main folder specified in the argument `datafolder` of the functions [`setup_case`](@ref) and [`setup_case_model`](@ref).
     You can use in this case `/` and `//`  as separators between the individual folders.
     `\` and `\\` are only working on Windows.
+
+    You can specify the field `path_time_profiles` in your `case` file on the top level, *i.e.*, without indent or in the file `settings.yml` as described above.
+    In this case, the path is *relative* to the main folder specified in the argument `datafolder` and **all** time profiles are relative to the joined path.
+
+    As an example, consider the following folder structure (without the files):
+
+    ```text
+    datefolder/
+    ├─ Default/
+    │  └─ time_series/        # Folder including all time series
+    └─ Storyline1/
+       └─ time_series/        # Folder including all time series for the storyline
+    ```
+
+    In this case, you can specify in the `case.yml` file in `Default/`
+
+    ```yaml
+    path_time_profiles: Default//time_series
+    techs:
+      demand_el:
+        capacity: demand_el_cap.csv
+    ```
+
+    instead of
+
+    ```yaml
+    techs:
+      demand_el:
+        capacity: Default//time_series//demand_el_cap.csv
+    ```
+
+    and in the `case.yml` file in `Storyline1/`
+
+    ```yaml
+    path_time_profiles: Storyline1//time_series
+    ```
+
+    !!! warning
+        This approach allows a fast switch between entire sets of time series.
+        However, if you only want to change a single time profile in a storyline, you must consider the relative path and potentially add `..//..//Storyline1//time_series//demand_el_cap.csv` in above's case when you only want to change a single profile.
 
 The file starts with metadata rows starting with #.
 The metadata covers the name of the serie, the reference to the source, potential processing, and a unit.

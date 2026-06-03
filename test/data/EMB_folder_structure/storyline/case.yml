@@ -1,3 +1,4 @@
+path_time_profiles: storyline//time_series
 techs:
   power_plant_ng_ccgt_ccs:
     capacity: 0

@@ -43,7 +43,13 @@ function merge_case!(
             write(file, read(case_dest * ".yml", String))
             write(file, "\n")
         else
-            # Identify all subfiles and iterate through them
+            # Add the settings file, if present
+            if isfile(joinpath(case_dest, "settings.yml"))
+                write(file, read(joinpath(case_dest, "settings.yml"), String))
+                write(file, "\n")
+            end
+
+            # Identify all subfiles for `AbstractElement`s and iterate through them
             case_files = filter(endswith(".yml"), readdir(case_dest))
             for element ∈ element_names(casetype)
 

@@ -1,10 +1,11 @@
+path_time_profiles: Default//time_series
 areas:
   Oslo:
     latitude: 59.921
     longitude: 10.751
     type: LimitedExchangeArea
     exchange_limit:
-      power: [100,100,100,100]
+      power: oslo_exch_limit_el.csv
       ng: [200,200,200,200]
     techs:
       <<: *default_region_b_techs

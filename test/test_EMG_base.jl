@@ -80,9 +80,9 @@ end
     @test Oslo.lon == 10.751
     @test availability_node(Oslo) == avail_osl
     @test isa(availability_node(Oslo), GeoAvailability)
-    prof = StrategicProfile([100, 100, 100, 100])
+    prof = StrategicProfile([100, 110, 80, 90])
     @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
-    @test all(exchange_limit(Oslo, ng, t_inv) == prof[t_inv]*2 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test all(exchange_limit(Oslo, ng, t_inv) == 200 for t_inv ∈ 𝒯ᴵⁿᵛ)
 
     # Check that not all resources are included in the availability nodes
     @test isempty(setdiff([power, ng, co2], inputs(avail_bgo)))
