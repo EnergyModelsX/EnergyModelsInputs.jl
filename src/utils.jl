@@ -85,7 +85,7 @@ type of the input `x`:
 - **`x::Nothing`**: A `FixedProfile(0)`.
 """
 function time_profile(x::String, ts::TimeStructure, dir_data::String)
-    df = CSV.read(joinpath(dir_data, normpath(x)), DataFrame, comment="#")
+    df = CSV.read(normpath(dir_data, x), DataFrame, comment="#")
     sort!(df)
     return _time_profile(df, ts)
 end

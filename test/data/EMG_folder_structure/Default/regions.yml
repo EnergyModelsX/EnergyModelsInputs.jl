@@ -59,6 +59,6 @@ default_region_b_techs: &default_region_b_techs
     emissions_CO2_capture: 0.9
   Electricity_demand:
     <<: *default_demand_el
-    capacity: "Default/time_series/area2_demand_el_cap.csv"
+    capacity: Default//time_series//area2_demand_el_cap.csv
     penalty_surplus: 0
     penalty_deficit: 500

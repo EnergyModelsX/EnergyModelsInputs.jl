@@ -1,7 +1,7 @@
 areas:
   Oslo:
     exchange_limit:
-      power: [300,300,300,300]
+      power: ..//..//storyline//time_series//oslo_exch_limit_el.csv
 
 transmissions:
   osl-bgo:

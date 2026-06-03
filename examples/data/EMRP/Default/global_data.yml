@@ -1,4 +1,4 @@
-emission_limit: 
+emission_limit:
   CO2 : 10
-emission_price: 
+emission_price:
   CO2 : 0

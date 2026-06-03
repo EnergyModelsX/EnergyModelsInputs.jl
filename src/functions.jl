@@ -226,8 +226,13 @@ function create_casedata(
     case_desc = create_casedesc(merged_data, casetype, storyline)
 
     # Create the `CaseData` instance
+    if haskey(merged_data, "path_time_profiles")
+        dir_data = abspath(dir_src, merged_data["path_time_profiles"])
+    else
+        dir_data = abspath(dir_src)
+    end
     casedata = CaseData(
-        abspath(dir_src),
+        dir_data,
         casetype,
         storyline,
         case_desc,

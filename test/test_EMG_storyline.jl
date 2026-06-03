@@ -77,9 +77,9 @@ end
     @test Oslo.lat == 59.921
     @test Oslo.lon == 10.751
     @test availability_node(Oslo) == avail_osl
-    prof = StrategicProfile([100, 100, 100, 100])
-    # @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
-    @test all(exchange_limit(Oslo, ng, t_inv) == prof[t_inv]*2 for t_inv ∈ 𝒯ᴵⁿᵛ)
+    prof = StrategicProfile([200, 210, 180, 190])
+    @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
+    @test all(exchange_limit(Oslo, ng, t_inv) == 200 for t_inv ∈ 𝒯ᴵⁿᵛ)
 end
 
 @testset "Transmission" begin
@@ -168,7 +168,7 @@ end
 @testset "Updated data" begin
     @testset "Area" begin
         # Check data transformation and values in node
-        prof = StrategicProfile([300, 300, 300, 300])
+        prof = StrategicProfile([200, 210, 180, 190])
         @test all(exchange_limit(Oslo, power, t_inv) == prof[t_inv] for t_inv ∈ 𝒯ᴵⁿᵛ)
     end
     @testset "RefNetworkNode and EmissionsData" begin

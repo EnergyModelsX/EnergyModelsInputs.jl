@@ -9,7 +9,7 @@ default_region_a_techs: &default_region_a_techs
     OPEX_fixed: 0
   demand_el:
     <<: *default_demand_el
-    capacity: "storyline/time_series/demand_el_cap.csv"
+    capacity: ..//..//storyline//time_series//demand_el_cap.csv
     penalty_surplus: 20
     penalty_deficit: 1e6
 
@@ -26,7 +26,7 @@ default_region_b_techs: &default_region_b_techs
       ng: 1.5
   demand_el:
     <<: *default_demand_el
-    capacity: "storyline/time_series/demand_el_cap.csv"
+    capacity: ..//..//storyline//time_series//demand_el_cap.csv
     penalty_surplus: 20
     penalty_deficit: 1e6
 

@@ -1,10 +1,14 @@
 # Release notes
 
-## Unversion
+## Unversioned
 
 ### Documentation
 
 * Updated the descriptions for investments in storage capacities.
+
+### Enhancements
+
+* Added the potential for a single point for path definitions for time profiles.
 
 ## Version 0.8.0 (2026-04-17)
 

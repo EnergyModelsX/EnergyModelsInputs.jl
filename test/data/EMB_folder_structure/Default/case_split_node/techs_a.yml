@@ -19,6 +19,6 @@ techs:
     emissions_type: EmissionsEnergy
   demand_el:
     <<: *default_demand_el
-    capacity: "Default/time_series/demand_el_cap.csv"
+    capacity: demand_el_cap.csv
     penalty_surplus: 0
     penalty_deficit: 1e6
