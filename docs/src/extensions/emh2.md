@@ -3,7 +3,16 @@
 The extension adds support for the node types defined in `EnergyModelsHydrogen`: `SimpleElectrolyzer`, `Electrolyzer`, `SimpleHydrogenStorage`, `HydrogenStorage`, and `Reformer`.
 The field information for those types are given below.
 
-## [[Electrolyzer nodes](@extref EnergyModelsHydrogen nodes-elec)](@id ext-EMH2-nodes-elec)
+## Index
+
+```@contents
+Pages = [
+    "emh2.md",
+]
+Depth = 2:3
+```
+
+## [[Electrolyzer nodes](@extref EnergyModelsHydrogen lib-pub-nodes-elect)](@id ext-EMH2-nodes-elec)
 
 The individual fields of [`Electrolyzer`](@extref EnergyModelsHydrogen.Electrolyzer) and [`SimpleElectrolyzer`](@extref EnergyModelsHydrogen.SimpleElectrolyzer) nodes are described in more detail in the *[documentation of `EnergyModelsHydrogen`](@extref EnergyModelsHydrogen nodes-elec)*.
 These fields are identical.
@@ -34,7 +43,7 @@ These fields are identical.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`stack_lifetime`**-(*`stack_lifetime`*) is the lifetime of the electrolyzer stack.
 
-## [[Storage nodes](@extref EnergyModelsHydrogen nodes-h2_storage)](@id ext-EMH2-nodes-h2_storage)
+## [[Storage nodes](@extref EnergyModelsHydrogen lib-pub-nodes-h2_stor)](@id ext-EMH2-nodes-h2_storage)
 
 ### [SimpleHydrogenStorage](@id ext-EMH2-nodes-h2_storage-SimpleHydrogenStorage)
 
@@ -46,6 +55,9 @@ The individual fields of a [`SimpleHydrogenStorage`](@extref EnergyModelsHydroge
   [`AccumulatingEmissions`](@extref EnergyModelsBase.AccumulatingEmissions),
   [`CyclicRepresentative`](@extref EnergyModelsBase.CyclicRepresentative), and
   [`CyclicStrategic`](@extref EnergyModelsBase.CyclicStrategic).
+  !!! note
+      The node is designed to work with the cyclic storage behaviors if you use a multi horizon approach.
+      `AccumulatingEmissions` should not be used in combination with this node.
 - **`charge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the charge capacity of the storage node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
   [`StorCap`](@extref EnergyModelsBase.StorCap),
@@ -58,9 +70,6 @@ The individual fields of a [`SimpleHydrogenStorage`](@extref EnergyModelsHydroge
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar), and
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-  !!! warning "Parameter types"
-      `SimpleHydrogenStorage` nodes require the specification of a capacity for both the charge and level parameters.
-      Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`input`*) are the ids of the input `Resource`s and corresponding conversion values.
   The conversion value for the stored `Resource` is not considered.
@@ -70,24 +79,15 @@ The individual fields of a [`SimpleHydrogenStorage`](@extref EnergyModelsHydroge
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
-- **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, power or mass flow.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_to_charge`**-(*`discharge_charge`*) is the ratio between the charge capacity and the discharge usage.
 - **`level_to_charge`**-(*`level_charge`*) is ratio between the maximum installed level and the charge capacities.
   It is used for checking the node or, if investments, are included, to provide an upper bound on the potential investments in the charge capacity.
 
-The following parameters are optional and depend on the chosen `level_parameters_type` and `charge_parameters_type`.
-
-- **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
-- **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+!!! note "Fields for storage parameters"
+    `SimpleHydrogenStorage` nodes require the specification of a capacity for charge and level parameters.
+    Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used for `charge_parameters_type` and `level_parameters_type`.
+    Additional parameters **must** be specified depending on the chosen parameter types.
+    These parameters are described in detail in the *[section on storage parameter fields](@ref man-field_info-emb-node-RefStorage-stor_par)*.
 
 ### [HydrogenStorage](@id ext-EMH2-nodes-h2_storage-HydrogenStorage)
 
@@ -99,6 +99,9 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
   [`AccumulatingEmissions`](@extref EnergyModelsBase.AccumulatingEmissions),
   [`CyclicRepresentative`](@extref EnergyModelsBase.CyclicRepresentative), and
   [`CyclicStrategic`](@extref EnergyModelsBase.CyclicStrategic).
+  !!! note
+      The node is designed to work with the cyclic storage behaviors if you use a multi horizon approach.
+      `AccumulatingEmissions` should not be used in combination with this node.
 - **`charge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the charge capacity of the storage node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
   [`StorCap`](@extref EnergyModelsBase.StorCap),
@@ -120,10 +123,6 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
-- **`charge_capacity`**-(*`capacity`*) is the installed storage charge capacity, that is, *e.g.*, power or mass flow.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`discharge_to_charge`**-(*`discharge_charge`*) is the ratio between the charge capacity and the discharge usage.
 - **`level_to_charge`**-(*`level_charge`*) is ratio between the maximum installed level and the charge capacities.
   It is used for checking the node or, if investments, are included, to provide an upper bound on the potential investments in the charge capacity.
@@ -131,18 +130,13 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
 - **`pressure_charge`**-(*`p_charge`*) is the charging pressure of the hydrogen storage.
 - **`pressure_maximum`**-(*`p_max`*) is the maximum pressure of the hydrogen storage.
 
-The following parameters are optional and depend on the chosen `level_parameters_type` and `charge_parameters_type`.
+!!! note "Fields for storage parameters"
+    `HydrogenStorage` nodes require the specification of a capacity for charge and level parameters.
+    Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used for `charge_parameters_type` and `level_parameters_type`.
+    Additional parameters **must** be specified depending on the chosen parameter types.
+    These parameters are described in detail in the *[section on storage parameter fields](@ref man-field_info-emb-node-RefStorage-stor_par)*.
 
-- **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
-- **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
-
-## [[Reformer](@extref EnergyModelsHydrogen nodes-ref)](@id ext-EMH2-nodes-ref)
+## [[Reformer](@extref EnergyModelsHydrogen.Reformer)](@id ext-EMH2-nodes-ref)
 
 The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer) node are described in more detail in the *[documentation of `EnergyModelsHydrogen`](@extref EnergyModelsHydrogen nodes-ref)*.
 

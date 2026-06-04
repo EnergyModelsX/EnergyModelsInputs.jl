@@ -5,6 +5,10 @@
 ### Documentation
 
 * Updated the descriptions for investments in storage capacities.
+* Added description regarding forbidden characters when using *deep* storylines.
+* Added note regarding which capacity is used when the field `invest_capacity_initial` is specified.
+* Unified the headings of the field info files, including their links.
+* Unified the desription of the storage parameters to reduce the text.
 
 ### Enhancements
 
