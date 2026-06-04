@@ -3,9 +3,18 @@
 The extension adds support for the node types defined in `EnergyModelsRenewableProducers`: `NonDisRES`, `HydroStor`, `PumpedHydroStor`, `HydroReservoir`, `HydroGate`, `HydroGenerator`, `HydroPump`, `Battery`, and `ReserveBattery`.
 The field information for those types are given below.
 
-## [[Non dispatchable renewable energy sources](@extref EnergyModelsRenewableProducers nodes-nondisres)](@id ext-EMRP-NonDisRES)
+## Index
 
-The individual fields of a `NonDisRES` node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-nondisres)*.
+```@contents
+Pages = [
+    "emrp.md",
+]
+Depth = 2:3
+```
+
+## [[Non dispatchable renewable energy sources](@extref EnergyModelsRenewableProducers.NonDisRES)](@id ext-EMRP-NonDisRES)
+
+The individual fields of a [`NonDisRES`](@extref EnergyModelsRenewableProducers.NonDisRES) node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-nondisres)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `NonDisRES`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
@@ -27,9 +36,9 @@ The individual fields of a `NonDisRES` node are described in more detail in the 
 
 ## [[Simple hydropower nodes](@extref EnergyModelsRenewableProducers nodes-hydro_power)](@id ext-EMRP-hydro_power)
 
-### [HydroStor](@id ext-EMRP-hydro_power-HydroStor)
+### [[HydroStor](@extref EnergyModelsRenewableProducers.HydroStor)](@id ext-EMRP-hydro_power-HydroStor)
 
-The individual fields of a `HydroStor` node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-hydro_power)*.
+The individual fields of a [`HydroStor`](@extref EnergyModelsRenewableProducers.HydroStor) node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-hydro_power)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `HydroStor`.
 - **`storage_behavior`**-(*`-`*): the storage behaviour, see *[Storage Behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*. They are defined in `STORAGEBEHAVIOR_MAP`.\
@@ -52,13 +61,6 @@ The individual fields of a `HydroStor` node are described in more detail in the 
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-  !!! warning "Parameter types"
-      `HydroStor` nodes require the specification of a capacity for both the level and discharge parameters.
-      Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
-- **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period.\
   All values have to be non-negative and less than the installed capacity.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
@@ -79,20 +81,15 @@ The individual fields of a `HydroStor` node are described in more detail in the 
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 
-The following parameters are optional and depend on the chosen `level_parameters_type` and `discharge_parameters_type`.
+!!! note "Fields for storage parameters"
+    `HydroStor` nodes require the specification of a capacity for level and discharge parameters.
+    Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used for `level_parameters_type` and `discharge_parameters_type`.
+    Additional parameters **must** be specified depending on the chosen parameter types.
+    These parameters are described in detail in the *[section on storage parameter fields](@ref man-field_info-emb-node-RefStorage-stor_par)*.
 
-- **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
-- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit received from the storage.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense related to the discharge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
+### [[PumpedHydroStor](@extref EnergyModelsRenewableProducers.PumpedHydroStor)](@id ext-EMRP-hydro_power-PumpedHydroStor)
 
-### [PumpedHydroStor](@id ext-EMRP-hydro_power-PumpedHydroStor)
-
-The individual fields of a `PumpedHydroStor` node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-hydro_power)*.
+The individual fields of a [`PumpedHydroStor`](@extref EnergyModelsRenewableProducers.PumpedHydroStor) node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-hydro_power)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `PumpedHydroStor`.
 - **`storage_behavior`**-(*`-`*): the storage behaviour, see *[Storage Behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*. They are defined in `STORAGEBEHAVIOR_MAP`.\
@@ -108,7 +105,7 @@ The individual fields of a `PumpedHydroStor` node are described in more detail i
   [`StorCap`](@extref EnergyModelsBase.StorCap),
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
-  [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
+  [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).\
 - **`level_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the level capacity of the hydro reservoir node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
   [`StorCap`](@extref EnergyModelsBase.StorCap),
@@ -121,15 +118,6 @@ The individual fields of a `PumpedHydroStor` node are described in more detail i
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-  !!! warning "Parameter types"
-      `PumpedHydroStor` nodes require the specification of a capacity for both the level and discharge parameters.
-      Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
-- **`charge_capacity`**-(*`capacity`*) is the installed hydropower charge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period.\
   All values have to be non-negative and less than the installed capacity.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
@@ -150,26 +138,17 @@ The individual fields of a `PumpedHydroStor` node are described in more detail i
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 
-The following parameters are optional and depend on the chosen `level_parameters_type`, `discharge_parameters_type` and `charge_parameters_type`.
-
-- **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
-- **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
-- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit received from the storage.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense related to the discharge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
+!!! note "Fields for storage parameters"
+    `PumpedHydroStor` nodes require the specification of a capacity for charge, level, and discharge parameters.
+    Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used for `charge_parameters_type`, `level_parameters_type`, and `discharge_parameters_type`.
+    Additional parameters **must** be specified depending on the chosen parameter types.
+    These parameters are described in detail in the *[section on storage parameter fields](@ref man-field_info-emb-node-RefStorage-stor_par)*.
 
 ## [[Detailed hydropower nodes](@extref EnergyModelsRenewableProducers nodes-det_hydro_power)](@id ext-EMRP-det_hydro_power)
 
-### [HydroReservoir](@id ext-EMRP-det_hydro_power-HydroReservoir)
+### [[HydroReservoir](@extref EnergyModelsRenewableProducers.HydroReservoir)](@id ext-EMRP-det_hydro_power-HydroReservoir)
 
-The individual fields of a `HydroReservoir` node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-det_hydro_power-reservoir)*.
+The individual fields of a [`HydroReservoir`](@extref EnergyModelsRenewableProducers.HydroReservoir) node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-det_hydro_power-reservoir)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `HydroReservoir`.
 - **`storage_behavior`**-(*`-`*): the storage behaviour, see *[Storage Behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*. They are defined in `STORAGEBEHAVIOR_MAP`.\
@@ -186,8 +165,6 @@ The individual fields of a `HydroReservoir` node are described in more detail in
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-- **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
   The inflow has to be able, in combination with the initial level, to provide the required minimum level in the first operational period of each strategic period.
@@ -198,12 +175,11 @@ The individual fields of a `HydroReservoir` node are described in more detail in
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded) and the individual *[scheduling constraints types](@ref ext-EMRP-det_hydro_power-sched-con)* (`EqualSchedule`, `MaxSchedule`, and `MinSchedule`).
 
-The following parameters are optional and depend on the chosen `level_parameters_type` and `discharge_parameters_type`.
-
-- **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
+!!! note "Fields for storage parameters"
+    `HydroReservoir` nodes require the specification of a capacity for level parameters.
+    Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used for `level_parameters_type`.
+    Additional parameters **must** be specified depending on the chosen parameter types.
+    These parameters are described in detail in the *[section on storage parameter fields](@ref man-field_info-emb-node-RefStorage-stor_par)*.
 
 ### [HydroGate](@id ext-EMRP-det_hydro_power-HydroGate)
 
@@ -222,9 +198,9 @@ The individual fields of a `HydroGate` node are described in more detail in the 
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
   The currently implemented strings are `EmissionsData`, the individual *[scheduling constraints types](@ref ext-EMRP-det_hydro_power-sched-con)* (`EqualSchedule`, `MaxSchedule`, and `MinSchedule`), and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
-### [HydroGenerator and HydroPump](@id ext-EMRP-det_hydro_power-HydroGenerator_HydroPump)
+### [[HydroGenerator](@extref EnergyModelsRenewableProducers.HydroGenerator) and [HydroPump](@extref EnergyModelsRenewableProducers.HydroPump)](@id ext-EMRP-det_hydro_power-HydroGenerator_HydroPump)
 
-The individual fields of a `HydroGenerator` and `HydroPump` node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-det_hydro_power)*.
+The individual fields of a [`HydroGenerator`](@extref EnergyModelsRenewableProducers.HydroGenerator) and [`HydroPump`](@extref EnergyModelsRenewableProducers.HydroPump) node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-det_hydro_power)*.
 The fields are the same for both node types.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `HydroGenerator` or `HydroPump`.
@@ -250,7 +226,7 @@ The following parameters are required for the PQ curve calculation.
 - **`pq_power_level`**-(*`power_levels`*) is the power level of the generator or pump.
 - **`pq_discharge_level`**-(*`discharge_levels`*) is the discharge level of the generator or pump.
 
-### [Scheduling constraints](@id ext-EMRP-det_hydro_power-sched-con)
+### [[Scheduling constraints](@extref EnergyModelsRenewableProducers lib-int-types-con)](@id ext-EMRP-det_hydro_power-sched-con)
 
 Scheduling constraints are added through the data field.
 It is hence necessary that you add the chosen schedule constraint to the `additional_data` field of the input data.
@@ -272,9 +248,9 @@ All types have their different field names to allow the inclusion of multiple sc
 
 ## [[Battery nodes](@extref EnergyModelsRenewableProducers nodes-battery)](@id ext-EMRP-battery)
 
-### [Battery](@id ext-EMRP-battery-battery)
+### [[Battery](@extref EnergyModelsRenewableProducers.Battery)](@id ext-EMRP-battery-battery)
 
-The individual fields of a `Battery` node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-battery)*.
+The individual fields of a [`Battery`](@extref EnergyModelsRenewableProducers.Battery) node are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-battery)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `Battery`.
 - **`storage_behavior`**-(*`-`*): the storage behaviour, see *[Storage Behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*. They are defined in `STORAGEBEHAVIOR_MAP`.\
@@ -303,20 +279,11 @@ The individual fields of a `Battery` node are described in more detail in the *[
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-  !!! warning "Parameter types"
-      `Battery` nodes require the specification of a capacity for both the level and discharge parameters.
-      Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
 - **`battery_life_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsRenewableProducers lib-pub-add-bat_life)* to include for the lifetime calculation of battery nodes.
   They are defined in `BAT_LIFE_MAP`.\
   The currently implemented strings are
   [`InfLife`](@extref EnergyModelsRenewableProducers.InfLife) and
   [`CycleLife`](@extref EnergyModelsRenewableProducers.CycleLife).
-- **`charge_capacity`**-(*`capacity`*) is the installed hydropower charge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_capacity`**-(*`capacity`*) is the installed storage capacity, that is, *e.g.*, energy or mass.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_capacity`**-(*`capacity`*) is the installed hydropower discharge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
@@ -325,20 +292,11 @@ The individual fields of a `Battery` node are described in more detail in the *[
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 
-The following parameters are optional and depend on the chosen `level_parameters_type`, `discharge_parameters_type` and `charge_parameters_type`.
-
-- **`charge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense for charging the storage node.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.
-- **`level_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit stored.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*)
-- **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.
-- **`discharge_OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit received from the storage.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense related to the discharge capacity.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.
+!!! note "Fields for storage parameters"
+    `Battery` nodes require the specification of a capacity for charge, level, and discharge parameters.
+    Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used.
+    Additional parameters **must** be specified depending on the chosen parameter types.
+    These parameters are described in detail in the *[section on storage parameter fields](@ref man-field_info-emb-node-RefStorage-stor_par)*.
 
 The following parameters are optional and included, if the `battery_life_type` is given as `CycleLife`.
 
@@ -348,11 +306,12 @@ The following parameters are optional and included, if the `battery_life_type` i
   It results in a new battery \
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
-### [ReserveBattery](@id ext-EMRP-battery-ReserveBattery)
+### [[ReserveBattery](@extref EnergyModelsRenewableProducers.ReserveBattery)](@id ext-EMRP-battery-ReserveBattery)
 
-The individual fields of a `ReserveBattery` node are similar to a standarad `Battery` with two additional fields.
+The individual fields of a [`ReserveBattery`](@extref EnergyModelsRenewableProducers.ReserveBattery) node are similar to a standarad `Battery` with two additional fields.
 They are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-battery-fields-new)*.
 
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `ReserveBattery`.
 - **`reserve_up`**-(*`reserve_up`*) are the upwards reserve resources corresponding to the potential of the node to *deliver* reserve electricity to the system in a given operational period.
 - **`reserve_down`**-(*`reserve_down`*) are the downwards reserve resources corresponding to the potential of the node to *receive* reserve electricity from the system in a given operational period.
 

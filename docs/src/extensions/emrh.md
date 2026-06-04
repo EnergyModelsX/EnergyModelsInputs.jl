@@ -17,6 +17,15 @@ The field information for those types are given below.
     It is hence advised not to call the function  [`setup_case_model`](@ref) as the created JuMP model is not utilized within the receding horizon framework.
     Instead, you should call the function [`setup_case`](@ref) which only creates the [`EnergyModel`](@extref lib-pub-mod_data-types) and the [`Case`](@extref EnergyModelsBase lib-pub-case) types.
 
+## Index
+
+```@contents
+Pages = [
+    "emrh.md",
+]
+Depth = 2:3
+```
+
 ## [[Initial data](@extref EnergyModelsRecedingHorizon.InitData)](@id ext-EMRH-InitData)
 
 The individual fields of a `InitData` extension data are described in more detail in the *[documentation of `EnergyModelsRecedingHorizon`](@extref EnergyModelsRecedingHorizon how_to-adapt_elem-init)* and the *[respective docstring](@extref EnergyModelsRecedingHorizon.InitData)*.
@@ -38,7 +47,7 @@ This implies you can add `RecedingAccumulating` to the field *[`storage_behavior
 The creation of a receding horizon model type does not require any adjustments compared to the other energy model types.
 This implies that the only difference is that you should provide [`RecHorOperationalModel`](@extref EnergyModelsRecedingHorizon.RecHorOperationalModel) to the function [`setup_case`](@ref).
 
-## [[Future value types](@extref EnergyModelsRecedingHorizon man-fv)](@id ext-EMRH-fv)
+## [[Future value types](@extref EnergyModelsRecedingHorizon lib-pub-fut_val)](@id ext-EMRH-fv)
 
 The implementation of future values is requiring adjustments to your main `case.yml` file, similar to the implementation of `TransmissionMode`s and `Area`s *[as described in the corresponding section](@ref man-format-yaml-case)*.
 The new main identifier for future value types is `future_values` on the top level.
@@ -47,9 +56,9 @@ The new main identifier for future value types is `future_values` on the top lev
     The provided implementation allows theoretically to assign initial data to different subtypes of [`AbstractElement`](@extref EnergyModelsBase.AbstractElement), that is `Node`, `Link`, `Transmission`, or `Area`.
     It is however in the current stage limited by the implementation in `EnergyModelsRecedingHorizon` in which we only allow for assigning a future value to variables of `Node`s.
 
-### [[Storage end values](@extref EnergyModelsRecedingHorizon man-fv-sev)](@id ext-EMRH-fv-sev)
+### [[Storage end values](@extref EnergyModelsRecedingHorizon.StorageValueCuts)](@id ext-EMRH-fv-sev)
 
-The individual fields of a `StorageValueCuts` future value are described in more detail in the *[documentation of `EnergyModelsRecedingHorizon` and the corresponding docstrings](@extref EnergyModelsRecedingHorizon man-fv-sev)*.
+The individual fields of a [`StorageValueCuts`](@extref EnergyModelsRecedingHorizon.StorageValueCuts) future value are described in more detail in the *[documentation of `EnergyModelsRecedingHorizon` and the corresponding docstrings](@extref EnergyModelsRecedingHorizon man-fv-sev)*.
 
 - **`type`**-(*`-`*) is the used type of `FutureValue` with the composite type name, here `StorageValueCuts`.
 - **`element`**-(*`-`*) is the direct subtype of `AbstractElement` that is used for the `StorageValueCuts`.
@@ -113,9 +122,9 @@ Two individual cuts are provided for the set of cuts given by the following ineq
 !!! tip
     The actual equations and concept of storage end values is explained within *[the documentation of `EnergyModelsRecedingHorizon`](@extref EnergyModelsRecedingHorizon man-fv-sev)*.
 
-### [[Type end values](@extref EnergyModelsRecedingHorizon man-fv-tev)](@id ext-EMRH-fv-tev)
+### [[Type end values](@extref EnergyModelsRecedingHorizon.TypeFutureValue)](@id ext-EMRH-fv-tev)
 
-The individual fields of a `TypeFutureValue` are described in more detail in the *[documentation of `EnergyModelsRecedingHorizon` and the corresponding docstrings](@extref EnergyModelsRecedingHorizon man-fv-tev)*.
+The individual fields of a [`TypeFutureValue`](@extref EnergyModelsRecedingHorizon.TypeFutureValue) are described in more detail in the *[documentation of `EnergyModelsRecedingHorizon` and the corresponding docstrings](@extref EnergyModelsRecedingHorizon man-fv-tev)*.
 
 - **`type`**-(*`-`*) is the used type of `FutureValue` with the composite type name, here `TypeFutureValue`.
 - **`element`**-(*`-`*) is the direct subtype of `AbstractElement` that is used for the `TypeFutureValue`.

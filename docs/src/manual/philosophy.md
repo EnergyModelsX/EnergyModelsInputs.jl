@@ -192,6 +192,8 @@ The *deep* merge on the other hand, goes through the whole tree structure and on
        This caveat does not occur in every instance.
        We are currently uncertain when it may occur and when not.
        It is hence advised to follow the rules outlined above.
+    4. You cannot include the characters `&` or `<<:` in comments or element names if you use storylines with the *deep* configuration.
+       This problem is related to the approach chosen for overwritting the parameters in the *deep* configuration.
 
 !!! note "Using storylines"
     Storylines should not be confused with sensitivities.
