@@ -35,8 +35,15 @@ function EMInp.create_single_node(
     𝒫 = get_products(case_data)
     dir_data = data_path(case_data)
 
+    # Identify the storage behavior
+    if haskey(node_data, "storage_behavior")
+        stor_behavior = EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]
+    else
+        stor_behavior = EMCO2.AccumulatingStrategic
+    end
+
     # Create the node
-    return CO2Storage(
+    return CO2Storage{stor_behavior}(
         id,
         get_stor_params(
             EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],

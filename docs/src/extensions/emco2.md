@@ -39,6 +39,16 @@ The individual fields of a [`CO2Source`](@extref EnergyModelsCO2.CO2Source) node
 The individual fields of a [`CO2Storage`](@extref EnergyModelsCO2.CO2Storage) node are described in more detail in the *[documentation of `EnergyModelsCO2`](@extref EnergyModelsCO2 nodes-co2_storage)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `CO2Storage`.
+- **`storage_behavior`**-(*`-`*): the storage behaviour, see *[Storage Behavior](@extref EnergyModelsBase lib-pub-nodes-stor_behav)*. They are defined in `STORAGEBEHAVIOR_MAP`.\
+  The currently implemented strings are
+  [`AccumulatingEmissions`](@extref EnergyModelsBase.AccumulatingEmissions) and
+  [`AccumulatingStrategic`](@extref EnergyModelsCO2.AccumulatingStrategic).
+  !!! warning "StorageBehavior"
+      `CO2Storage` nodes do not require you to specify a `StorageBehavior`.
+      They are utilizing [`AccumulatingStrategic`](@extref EnergyModelsCO2.AccumulatingStrategic) if the `storage_behavior` is not specified.
+
+      [`Cyclic`](@extref EnergyModelsBase.Cyclic) storage behaviors cannot be used for `CO2Storage` as the node does not include an outflow.
+
 - **`charge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the charge capacity of the CO₂ storage node.
   They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
@@ -66,10 +76,6 @@ The individual fields of a [`CO2Storage`](@extref EnergyModelsCO2.CO2Storage) no
     Hence, [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar) cannot be used for `charge_parameters_type` and `level_parameters_type`.
     Additional parameters **must** be specified depending on the chosen parameter types.
     These parameters are described in detail in the *[section on storage parameter fields](@ref man-field_info-emb-node-RefStorage-stor_par)*.
-
-!!! warning "StorageBehavior"
-    `CO2Storage` nodes do not allow you to specify a `StorageBehavior`.
-    They are utilizing [`AccumulatingStrategic`](@extref EnergyModelsCO2.AccumulatingStrategic) through an external constructor .
 
 ## [[CO2 retrofit nodes](@extref EnergyModelsCO2 lib-pub-node-retrofit)](@id ext-EMCO2-CCS_retrofit)
 
