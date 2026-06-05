@@ -23,6 +23,7 @@ function __init__()
     EMInp.NODE_MAP["RefNetworkNodeRetrofit"] = RefNetworkNodeRetrofit
     EMInp.NODE_MAP["CCSRetroFit"] = CCSRetroFit
     EMInp.EMISSIONSDATA_MAP["CaptureFlueGas"] = CaptureFlueGas
+    EMInp.STORAGEBEHAVIOR_MAP["AccumulatingStrategic"] = EMCO2.AccumulatingStrategic
 end
 
 end

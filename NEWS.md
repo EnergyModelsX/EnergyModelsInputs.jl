@@ -1,6 +1,6 @@
 # Release notes
 
-## Unversioned
+## Version 0.8.1 (2026-06-05)
 
 ### Documentation
 
@@ -13,6 +13,7 @@
 ### Enhancements
 
 * Added the potential for a single point for path definitions for time profiles.
+* Allow for `storage_behavior` for `CO2Storage`.
 
 ## Version 0.8.0 (2026-04-17)
 
