@@ -291,6 +291,58 @@
         rm("t_test.csv")
     end
 
+    # Partition time profile structure
+    function test_part(ts)
+        tp_read = time_profile("t_part.csv", ts, dir_src)
+        tp_hard = StrategicProfile([
+            RepresentativeProfile([
+                ScenarioProfile([
+                    FixedProfile(1111),
+                    PartitionProfile([1121, 1122]),
+                ]),
+                PartitionProfile([1211, 1212]),
+            ]),
+            ScenarioProfile([
+                PartitionProfile([2111, 2112]),
+                PartitionProfile([2121, 2122]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([
+                    PartitionProfile([3111, 3112]),
+                    PartitionProfile([3121, 3122]),
+                ]),
+                ScenarioProfile([
+                    PartitionProfile([3211, 3212]),
+                    PartitionProfile([3221, 3222]),
+                ]),
+            ]),
+            RepresentativeProfile([
+                ScenarioProfile([
+                    PartitionProfile([4111, 4112]),
+                    PartitionProfile([4121, 4122]),
+                ]),
+                ScenarioProfile([
+                    PartitionProfile([4211, 4212]),
+                    PartitionProfile([4221, 4222]),
+                ]),
+            ]),
+        ])
+        part_prof = StrategicProfile([
+            RepresentativeProfile([ScenarioProfile([4,  2]), FixedProfile(2)]),
+            FixedProfile(2),
+            FixedProfile(2),
+            FixedProfile(2),
+        ])
+        @test isa(tp_read, StrategicProfile{Int64, TimeProfile{Int64}})
+        @test all(tp_read[t] == tp_hard[t] for t ∈ partition_duration(ts, part_prof))
+
+        EMInp.profile_to_csv(tp_hard, "t_test.csv", ["#"])
+        tp_write = time_profile("t_test.csv", ts, "")
+        @test isa(tp_write, StrategicProfile{Int64, TimeProfile{Int64}})
+        @test all(tp_read[t]== tp_write[t] for t ∈ partition_duration(ts, part_prof))
+        rm("t_test.csv")
+    end
+
     # StrategicStochasticProfile{OperationalProfile}
     function test_tree(ts)
         tp_read = time_profile("t_strat_tree.csv", ts, dir_src)
@@ -364,6 +416,7 @@
     test_sprpscp(ts)
     test_sprpscpop(ts)
     test_mixed(ts)
+    test_part(ts)
 
     # TwoLevelTree structure with SimpleTimes
     ts = TwoLevelTree(1, [2, 2, 1], SimpleTimes(4, 1))

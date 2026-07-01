@@ -157,15 +157,15 @@ function _time_profile(df::DataFrame, ts::SimpleTimes)
         error("The filtered DataFrame does not contain any values in the 'val' column.")
     end
 
-    if "op" in names(df)
-        if length(vals) == 1
-            return FixedProfile(vals[1])
-        else
-            return OperationalProfile(vals)
-        end
+    if length(vals) == 1
+        return FixedProfile(vals[1])
+    elseif "op" in names(df)
+        return OperationalProfile(vals)
+    elseif "part" in names(df)
+        return PartitionProfile(vals)
+    else
+        return FixedProfile(vals[1])
     end
-
-    return FixedProfile(vals[1])
 end
 
 time_profile(x::Real, ts::TimeStructure, _::String) = FixedProfile(x)
