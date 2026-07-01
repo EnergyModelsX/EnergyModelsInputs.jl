@@ -284,10 +284,11 @@
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
 
 
-        EMInp.profile_to_csv(tp_hard, "test.csv", ["#"])
-        tp_write = time_profile("test.csv", ts, "")
+        EMInp.profile_to_csv(tp_hard, "t_test.csv", ["#"])
+        tp_write = time_profile("t_test.csv", ts, "")
+        @test isa(tp_write, StrategicProfile{Int64, TimeProfile{Int64}})
         @test all(tp_read[t]== tp_write[t] for t ∈ ts)
-        rm("test.csv")
+        rm("t_test.csv")
     end
 
     # StrategicStochasticProfile{OperationalProfile}
@@ -300,9 +301,14 @@
             [op+300, op+310, op+320, op+330],
             [op+400, op+410, op+420, op+430],
         ])
-
         @test isa(tp_read, StrategicStochasticProfile{Int64, OperationalProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+
+        EMInp.profile_to_csv(tp_hard, "t_test.csv", ["#"])
+        tp_write = time_profile("t_test.csv", ts, "")
+        @test isa(tp_write, StrategicStochasticProfile{Int64, OperationalProfile{Int64}})
+        @test all(tp_write[t] == tp_hard[t] for t ∈ ts)
+        rm("t_test.csv")
     end
 
     # SimpleTimes Structure
