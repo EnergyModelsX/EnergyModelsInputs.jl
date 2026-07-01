@@ -357,7 +357,7 @@ function profile_to_csv(
     df = profile_to_df(profile)
 
     # Sort the columns in the desired order
-    desired_order = ["sp", "rp", "scp", "op", "val"]
+    desired_order = ["sp", "branch", "rp", "scp", "op", "val"]
     cols = intersect(desired_order, names(df))
 
     # Write the metadata and profile to a CSV file
@@ -375,6 +375,16 @@ end
 
 Converts a `TimeProfile` into a `DataFrame`.
 """
+function profile_to_df(profile::StrategicStochasticProfile)
+    dfs::Vector{DataFrame} = []
+    for (sp, subval) ∈ enumerate(profile.vals), (branch, val) ∈ enumerate(subval)
+        df = profile_to_df(val)
+        insertcols!(df, 1, :branch => branch)
+        insertcols!(df, 1, :sp => sp)
+        push!(dfs, df)
+    end
+    return coalesce.(vcat(dfs...; cols = :union), 1)
+end
 function profile_to_df(profile::StrategicProfile)
     dfs::Vector{DataFrame} = []
     for (sp, val) ∈ enumerate(profile.vals)

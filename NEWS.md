@@ -1,5 +1,11 @@
 # Release notes
 
+## Version 0.8.2 (2026-07-01)
+
+### Enhancements
+
+* Add support for writing a `StrategicStochasticProfile` to a CSV file.
+
 ## Version 0.8.1 (2026-06-05)
 
 ### Documentation
