@@ -357,7 +357,7 @@ function profile_to_csv(
     df = profile_to_df(profile)
 
     # Sort the columns in the desired order
-    desired_order = ["sp", "branch", "rp", "scp", "op", "val"]
+    desired_order = ["sp", "branch", "rp", "scp", "part", "op", "val"]
     cols = intersect(desired_order, names(df))
 
     # Write the metadata and profile to a CSV file
@@ -412,6 +412,10 @@ function profile_to_df(profile::ScenarioProfile)
     end
     return coalesce.(vcat(dfs...; cols = :union), 1)
 end
+function profile_to_df(profile::PartitionProfile)
+    return DataFrame(part=1:length(profile.vals), val=profile.vals)
+end
+
 function profile_to_df(profile::OperationalProfile)
     return DataFrame(op=1:length(profile.vals), val=profile.vals)
 end
