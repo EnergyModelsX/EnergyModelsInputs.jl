@@ -1,14 +1,14 @@
 # [Update your model to the latest versions](@id how_to-update)
 
 `EnergyModelsInputs` is still in a pre-release version.
-Hence, there are frequently breaking changes occuring, although we plan to keep backwards compatibility.
+Hence, there are frequently breaking changes occurring, although we plan to keep backwards compatibility.
 This document is designed to provide users with information regarding how they have to adjust their models to keep compatibility to the latest changes.
 
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 
 ### [Scheduling constraints types](@id how_to-update-06-sched_con)
 
-We reworked the [`ScheduleConstraint`](@extref EnergyModelsRenewableProducers.ScheduleConstraint) introduced through `EnergyModelsRenewableProduces` as it was not able to include two different types of [`ScheduleConstraint`](@extref EnergyModelsRenewableProducers.ScheduleConstraint).
+We reworked the [`ScheduleConstraint`](@extref EnergyModelsRenewableProducers.ScheduleConstraint) introduced through `EnergyModelsRenewableProducers` as it was not able to include two different types of [`ScheduleConstraint`](@extref EnergyModelsRenewableProducers.ScheduleConstraint).
 
 To this end, we changed the naming of the following fields depending on the chosen `schedule_type`.
 Furthermore, the field `schedule_type` is no longer required.
@@ -82,12 +82,12 @@ The following resources were renamed
 | :------- | :------- | :------ |
 | `stored_resource` | `resource_stored` | `EnergyModelsBase` (all storage utilization) |
 | `water_resource` | `resource_water` | `EnergyModelsRenewableProducers` |
-| `electricity_resource` | `resource_electricity` | `EnergyModelsRenewableProducers` and `EnergyModelsHyderogen` |
+| `electricity_resource` | `resource_electricity` | `EnergyModelsRenewableProducers` and `EnergyModelsHydrogen` |
 | `co2_proxy_resource` | `resource_co2_proxy` | `EnergyModelsCO2` |
 | `heat_resource` | `resource_heat` | `EnergyModelsHeat` |
 | `driving_force_resource` | `resource_driving_force` | `EnergyModelsHeat` |
 
-In practice, you can replace in your input files all used values through the replace all functionality (`CRTL+SHIFT+H` on Windows, `CMD+SHIFT+H` on Mac).
+In practice, you can replace in your input files all used values through the replace all functionality (`CTRL+SHIFT+H` on Windows, `CMD+SHIFT+H` on Mac).
 
 !!! warning "Using functions"
     If you utilize in your code some of the functions provided in the different packages for extracting the fields, you must be careful not to replace these.
@@ -95,7 +95,7 @@ In practice, you can replace in your input files all used values through the rep
 
 ### [`Storyline` changes](@id how_to-update-06-story)
 
-We introduces some changes to the storyline concepts.
+We introduced some changes to the storyline concepts.
 We allow now for a different name for the `Default` folder and renamed RefStoryline to [`Storyline`](@ref).
 
 The potential for a different name for the default folder is introduced through the [`BaseStoryline`](@ref).
@@ -103,7 +103,7 @@ If you do not provide an input, that is do not include it to the functions [`set
 You can however also pass an argument as string to [`BaseStoryline`](@ref) and add it as input to [`setup_case`](@ref) or [`setup_case_model`](@ref).
 This string corresponds then to the folder of your default case data.
 
-If you have changed the name for your default folder, you must also provde the name to a [`Storyline`](@ref) as second argument.
+If you have changed the name for your default folder, you must also provide the name to a [`Storyline`](@ref) as second argument.
 
 !!! note "`RefStoryline` to `Storyline`"
     While the naming changes are not breaking as we provide constructor, we highly encourage you to replace `RefStoryline` with `Storyline` in your model to adjust for the changes.

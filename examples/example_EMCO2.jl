@@ -51,9 +51,8 @@ optimize!(m)
 """
     process_co2_retrofit_results(m, case)
 
-Function for processing the results to be represented in the a table afterwards.
+Function for processing the results to be represented in a table afterwards.
 """
-
 function process_co2_retrofit_results(m, case)
     # Extract the nodes and resources from the data
     𝒩 = get_nodes(case)
@@ -93,9 +92,9 @@ function process_co2_retrofit_results(m, case)
     # Set up the individual named tuples as a single named tuple
     table = [
         (
-            t=repr(con_1.t), ccgt_c02_out=round(Int64, con_1.outlet),
+            t=repr(con_1.t), ccgt_CO2_out=round(Int64, con_1.outlet),
             ccs_ng_in=round(Int64, con_2.inlet),
-            ccs_C02_out=round(con_3.outlet; digits=2),
+            ccs_CO2_out=round(con_3.outlet; digits=2),
         ) for (con_1, con_2, con_3) ∈ zip(ccgt_out, ccs_in, ccs_out)
     ]
     return table
@@ -109,6 +108,6 @@ table = process_co2_retrofit_results(m, case)
     "The results show that the CO₂ capture node requires 1 MWh NG/t CO₂. The total\n" *
     "captured CO₂ is larger than the inlet flow to the CCS node as we also capture\n" *
     "CO₂ from the natural gas feed corresponding to 0.2 x 166 = 33.2.\n" *
-    "The final capture rate of 90 % is them applied to both CO₂ streams."
+    "The final capture rate of 90 % is then applied to both CO₂ streams."
 )
 pretty_table(table)

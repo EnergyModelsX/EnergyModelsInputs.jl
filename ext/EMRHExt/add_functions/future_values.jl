@@ -43,13 +43,13 @@ end
         modeltype::EnergyModel,
     )
 
-Returns a single future value of the given `fv_type` with the data provided in future value.
+Returns a single future value of the given `fv_type` with the data provided in `fv_data`.
 The function can be redispatched for specific storylines or cases.
 
 # Arguments
 - `fv_type::Type{...}` is the corresponding future value type. If you specify a new future
   value, you have to change the dispatch to, *e.g.*, `Type{TypeFutureValue}` for a
-  `TypeFutureValue`future value.
+  `TypeFutureValue` future value.
 - `id` is the name/id of the future value type.
 - `fv_data::Dict` is the dictionary with the specific information of the future value.
 - `𝒩::Vector{<:EMB.Node}` is the vector of `Node`s in the case study.

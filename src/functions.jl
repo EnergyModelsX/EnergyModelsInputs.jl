@@ -8,8 +8,8 @@
         keep_tmp_files::Bool = false,
     )
 
-The function is used to create an instance of the model. Case creation includes data reading,
-model creation and optimization.
+The function is used to create an instance of the model. Case creation includes data reading
+and model creation.
 
 # Arguments
 - `datafolder::String` is the datafolder with the input YAML files.
@@ -22,14 +22,14 @@ model creation and optimization.
 - `casetype::AbstractInputCase` is the considered case.
 
 # Keyword arguments
-- `keep_tmp_files::Bool = false` is a keyword argument specifting whether the merged files
+- `keep_tmp_files::Bool = false` is a keyword argument specifying whether the merged files
   should be kept or not. If `true`, the path to that folder is given as an additional output.
 
 # Returns
 - `m` is a JuMP model based on the input files.
 - `case` is a [`Case`](@extref EnergyModelsBase.Case) as used within `EnergyModelsX`.
 - `modeltype` is an [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance, based only
-  the provided `type_of_model`.
+  on the provided `type_of_model`.
 - `merge_folder` is the directory of the merged files, if `keep_tmp_files=true`.
 """
 function setup_case_model(
@@ -80,7 +80,7 @@ end
     )
 
 The function is used to create an instance of the case and the modeltype. Case creation
-includes data reading and [`Case`](@extref EnergyModelsBase.Case).
+includes data reading and the creation of the [`Case`](@extref EnergyModelsBase.Case).
 
 # Arguments
 - `datafolder::String` is the datafolder with the input YAML files.
@@ -93,13 +93,13 @@ includes data reading and [`Case`](@extref EnergyModelsBase.Case).
 - `casetype::AbstractInputCase` is the considered case.
 
 # Keyword arguments
-- `keep_tmp_files::Bool = false` is a keyword argument specifting whether the merged files
+- `keep_tmp_files::Bool = false` is a keyword argument specifying whether the merged files
   should be kept or not. If `true`, the path to that folder is given as an additional output.
 
 # Returns
 - `case` is a [`Case`](@extref EnergyModelsBase.Case) as used within `EnergyModelsX`.
 - `modeltype` is an [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance, based only
-  the provided `type_of_model`.
+  on the provided `type_of_model`.
 - `merge_folder` is the directory of the merged files, if `keep_tmp_files=true`.
 """
 function setup_case(
@@ -150,7 +150,7 @@ end
 
 """
     create_casedata(
-        folder::String,
+        dir_src::String,
         type_of_model::Type{<:EnergyModel},
         𝒯::TimeStructure,
         storyline::AbstractStoryline,
@@ -162,11 +162,10 @@ Create a [`CaseData`](@ref) object by merging input files from a default directo
 specific directory.
 
 # Arguments
-- `folder::String` is the root directory containing the default and storyline-specific
+- `dir_src::String` is the root directory containing the default and storyline-specific
   directories.
 - `type_of_model::Type{<:EnergyModel}` is the type of the model to run, *e.g.*,
   [`OperationalModel`](@extref EnergyModelsBase.EnergyModel).
-- `casename::String` is the name of the case description file (without the .yml extension).
 - `𝒯::TimeStructure` is the chosen time structure.
 - `storyline::AbstractStoryline` is the storyline object.
 - `casetype::AbstractInputCase` is the type of the case object.
@@ -176,7 +175,7 @@ specific directory.
   permanent directory.
 
 # Returns
-- `casedata` is a [`CaseData`](@ref) object containing the case data correspondiong to the
+- `casedata` is a [`CaseData`](@ref) object containing the case data corresponding to the
   merged data of default and the storyline.
 - `dir_dest` is the path to the directory where the merged files are stored.
 """
@@ -254,7 +253,7 @@ and the storyline.
 The default behavior returns a [`CaseDesc`](@ref) utilizing the stored values of the keys
 `"techs"` and `"links"` (if present) to return a [`CaseDesc`](@ref).
 
-If the input is limited to a dictionary, it utilizes the default behavior
+If the input is limited to a dictionary, it utilizes the default behavior.
 
 # Arguments
 - `data::Dict` is the data loaded from the merged YAML file.
@@ -320,7 +319,7 @@ end
 Returns an instance of [`Case`](@extref EnergyModelsBase.Case) which can be used for a model
 in `EnergyModelsX`.
 
-The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`same
+The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`s
 and `Link`s. The function can be extended through the model type.
 """
 function create_case(casedata::AbstractCaseData, modeltype::EnergyModel)

@@ -34,8 +34,8 @@ end
 
 """
     _to_dict(node::EMB.Node, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
-    _to_dict(node::Link, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
-    _to_dict(node::Resource, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    _to_dict(link::Link, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    _to_dict(res::Resource, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
 
 Converts a `Node`, `Link` or a `Resource` to a YAML representation.
 The `misc` dictionary contains additional information for creating csv-files if needed.
@@ -223,7 +223,6 @@ end
 """
     add_fields_input_map!(
         yaml_data::OrderedDict,
-        inp_map::Function,
         inv_element::Any,
         element::Any,
         misc::Dict,

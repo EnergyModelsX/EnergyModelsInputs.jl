@@ -3,7 +3,7 @@
     resource_dict(dict::Dict, 𝒫::Array{<:Resource}, 𝒯::TimeStructure, dir_data::String)
 
 Returns a dictionary with the resources specified as keys and the corresponding values as
-either a value or as `TimeProfile` if the time structure `𝒯` and the data directroy `dir_data`
+either a value or as `TimeProfile` if the time structure `𝒯` and the data directory `dir_data`
 are specified.
 """
 function resource_dict(dict::Dict, 𝒫::Array{<:Resource})
@@ -77,6 +77,7 @@ type of the input `x`:
   - **`branch`**: The `TimeProfile` has variations in the branches of a strategic period.
   - **`rp`**: The `TimeProfile` has variations in representative periods.
   - **`scp`**: The `TimeProfile` has variations in operational scenarios.
+  - **`part`**: The `TimeProfile` has variations in partitions of operational periods.
   - **`op`**: The `TimeProfile` has variations in operational periods.
 - **`x::Real`**: A `FixedProfile(x)`.
 - **`x::Vector{<:Real}`**: A `StrategicProfile(x)`.

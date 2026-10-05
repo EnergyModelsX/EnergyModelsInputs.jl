@@ -66,7 +66,7 @@ end
 """
     EMInp.input_map(node::HydrogenStorage)
 
-Create a map of functions that can be used to generate the fields of a `node::HydrogenStorage`.
+Create a map of functions that can be used to generate the fields of a `HydrogenStorage`.
 """
 function EMInp.input_map(node::HydrogenStorage)
     map = OrderedDict{String,Any}(

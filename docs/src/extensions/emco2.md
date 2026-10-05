@@ -16,7 +16,7 @@ Depth = 2:2
 
 The individual fields of a [`CO2Source`](@extref EnergyModelsCO2.CO2Source) node are described in more detail in the *[documentation of `EnergyModelsCO2`](@extref EnergyModelsCO2 nodes-co2_source)*.
 
-- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here  `CO2Source`.
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `CO2Source`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
@@ -31,7 +31,7 @@ The individual fields of a [`CO2Source`](@extref EnergyModelsCO2.CO2Source) node
   The currently implemented string is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
 
 !!! tip "Fields"
-    `CO2Source` nodes have the same fields as `RefSource` nodes, as described *[on the corresponding page](@ref man-field_info-emb-node-RefSource).
+    `CO2Source` nodes have the same fields as `RefSource` nodes, as described *[on the corresponding page](@ref man-field_info-emb-node-RefSource)*.
     The difference is that a `CO2Source` allows for CO₂ as output.
 
 ## [[CO2Storage](@extref EnergyModelsCO2.CO2Storage)](@id ext-EMCO2-co2_storage)
@@ -64,7 +64,7 @@ The individual fields of a [`CO2Storage`](@extref EnergyModelsCO2.CO2Storage) no
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar), and
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
-- **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
+- **`input`**-(*`input`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
@@ -82,7 +82,7 @@ The individual fields of a [`CO2Storage`](@extref EnergyModelsCO2.CO2Storage) no
 The individual fields of a [`RefNetworkNodeRetrofit`](@extref EnergyModelsCO2.RefNetworkNodeRetrofit) and [`CCSRetroFit`](@extref EnergyModelsCO2.CCSRetroFit) node are described in more detail in the *[documentation of `EnergyModelsCO2`](@extref EnergyModelsCO2 nodes-CCS_retrofit)*.
 The fields are the same for both node types.
 
-- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here  `RefNetworkNode`.
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `RefNetworkNodeRetrofit` or `CCSRetroFit`.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
@@ -91,7 +91,7 @@ The fields are the same for both node types.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`input`**-(*`input`*) are the input `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
-- **`resource_co2_proxy`**-(*`co2_proxy`) is the proxy resource used for CO₂ to avoid problems.
+- **`resource_co2_proxy`**-(*`co2_proxy`*) is the proxy resource used for CO₂ to avoid problems.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\

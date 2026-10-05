@@ -14,8 +14,8 @@ The field information for those types are given below.
 
 !!! note "Function usage"
     The receding horizon functionality works different compared to the other packages.
-    It is hence advised not to call the function  [`setup_case_model`](@ref) as the created JuMP model is not utilized within the receding horizon framework.
-    Instead, you should call the function [`setup_case`](@ref) which only creates the [`EnergyModel`](@extref lib-pub-mod_data-types) and the [`Case`](@extref EnergyModelsBase lib-pub-case) types.
+    It is hence advised not to call the function [`setup_case_model`](@ref) as the created JuMP model is not utilized within the receding horizon framework.
+    Instead, you should call the function [`setup_case`](@ref) which only creates the [`EnergyModel`](@extref EnergyModelsBase lib-pub-mod_data-types) and the [`Case`](@extref EnergyModelsBase lib-pub-case) types.
 
 ## Index
 
@@ -34,7 +34,7 @@ The included type can be utilized for all subtypes of [`AbstractElement`](@extre
 The following points are important when including an `InitData` extension data:
 
 - The `InitData` type must be introduced in the `additional_data` field as `InitialData`
-- **`initial_data_value`**-(*`init_val_dict`*) is a dictionary with the variable that has intiial data as key and the initial value for the variable as value.
+- **`initial_data_value`**-(*`init_val_dict`*) is a dictionary with the variable that has initial data as key and the initial value for the variable as value.
   Dictionaries are introduced through a separate line with an additional indent in the YAML file.
 
 ## [[Receding accumulating](@extref EnergyModelsRecedingHorizon.RecedingAccumulating)](@id ext-EMRH-stor_behav)
@@ -53,7 +53,7 @@ The implementation of future values is requiring adjustments to your main `case.
 The new main identifier for future value types is `future_values` on the top level.
 
 !!! warning "Future values of abstract elements"
-    The provided implementation allows theoretically to assign initial data to different subtypes of [`AbstractElement`](@extref EnergyModelsBase.AbstractElement), that is `Node`, `Link`, `Transmission`, or `Area`.
+    The provided implementation allows theoretically to assign a future value to different subtypes of [`AbstractElement`](@extref EnergyModelsBase.AbstractElement), that is `Node`, `Link`, `Transmission`, or `Area`.
     It is however in the current stage limited by the implementation in `EnergyModelsRecedingHorizon` in which we only allow for assigning a future value to variables of `Node`s.
 
 ### [[Storage end values](@extref EnergyModelsRecedingHorizon.StorageValueCuts)](@id ext-EMRH-fv-sev)
@@ -75,11 +75,11 @@ The individual fields of a [`StorageValueCuts`](@extref EnergyModelsRecedingHori
   It can be provided through two approaches, either using a `Vector` in which you explicitly state all coefficients and bounds or two individual fields pointing towards the CSV files:
   1. Vector based approach:\
      Each individual cut (entry of the vector) has the following fields:
-     - **`coefficients`**-(*`coeffs`*) are the cut coefficients for the individual storages that are included for calculating the  future value based on the storage level.
+     - **`coefficients`**-(*`coeffs`*) are the cut coefficients for the individual storages that are included for calculating the future value based on the storage level.
        The coefficients are provided as dictionary in the YAML file with the keys representing the `id` of the storage and the value within the cut equation.
      - **`bound`**-(*`rhs`*) is the right hand side constant for the specific cut.
   2. Field based approach:\
-     You must specify the following fields as a subfield to `cut`:
+     You must specify the following fields as a subfield to `cuts`:
      - **`coefficients`**-(*`coeffs`*) with the relative directory of the CSV file.
        The CSV file must have the header `cut` corresponding to a unique value representing the cut, `element` corresponding to the `id` of the storage for which this row is applying, and `value` corresponding to the cut coefficient.
        It is possible to have multiple elements for the same cut.
@@ -145,8 +145,8 @@ future_values:
       cap_use: 10
 ```
 
-The storage results in an end value for all `RefSink` subtypes for the variable ``\texttt{cap_use}``.
-This implies that the utlization of a `RefSink` in the last operational period is penalized by a value of 10.
+This excerpt results in an end value for all `RefSink` subtypes for the variable ``\texttt{cap_use}``.
+This implies that the utilization of a `RefSink` in the last operational period is penalized by a value of 10.
 
 ```math
 \texttt{future\_value}[v] = \sum_{n ∈ N^{\text{RefSink}}} 10 \sum_{n \in N^{sub}} \texttt{cap_use}(n, last(t))

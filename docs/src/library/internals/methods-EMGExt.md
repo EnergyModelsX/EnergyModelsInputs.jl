@@ -15,7 +15,7 @@ CurrentModule =
 
 ### [Extension methods](@id lib-int-EMGExt-ext-ext)
 
-The following functions are incoporated for adding all instances for a given type:
+The following functions are incorporated for adding all instances for a given type:
 
 ```@docs
 create_areas_nodes_links

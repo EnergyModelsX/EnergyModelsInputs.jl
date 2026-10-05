@@ -47,7 +47,7 @@ function create_links(
 end
 
 """
-    create_single_link(from::EMB.Node, to::EMB.Node, case_desc)
+    create_single_link(from::EMB.Node, to::EMB.Node)
     create_single_link(
         link_type::Type{<:Link},
         from::EMB.Node,
@@ -58,9 +58,9 @@ end
         modeltype::EnergyModel,
     )
 
-Returns a `Vector{<:Link}` for the link between two nodes. Depending on the chosen input,
-it either creates a [`Direct`](@extref EnergyModelsBase.Direct) for the connections to the
-`Availability` node, or the specified `link_type`.
+Returns a `Link` between two nodes. Depending on the chosen input, it either creates a
+[`Direct`](@extref EnergyModelsBase.Direct) for the connections to the `Availability` node,
+or the specified `link_type`.
 
 If the `link_type` is not specified, it returns a simple [`Direct`](@extref EnergyModelsBase.Direct)
 link. This case is only relevant for connections to the `Availability` node.

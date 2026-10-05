@@ -48,7 +48,7 @@ case.misc[:horizons] = ℋ
 """
     process_future_value_results(res_full, res_emrh, case)
 
-Function for processing the results to be represented in the a table afterwards.
+Function for processing the results to be represented in a table afterwards.
 """
 function process_future_value_results(res_full, res_emrh, case)
     # Extract individual values from the case structure
@@ -88,7 +88,7 @@ res_emrh = run_model_rh(case, modeltype, optimizer);
 buy, sell, lvl = process_future_value_results(res_full, res_emrh, case)
 
 @info "The following tables compare both the full (with the future value) and the\n" *
-    "receding horizon problem with and inclusion of the future value.\n" *
+    "receding horizon problem with an inclusion of the future value.\n" *
     "The problem is solved 6 times in the receding horizon framework."
 @info "Buying from the market"
 pretty_table(buy)

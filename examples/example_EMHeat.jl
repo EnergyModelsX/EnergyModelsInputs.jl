@@ -19,7 +19,7 @@ using PrettyTables
 const EMInp = EnergyModelsInputs
 optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
 
-# The example is based on the example `district_heating.jl` of `EnergymodelsHeat`:
+# The example is based on the example `district_heating.jl` of `EnergyModelsHeat`:
 #   https://github.com/EnergyModelsX/EnergyModelsHeat.jl/blob/main/examples/district_heating.jl
 # The data for model is located in the folder `data/EMHeat/Default`
 datafolder = joinpath(pkgdir(EnergyModelsInputs), "examples", "data", "EMHeat")
@@ -52,7 +52,7 @@ optimize!(m)
 """
     process_district_heating_results(m, case)
 
-Function for processing the results to be represented in the a table afterwards.
+Function for processing the results to be represented in a table afterwards.
 """
 function process_district_heating_results(m, case)
     # Extract all nodes
@@ -140,7 +140,7 @@ pretty_table(table[1:4])
 
 @info(
     "Operational periods 5-8:\n" *
-    "The heat pump is used at maximum to satisfy the deman while in period 8 its utilization \n" *
+    "The heat pump is used at maximum to satisfy the demand while in period 8 its utilization \n" *
     "exceeds the demand to increase the storage level of the TES at the maximum charge capacity."
 )
 pretty_table(table[5:8])

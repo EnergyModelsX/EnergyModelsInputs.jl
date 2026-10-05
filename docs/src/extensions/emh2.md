@@ -80,8 +80,8 @@ The individual fields of a [`SimpleHydrogenStorage`](@extref EnergyModelsHydroge
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`discharge_to_charge`**-(*`discharge_charge`*) is the ratio between the charge capacity and the discharge usage.
-- **`level_to_charge`**-(*`level_charge`*) is ratio between the maximum installed level and the charge capacities.
-  It is used for checking the node or, if investments, are included, to provide an upper bound on the potential investments in the charge capacity.
+- **`level_to_charge`**-(*`level_charge`*) is the ratio between the maximum installed level and the charge capacities.
+  It is used for checking the node or, if investments are included, to provide an upper bound on the potential investments in the charge capacity.
 
 !!! note "Fields for storage parameters"
     `SimpleHydrogenStorage` nodes require the specification of a capacity for charge and level parameters.
@@ -124,8 +124,8 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
   If you add a value, you also have to add the corresponding lines as outlined in *[Investment data for `Storage`](@ref man-field_info-emi-invdata-invdatastorage)*.
   The currently implemented string is `StorageInvestmentData` (if `EnergyModelsInvestments` is loaded).
 - **`discharge_to_charge`**-(*`discharge_charge`*) is the ratio between the charge capacity and the discharge usage.
-- **`level_to_charge`**-(*`level_charge`*) is ratio between the maximum installed level and the charge capacities.
-  It is used for checking the node or, if investments, are included, to provide an upper bound on the potential investments in the charge capacity.
+- **`level_to_charge`**-(*`level_charge`*) is the ratio between the maximum installed level and the charge capacities.
+  It is used for checking the node or, if investments are included, to provide an upper bound on the potential investments in the charge capacity.
 - **`pressure_minimum`**-(*`p_min`*) is the minimum pressure of the hydrogen storage.
 - **`pressure_charge`**-(*`p_charge`*) is the charging pressure of the hydrogen storage.
 - **`pressure_maximum`**-(*`p_max`*) is the maximum pressure of the hydrogen storage.
@@ -140,20 +140,20 @@ The individual fields of a [`HydrogenStorage`](@extref EnergyModelsHydrogen.Hydr
 
 The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer) node are described in more detail in the *[documentation of `EnergyModelsHydrogen`](@extref EnergyModelsHydrogen nodes-ref)*.
 
-- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here  `Reformer`.
+- **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `Reformer`.
 - **`load_limits_type`**-(*`-`*) is the used type for the load limits.
   The type is defined in `LOAD_MAP`.\
   The currently implemented string is
   [`LoadLimits`](@extref EnergyModelsHydrogen.LoadLimits) corresponding to both an upper and a lower limit.
 - **`ramp_parameter_type`**-(*`-`*) is the used type for the ramping constraints.
-  The type is defined in `Ramp_MAP`.\
-  The currently implemented string is
+  The type is defined in `RAMP_MAP`.\
+  The currently implemented strings are
   [`RampBi`](@extref EnergyModelsHydrogen.RampBi),
   [`RampUp`](@extref EnergyModelsHydrogen.RampUp),
   [`RampDown`](@extref EnergyModelsHydrogen.RampDown), and
   [`RampNone`](@extref EnergyModelsHydrogen.RampNone).
   If the value is not specified, it is assumed that no ramping constraints are included.
-  This is also explained in the *[documentation](@extref EnergyModelsHydrogen lib-pub-add-ramping)*
+  This is also explained in the *[documentation](@extref EnergyModelsHydrogen lib-pub-add-ramping)*.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_variable`**-(*`opex_var`*) is the variable operating expense per energy unit produced.\
@@ -165,27 +165,28 @@ The individual fields of a [`Reformer`](@extref EnergyModelsHydrogen.Reformer) n
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)* and *[additional emission data](@ref man-field_info-emb-emdata)*.\
-  The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded)
-- **`minimum_load`**-(*`min`* of the `LoadLimit` type) is the minimum load at which the electrolyzer unit must operate.
-  As an alternative, the electrolyzer can also be turned off entirely.
-- **`maximum_load`**-(*`max`* of the `LoadLimit` type) is the maximum load at which the electrolyzer unit can operate.
+  The currently implemented strings are `EmissionsData` and `InvestmentData` (if `EnergyModelsInvestments` is loaded).
+- **`minimum_load`**-(*`min`* of the `LoadLimit` type) is the minimum load at which the reformer unit must operate.
+  As an alternative, the reformer can also be turned off entirely.
+- **`maximum_load`**-(*`max`* of the `LoadLimit` type) is the maximum load at which the reformer unit can operate.
 - **`commit_startup_OPEX`**-(*`opex`* of the `CommitParameters` type) is the fixed operating expense when the reformer is starting up.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`commit_startup_time`**-(*`opex`* of the `CommitParameters` type) is the required time for starting the process.\
+- **`commit_startup_time`**-(*`time`* of the `CommitParameters` type) is the required time for starting the process.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`commit_shutdown_OPEX`**-(*`opex`* of the `CommitParameters` type) is the fixed operating expense when the reformer is shutting down.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`commit_shutdown_time`**-(*`opex`* of the `CommitParameters` type) is the required time for shutting the process down.\
+- **`commit_shutdown_time`**-(*`time`* of the `CommitParameters` type) is the required time for shutting the process down.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`commit_offline_OPEX`**-(*`opex`* of the `CommitParameters` type) is the fixed operating expense when the reformer is offline.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`commit_offline_time`**-(*`opex`* of the `CommitParameters` type) is the minimum required time in offline state.\
+- **`commit_offline_time`**-(*`time`* of the `CommitParameters` type) is the minimum required time in offline state.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-Depending on the the chosen ramp `ramp_parameter_type`, you can also specify:
+
+Depending on the chosen `ramp_parameter_type`, you can also specify:
 
 - **`ramp_limit_up`**-(*`up`* of the `AbstractRampParameters` type) is the limit for a relative increase in capacity utilization.
 - **`ramp_limit_down`**-(*`down`* of the `AbstractRampParameters` type) is the limit for a relative decrease in capacity utilization.
-- **`ramp_limit`**-(*`up`* and *`down`* of the `AbstractRampParameters` type) is the input of you want to specify a single limit for both up and down ramping.
+- **`ramp_limit`**-(*`up`* and *`down`* of the `AbstractRampParameters` type) is the input if you want to specify a single limit for both up and down ramping.
 
 !!! warning "Specifying ramping parameters"
     It is always possible to specify `ramp_limit` and not the other two parameters.

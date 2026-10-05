@@ -20,7 +20,7 @@
 * Added description regarding forbidden characters when using *deep* storylines.
 * Added note regarding which capacity is used when the field `invest_capacity_initial` is specified.
 * Unified the headings of the field info files, including their links.
-* Unified the desription of the storage parameters to reduce the text.
+* Unified the description of the storage parameters to reduce the text.
 
 ### Enhancements
 
@@ -48,7 +48,7 @@
 * Improved the documentation:
   * Added a description for distance utilization for `TransmissionMode`s.
   * Added an improved description on how to utilize the package.
-  * Fixed errors in the description of `PumpeHydroStor` and `HydroStor`.
+  * Fixed errors in the description of `PumpedHydroStor` and `HydroStor`.
   * Added a more detailed description of potential problems with storylines.
 
 ## Version 0.7.4 (2026-03-20)
@@ -62,7 +62,7 @@
 
 * Added support for `FutureValue` types:
   * `TypeFutureValue` allows (theoretically) to have a future value for all types, although the implementation in `EMRH` only supports `Node`s.
-  * `StorageValueCuts` introduced to provide an approach for valuation of the storage value in the last opreational period with two potential approaches for incorporating the individual `StorageValueCut`s.
+  * `StorageValueCuts` introduced to provide an approach for valuation of the storage value in the last operational period with two potential approaches for incorporating the individual `StorageValueCut`s.
 * Added support for `RecHorOperationalModel`.
 * Added support for `InitData` and `RecedingAccumulating`.
 * All methods work as well with `EnergyModelsGeography`.
@@ -79,7 +79,7 @@
 
 * Fix issue with writing empty `regions.yml` and `transmissions_modes.yml` files.
 * Fix bug that forced the string `CO2` on the `co2_instance` when using `EnergyModelsInvestments`.
-* Resovled incompatibility between `create_input_files` and reading the resulting files when having nested profiles with verying depth (*e.g.*, `StrategicProfile([FixedProfile(0.0), RepresentativeProfile([FixedProfile(0.2), FixedProfile(2.0)])])`).
+* Resolved incompatibility between `create_input_files` and reading the resulting files when having nested profiles with varying depth (*e.g.*, `StrategicProfile([FixedProfile(0.0), RepresentativeProfile([FixedProfile(0.2), FixedProfile(2.0)])])`).
   This was resolved by enforcing writing nested profiles to .csv files by setting `max_length(::TimeProfile) = typemax(Int64)` for such profiles.
 
 ### Enhancement
@@ -139,11 +139,11 @@
     * `driving_force_resource` to `resource_driving_force`.
   * The exception to this practice is `schedule_resource`, as in this case, `schedule` is a prefix for determining that we are using scheduling data.
 * Changed the path definition for time profiles:
-  * Paths are now relative to the specified main folder (argument `datafolder`) input to the functions `create_case` and `create_case_modeltype`.
+  * Paths are now relative to the specified main folder (argument `datafolder`) input to the functions `setup_case` and `setup_case_model`.
   * Removal of `eval(Meta.parse())` in the path specifications, implying that one can no longer use `joinpath`.
     Instead, you must specify the path.
     Both `/` and `//` are working on Windows and Linux systems.
-  * If you created new methods in which you utilize the function, `time_profile`, *e.g.*, through the function `create_single_case`, then you must adjust your functions.
+  * If you created new methods in which you utilize the function `time_profile`, *e.g.*, through the function `create_single_node`, then you must adjust your functions.
 
 ### Folder structure for files
 
@@ -205,7 +205,7 @@
 
 * Fixed ordering of `_OPEX_fixed` and `_OPEX_variable` for `StorCapOpex`.
   This is now also tested.
-* Ajusted to the yaml read functions to avoid specifically the *[`@error` message from the YAML package for YAML merge keys](https://github.com/JuliaData/YAML.jl/issues/243)*.
+* Adjusted the yaml read functions to avoid specifically the *[`@error` message from the YAML package for YAML merge keys](https://github.com/JuliaData/YAML.jl/issues/243)*.
 
 ### Additional changes
 
@@ -213,8 +213,8 @@
 
 * Restructured the internal argument flows, including functions which should be dispatched on.
 * Improved the internal structure, including improved docstrings.
-* Based the examples on the examples from `EnergyModelsBase`, added exampled from `EnergyModelsRenewableProducers` and `EnergyModelsHeat`.
-* Restructured the internal library and included the `EnergyModesInvestments` and `EnergyModelsGeography` extension docstrings into the internal library.
+* Based the examples on the examples from `EnergyModelsBase`, added examples from `EnergyModelsRenewableProducers` and `EnergyModelsHeat`.
+* Restructured the internal library and included the `EnergyModelsInvestments` and `EnergyModelsGeography` extension docstrings into the internal library.
 
 #### Changes to `CaseData` and `CaseDesc`
 

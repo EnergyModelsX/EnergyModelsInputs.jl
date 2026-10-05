@@ -61,20 +61,20 @@ The individual fields of a [`HydroStor`](@extref EnergyModelsRenewableProducers.
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-- **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period.\
+- **`level_initial`**-(*`level_init`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period.\
   All values have to be non-negative and less than the installed capacity.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
+- **`level_inflow`**-(*`level_inflow`*) is the potential electricity flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
   The inflow has to be able, in combination with the initial level, to provide the required minimum level in the first operational period of each strategic period.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_min`**-(*`stor_res`*) is a lower bound on the usage of the storage node in each operational period.\
+- **`level_min`**-(*`level_min`*) is a lower bound on the usage of the storage node in each operational period.\
   This lower bound can be enforced by regulators to maintain a minimum amount of available stored electricity.
-  The current implementation does not allow for a violation of the constraint, although this can be implemented in a latter stage.
+  The current implementation does not allow for a violation of the constraint, although this can be implemented in a later stage.
   All values have to be in the range [0,1].
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
-- **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
+- **`input`**-(*`input`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
@@ -118,20 +118,20 @@ The individual fields of a [`PumpedHydroStor`](@extref EnergyModelsRenewableProd
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-- **`level_initial`**-(*`stor_res`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period.\
+- **`level_initial`**-(*`level_init`*) is the amount of electricity stored in the reservoir at the beginning of each strategic period.\
   All values have to be non-negative and less than the installed capacity.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
+- **`level_inflow`**-(*`level_inflow`*) is the potential electricity flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
   The inflow has to be able, in combination with the initial level, to provide the required minimum level in the first operational period of each strategic period.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`level_min`**-(*`stor_res`*) is a lower bound on the usage of the storage node in each operational period.\
+- **`level_min`**-(*`level_min`*) is a lower bound on the usage of the storage node in each operational period.\
   This lower bound can be enforced by regulators to maintain a minimum amount of available stored electricity.
-  The current implementation does not allow for a violation of the constraint, although this can be implemented in a latter stage.
+  The current implementation does not allow for a violation of the constraint, although this can be implemented in a later stage.
   All values have to be in the range [0,1].
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
-- **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
+- **`input`**-(*`input`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
@@ -165,7 +165,7 @@ The individual fields of a [`HydroReservoir`](@extref EnergyModelsRenewableProdu
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-- **`level_inflow`**-(*`stor_res`*) is the potential electricity flowing into the reservoir in each operational period.
+- **`level_inflow`**-(*`vol_inflow`*) is the potential water flowing into the reservoir in each operational period.
   It is depending on rivers flowing into the reservoir or rainfall.
   The inflow has to be able, in combination with the initial level, to provide the required minimum level in the first operational period of each strategic period.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
@@ -261,19 +261,19 @@ The individual fields of a [`Battery`](@extref EnergyModelsRenewableProducers.Ba
   !!! note
       The node is designed to work with the cyclic storage behaviors if you use a multi horizon approach.
       `AccumulatingEmissions` should not be used in combination with this node.
-- **`charge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the charge capacity of the hydro reservoir node. They are defined in `STORAGEPARAMETERS_MAP`.\
+- **`charge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the charge capacity of the battery node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
   [`StorCap`](@extref EnergyModelsBase.StorCap),
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-- **`level_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the level capacity of the hydro reservoir node. They are defined in `STORAGEPARAMETERS_MAP`.\
+- **`level_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the level capacity of the battery node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
   [`StorCap`](@extref EnergyModelsBase.StorCap),
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar),
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-- **`discharge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the discharge capacity of the hydro reservoir node. They are defined in `STORAGEPARAMETERS_MAP`.\
+- **`discharge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the discharge capacity of the battery node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
   [`StorCap`](@extref EnergyModelsBase.StorCap),
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
@@ -285,7 +285,7 @@ The individual fields of a [`Battery`](@extref EnergyModelsRenewableProducers.Ba
   [`InfLife`](@extref EnergyModelsRenewableProducers.InfLife) and
   [`CycleLife`](@extref EnergyModelsRenewableProducers.CycleLife).
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
-- **`input`**-(*`output`*) are the stored (input) `Resource`s and corresponding conversion values.
+- **`input`**-(*`input`*) are the stored (input) `Resource`s and corresponding conversion values.
 - **`output`**-(*`output`*) are the generated (output) `Resource`s and corresponding conversion values.
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
@@ -308,7 +308,7 @@ The following parameters are optional and included, if the `battery_life_type` i
 
 ### [[ReserveBattery](@extref EnergyModelsRenewableProducers.ReserveBattery)](@id ext-EMRP-battery-ReserveBattery)
 
-The individual fields of a [`ReserveBattery`](@extref EnergyModelsRenewableProducers.ReserveBattery) node are similar to a standarad `Battery` with two additional fields.
+The individual fields of a [`ReserveBattery`](@extref EnergyModelsRenewableProducers.ReserveBattery) node are similar to a standard `Battery` with two additional fields.
 They are described in more detail in the *[documentation of `EnergyModelsRenewableProducers`](@extref EnergyModelsRenewableProducers nodes-battery-fields-new)*.
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `ReserveBattery`.

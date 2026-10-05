@@ -32,7 +32,7 @@ Creates input files for the given `case` and `modeltype` in the specified `folde
 - `casename::String = "case_base"` - The name of the case file to be created.
 - `profile_threshold::Int64 = 10` - The threshold for creating CSV files for
   TimeProfiles. If the length of a TimeProfile exceeds this threshold, it will be written to
-  a CSV file. This is the maxium length of the given time profile, that is an
+  a CSV file. This is the maximum length of the given time profile, that is an
 
   ```julia
   StrategicProfile([OperationalProfile(ones(10)), OperationalProfile(zeros(10))])
@@ -41,8 +41,8 @@ Creates input files for the given `case` and `modeltype` in the specified `folde
   has a length of 10. This approach is only working for a combination of `StrategicProfile`
   with either `FixedProfile` or `OperationalProfile`.
 - `default_map::OrderedDict = OrderedDict()` - A map of default values with anchors to be
-  used in the case file. The keys are dictionaries with the keys `:id`, `:anchor`, and
-  `:element`. The values are lists of elements that should use the default values.
+  used in the case file. The keys are dictionaries with the keys `"id"`, `"anchor"`, and
+  `"element"`. The values are lists of elements that should use the default values.
 
   For example:
   If you have two elements `element1` and `element2` that should extract default values
@@ -140,7 +140,7 @@ function create_global_data_file(modeltype::EnergyModel, folder_default::String,
 end
 
 """
-    create_resources_file(case::Case, folder_default::String, misc::Dict, misc::Dict)
+    create_resources_file(case::Case, folder_default::String, misc::Dict)
 
 Creates a resources file, `resources.yml`, for the given `case` in the specified `folder_default`.
 """

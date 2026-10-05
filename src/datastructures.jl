@@ -47,7 +47,7 @@ RefStoryline(name::String) = Storyline(name)
 """
     abstract type AbstractCaseDesc
 
-Supertype for case descriptions. Case descriptions are internal functions that are utilized
+Supertype for case descriptions. Case descriptions are internal types that are utilized
 for simplified extraction of data from the input file.
 """
 abstract type AbstractCaseDesc end
@@ -55,7 +55,7 @@ abstract type AbstractCaseDesc end
 """
     struct CaseDesc <: AbstractCaseDesc
 
-Description of the energy system in the case, i.e. list of technologies technologies used.
+Description of the energy system in the case, i.e. list of technologies used.
 
 # Fields
 - **`techs::Dict{Any,Any}`** is the dictionary of technologies present in the case study.
@@ -99,7 +99,7 @@ Returns the links of the case description.
 EMB.get_links(case_desc::AbstractCaseDesc) = case_desc.links
 
 """
-    abstract type AbstractInputCase <:AbstractCase
+    abstract type AbstractInputCase <: AbstractCase
 
 Supertype for creating the input cases for creating a model instance.
 """
@@ -116,7 +116,7 @@ abstract type AbstractGeoInputCase <: AbstractInputCase end
 """
     struct BaseCase <: AbstractInputCase
 
-Definition of a simple base case. Other case can be defined to run sensitivities while taking
+Definition of a simple base case. Other cases can be defined to run sensitivities while taking
 advantage of multiple dispatch.
 
 All fields **must** be provided without the `.yml` suffix.
@@ -199,10 +199,10 @@ end
 Returns an Array of the file names in the correct order for the copying operation.
 
 The order is given by the file names in the fields
-* [`BaseCase`](@ref): 1) `global_data`, 2) `resource_file`, 3) `tech_file`, and 4)
+* [`BaseCase`](@ref): 1) `global_data_file`, 2) `resource_file`, 3) `tech_file`, and 4)
   `case_name`.
-* [`GeoBaseCase`](@ref): 1) `global_data`, 2) `resource_file`, 3) `tech_file`, 4)
-  `region_file`, 5) `mode_file`, and 4) `case_name`.
+* [`GeoBaseCase`](@ref): 1) `global_data_file`, 2) `resource_file`, 3) `tech_file`, 4)
+  `region_file`, 5) `mode_file`, and 6) `case_name`.
 """
 file_names(case::BaseCase) =
     [case.global_data_file, case.resource_file, case.tech_file, case.case_name]
@@ -256,13 +256,14 @@ abstract type AbstractCaseData end
 Defines all the necessary data for running the case.
 
 # Fields
-- **`data_path::String` is the absolute path to the main folder for the input data.
+- **`data_path::String`** is the absolute path to the main folder for the input data.
 - **`case::AbstractInputCase`** is the used case.
 - **`storyline::AbstractStoryline`** is the used `Storyline`.
 - **`case_desc::T`** is the description of the case, incl. technologies.
-- **`time_structure::TimeStructure`** is the used `Timestructure`.
-- **`modeltype::EnergyModel`** is the model type use in the analysis.
-- **`extra_case_data::Dict{String,AbstractExtraCaseData}`** can be used to define extra case
+- **`time_structure::TimeStructure`** is the used `TimeStructure`.
+- **`products::Array{Resource}`** are the resources used in the analysis.
+- **`modeltype::EnergyModel`** is the model type used in the analysis.
+- **`extra_case_data::Vector{AbstractExtraCaseData}`** can be used to define extra case
   data needed in other packages.
 """
 struct CaseData{T<:AbstractCaseDesc} <: AbstractCaseData
@@ -307,28 +308,28 @@ case_desc(casedata::AbstractCaseData) = casedata.case_desc
 """
     EMB.get_nodes(casedata::AbstractCaseData)
 
-Returns the technologies of the case case description of the case data.
+Returns the technologies of the case description of the case data.
 """
 EMB.get_nodes(casedata::AbstractCaseData) = get_nodes(case_desc(casedata))
 
 """
     EMB.get_links(casedata::AbstractCaseData)
 
-Returns the links of the case case description of the case data.
+Returns the links of the case description of the case data.
 """
 EMB.get_links(casedata::AbstractCaseData) = get_links(case_desc(casedata))
 
 """
     EMB.get_time_struct(casedata::AbstractCaseData)
 
-Returns the global data of the case data.
+Returns the time structure of the case data.
 """
 EMB.get_time_struct(casedata::AbstractCaseData) = casedata.time_structure
 
 """
     EMB.get_products(casedata::AbstractCaseData)
 
-Returns the productes of the case data.
+Returns the products of the case data.
 """
 EMB.get_products(casedata::AbstractCaseData) = casedata.products
 
@@ -360,7 +361,7 @@ name_base(sl::AbstractStoryline) = sl.name_base
 """
     AbstractSystem
 
-Supertype for EnergyModelsGUI objects representing a sub system of a Case.
+Supertype for objects representing a sub system of a `Case`.
 """
 abstract type AbstractSystem <: AbstractCase end
 
@@ -440,7 +441,7 @@ EMB.get_elements_vec(system::AbstractSystem) = system.elements
 """
     EMB.get_links(system::AbstractSystem)
 
-Returns the `ref_element` field of a `AbstractSystem` `system`.
+Returns the vector of `Link`s of the `AbstractSystem` `system`.
 """
 EMB.get_links(system::AbstractSystem) =
     filter(el -> isa(el, Vector{<:Link}), EMB.get_elements_vec(system))[1]
@@ -448,7 +449,7 @@ EMB.get_links(system::AbstractSystem) =
 """
     EMB.get_nodes(system::AbstractSystem)
 
-Returns the `ref_element` field of a `AbstractSystem` `system`.
+Returns the vector of `Node`s of the `AbstractSystem` `system`.
 """
 EMB.get_nodes(system::AbstractSystem) =
     filter(el -> isa(el, Vector{<:EMB.Node}), EMB.get_elements_vec(system))[1]

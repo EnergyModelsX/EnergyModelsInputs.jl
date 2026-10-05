@@ -10,8 +10,8 @@
         modeltype::EnergyModel,
     )
 
-Returns a single area of the given `area_type` with the data provided in area_data. The f
-unction can be redispatched for specific storylines or cases.
+Returns a single area of the given `area_type` with the data provided in `area_data`. The
+function can be redispatched for specific storylines or cases.
 
 # Arguments
 - `area_type::Type{Area}` is the type of the area.
@@ -26,7 +26,7 @@ unction can be redispatched for specific storylines or cases.
 - `modeltype::EnergyModel` is the `EnergyModelsX` modeltype.
 
 It is implemented for the default types of `EnergyModelsGeography`, that is:
-- `Area` and
+- `RefArea` and
 - `LimitedExchangeArea`.
 """
 function create_single_area(

@@ -7,7 +7,7 @@ How to add packages is explained in the *[Quick start](https://energymodelsx.git
 You can run from the Julia REPL the following code:
 
 ```julia
-# Import EnergyModelsBase
+# Import EnergyModelsInputs
 using EnergyModelsInputs
 
 # Get the path of the examples directory
