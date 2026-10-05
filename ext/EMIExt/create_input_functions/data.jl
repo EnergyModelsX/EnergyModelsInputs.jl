@@ -1,7 +1,7 @@
 """
     initial(data::StartInvData)
 
-Get the initial field of an `StartInvData`.
+Get the initial field of a `StartInvData`.
 """
 function initial(data::StartInvData)
     return data.initial
@@ -10,7 +10,7 @@ end
 """
     input_map(data::SingleInvData)
     input_map(data::StorageInvData)
-    input_map(data::EMI.AbstractInvData)
+    input_map(data::EMI.AbstractInvData, prefix::String)
 
 Create a map of functions that can be used to generate the fields of an `InvestmentData`.
 """

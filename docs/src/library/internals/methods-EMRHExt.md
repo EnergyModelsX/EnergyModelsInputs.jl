@@ -10,7 +10,7 @@ Pages = ["methods-EMRHExt.md"]
 
 ### [Extension methods](@id lib-int-EMRHExt-ext-ext)
 
-The following functions are incoporated for adding all instances for a given type:
+The following functions are incorporated for adding all instances for a given type:
 
 ```@docs
 EMRHExt.create_future_values

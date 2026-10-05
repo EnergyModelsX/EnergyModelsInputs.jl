@@ -70,10 +70,10 @@ pretty_table(
 
 # It is also possible to conduct investment analysis. The changes to the core structure
 # required for switching from the operational model to the investment model is implemented
-# using the storyline concept. The example is given `network_invest.jl` of `EnergyModelsBase`:
+# using the storyline concept. The example is given in `network_invest.jl` of `EnergyModelsBase`:
 #   https://github.com/EnergyModelsX/EnergyModelsBase.jl/blob/main/examples/network_invest.jl
 
-# We must update the time structure and devlare the storyline type
+# We must update the time structure and declare the storyline type
 𝒯 = TwoLevel(4, 1, SimpleTimes(4, 2); op_per_strat=8760)
 storyline = RefStoryline("storyline")
 

@@ -1,7 +1,7 @@
 """
     match_area(area_id::String, areas::Vector{<:Area})
 
-Find and return the first instance of am node with `area_id` in all areas `𝒜`.
+Find and return the first instance of an area with `area_id` in all areas `𝒜`.
 """
 function match_area(area_id::String, 𝒜::Vector{<:Area})
     a = try
@@ -62,7 +62,8 @@ end
 """
     update_values!(mode_data::Dict, dist_fact::Real)
 
-Update the value of CAPEX for a transmission mode based on the distance factor provided.
+Update the values of loss and CAPEX for a transmission mode based on the distance factor
+provided.
 """
 function update_values!(mode_data::Dict, dist_fact::Real)
     mode_data["loss"] *= dist_fact

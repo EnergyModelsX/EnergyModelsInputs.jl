@@ -14,7 +14,7 @@ Its key features are given by
 - Flexibility: Reference timeseries in CSV files.
 - Modularity: Use predefined templates for common elements to streamline the process of creating model instances.
 - Extensibility: Integrate with other packages like `EnergyModelsGeography` and `EnergyModelsInvestments`.
-  The package is also designed for a simple integration if you utilize custom designed nodes or tranmission modes.
+  The package is also designed for a simple integration if you utilize custom designed nodes or transmission modes.
 
 The package requires the following YAML files:
 
@@ -183,7 +183,7 @@ The *deep* merge on the other hand, goes through the whole tree structure and on
 
        ```yaml
        techs:
-         # Errorenous code structure
+         # Erroneous code structure
          ng_pp_2 :
            <<: *default_ng_power_plant
        ```
@@ -193,7 +193,7 @@ The *deep* merge on the other hand, goes through the whole tree structure and on
        We are currently uncertain when it may occur and when not.
        It is hence advised to follow the rules outlined above.
     4. You cannot include the characters `&` or `<<:` in comments or element names if you use storylines with the *deep* configuration.
-       This problem is related to the approach chosen for overwritting the parameters in the *deep* configuration.
+       This problem is related to the approach chosen for overwriting the parameters in the *deep* configuration.
 
 !!! note "Using storylines"
     Storylines should not be confused with sensitivities.

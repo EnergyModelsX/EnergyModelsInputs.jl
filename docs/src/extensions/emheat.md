@@ -14,32 +14,32 @@ Depth = 2:2
 
 ## [[ResourceHeat](@extref EnergyModelsHeat.ResourceHeat)](@id ext-EMHeat-resources-ResourceHeat)
 
-The individual fields of a [`ResourceHeat`](@extref EnergyModelsHeat.ResourceHeat) is are described in more detail in the *[documentation of `EnergyModelsHeat`](@extref EnergyModelsHeat resources-ResourceHeat)*.
+The individual fields of a [`ResourceHeat`](@extref EnergyModelsHeat.ResourceHeat) are described in more detail in the *[documentation of `EnergyModelsHeat`](@extref EnergyModelsHeat resources-ResourceHeat)*.
 
 - **`type`**-(*`-`*) is the used type of the `Resource` with the composite type name, here `ResourceHeat`.
-- **`temperature_supply`**-(*`t_supply`*) is the the supply tempreature of the heat resource.\
+- **`temperature_supply`**-(*`t_supply`*) is the supply temperature of the heat resource.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`temperature_return`**-(*`t_return`*) is the the return tempreature of the heat resource.\
+- **`temperature_return`**-(*`t_return`*) is the return temperature of the heat resource.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
 ## [[DHPipe](@extref EnergyModelsHeat.DHPipe)](@id ext-EMHeat-links-DHPipe)
 
-The individual fields of a [`DHPipe`](@extref EnergyModelsHeat.DHPipe) node are described in more detail in the *[documentation of `EnergyModelsHeat`](@extref EnergyModelsHeat links-DHPipe)*.
+The individual fields of a [`DHPipe`](@extref EnergyModelsHeat.DHPipe) link are described in more detail in the *[documentation of `EnergyModelsHeat`](@extref EnergyModelsHeat links-DHPipe)*.
 
 - **`type`**-(*`-`*) is the used type of `Link` with the composite type name, here `DHPipe`.
 - **`from`**-(*`from`*) is the id of the `Node` in which the `DHPipe` is originating.
-- **`to`**-(*`from`*) is the id of the `Node` in which the `DHPipe` is ending.
+- **`to`**-(*`to`*) is the id of the `Node` in which the `DHPipe` is ending.
 - **`capacity`**-(*`cap`*) is the installed capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`pipeline_length`**-(*`pipe_length`*) is the length of the `DHPipe` segment.
 - **`pipeline_loss_factor`**-(*`pipe_loss_factor`*) is the loss factor of the `DHPipe`.
 - **`temperature_ground`**-(*`t_ground`*) is the temperature of the ground.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`resource_heat`**-(*`resource_heat`*) is id of the heat resource.
-- **`formulation`**-(*`formulation`*) is chosen formulation for the link.
+- **`resource_heat`**-(*`resource_heat`*) is the id of the heat resource.
+- **`formulation`**-(*`formulation`*) is the chosen formulation for the link.
   They are defined in `LINK_MAP`.\
   The currently implemented string is
-  [`Linear`](@extref EnergyModelsBase.Linear),
+  [`Linear`](@extref EnergyModelsBase.Linear).
 - **`additional_data`**-(*`data`*) is the additional data in an array. This array can be empty.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
@@ -106,7 +106,7 @@ The individual fields of a [`ThermalEnergyStorage`](@extref EnergyModelsHeat.The
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
   [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar), and
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed).
-- **`discharge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the charge capacity of the storage node. They are defined in `STORAGEPARAMETERS_MAP`.\
+- **`discharge_parameters_type`**-(*`-`*) are the *[type of parameters](@extref EnergyModelsBase lib-pub-nodes-stor_par)* to include for the discharge capacity of the storage node. They are defined in `STORAGEPARAMETERS_MAP`.\
   The currently implemented strings are
   [`StorCap`](@extref EnergyModelsBase.StorCap),
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
@@ -115,7 +115,7 @@ The individual fields of a [`ThermalEnergyStorage`](@extref EnergyModelsHeat.The
   [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar).
   !!! warning "Conditional field"
       `ThermalEnergyStorage` nodes do not require the specification of discharge parameters.
-      If you do not specify the field `discharge_parameters_type`, it will assume that the discharge is unlimited wihtout any costs.
+      If you do not specify the field `discharge_parameters_type`, it will assume that the discharge is unlimited without any costs.
 - **`resource_stored`**-(*`stor_res`*) is the stored `Resource`'s id.
 - **`input`**-(*`input`*) are the ids of the input `Resource`s and corresponding conversion values.
   The conversion value for the stored `Resource` is not considered.
@@ -133,7 +133,7 @@ The individual fields of a [`ThermalEnergyStorage`](@extref EnergyModelsHeat.The
     Additional parameters **must** be specified depending on the chosen parameter types.
     These parameters are described in detail in the *[section on storage parameter fields](@ref man-field_info-emb-node-RefStorage-stor_par)*.
 
-## [[BoundRateTES](@extref EnergyModelsHeat.BoundRateTES)](@id ext-EMHeat-nodes-TES-brate_TES)
+### [[BoundRateTES](@extref EnergyModelsHeat.BoundRateTES)](@id ext-EMHeat-nodes-TES-brate_TES)
 
 The individual fields of a [`BoundRateTES`](@extref EnergyModelsHeat.BoundRateTES) node are described in more detail in the *[documentation of `EnergyModelsHeat`](@extref EnergyModelsHeat nodes-TES)*.
 

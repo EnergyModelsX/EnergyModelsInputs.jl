@@ -49,7 +49,7 @@ be redispatched for specific storylines or cases.
 - `id` is the name/id of the node.
 - `node_data::Dict` is the dictionary with the specific information of the node.
 - `case_data::AbstractCaseData` is the case data. It is necessary to include it to extract
-  the used time structur and resources.
+  the used time structure and resources.
 - `storyline::AbstractStoryline` is the used storyline. It is not used in default, but can
   be used for changing all instances of a node type within a `Storyline`. In this case, it
   is necessary to create a new method.

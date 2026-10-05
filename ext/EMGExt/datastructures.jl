@@ -15,9 +15,9 @@ representing geographical regions. The additional required data is represented b
 # Fields
 - **`areas::Dict{Union{AbstractString,Symbol}, Dict}`** is a dictionary of the areas present
   in the case study. The individual areas have their own local energy system
-- **`transmissions::Array{Dict}`** is the dictionary of the transmission corridors in the
-  case study. The subdictionaries contains the information about start and end areas, the
-  transmission modes and if necessary, the extra data.
+- **`transmissions::Dict{Union{AbstractString,Symbol}, Dict}`** is the dictionary of the
+  transmission corridors in the case study. The subdictionaries contains the information
+  about start and end areas, the transmission modes and if necessary, the extra data.
 """
 struct GeoCaseDesc <: AbstractGeoCaseDesc
     areas::Dict{Union{AbstractString,Symbol},Dict}
@@ -34,9 +34,9 @@ representing geographical regions. The additional required data is represented b
 # Fields
 - **`areas::Dict{Union{AbstractString,Symbol}, Dict}`** is a dictionary of the areas present
   in the case study. The individual areas have their own local energy system
-- **`transmissions::Array{Dict}`** is the dictionary of the transmission corridors in the
-  case study. The subdictionaries contains the information about start and end areas, the
-  transmission modes and if necessary, the extra data.
+- **`transmissions::Dict{Union{AbstractString,Symbol}, Dict}`** is the dictionary of the
+  transmission corridors in the case study. The subdictionaries contains the information
+  about start and end areas, the transmission modes and if necessary, the extra data.
 - **`fut_val::Dict{Any, Any}`** is the dictionary of future value types present in the case
   study.
 """
@@ -61,16 +61,16 @@ Returns the transmission corridors of the case description.
 EMG.get_transmissions(case_desc::AbstractGeoCaseDesc) = case_desc.transmissions
 
 """
-    EMG.case_desc(casedata::CaseData{<:AbstractGeoCaseDesc})
+    EMG.get_areas(casedata::CaseData{<:AbstractGeoCaseDesc})
 
-Returns the areas of the case case description of the case data.
+Returns the areas of the case description of the case data.
 """
 EMG.get_areas(casedata::CaseData{<:AbstractGeoCaseDesc}) = get_areas(EMInp.case_desc(casedata))
 
 """
     EMG.get_transmissions(casedata::CaseData{<:AbstractGeoCaseDesc})
 
-Returns the transmission corridors of the case case description of the case data.
+Returns the transmission corridors of the case description of the case data.
 """
 EMG.get_transmissions(casedata::CaseData{<:AbstractGeoCaseDesc}) =
     get_transmissions(EMInp.case_desc(casedata))

@@ -36,7 +36,7 @@ end
 """
     create_single_resource(res_type::Type{...}, p_data::Dict, dir_data::String, id, 𝒯::TimeStructure, storyline::AbstractStoryline, case_type::AbstractInputCase)
 
-Returns a single resource of the given `res_type` with the data provided in `p`.
+Returns a single resource of the given `res_type` with the data provided in `p_data`.
 The function can be redispatched for specific storylines or cases.
 
 # Arguments

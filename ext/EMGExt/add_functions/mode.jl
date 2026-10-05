@@ -18,7 +18,7 @@ The function can be redispatched for specific storylines or cases.
   `PipeSimple` transmission mode.
 - `id` is the name/id of the transmission mode.
 - `mode_data::Dict` is the dictionary with the specific information of the transmission mode.
-- `dist_fact::Real` is the distance factor. It is currently not used, but can be utilized ny
+- `dist_fact::Real` is the distance factor. It is currently not used, but can be utilized by
   the user for novel `TransmissionMode`s.
 - `case_data::CaseData{<:AbstractGeoCaseDesc}` is the case data. It is necessary to include
   it to extract the used time structure and resources.
@@ -34,7 +34,7 @@ It is implemented for the default types of `EnergyModelsGeography`, that is:
 - `PipeSimple`, and
 - `PipeLinepackSimple`.
 
-If you have created a new tranmission mode description, it is nessary that you add a method
+If you have created a new transmission mode description, it is necessary that you add a method
 to this function.
 """
 function create_single_transmission_mode(
@@ -155,7 +155,7 @@ Returns the inlet resources of the transmission mode specified with the given `m
 and resources `𝒫`.
 
 !!! tip "New `TransmissionMode`s"
-    If you create a new `TransmissionMode` with different names for specifiying the resources,
+    If you create a new `TransmissionMode` with different names for specifying the resources,
     that is `resource` for all subtypes of `TransmissionMode` and both `inlet` and `consuming`
     for all subtypes of `PipeMode`, you must create a new method for this function.
 """
@@ -185,7 +185,7 @@ Returns the outlet resources of the transmission mode specified with the given `
 and resources `𝒫`.
 
 !!! tip "New `TransmissionMode`s"
-    If you create a new `TransmissionMode` with different names for specifiying the resources,
+    If you create a new `TransmissionMode` with different names for specifying the resources,
     that is `resource` for all subtypes of `TransmissionMode` and `outlet` for all subtypes
     of `PipeMode`, you must create a new method for this function.
 """

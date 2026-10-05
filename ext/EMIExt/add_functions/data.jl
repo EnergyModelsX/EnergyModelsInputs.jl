@@ -14,7 +14,7 @@ If the implemented `modeltype` is not an
 returns `nothing`.
 
 In the case of an [`AbstractInvestmentModel`](@extref EnergyModelsBase.AbstractInvestmentModel),
-it insteads returns either an instance of [`SingleInvData`](@extref EnergyModelsBase.SingleInvData)
+it instead returns either an instance of [`SingleInvData`](@extref EnergyModelsBase.SingleInvData)
 (for all nodes except for `Storage` nodes and all transmission modes) or
 [`StorageInvData`](@extref EnergyModelsBase.StorageInvData) (for storage nodes).
 """
@@ -84,7 +84,7 @@ Returns an [`AbstractInvData`](@extref EnergyModelsInvestments.AbstractInvData) 
 
 # Keyword Arguments
 
-- `str = nothing` is a  used to define the additional string in the fieldname of the input
+- `str = nothing` is used to define the additional string in the fieldname of the input
 """
 function get_inv_data(
     element_type,

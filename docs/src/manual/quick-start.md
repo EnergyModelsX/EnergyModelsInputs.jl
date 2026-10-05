@@ -24,12 +24,12 @@
 >    ```
 >
 >    This requires that you have added the *[internal registry](https://gitlab.sintef.no/clean_export/registrycleanexport)*.
->    If this is not the case, you need to manually clone the package an and add it locally to your environment.
+>    If this is not the case, you need to manually clone the package and add it locally to your environment.
 
 ## [Utilization](@id man-quick-utilize)
 
 The utilization of `EnergyModelsInputs` is best learned by playing with the *[commented examples](https://gitlab.sintef.no/clean_export/energymodelsinputs.jl/-/tree/main/examples?ref_type=heads)*.
-The required files are described in the *[section File format](@ref man-format)* while the field names of the files are explained in the *[section Field names](@ref man-field_info)*
+The required files are described in the *[section File format](@ref man-format)* while the field names of the files are explained in the *[section Field names](@ref man-field_info)*.
 
 The key functions for utilizing `EnergyModelsInputs` are
 

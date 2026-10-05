@@ -5,15 +5,15 @@ This section presents the structure those files must have to function with this 
 
 !!! tip "Large YAML files"
     If your YAML files are rather large, you can also split them into multiple sub files.
-    This is applicable for `techs.yml`, `areas.yml`, `transmission_modes.yml`, and your `case.yml` file.
-    In this case, you **must** utilize instead a folder called `techs`, `areas`, `transmission_modes` or based on you `case` name.
+    This is applicable for `techs.yml`, `regions.yml`, `transmission_modes.yml`, and your `case.yml` file.
+    In this case, you **must** utilize instead a folder called `techs`, `regions`, `transmission_modes` or based on your `case` name.
 
     The names for the subfiles in the folder
-    * can have any name as long as they are YAML files in the corresponding folder for  `techs`, `areas`, or `transmission_modes` as all YAML files will be included although you cannot use the default functionality for different files, but
+    * can have any name as long as they are YAML files in the corresponding folder for `techs`, `regions`, or `transmission_modes` as all YAML files will be included although you cannot use the default functionality for different files, but
     * **must** follow a given structure for the `case` name folder:
-      * You cannot include in a single file both `links` and `nodes` when not using `EnergyModelsGeography` or `areas` and `transmissions` when using `EnergyModelsGeography`.
-      * All files including `Node`s **must** as first line have `nodes:` and the proper indentation for the specific nodes.
-        The file **must** furthermore start with the prefix *nodes_*.
+      * You cannot include in a single file both `links` and `techs` when not using `EnergyModelsGeography` or `areas` and `transmissions` when using `EnergyModelsGeography`.
+      * All files including `Node`s **must** as first line have `techs:` and the proper indentation for the specific nodes.
+        The file **must** furthermore start with the prefix *techs_*.
       * All files including `Link`s **must** as first line have `links:` and the proper indentation for the specific links.
         The file **must** furthermore start with the prefix *links_*.
         The file is however not required.
@@ -23,7 +23,7 @@ This section presents the structure those files must have to function with this 
         The file **must** furthermore start with the prefix *transmissions_*.
       * You **must** include a file `settings.yml` if you want to use the approach for specifying the time profile path explicitly through the field `path_time_profiles` field (as *[explained below](@ref man-format-csv)*).
         In this case, you specify the field `path_time_profiles` in the file `settings.yml` and not in any other file in the `case` name folder.
-        If you do not want to specify the path to the time profiles, you do not have to add the the file `settings.yml`.
+        If you do not want to specify the path to the time profiles, you do not have to add the file `settings.yml`.
 
     !!! warning
         If you utilize storylines, you **must** have the same structure in the *storyline* folder as in the *Default* folder.
@@ -163,7 +163,8 @@ default_region: &default_region # Name of default region and tag for default dat
 ### [`transmission_modes.yml`](@id man-format-yaml-tm)
 
 This file is used to define the default transmission modes.
-The first level contains the names of the transmission modes to be defined.The sublevels include the type, its name, and other corresponding fields.
+The first level contains the names of the transmission modes to be defined.
+The sublevels include the type, its name, and other corresponding fields.
 
 Example:
 
@@ -216,7 +217,7 @@ techs: # Section of case file for technologies/nodes in the case, this name must
     <<: *default_source_ng # Applying the default data for node with tag default_source
 
   sink: # Definition of node without use of default data
-    type1: RefSink
+    type: RefSink
     capacity: 35
     penalty_surplus: 0
     penalty_deficit: 1e6
@@ -233,7 +234,7 @@ links: # Section of case file for manually defined links in the case, this name 
 ```
 
 !!! warning "Specifying links"
-    `Node`s coupled by specified `Link`s will not be connected automatically an `Availability` node.
+    `Node`s coupled by specified `Link`s will not be connected automatically to an `Availability` node.
     This implies that you must also specify the `Availability` node in this case to avoid isolated networks.
 
     In above's example, we would not create the availability node as there are no nodes that do not have a specified `Link`.
@@ -249,7 +250,7 @@ This includes that a name of one technology is not allowed to occur in the name 
 
 When using `EnergyModelsGeography`, the structure of the case file is different.
 The first level is now `areas` and `transmissions`.
-`areas` is used to define the location of each area, with their name (`name` and `id`), and then, their coordinates(`longitude` and `latitude`), the type of area (`type`) and other parameters for this type of area (not shown in the example)
+`areas` is used to define the location of each area, with their name (`name` and `id`), and then, their coordinates (`longitude` and `latitude`), the type of area (`type`) and other parameters for this type of area (not shown in the example).
 The fields `techs` and `links`, as for the *[case without `EnergyModelsGeography`](@ref man-format-yaml-case-standard)*, define the energy system inside each area.
 This implies that the areas can include differing topologies.
 
@@ -264,15 +265,15 @@ areas: # Section of case file for areas, this name must be used
   Berg: # Internal name for area, used for id and name field if not specified
     name: Bergen # Name of the area
     id: BGO # ID of the area
-    latitude: 5.334
-    longitude: 60.389
+    latitude: 60.389
+    longitude: 5.334
     type: RefArea # Type of the area as defined in `EnergyModelsGeography`, e.g., `RefArea` and
     # LimitedExchangeArea
     techs:
       <<: *default_region
   Trondheim: # Internal name for area, here it will be used for the name and the id.
-    latitude: 10.398
-    longitude: 63.437
+    latitude: 63.437
+    longitude: 10.398
     type: RefArea
     techs: # technology section, this section name must be used, the structure is the same
     # as for case files without `EnergyModelsGeography`
@@ -283,7 +284,7 @@ transmissions: # transmissions section, this name must be used
     from: Bergen # Origin area, the value has to correspond to the `name` field
     to: Trondheim # Destination area
     modes: # Transmission modes section, this name must be used
-      powerline: # Name of the transmission mode, here inheriting values from `default_over`head
+      powerline: # Name of the transmission mode, here inheriting values from `default_overhead`
         <<: *default_overhead
       LNG_ship: # Name of the transmission mode, here inheriting values from `default_lng_ship`
         <<: *default_lng_ship
@@ -291,7 +292,7 @@ transmissions: # transmissions section, this name must be used
 
 ### [`storyline_config.yml`](@id man-format-yaml-config)
 
-The `storyline_config.yml` file is different from the other input files as it does not contain any input data for the model,
+The `storyline_config.yml` file is different from the other input files as it does not contain any input data for the model.
 It is instead only used to define which method to use with storylines (see *[Storylines](@ref man-phil-storylines)*).
 It contains a single level, corresponding to the name of the input files, and the data level is the method used with storyline data between normal and deep.
 
@@ -324,7 +325,7 @@ In the case of strings, it will assume it is a path and looks for a csv file at 
     As an example, consider the following folder structure (without the files):
 
     ```text
-    datefolder/
+    datafolder/
     ├─ Default/
     │  └─ time_series/        # Folder including all time series
     └─ Storyline1/
@@ -363,13 +364,16 @@ The metadata covers the name of the serie, the reference to the source, potentia
 The unit will however **not** be used in any calculations.
 
 The following rows are a header row followed by the data.
-The data can be in different format depending on the timestructure chose.
-The header and data must at least contain a row `val` but can also contain:
+The data can be in different format depending on the timestructure chosen.
+The header and data must at least contain a column `val` but can also contain:
 
 - **`sp`**: The `TimeProfile` has variations in strategic periods.
 - **`branch`**: The `TimeProfile` has variations in the branches of a strategic period.
 - **`rp`**: The `TimeProfile` has variations in representative periods.
 - **`scp`**: The `TimeProfile` has variations in operational scenarios.
+- **`part`**: The `TimeProfile` has variations in partitions of operational periods.
+  This **cannot** be combined with `op` as it would be contradictory to the concept.
+  Furthermore, partitions can only occur in dedicated nodes.
 - **`op`**: The `TimeProfile` has variations in operational periods.
 
 See the documentation of the [`time_profile`](@ref EnergyModelsInputs.time_profile) function and of [`TimeStruct`](https://sintefore.github.io/TimeStruct.jl/) for an improved understanding of the respective types.
@@ -377,7 +381,7 @@ See the documentation of the [`time_profile`](@ref EnergyModelsInputs.time_profi
 !!! warning "`TwoLevelTree` support"
     EnergyModelsInputs supports the generation of `StrategicStochasticProfile`s.
     This is however only the case when you provide as input a `TwoLevelTree` time structure.
-    It is not possible to provide the header `branch` for `TwoLevelTree` time structure.
+    It is not possible to provide the header `branch` for a `TwoLevel` time structure.
     In this case, all subsequent branches will be attached to the first branch resulting in an assert error in the checks of `EnergyModelsBase`.
 
 An example of a csv file can be found in the tests and a template in the examples.
@@ -387,7 +391,7 @@ An example of a csv file can be found in the tests and a template in the example
 The folder structure is also important.
 A folder must be created to hold the files.
 The name and location of this folder is up to the user.
-Inside this folder, a folder named *Default* must be created
+Inside this folder, a folder named *Default* must be created.
 This folder **must** include all files mentioned above.
-In addition to the default folder, additional folders can be used to define the stoylines.
+In addition to the default folder, additional folders can be used to define the storylines.
 In this case, the folder name should be the name of the storyline.

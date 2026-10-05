@@ -42,14 +42,14 @@ end
     create_single_data(
         data_type::Type{<:EMB.Data},
         element_type,
-        case_data::AbstractCaseData,
         node_data::Dict,
+        case_data::AbstractCaseData,
         modeltype::EnergyModel,
     )
 
 The function is used to add the extra data of a node when using additional packages.
-An example is `ExtraInvData` when using `EnergyModelsInvestments`. The function is
-redipatched over for use with specific packages.
+An example is `SingleInvData` when using `EnergyModelsInvestments`. The function is
+redispatched over for use with specific packages.
 
 When `data_type::Type{<:EmissionsData}`, the function calls the sub function
 [`create_emission_data`](@ref) to add emissions related data types.

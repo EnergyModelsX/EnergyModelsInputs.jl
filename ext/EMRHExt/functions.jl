@@ -17,13 +17,14 @@ function EMInp.create_modeltype(
 end
 
 """
-    EMInp.create_case(casedata::AbstractCaseData{<:FVCaseDesc}, modeltype::EnergyModel)
+    EMInp.create_case(casedata::CaseData{<:FVCaseDesc}, modeltype::EnergyModel)
 
 Returns an instance of [`Case`](@extref EnergyModelsBase.Case) which can be used for a model
 in `EnergyModelsX`.
 
-The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`same
-and `Link`s. The function can be extended through the model type.
+The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`s
+and `Link`s, extended with `FutureValue`s. The function can be extended through the model
+type.
 """
 function EMInp.create_case(casedata::CaseData{<:FVCaseDesc}, modeltype::EnergyModel)
     # Create (or extract) the individual entries for the `Case` type

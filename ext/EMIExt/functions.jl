@@ -1,8 +1,8 @@
 """
     EMInp.create_modeltype(
-        type::Type{InvestmentModel},
-    dir_src::String,
-    dir_dest::String,
+        type::Type{<:InvestmentModel},
+        dir_src::String,
+        dir_dest::String,
         𝒫::Vector{<:Resource},
         𝒯::TimeStructure,
         storyline::AbstractStoryline,
@@ -12,7 +12,7 @@ Creates and returns the [`InvestmentModel`](@extref EnergyModelsBase.InvestmentM
 instance for the energy model.
 
 # Arguments
-- `type::Type{InvestmentModel}` is the type of the energy model that should be created.
+- `type::Type{<:InvestmentModel}` is the type of the energy model that should be created.
 - `dir_src::String` is the absolute path of the main directory.
 - `dir_dest::String` is the directory where the YAML file is located.
 - `𝒫::Vector{<:Resource}` is the vector of [`Resource`](@extref EnergyModelsBase.Resource)s

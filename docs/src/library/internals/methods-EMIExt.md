@@ -41,7 +41,7 @@ initial
 add_investment_mode_fields!
 ```
 
-## [EnergymodelsBase](@id lib-int-EMIExt-EMB)
+## [EnergyModelsBase](@id lib-int-EMIExt-EMB)
 
 ### [Functions for accessing different information](@id lib-int-EMB-fun_field)
 

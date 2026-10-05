@@ -31,8 +31,7 @@ operational_periods = SimpleTimes(op_number, op_duration)
 
 # The number of operational periods times the duration of the operational periods represents
 # the strategic period duration.
-# This implies, that a strategic period is 7*24 times longer than an operational period, in
-# total 168 h (1 week)
+# This implies, that a strategic period has a duration of 7*24 h, in total 168 h (1 week)
 op_per_strat = sum(op_duration)
 
 # Creation of the time structure
@@ -53,7 +52,7 @@ optimize!(m)
 """
     process_det_hydro_results(m, case)
 
-Function for processing the results to be represented in the a table afterwards.
+Function for processing the results to be represented in a table afterwards.
 """
 function process_det_hydro_results(m, case)
     # Extract the nodes and the first strategic period from the data
@@ -114,7 +113,7 @@ table = process_det_hydro_results(m, case)
     " - Generation and pumping never occurs simultaneously.\n" *
     " - It is beneficial to limit the production to the periods with high prices while\n" *
     "   buying from the market at low prices for pumping between the reservoirs.\n" *
-    " - The lower reservoir is not emptied in `sp1-t4` to be able to pump water in `sp1-1`\n" *
+    " - The lower reservoir is not emptied in `sp1-t4` to be able to pump water in `sp1-t1`\n" *
     "   to the upper reservoir at low prices.\n"
 )
 pretty_table(table)

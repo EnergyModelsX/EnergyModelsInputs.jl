@@ -123,7 +123,7 @@ end
 
 Add additional fields to the map for a given type. This function can be used for
 multiple dispatch when extending the package when a node maintains the standard fields but
-add new ones.
+adds new ones.
 """
 add_additional_fields!(::OrderedDict{String,Any}, ::Any) = nothing
 

@@ -2,7 +2,7 @@
 """
     EMInp.create_casedesc(data::Dict, casetype::AbstractGeoInputCase, storyline::AbstractStoryline)
 
-Returns a [`GeoCaseDesc`](@ref) object containing the areas and tranmissions data based on
+Returns a [`GeoCaseDesc`](@ref) object containing the areas and transmissions data based on
 the loaded merged case file, loaded in `data`.
 
 # Arguments
@@ -135,11 +135,11 @@ end
 
 """
     EMInp.create_availability_links(
+        prefix::String,
         casedata::CaseData{<:AbstractGeoCaseDesc},
         𝒩::Vector{<:EMB.Node},
         𝒩ᵃᵛ::Vector{<:EMB.Node},
         𝒫ᵈⁱʳ::Vector{<:Resource},
-        area_id::String,
     )
 
 If the model includes `EnergyModelsGeography` through specifying a [`GeoBaseCase`](@ref),

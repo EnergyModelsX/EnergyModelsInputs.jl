@@ -33,7 +33,7 @@ operational_periods = SimpleTimes(op_number, op_duration)
 
 # The number of operational periods times the duration of the operational periods, which
 # can also be extracted using the function `duration` of a `SimpleTimes` structure.
-# This implies, that a strategic period is 8 times longer than an operational period.
+# This implies, that a strategic period is 16 times longer than an operational period.
 op_per_strat = op_duration * op_number
 
 # Creation of the time structure
@@ -52,7 +52,7 @@ optimize!(m)
 """
     process_network_results(m, case)
 
-Function for processing the results to be represented in the a table afterwards.
+Function for processing the results to be represented in a table afterwards.
 """
 function process_network_results(m, case)
     # Extract the nodes from the data
@@ -146,7 +146,7 @@ table = process_network_results(m, case)
     "power plant already in one of the other operational periods in strategic period 1\n" *
     "as well as increased usage of the NG power plant in strategic period 2, including\n" *
     "increased power transmission to area 1. Due to the higher deficit penalty, the\n" *
-    "deficit is occuring in area 2.\n\n" *
+    "deficit is occurring in area 2.\n\n" *
     "The total electricity generation is higher than the total demand due to the demand\n" *
     "for transporting and storing the CO₂ as well as the transmission losses."
 )
@@ -154,10 +154,10 @@ pretty_table(table)
 
 # It is also possible to conduct investment analysis. The changes to the core structure
 # required for switching from the operational model to the investment model is implemented
-# using the storyline concept. The example is given `investments.jl` of `EnergyModelsGeography`:
+# using the storyline concept. The example is given in `investments.jl` of `EnergyModelsGeography`:
 #   https://github.com/EnergyModelsX/EnergyModelsGeography.jl/blob/main/examples/investments.jl
 
-# We must update the time structure and devlare the storyline type
+# We must update the time structure and declare the storyline type
 𝒯 = TwoLevel(2, 1, SimpleTimes(4, 4); op_per_strat=8760)
 storyline = RefStoryline("storyline")
 
@@ -171,7 +171,7 @@ optimize!(m)
 """
     process_investment_results(m, case)
 
-Function for processing the results to be represented in the a table afterwards.
+Function for processing the results to be represented in a table afterwards.
 """
 function process_investment_results(m, case)
     # Extract the transmission modes from the data

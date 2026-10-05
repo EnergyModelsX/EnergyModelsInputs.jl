@@ -20,7 +20,7 @@ create_case(casedata::CaseData, modeltype::EnergyModel)
 
 ## [Extension functions](@id lib-int-fun-ext)
 
-The following functions are incoporated for adding all instances for a given type:
+The following functions are incorporated for adding all instances for a given type:
 
 ```@docs
 create_modeltype(type::Type{OperationalModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
@@ -93,7 +93,7 @@ input_map(link::Link)
 input_map(data::EmissionsData)
 ```
 
-For [`Data`](@extref lib-pub-mod_data-data) types, the following function is included.
+For [`Data`](@extref EnergyModelsBase lib-pub-mod_data-data) types, the following function is included.
 
 ```@docs
 process_emissions_dict

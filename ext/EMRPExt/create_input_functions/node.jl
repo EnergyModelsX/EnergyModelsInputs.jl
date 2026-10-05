@@ -51,7 +51,7 @@ end
     EMInp.add_additional_fields!(map::OrderedDict{String,Any}, node::HydroStorage)
     EMInp.add_additional_fields!(map::OrderedDict{String,Any}, node::AbstractBattery)
 
-Add additional fields to the map for a `AbstractNonDisRES`, `HydroStorage` or `AbstractBattery`.
+Add additional fields to the map for an `AbstractNonDisRES`, `HydroStorage` or `AbstractBattery`.
 """
 function EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::AbstractNonDisRES)
     map["profile"] = EMRP.profile

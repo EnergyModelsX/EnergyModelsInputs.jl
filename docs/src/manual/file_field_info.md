@@ -16,7 +16,7 @@ Depth = 2:4
 
 ## [[`EnergyModelsBase`](https://energymodelsx.github.io/EnergyModelsBase.jl/) input](@id man-field_info-emb)
 
-`EnergModelsBase` is the core package of `EnergyModelsX`.
+`EnergyModelsBase` is the core package of `EnergyModelsX`.
 It provides a large variety of individual types that represent different technologies within an energy system.
 
 ### [[Resources](@extref EnergyModelsBase lib-pub-res-types)](@id man-field_info-emb-resource)
@@ -32,7 +32,7 @@ It provides a large variety of individual types that represent different technol
 `Availability` nodes are defined by default by the package and do not require specific inputs.
 It can however be beneficial to specify them explicitly.
 This is the case when you want a specified energy system as outlined in *[Case file](@ref man-format-yaml-case)*.
-The required input for specifiying a `GenAvailability` are:
+The required input for specifying a `GenAvailability` are:
 
 - **`type`**-(*`-`*) is the used type of `Node` with the composite type name, here `GenAvailability`.
 - **`resources`**-(*`input`* and *`output`*) are the ids of the `Resource`s.
@@ -135,7 +135,7 @@ The required fields are dependent on the `charge_parameters_type`.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   *Required for
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
-  [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexFixed), and
+  [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar), and
   [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar)*.
 - **`charge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the charge capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage charge capacity.\
@@ -157,7 +157,7 @@ The required fields are dependent on the `level_parameters_type`.
 - **`level_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operating expense related to the level capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the level capacity.\
   *Required for
-  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex)and
+  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex) and
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed)*.
 
 The following fields are introduced for the `discharge` capacity.
@@ -174,12 +174,12 @@ The required fields are dependent on the `discharge_parameters_type`.
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   *Required for
   [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex),
-  [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexFixed), and
+  [`StorCapOpexVar`](@extref EnergyModelsBase.StorCapOpexVar), and
   [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar)*.
 - **`discharge_OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense related to the discharge capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*) for the storage discharge capacity.\
   *Required for
-  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex)and
+  [`StorCapOpex`](@extref EnergyModelsBase.StorCapOpex) and
   [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed)*.
 
 #### [[RefSink](@extref EnergyModelsBase.RefSink)](@id man-field_info-emb-node-RefSink)
@@ -200,7 +200,7 @@ The individual fields of a `RefSink` node are described in more detail in the *[
 
 ### [Additional emission data](@id man-field_info-emb-emdata)
 
-The individual fields of the different emisssion data types are described as well in the *[documentation of `EnergyModelsBase`](@extref EnergyModelsBase lib-pub-mod_data-data-types)*.
+The individual fields of the different emission data types are described as well in the *[documentation of `EnergyModelsBase`](@extref EnergyModelsBase lib-pub-mod_data-data-types)*.
 
 - **`emissions_type`**-(*`-`*) is the used type of `EmissionsData`. The string for the different types are defined in the mapping `EMISSIONSDATA_MAP`.\
   The currently implemented strings are
@@ -215,7 +215,7 @@ The individual fields of the different emisssion data types are described as wel
   [`CaptureProcessEnergyEmissions`](@extref EnergyModelsBase.CaptureProcessEnergyEmissions).
   If you do not provide it for [`EmissionsProcess`](@extref EnergyModelsBase.EmissionsProcess), it will use [`EmissionsEnergy`](@extref EnergyModelsBase.EmissionsEnergy) instead as default.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`emissions_co2_capture`**-(*`co2_capture`*) is the CO₂ capture rate corresponding to the field `co2_capture` in `EmissionsData`.
+- **`emissions_CO2_capture`**-(*`co2_capture`*) is the CO₂ capture rate corresponding to the field `co2_capture` in `EmissionsData`.
   It is only required for
   [`CaptureEnergyEmissions`](@extref EnergyModelsBase.CaptureEnergyEmissions),
   [`CaptureProcessEmissions`](@extref EnergyModelsBase.CaptureProcessEmissions), and
@@ -224,25 +224,27 @@ The individual fields of the different emisssion data types are described as wel
 ### [[`Link`](@extref EnergyModelsBase lib-pub-links-types)](@id man-field_info-emb-link)
 
 - **`type`**-(*`-`*) is the used type of `Link`. The string for the different types are defined in the mapping `LINK_MAP`.\
-  The currently implemented string is [`Direct`](@extref EnergyModelsBase.Direct),
+  The currently implemented string is [`Direct`](@extref EnergyModelsBase.Direct).
 - **`from`**-(*`from`*) `id` of the node from which there is flow into the link.
 - **`to`**-(*`to`*) `id` of the node to which there is flow out of the link.
 - **`formulation`**-(*`formulation`*) is the used formulation of links, which must have the same name as the type of formulation that should be used.\
-  The currently implemented string is [`Linear`](@extref EnergyModelsBase.Linear),
+  The currently implemented string is [`Linear`](@extref EnergyModelsBase.Linear).
 
 ### [[`EnergyModel`](@extref EnergyModelsBase lib-pub-mod_data-types)](@id man-field_info-emb-model)
 
-- **`emission_limit`**-(*`emission_limit`*) are individual emission limits.\
-  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*). for the resources of type `ResourceEmit`.
+- **`emission_limit`**-(*`emission_limit`*) are individual emission limits for the resources of type `ResourceEmit`.\
+  It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
   The latter corresponds to changes in the individual strategic periods.
 - **`emission_price`**-(*`emission_price`*) are the prices for the different emissions types considered.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
   The latter corresponds to changes in the individual strategic periods.
 - **`discount_rate`**-(*`r`*) is the used discount rate in the investment optimization.
-  It is not required if you plan to use an `InvestmentModel`.
+  It is only required if you plan to use an `InvestmentModel`.
+- **`co2_instance`**-(*`co2_instance`*) is the `id` of the CO₂ resource.
 
 !!! warning "CO₂ as resource"
-    There is no field **`co2_instance`**. The CO₂ resource **must** be called `CO2`.
+    The field **`co2_instance`** is optional.
+    If it is not specified, the CO₂ resource **must** be called `CO2`.
 
 ## [[`EnergyModelsGeography`](https://energymodelsx.github.io/EnergyModelsGeography.jl/) input](@id man-field_info-emg-emg)
 
@@ -268,15 +270,15 @@ The individual fields of an `Area` are described in more detail in the *[documen
 - **`latitude`**-(*`lat`*) is the latitudinal position of the area.
 - **`exchange_limit`**-(*`limit`*) is the amount of resource(s) that can be exchanged with other areas in the case of `LimitedExchangeArea` as one or several pairs of resource `id` and value/array.
 - **`techs`**-(*`-`*): are the technologies in the area.
-  You have to provide all technologies within an area .
+  You have to provide all technologies within an area.
   This is described in the *[File format page](@ref man-format-yaml-case-geo)*.
 - **`links`**-(*`-`*): are the links in the area.
-  You have to provide all links you want to explicitly specify within an area .
+  You have to provide all links you want to explicitly specify within an area.
   This is described in the *[File format page](@ref man-format-yaml-case-geo)*.
 
 ### [[Transmission](@extref EnergyModelsGeography lib-pub-transmission) corridor](@id man-field_info-emg-transmission)
 
-The individual fields of a `Transmission` corddior are described in more detail in the *[documentation of `EnergyModelsGeography`](@extref EnergyModelsGeography area_mode-trans_corr)*.
+The individual fields of a `Transmission` corridor are described in more detail in the *[documentation of `EnergyModelsGeography`](@extref EnergyModelsGeography area_mode-trans_corr)*.
 
 - **`from`**-(*`from`*) is the `name` of the `Area` resources are transported from.
 - **`to`**-(*`to`*) is the `name` of the `Area` resources are transported to.
@@ -291,7 +293,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 !!! tip "Calculation of parameters"
     `TransmissionMode`s behave slightly different compared to `Node`s or `Area`s.
     Some parameters for `TransmissionMode`s are theoretically both dependent on the installed capacity and the distance between two areas.
-    While `EnergyModelsGeography` does not include the distance in the calculation of these parameters, `EnergyModelsInputs` allows the user to specifiy the chosen calculation option.
+    While `EnergyModelsGeography` does not include the distance in the calculation of these parameters, `EnergyModelsInputs` allows the user to specify the chosen calculation option.
     By default, the parameters are absolute to the distance.
 
     The parameters affected by the distance are in the current implementation the *loss* and the *capital expenses*.
@@ -304,7 +306,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
       2. A value of `relative` implies that the parameter is relative to the distance with a unit `x/km` in which `x` stands for the unit of the parameter of the `TransmissionMode`.
          If you specify the distance (see next field), it utilizes the specified distance.
          This approach allows you to also use other units than `x/km`.
-         If you do not specifiy the distance, it utilizes the calculated distance from the coordinates of the two areas.
+         If you do not specify the distance, it utilizes the calculated distance from the coordinates of the two areas.
          In this case, you **must** specify the parameters `x/km`.
     - **`distance`** specifies the distance for a given `TransmissionMode`.\
       The parameter `distance` is only considered when you utilize `cost_loss_type = "relative"`.
@@ -312,7 +314,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 
 #### [[RefDynamic](@extref EnergyModelsGeography.RefDynamic) and [RefStatic](@extref EnergyModelsGeography.RefStatic)](@id man-field_info-emg-tm-dynamic_static)
 
-- **`type`**-(*`-`*) is the type of `TransmissionMode`with the composite type name as defined in `TRANSMODE_MAP`.
+- **`type`**-(*`-`*) is the type of `TransmissionMode` with the composite type name as defined in `TRANSMODE_MAP`.
   The string for the different types are defined in the mapping `TRANSMODE_MAP`.\
   The currently implemented strings are `RefStatic` and `RefDynamic`.
 - **`name`**-(*`id`*) is the name/identifier of the transmission mode.
@@ -326,7 +328,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense per installed transmission capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`directions`**-(*`directions`*) is the number of directions the resource can be transported, 1 is unidirectional (A->B) or 2 is bidirectional (A<->B).
-- **`additional_data`**-(*`data`*) is the additional data in an array
+- **`additional_data`**-(*`data`*) is the additional data in an array.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.\
   The currently implemented string for transmission modes is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
@@ -334,7 +336,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
 
 #### [[PipeSimple](@extref EnergyModelsGeography.PipeSimple) and [PipeLinepackSimple](@extref EnergyModelsGeography.PipeLinepackSimple)](@id man-tm-field_info-emg-pipe)
 
-- **`type`**-(*`-`*) is the type of `TransmissionMode`with the composite type name as defined in `TRANSMODE_MAP`.
+- **`type`**-(*`-`*) is the type of `TransmissionMode` with the composite type name as defined in `TRANSMODE_MAP`.
   The string for the different types are defined in the mapping `TRANSMODE_MAP`.\
   The currently implemented strings are
   [`PipeSimple`](@extref EnergyModelsGeography.PipeSimple) and
@@ -352,7 +354,7 @@ The individual fields of the `TransmissionMode`s are described in more detail in
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`OPEX_fixed`**-(*`opex_fixed`*) is the fixed operational expense per installed transmission capacity.\
   It can be provided as a value (the same value in all periods), an array (should only be used for strategic period variations), or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
-- **`additional_data`**-(*`data`*) is the additional data in an array
+- **`additional_data`**-(*`data`*) is the additional data in an array.
   The elements of the array correspond to the types of [`ExtensionData`](@extref EnergyModelsBase.ExtensionData) as defined in `EXTDATA_MAP`.\
   The currently implemented string for transmission modes is `InvestmentData` (if `EnergyModelsInvestments` is loaded).
   If you add a value, you also have to add the corresponding lines as outlined in *[investment data for single capacities](@ref man-field_info-emi-invdata-invdata)*.
@@ -367,11 +369,11 @@ All types are described in the *[documentation of `EnergyModelsBase`](@extref En
 !!! note "Initial capacity"
     `EnergyModelsInvestments` introduces two different *[`AbstractInvData` subtypes](@extref EnergyModelsInvestments lib-pub-data-conc)*, [`StartInvData`](@extref EnergyModelsInvestments.StartInvData) and [`NoStartInvData`](@extref EnergyModelsInvestments.NoStartInvData).
     The specific type is automatically deduced from the available input fields.
-    If you specify the field `invest_capacity_initial` (or the comparable field for storage nodes), it will always create a [`StartInvData`](@extref EnergyModelsInvestments.StartInvData), and hence, use the capacity specified through the field `invest_capacity_initial` as exogeneous capacity of an element.
+    If you specify the field `invest_capacity_initial` (or the comparable field for storage nodes), it will always create a [`StartInvData`](@extref EnergyModelsInvestments.StartInvData), and hence, use the capacity specified through the field `invest_capacity_initial` as exogenous capacity of an element.
 
 ### [[Additional investment data](@extref EnergyModelsBase lib-pub-emi_ext-inv_data)](@id man-field_info-emi-invdata)
 
-The additional investment data time profiles can only be indexed over strategic periods, not operational period.
+The additional investment data time profiles can only be indexed over strategic periods, not operational periods.
 
 #### [[Investment data for single capacities](@extref EnergyModelsBase.SingleInvData)](@id man-field_info-emi-invdata-invdata)
 
@@ -406,11 +408,11 @@ In this case, we only have a single capacity.
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_capacity_lifetime_mode`**-(*`life_mode`*): Type for how the lifetime is incorporated, see *[Lifetime Modes](@extref EnergyModelsInvestments lib-pub-life_mode)*.
-  The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
+  The elements of the array correspond to the types of `LifetimeMode` as defined in `LIFEMODE_MAP`.\
   The currently implemented strings are
   [`Unlimited`](@extref EnergyModelsInvestments.UnlimitedLife),
-  [`Study`](@extref EnergyModelsInvestments.PeriodLife),
-  [`Period`](@extref EnergyModelsInvestments.StudyLife), and
+  [`Study`](@extref EnergyModelsInvestments.StudyLife),
+  [`Period`](@extref EnergyModelsInvestments.PeriodLife), and
   [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
 - **`invest_capacity_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
@@ -437,15 +439,15 @@ The [`RefStorage`](@extref EnergyModelsBase.RefStorage) node has both a storage 
 `EnergyModelsInputs` supports this as well by changing `charge` or `level` to `discharge`.
 You only have to specify the parameters for the capacity you want to have investments included.
 
-!!! note "Availabale capacities"
+!!! note "Available capacities"
     Not all nodes include all mentioned capacities.
-    The available capacities are specified in the individiual nodal pages.
+    The available capacities are specified in the individual nodal pages.
 
 !!! warning "Investments in a subset of capacities"
     If you want to limit the investments to, *e.g.*, only the level capacity, you cannot specify any field starting with `invest_charge_` or `invest_discharge_`.
     The reason for this limitation is that we identify whether investment data should be created for a capacity by comparing the available fields.
 
-The following parameters are specifed for the charge capacity:
+The following parameters are specified for the charge capacity:
 
 - **`invest_charge_CAPEX`**-(*`capex`*) is the capital expenditure for the storage charge capacity in each strategic period.
   It is a relative value to the capacity.\
@@ -481,16 +483,16 @@ The following parameters are specifed for the charge capacity:
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_charge_lifetime_mode`**-(*`life_mode`*): Type for how the lifetime is incorporated for the storage charge capacity, see *[Lifetime Modes](@extref EnergyModelsInvestments lib-pub-life_mode)*.
-  The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
+  The elements of the array correspond to the types of `LifetimeMode` as defined in `LIFEMODE_MAP`.\
   The currently implemented strings are
   [`Unlimited`](@extref EnergyModelsInvestments.UnlimitedLife),
-  [`Study`](@extref EnergyModelsInvestments.PeriodLife),
-  [`Period`](@extref EnergyModelsInvestments.StudyLife), and
+  [`Study`](@extref EnergyModelsInvestments.StudyLife),
+  [`Period`](@extref EnergyModelsInvestments.PeriodLife), and
   [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
 - **`invest_charge_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
-The following parameters are specifed for the storage volume (level) capacity:
+The following parameters are specified for the storage volume (level) capacity:
 
 - **`invest_level_CAPEX`**-(*`capex`*) is the capital expenditure for the storage volume (level) in each strategic period.
   It is a relative value to the capacity.\
@@ -519,23 +521,23 @@ The following parameters are specifed for the storage volume (level) capacity:
   [`SemiContinuous`](@extref EnergyModelsInvestments.SemiContinuousInvestment), and
   [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_level_initial`**-(*`initial`*): Storage volume (level) already present as value or array.
-- **`invest_level_add`**-(*`cap`*): Storage volume (level) addition on top of initial storage volume  in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
+- **`invest_level_add`**-(*`cap`*): Storage volume (level) addition on top of initial storage volume in the case of `Fixed` or `Binary`. This must be a value or an array of increasing values. The addition is not cumulative from investment period to investment period.
 - **`invest_level_increment`**-(*`increment`*) is the storage volume (level) increment used in the case of `Discrete`.\
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 - **`invest_level_CAPEX_offset`**-(*`capex_offset`*) is the offset for the investment cost in the storage volume (level).\
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_level_lifetime_mode`**-(*`life_mode`*): Type for how the lifetime is incorporated for the level capacity, see *[Lifetime Modes](@extref EnergyModelsInvestments lib-pub-life_mode)*.
-  The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
+  The elements of the array correspond to the types of `LifetimeMode` as defined in `LIFEMODE_MAP`.\
   The currently implemented strings are
   [`Unlimited`](@extref EnergyModelsInvestments.UnlimitedLife),
-  [`Study`](@extref EnergyModelsInvestments.PeriodLife),
-  [`Period`](@extref EnergyModelsInvestments.StudyLife), and
+  [`Study`](@extref EnergyModelsInvestments.StudyLife),
+  [`Period`](@extref EnergyModelsInvestments.PeriodLife), and
   [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
 - **`invest_level_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).
 
-The following parameters are specifed for the discharge capacity:
+The following parameters are specified for the discharge capacity:
 
 - **`invest_discharge_CAPEX`**-(*`capex`*) is the capital expenditure for the storage discharge capacity in each strategic period.
   It is a relative value to the capacity.\
@@ -571,11 +573,11 @@ The following parameters are specifed for the discharge capacity:
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).\
   It is required for [`SemiContinuousOffset`](@extref EnergyModelsInvestments.SemiContinuousOffsetInvestment).
 - **`invest_discharge_lifetime_mode`**-(*`life_mode`*): Type for how the lifetime is incorporated for the storage discharge capacity, see *[Lifetime Modes](@extref EnergyModelsInvestments lib-pub-life_mode)*.
-  The elements of the array correspond to the types of `Investment` as defined in `INVTYPE_MAP`.\
+  The elements of the array correspond to the types of `LifetimeMode` as defined in `LIFEMODE_MAP`.\
   The currently implemented strings are
   [`Unlimited`](@extref EnergyModelsInvestments.UnlimitedLife),
-  [`Study`](@extref EnergyModelsInvestments.PeriodLife),
-  [`Period`](@extref EnergyModelsInvestments.StudyLife), and
+  [`Study`](@extref EnergyModelsInvestments.StudyLife),
+  [`Period`](@extref EnergyModelsInvestments.PeriodLife), and
   [`Rolling`](@extref EnergyModelsInvestments.RollingLife).
 - **`invest_discharge_lifetime`**-(*`lifetime`*): Duration/lifetime of the technology invested in each period.\
   It can be provided as a value (the same value in all periods), an array, or a string (as outlined in the Section *[CSV files](@ref man-format-csv)*).

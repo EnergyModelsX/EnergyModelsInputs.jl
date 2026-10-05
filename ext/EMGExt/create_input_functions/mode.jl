@@ -45,7 +45,7 @@ end
 
 Add additional fields to the map for a given mode type. This function can be used for
 multiple dispatch when extending the package when a mode maintains the standard fields but
-add new ones.
+adds new ones.
 """
 function EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::PipeLinepackSimple)
     map["energy_share"] = energy_share

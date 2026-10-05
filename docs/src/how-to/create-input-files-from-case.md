@@ -10,8 +10,8 @@ create_input_files(case, model, folder)
 ```
 
 !!! danger "Custom elements"
-    If your `case` includes custom `Node`s, `Link`s, `Resource`s, etc, you need to extend `EnergyModelsInput` with corresponding functionality.
-    See the *[customized elements](@ref how_to-create_inp_files-custom)* section below for more details on how to handle do this.
+    If your `case` includes custom `Node`s, `Link`s, `Resource`s, etc, you need to extend `EnergyModelsInputs` with corresponding functionality.
+    See the *[customized elements](@ref how_to-create_inp_files-custom)* section below for more details on how to do this.
 
 Some optional keyword arguments can be adjusted.
 By default, the function writes `OperationalProfile`s to .csv-files if they have more than 10 elements.
@@ -23,18 +23,10 @@ create_input_files(case, model, folder; profile_threshold = 20)
 
 The optional argument `casename = "case_base"` can be used to set the name of the main case `.yml`-file.
 
-!!! note "The optional argument folder_eval"
-    The default location to save the generated files is relative to `pwd()` at `"joinpath(pwd(),\"generated_files\",\"Default\",\"")`.
-    This can be changed by using the optional argument `folder_eval`:
-
-    ```julia
-    create_input_files(case, model, folder; folder_eval::String = raw"joinpath(pkgdir(MyPackage),\"generated_files\",\"Default\",\"")
-    ```
-
 A final optional parameter is the `default_map`.
-This parameter can be used to create default technologies in the `tech.yml` file.
-This mapping provides the function anchors to make references in the case file to this `tech.yml`-file.
-The functionality only stores values in the case file that are different from the default values in the `tech.yml` file.
+This parameter can be used to create default technologies in the `techs.yml` file.
+This mapping provides the function anchors to make references in the case file to this `techs.yml`-file.
+The functionality only stores values in the case file that are different from the default values in the `techs.yml` file.
 For an example of this functionality, see the file `test/test_EMB_base.jl`.
 
 !!! danger "using EnergyModelsGeography"
@@ -45,14 +37,14 @@ For an example of this functionality, see the file `test/test_EMB_base.jl`.
 
 ## [Customized elements](@id how_to-create_inp_files-custom)
 
-If you have a custom `Node` that uses the same fields as `RefSource`, `RefNetworkNode` or `RefSink` and being a subtype of `Source`, `RefNetworkNode` or `RefSink`, respectively, no changes are needed.
+If you have a custom `Node` that uses the same fields as `RefSource`, `RefNetworkNode` or `RefSink` and being a subtype of `Source`, `NetworkNode` or `Sink`, respectively, no changes are needed.
 If you have an extra field on top of these you can add such a field with
 
 ```julia
 using TimeStruct
 using EnergyModelsBase
-using EnergyModelsInput
-const EMInp = EnergyModelsInput
+using EnergyModelsInputs
+const EMInp = EnergyModelsInputs
 struct LimitedFlexibleInput <: NetworkNode
     id::Any
     cap::TimeProfile
@@ -80,12 +72,12 @@ function EMInp.input_map(node::LimitedFlexibleInput)
         "capacity_limited" => capacity,
         "opex_var" => opex_var,
         "opex_fixed" => opex_fixed,
-        "limit" => output_dict,
+        "limit" => x -> x.limit,
     )
 end
 ```
 
-The funcctions above are utilized for translating a [`Case`](@extref EnergyModelsBase.Case) type or the old dicionary format to the input file fromat.
+The functions above are utilized for translating a [`Case`](@extref EnergyModelsBase.Case) type or the old dictionary format to the input file format.
 You **must** also create the corresponding translation from the input file format to a [`Case`](@extref EnergyModelsBase.Case) type through providing a new method to the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node):
 
 ```julia
@@ -100,13 +92,14 @@ function EMInp.create_single_node(
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
+    dir_data = data_path(case_data)
 
     # Create the node
     return node_type(
         id,
-        time_profile(node_data["capacity"], 𝒯),
-        time_profile(node_data["OPEX_variable"], 𝒯),
-        time_profile(node_data["OPEX_fixed"], 𝒯),
+        time_profile(node_data["capacity"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_variable"], 𝒯, dir_data),
+        time_profile(node_data["OPEX_fixed"], 𝒯, dir_data),
         resource_dict(Dict(node_data["limit"]), 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
@@ -117,7 +110,7 @@ end
 
 In addition, you **must** add the type mapping to the global dictionary `NODE_MAP`, *e.g.*, as  `EMInp.NODE_MAP["LimitedFlexibleInput"] = LimitedFlexibleInput`.
 
-For a full example in extending `EnergyModelsInput` to your package, see one of the already implemented extensions of this package.
+For a full example in extending `EnergyModelsInputs` to your package, see one of the already implemented extensions of this package.
 
 ## [Motivation for the functionality](@id how_to-create_inp_files-motivation)
 

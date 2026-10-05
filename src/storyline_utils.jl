@@ -4,7 +4,7 @@
 Traverse a dictionary and return all paths from the root to the leaf nodes.
 
 # Arguments
-- `dict:AbstractDict` is a dictionary that needs to be traversed.
+- `dict::AbstractDict` is a dictionary that needs to be traversed.
 
 # Conditional arguments
 - `path` is an array representing the current path from the root to the current node. The

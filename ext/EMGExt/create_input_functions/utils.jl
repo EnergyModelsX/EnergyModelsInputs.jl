@@ -34,8 +34,8 @@ function EMInp._to_dict(
 end
 
 """
-    EMInp._to_dict(node::Area, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
-    EMInp._to_dict(node::Transmission, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    EMInp._to_dict(area::Area, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+    EMInp._to_dict(trans::Transmission, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
     EMInp._to_dict(mode::TransmissionMode, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
 
 Converts an `Area`, `Transmission` or a `TransmissionMode` to a YAML representation.
