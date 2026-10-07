@@ -139,6 +139,25 @@ The default method returns an empty tuple.
 requires(::Type{<:AbstractElementDesc}) = ()
 
 """
+    element_order(::Type{<:AbstractElementDesc})
+    element_order(::Type{NodeLinkDesc})
+
+Returns the position of an element description of the given type within the
+[`ElementCaseDesc`](@ref) created by [`create_casedesc`](@ref). Element descriptions with a
+lower value are created first, if their requirements are satisfied, and their elements are
+placed first in the [`Case`](@extref EnergyModelsBase.Case). Element descriptions with the
+same value are sorted by their key in `ELEMENTDESC_MAP`.
+
+The default method returns 100. The element descriptions of `EnergyModelsInputs` and its
+extensions use the values
+- 10 for [`NodeLinkDesc`](@ref) and `AreaTransDesc`, and
+- 30 for `FutureValueDesc`,
+resulting in the element order `[𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ, 𝒱]`.
+"""
+element_order(::Type{<:AbstractElementDesc}) = 100
+element_order(::Type{NodeLinkDesc}) = 10
+
+"""
     struct ElementCaseDesc <: AbstractCaseDesc
 
 Composable description of the energy system in the case. It consists of the element
@@ -329,19 +348,22 @@ file_names(case::GeoBaseCase) =
 """
     element_names(case::AbstractInputCase)
 
-Returns an Array of the sorted keys of `ELEMENTDESC_MAP` whose element descriptions are
-valid for the input case `case`, see [`is_valid`](@ref). The keys are the names of the
-top-level collections of the case file, *e.g.*, `"techs"` and `"links"`.
+Returns an Array of the keys of `ELEMENTDESC_MAP` whose element descriptions are valid for
+the input case `case`, see [`is_valid`](@ref). The keys are the names of the top-level
+collections of the case file, *e.g.*, `"techs"` and `"links"`. They are sorted by the
+[`element_order`](@ref) of their element description and subsequently by the key.
 
 The keys are as well used for identifying the sub-files of a case folder through their
 prefix. Hence, a key must not be a prefix of another key.
 
 If all extensions are loaded, the keys are given by
-* [`BaseCase`](@ref): "future_values", "links", and "techs".
-* [`GeoBaseCase`](@ref): "areas", "future_values", and "transmissions".
+* [`BaseCase`](@ref): "links", "techs", and "future_values".
+* [`GeoBaseCase`](@ref): "areas", "transmissions", and "future_values".
 """
-element_names(case::AbstractInputCase) =
-    sort([key for (key, desc_type) ∈ ELEMENTDESC_MAP if is_valid(desc_type, case)])
+function element_names(case::AbstractInputCase)
+    keys_valid = [key for (key, desc_type) ∈ ELEMENTDESC_MAP if is_valid(desc_type, case)]
+    return sort(keys_valid; by=key -> (element_order(ELEMENTDESC_MAP[key]), key))
+end
 
 """
     merge_names(case::AbstractInputCase)

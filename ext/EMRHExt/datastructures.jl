@@ -20,6 +20,14 @@ areas.
 EMInp.requires(::Type{FutureValueDesc}) = (EMB.Node,)
 
 """
+    EMInp.element_order(::Type{FutureValueDesc})
+
+A [`FutureValueDesc`](@ref) is placed after the nodes, links, areas, and transmission
+corridors (30).
+"""
+EMInp.element_order(::Type{FutureValueDesc}) = 30
+
+"""
     EMRH.get_future_value(case_desc::AbstractCaseDesc)
     EMRH.get_future_value(case_desc::FutureValueDesc)
     EMRH.get_future_value(case_desc::ElementCaseDesc)

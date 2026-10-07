@@ -94,6 +94,13 @@ EMInp.is_valid(::Type{AreaTransDesc}, ::EMInp.AbstractInputCase) = false
 EMInp.is_valid(::Type{AreaTransDesc}, ::AbstractGeoInputCase) = true
 
 """
+    EMInp.element_order(::Type{AreaTransDesc})
+
+An [`AreaTransDesc`](@ref) is placed at the position of a `NodeLinkDesc` (10).
+"""
+EMInp.element_order(::Type{AreaTransDesc}) = 10
+
+"""
     EMG.get_areas(case_desc::AbstractGeoCaseDesc)
     EMG.get_areas(case_desc::AreaTransDesc)
     EMG.get_areas(case_desc::ElementCaseDesc)

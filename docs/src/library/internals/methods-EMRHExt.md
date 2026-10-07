@@ -46,6 +46,7 @@ Functions for creating the `Case` type:
 ```@docs
 EMInp.create_element_desc(desc_type::Type{EMRHExt.FutureValueDesc}, data::Dict, casetype::EMInp.AbstractInputCase, storyline::EMInp.AbstractStoryline)
 EMInp.requires(::Type{EMRHExt.FutureValueDesc})
+EMInp.element_order(::Type{EMRHExt.FutureValueDesc})
 EMInp.create_elements(desc::EMRHExt.FutureValueDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::EMInp.AbstractCaseData, modeltype::EnergyModel)
 EMInp.create_case(casedata::EMInp.CaseData{<:EMInp.FVCaseDesc}, modeltype::EnergyModel)
 ```

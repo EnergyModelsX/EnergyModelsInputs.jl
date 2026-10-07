@@ -28,6 +28,7 @@ create_element_desc(desc_type::Type{NodeLinkDesc}, data::Dict, casetype::Abstrac
 create_elements(desc::NodeLinkDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::AbstractCaseData, modeltype::EnergyModel)
 requires(::Type{<:AbstractElementDesc})
 is_valid(::Type{<:AbstractElementDesc}, ::AbstractInputCase)
+element_order(::Type{<:AbstractElementDesc})
 get_element_desc
 ```
 

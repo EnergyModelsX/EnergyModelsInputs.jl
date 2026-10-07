@@ -52,6 +52,7 @@ Functions for creating the `Case` type:
 ```@docs
 EMInp.create_element_desc(desc_type::Type{AreaTransDesc}, data::Dict, casetype::EMInp.AbstractInputCase, storyline::AbstractStoryline)
 EMInp.is_valid(::Type{AreaTransDesc}, ::EMInp.AbstractInputCase)
+EMInp.element_order(::Type{AreaTransDesc})
 EMInp.create_elements(desc::AreaTransDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::EMInp.AbstractCaseData, modeltype::EnergyModel)
 EMInp.create_case(case_data::CaseData{<:AbstractGeoCaseDesc}, modeltype::EnergyModel)
 EMInp.create_availability_links(prefix::String, casedata::EMInp.AbstractCaseData, parent::AreaTransDesc, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})

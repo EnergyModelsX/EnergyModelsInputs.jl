@@ -62,15 +62,15 @@ ids(𝒳) = sort([x.id for x ∈ 𝒳])
     desc_types(desc) = typeof.(EMInp.get_element_desc(desc))
 
     # Test the keys of the element descriptions
-    @test EMInp.element_names(BaseCase("case")) == ["future_values", "links", "techs"]
+    @test EMInp.element_names(BaseCase("case")) == ["links", "techs", "future_values"]
     @test EMInp.element_names(GeoBaseCase("case")) ==
-          ["areas", "future_values", "transmissions"]
+          ["areas", "transmissions", "future_values"]
 
     # Test the case descriptions of the base case
     @test desc_types(EMInp.case_desc(casedata)) == [EMInp.NodeLinkDesc]
     data = Dict("techs" => Dict(), "future_values" => Dict())
     desc = EMInp.create_casedesc(data, BaseCase("case"), BaseStoryline())
-    @test desc_types(desc) == [EMRHExt.FutureValueDesc, EMInp.NodeLinkDesc]
+    @test desc_types(desc) == [EMInp.NodeLinkDesc, EMRHExt.FutureValueDesc]
 
     # Test the case descriptions of the geography case
     data = Dict("techs" => Dict(), "areas" => Dict(), "transmissions" => Dict())
@@ -79,6 +79,14 @@ ids(𝒳) = sort([x.id for x ∈ 𝒳])
     data["future_values"] = Dict()
     desc = EMInp.create_casedesc(data, GeoBaseCase("case"), BaseStoryline())
     @test desc_types(desc) == [EMGExt.AreaTransDesc, EMRHExt.FutureValueDesc]
+
+    # Test that the element order of the geography case with future values is unchanged
+    data_EMRH = joinpath(pkgdir(EMInp), "test", "data", "EMRH")
+    𝒯ʳʰ = TwoLevel(1, 1, SimpleTimes(24, 1); op_per_strat=24)
+    case_rh, _ = setup_case(data_EMRH, RecHorOperationalModel, 𝒯ʳʰ, GeoBaseCase("case_geo"))
+    el_types = [EMB.Node, Link, EMG.Area, EMG.Transmission, EMRH.FutureValue]
+    @test length(get_elements_vec(case_rh)) == length(el_types)
+    @test all(isa(𝒳, Vector{<:T}) for (𝒳, T) ∈ zip(get_elements_vec(case_rh), el_types))
 
     # Test that the legacy method is deprecated
     desc = @test_deprecated EMInp.create_casedesc(Dict("techs" => Dict()))

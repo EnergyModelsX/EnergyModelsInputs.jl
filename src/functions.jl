@@ -381,10 +381,12 @@ Returns an instance of [`Case`](@extref EnergyModelsBase.Case) which can be used
 in `EnergyModelsX`.
 
 The function creates the elements of all element descriptions of the
-[`ElementCaseDesc`](@ref) through the function [`create_elements`](@ref). An element
-description is created once all `AbstractElement` types returned by [`requires`](@ref) are
-created. The couplings of the [`Case`](@extref EnergyModelsBase.Case) are the unique
-couplings returned by the individual element descriptions.
+[`ElementCaseDesc`](@ref) through the function [`create_elements`](@ref). The element
+descriptions are created in their order within the [`ElementCaseDesc`](@ref), see
+[`element_order`](@ref). An element description is postponed until all `AbstractElement`
+types returned by [`requires`](@ref) are created. The couplings of the
+[`Case`](@extref EnergyModelsBase.Case) are the unique couplings returned by the individual
+element descriptions.
 
 The function can be extended through the model type.
 
