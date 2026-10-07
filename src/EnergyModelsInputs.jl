@@ -43,6 +43,8 @@ EXTDATA_MAP = Dict{String,Any}()
 EMISSIONSDATA_MAP = Dict{String,Any}()
 STORAGEBEHAVIOR_MAP = Dict{String,Any}()
 STORAGEPARAMETERS_MAP = Dict{String,Any}()
+ELEMENT_MAP = Dict{String,Dict}()
+ELEMENT_FUN_MAP = Dict{String,Function}()
 
 function __init__()
     RESOURCE_MAP["ResourceCarrier"] = ResourceCarrier
@@ -68,6 +70,9 @@ function __init__()
     STORAGEPARAMETERS_MAP["StorCapOpexVar"] = StorCapOpexVar
     STORAGEPARAMETERS_MAP["StorCapOpexFixed"] = StorCapOpexFixed
     STORAGEPARAMETERS_MAP["StorOpexVar"] = StorOpexVar
+    ELEMENT_MAP["Node"] = NODE_MAP
+    ELEMENT_MAP["Link"] = LINK_MAP
+    ELEMENT_FUN_MAP["Node"] = match_node
 end
 
 export AbstractStoryline, BaseStoryline, Storyline

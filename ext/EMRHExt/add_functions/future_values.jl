@@ -77,7 +77,7 @@ function create_single_future_value(
     modeltype::EnergyModel,
 )
     # Identify the chosen element type
-    el_map = ELEMENT_MAP[get(fv_data, "element", "Node")]
+    el_map = EMInp.ELEMENT_MAP[get(fv_data, "element", "Node")]
 
     # Create the future value and the corresponding coupling
     return TypeFutureValue(
@@ -119,7 +119,7 @@ function create_stor_val_cuts(
     dir_data = data_path(case_data)
 
     # Identify the chosen element type
-    el_map = ELEMENT_FUN_MAP[get(fv_data, "element", "Node")]
+    el_map = EMInp.ELEMENT_FUN_MAP[get(fv_data, "element", "Node")]
 
     # Define the coefficients
     cuts = StorageValueCut[]
@@ -146,7 +146,7 @@ function create_stor_val_cuts(
     dir_data = data_path(case_data)
 
     # Identify the chosen element type
-    el_map = ELEMENT_FUN_MAP[get(fv_data, "element", "Node")]
+    el_map = EMInp.ELEMENT_FUN_MAP[get(fv_data, "element", "Node")]
 
     # Read the respective data frames for bounds and coefficients
     df_coeffs = CSV.read(

@@ -6,7 +6,7 @@ using .EnergyModelsRecedingHorizon: RecHorEnergyModel
 using EnergyModelsInputs
 using .EnergyModelsInputs:
     AbstractCaseData, CaseData, AbstractCaseDesc, FVCaseDesc,
-    case_desc, match_node
+    case_desc
 using TimeStruct
 
 using CSV
@@ -24,9 +24,6 @@ include(joinpath("add_functions", "future_values.jl"))
 include("functions.jl")
 
 FUTURE_VALUE_MAP = Dict{String,Any}()
-ELEMENT_MAP = Dict{String,Dict}()
-ELEMENT_FUN_MAP = Dict{String,Function}()
-
 
 function __init__()
     EMInp.EXTDATA_MAP["InitialData"] = InitData
@@ -34,11 +31,6 @@ function __init__()
 
     FUTURE_VALUE_MAP["TypeFutureValue"] = TypeFutureValue
     FUTURE_VALUE_MAP["StorageValueCuts"] = StorageValueCuts
-
-    ELEMENT_MAP["Node"] = EMInp.NODE_MAP
-    ELEMENT_MAP["Link"] = EMInp.LINK_MAP
-
-    ELEMENT_FUN_MAP["Node"] = match_node
 end
 
 end
