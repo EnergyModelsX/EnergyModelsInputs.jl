@@ -19,24 +19,57 @@ end
 """
     EMInp.create_case(casedata::CaseData{<:FVCaseDesc}, modeltype::EnergyModel)
 
-Returns an instance of [`Case`](@extref EnergyModelsBase.Case) which can be used for a model
-in `EnergyModelsX`.
-
-The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`s
-and `Link`s, extended with `FutureValue`s. The function can be extended through the model
-type.
+Returns an instance of [`Case`](@extref EnergyModelsBase.Case) for the legacy case
+description [`FVCaseDesc`](@ref EMInp.FVCaseDesc). The case description is converted to an
+`ElementCaseDesc` with a `NodeLinkDesc` and a [`FutureValueDesc`](@ref).
 """
 function EMInp.create_case(casedata::CaseData{<:FVCaseDesc}, modeltype::EnergyModel)
-    # Create (or extract) the individual entries for the `Case` type
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
-    𝒩, ℒ = EMInp.create_node_links("", casedata, modeltype)
-    𝒱, 𝒱_𝒳 = create_future_values(𝒩, casedata, case_desc(casedata), modeltype)
+    desc = case_desc(casedata)
+    elements = AbstractElementDesc[
+        NodeLinkDesc(get_nodes(desc), get_links(desc)),
+        FutureValueDesc(get_future_value(desc)),
+    ]
+    return EMInp.create_case(CaseData(casedata, ElementCaseDesc(elements)), modeltype)
+end
 
-    # Identify the required couplings
-    couplings = vcat([[get_nodes, get_links]], 𝒱_𝒳)
+"""
+    EMInp.create_element_desc(
+        desc_type::Type{FutureValueDesc},
+        data::Dict,
+        casetype::EMInp.AbstractInputCase,
+        storyline::AbstractStoryline,
+    )
 
-    return Case(𝒯, 𝒫, [𝒩, ℒ, 𝒱], couplings)
+Returns a [`FutureValueDesc`](@ref) from the key `"future_values"` of the loaded merged
+case file, loaded in `data`.
+"""
+EMInp.create_element_desc(
+    desc_type::Type{FutureValueDesc},
+    data::Dict,
+    casetype::EMInp.AbstractInputCase,
+    storyline::AbstractStoryline,
+) = FutureValueDesc(copy(data["future_values"]))
+
+"""
+    EMInp.create_elements(
+        desc::FutureValueDesc,
+        𝒳ᵛᵉᶜ::Vector{Vector},
+        casedata::AbstractCaseData,
+        modeltype::EnergyModel,
+    )
+
+Returns the vector of `FutureValue`s `𝒱` and the corresponding couplings of the
+[`FutureValueDesc`](@ref) `desc`. The `Node`s are extracted from the already created element
+vectors `𝒳ᵛᵉᶜ`.
+"""
+function EMInp.create_elements(
+    desc::FutureValueDesc,
+    𝒳ᵛᵉᶜ::Vector{Vector},
+    casedata::AbstractCaseData,
+    modeltype::EnergyModel,
+)
+    𝒱, 𝒱_𝒳 = create_future_values(get_nodes(𝒳ᵛᵉᶜ), casedata, desc, modeltype)
+    return Vector[𝒱], 𝒱_𝒳
 end
 
 """

@@ -1,5 +1,10 @@
 """
-    create_future_values(𝒩::Vector{<:EMB.Node}, casedata::AbstractCaseData, casedesc::AbstractCaseDesc, modeltype::EnergyModel)
+    create_future_values(
+        𝒩::Vector{<:EMB.Node},
+        casedata::AbstractCaseData,
+        casedesc::Union{AbstractCaseDesc,AbstractElementDesc},
+        modeltype::EnergyModel,
+    )
 
 Returns a `Vector{FutureValue}` consisting of all future values types in the specified
 `case` file.
@@ -7,7 +12,7 @@ Returns a `Vector{FutureValue}` consisting of all future values types in the spe
 function create_future_values(
     𝒩::Vector{<:EMB.Node},
     casedata::AbstractCaseData,
-    casedesc::AbstractCaseDesc,
+    casedesc::Union{AbstractCaseDesc,AbstractElementDesc},
     modeltype::EnergyModel,
 )
     # Instantiate the vector

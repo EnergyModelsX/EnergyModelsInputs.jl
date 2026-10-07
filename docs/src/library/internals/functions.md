@@ -24,10 +24,10 @@ create_case(casedata::CaseData{<:Union{CaseDesc,FVCaseDesc}}, modeltype::EnergyM
 The following functions must or can be extended when introducing a new [`AbstractElementDesc`](@ref):
 
 ```@docs
-create_element_desc
-create_elements
-requires
-is_valid
+create_element_desc(desc_type::Type{NodeLinkDesc}, data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline)
+create_elements(desc::NodeLinkDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::AbstractCaseData, modeltype::EnergyModel)
+requires(::Type{<:AbstractElementDesc})
+is_valid(::Type{<:AbstractElementDesc}, ::AbstractInputCase)
 get_element_desc
 ```
 

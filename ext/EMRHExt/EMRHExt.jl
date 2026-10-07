@@ -5,8 +5,8 @@ using EnergyModelsRecedingHorizon
 using .EnergyModelsRecedingHorizon: RecHorEnergyModel
 using EnergyModelsInputs
 using .EnergyModelsInputs:
-    AbstractCaseData, CaseData, AbstractCaseDesc, FVCaseDesc,
-    case_desc
+    AbstractCaseData, CaseData, AbstractCaseDesc, FVCaseDesc, AbstractElementDesc,
+    ElementCaseDesc, NodeLinkDesc, case_desc
 using TimeStruct
 
 using CSV
@@ -31,6 +31,8 @@ function __init__()
 
     FUTURE_VALUE_MAP["TypeFutureValue"] = TypeFutureValue
     FUTURE_VALUE_MAP["StorageValueCuts"] = StorageValueCuts
+
+    EMInp.ELEMENTDESC_MAP["future_values"] = FutureValueDesc
 end
 
 end

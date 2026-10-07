@@ -76,6 +76,39 @@ ids(𝒳) = sort([x.id for x ∈ 𝒳])
     @test get_nodes(EMInp.ElementCaseDesc(EMInp.AbstractElementDesc[])) == Dict()
 end
 
+@testset "Future value description" begin
+    # Create the case data of the receding horizon case
+    EMRHExt = Base.get_extension(EMInp, :EMRHExt)
+    data_EMRH = joinpath(pkgdir(EMInp), "test", "data", "EMRH")
+    𝒯ʳʰ = TwoLevel(1, 1, SimpleTimes(24, 1); op_per_strat=24)
+    casedata_rh, dir_rh = EMInp.create_casedata(
+        data_EMRH,
+        RecHorOperationalModel,
+        𝒯ʳʰ,
+        BaseStoryline(),
+        BaseCase("case_base"),
+    )
+    rm(dir_rh; recursive=true)
+    desc_rh = EMInp.case_desc(casedata_rh)
+
+    # Create the case with the future values first to test the requirements
+    descs = [
+        EMRHExt.FutureValueDesc(get_future_value(desc_rh)),
+        EMInp.NodeLinkDesc(get_nodes(desc_rh), get_links(desc_rh)),
+    ]
+    casedata_fv = EMInp.CaseData(casedata_rh, EMInp.ElementCaseDesc(descs))
+    case = EMInp.create_case(casedata_fv, EMInp.get_modeltype(casedata_rh))
+
+    # Test the elements and the couplings
+    𝒳_𝒳 = get_couplings(case)
+    @test isa(get_elements_vec(case)[3], Vector{<:EMRH.FutureValue})
+    @test length(get_future_value(case)) == length(get_future_value(desc_rh))
+    @test [get_nodes, get_links] ∈ 𝒳_𝒳
+    @test [get_future_value, get_nodes] ∈ 𝒳_𝒳
+    @test [get_future_value] ∈ 𝒳_𝒳
+    @test length(𝒳_𝒳) == 3
+end
+
 @testset "Extensibility" begin
     # Test that a new element description is created after its requirements
     casedata_dummy = casedata_elem(DummyDesc(["a", "b"]), nodelink_desc())

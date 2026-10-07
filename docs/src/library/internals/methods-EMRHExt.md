@@ -34,6 +34,7 @@ EMRHExt.create_single_future_value
 The following types are introduced for simplifying the internal calculations, either directly or within the `EnergyModelsGeography` extension:
 
 ```@docs
+EMRHExt.FutureValueDesc
 EMInp.FVCaseDesc
 EMGExt.FVGeoCaseDesc
 ```
@@ -43,6 +44,9 @@ EMGExt.FVGeoCaseDesc
 Functions for creating the `Case` type:
 
 ```@docs
+EMInp.create_element_desc(desc_type::Type{EMRHExt.FutureValueDesc}, data::Dict, casetype::EMInp.AbstractInputCase, storyline::EMInp.AbstractStoryline)
+EMInp.requires(::Type{EMRHExt.FutureValueDesc})
+EMInp.create_elements(desc::EMRHExt.FutureValueDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::EMInp.AbstractCaseData, modeltype::EnergyModel)
 EMInp.create_case(casedata::EMInp.CaseData{<:EMInp.FVCaseDesc}, modeltype::EnergyModel)
 ```
 
