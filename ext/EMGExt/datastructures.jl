@@ -48,29 +48,20 @@ end
 
 """
     EMG.get_areas(case_desc::AbstractGeoCaseDesc)
+    EMG.get_areas(casedata::AbstractCaseData)
 
-Returns the areas of the case description.
+Returns the areas of the case description or of the case description of the case data.
 """
 EMG.get_areas(case_desc::AbstractGeoCaseDesc) = case_desc.areas
+EMG.get_areas(casedata::AbstractCaseData) = get_areas(EMInp.case_desc(casedata))
 
 """
     EMG.get_transmissions(case_desc::AbstractGeoCaseDesc)
+    EMG.get_transmissions(casedata::AbstractCaseData)
 
-Returns the transmission corridors of the case description.
+Returns the transmission corridors of the case description or of the case description of
+the case data.
 """
 EMG.get_transmissions(case_desc::AbstractGeoCaseDesc) = case_desc.transmissions
-
-"""
-    EMG.get_areas(casedata::CaseData{<:AbstractGeoCaseDesc})
-
-Returns the areas of the case description of the case data.
-"""
-EMG.get_areas(casedata::CaseData{<:AbstractGeoCaseDesc}) = get_areas(EMInp.case_desc(casedata))
-
-"""
-    EMG.get_transmissions(casedata::CaseData{<:AbstractGeoCaseDesc})
-
-Returns the transmission corridors of the case description of the case data.
-"""
-EMG.get_transmissions(casedata::CaseData{<:AbstractGeoCaseDesc}) =
+EMG.get_transmissions(casedata::AbstractCaseData) =
     get_transmissions(EMInp.case_desc(casedata))
