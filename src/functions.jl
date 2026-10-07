@@ -260,21 +260,42 @@ end
     create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline)
     create_casedesc(data::Dict)
 
-Returns a [`AbstractCaseDesc`](@ref) based on the loaded merged case file, loaded in `data`
-and the storyline.
-The default behavior returns a [`CaseDesc`](@ref) utilizing the stored values of the keys
-`"techs"` and `"links"` (if present) to return a [`CaseDesc`](@ref).
+Returns an [`ElementCaseDesc`](@ref) based on the loaded merged case file, loaded in `data`
+and the storyline. The [`ElementCaseDesc`](@ref) includes an element description for each
+key in [`element_names`](@ref) that is present in `data`. The element descriptions are
+created through the function [`create_element_desc`](@ref).
 
-If the input is limited to a dictionary, it utilizes the default behavior.
+!!! warning "Deprecated"
+    The method `create_casedesc(data::Dict)` is deprecated and will be removed in the next
+    breaking release. It returns a legacy [`CaseDesc`](@ref) or [`FVCaseDesc`](@ref)
+    utilizing the stored values of the keys `"techs"`, `"links"` (if present), and
+    `"future_values"` (if present).
 
 # Arguments
 - `data::Dict` is the data loaded from the merged YAML file.
 - `casetype::AbstractInputCase` is the input case.
 - `storyline` is the storyline object.
 """
-create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline) =
-    create_casedesc(data)
+function create_casedesc(
+    data::Dict,
+    casetype::AbstractInputCase,
+    storyline::AbstractStoryline,
+)
+    desc_types = unique(
+        ELEMENTDESC_MAP[key] for key ∈ element_names(casetype) if haskey(data, key)
+    )
+    elements = AbstractElementDesc[
+        create_element_desc(desc_type, data, casetype, storyline) for
+        desc_type ∈ desc_types
+    ]
+    return ElementCaseDesc(elements)
+end
 function create_casedesc(data::Dict)
+    Base.depwarn(
+        "`create_casedesc(data::Dict)` is deprecated. Use `create_casedesc(data, " *
+        "casetype, storyline)` returning an `ElementCaseDesc` instead.",
+        :create_casedesc,
+    )
     data_techs = copy(data["techs"])
     data_links = haskey(data, "links") ? copy(data["links"]) : Dict()
 
@@ -425,11 +446,20 @@ to an [`ElementCaseDesc`](@ref) with a [`NodeLinkDesc`](@ref).
 
 Future values of an [`FVCaseDesc`](@ref) are only included if `EnergyModelsRecedingHorizon`
 is loaded.
+
+!!! warning "Deprecated"
+    The method is deprecated and will be removed in the next breaking release. Methods
+    dispatching on the legacy case descriptions should be changed to dispatch on
+    `CaseData{ElementCaseDesc}` or to [`create_elements`](@ref).
 """
 function create_case(
     casedata::CaseData{<:Union{CaseDesc,FVCaseDesc}},
     modeltype::EnergyModel,
 )
+    Base.depwarn(
+        "`CaseDesc` and `FVCaseDesc` are deprecated. Use an `ElementCaseDesc` instead.",
+        :create_case,
+    )
     desc = case_desc(casedata)
     elements = AbstractElementDesc[NodeLinkDesc(get_nodes(desc), get_links(desc))]
     return create_case(CaseData(casedata, ElementCaseDesc(elements)), modeltype)

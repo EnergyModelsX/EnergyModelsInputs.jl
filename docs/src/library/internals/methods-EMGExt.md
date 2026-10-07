@@ -50,7 +50,6 @@ GeoCaseDesc
 Functions for creating the `Case` type:
 
 ```@docs
-EMInp.create_casedesc(data::Dict, casetype::EMInp.AbstractGeoInputCase, storyline::AbstractStoryline)
 EMInp.create_element_desc(desc_type::Type{AreaTransDesc}, data::Dict, casetype::EMInp.AbstractInputCase, storyline::AbstractStoryline)
 EMInp.is_valid(::Type{AreaTransDesc}, ::EMInp.AbstractInputCase)
 EMInp.create_elements(desc::AreaTransDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::EMInp.AbstractCaseData, modeltype::EnergyModel)

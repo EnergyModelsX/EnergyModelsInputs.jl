@@ -60,6 +60,10 @@ Description of the energy system in the case, i.e. list of technologies used.
 # Fields
 - **`techs::Dict{Any,Any}`** is the dictionary of technologies present in the case study.
 - **`links::Dict{Any,Any}`** is the dictionary of links present in the case study.
+
+!!! warning "Deprecated"
+    `CaseDesc` is deprecated and will be removed in the next breaking release. Use an
+    [`ElementCaseDesc`](@ref) with a [`NodeLinkDesc`](@ref) instead.
 """
 struct CaseDesc <: AbstractCaseDesc
     techs::Dict{Any,Any}
@@ -77,6 +81,10 @@ and potential future values.
 - **`links::Dict{Any,Any}`** is the dictionary of links present in the case study.
 - **`fut_val::Dict{Any, Any}`** is the dictionary of future value types present in the case
   study.
+
+!!! warning "Deprecated"
+    `FVCaseDesc` is deprecated and will be removed in the next breaking release. Use an
+    [`ElementCaseDesc`](@ref) with a [`NodeLinkDesc`](@ref) and a `FutureValueDesc` instead.
 """
 struct FVCaseDesc <: AbstractCaseDesc
     techs::Dict{Any,Any}
@@ -319,17 +327,21 @@ file_names(case::GeoBaseCase) =
     ]
 
 """
-    element_names(case::BaseCase)
-    element_names(case::GeoBaseCase)
+    element_names(case::AbstractInputCase)
 
-Returns an Array of the elements names in the correct order for the merging operation.
+Returns an Array of the sorted keys of `ELEMENTDESC_MAP` whose element descriptions are
+valid for the input case `case`, see [`is_valid`](@ref). The keys are the names of the
+top-level collections of the case file, *e.g.*, `"techs"` and `"links"`.
 
-The order is given by
-* [`BaseCase`](@ref): "techs", "links", and "future_values".
-* [`GeoBaseCase`](@ref): "areas", "transmissions", and "future_values".
+The keys are as well used for identifying the sub-files of a case folder through their
+prefix. Hence, a key must not be a prefix of another key.
+
+If all extensions are loaded, the keys are given by
+* [`BaseCase`](@ref): "future_values", "links", and "techs".
+* [`GeoBaseCase`](@ref): "areas", "future_values", and "transmissions".
 """
-element_names(case::BaseCase) = ["techs", "links", "future_values"]
-element_names(case::GeoBaseCase) = ["areas", "transmissions", "future_values"]
+element_names(case::AbstractInputCase) =
+    sort([key for (key, desc_type) ∈ ELEMENTDESC_MAP if is_valid(desc_type, case)])
 
 """
     merge_names(case::AbstractInputCase)

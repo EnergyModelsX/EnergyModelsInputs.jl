@@ -22,8 +22,17 @@ end
 Returns an instance of [`Case`](@extref EnergyModelsBase.Case) for the legacy case
 description [`FVCaseDesc`](@ref EMInp.FVCaseDesc). The case description is converted to an
 `ElementCaseDesc` with a `NodeLinkDesc` and a [`FutureValueDesc`](@ref).
+
+!!! warning "Deprecated"
+    The method is deprecated and will be removed in the next breaking release. Methods
+    dispatching on the legacy case descriptions should be changed to dispatch on
+    `CaseData{ElementCaseDesc}` or to `create_elements`.
 """
 function EMInp.create_case(casedata::CaseData{<:FVCaseDesc}, modeltype::EnergyModel)
+    Base.depwarn(
+        "`FVCaseDesc` is deprecated. Use an `ElementCaseDesc` instead.",
+        :create_case,
+    )
     desc = case_desc(casedata)
     elements = AbstractElementDesc[
         NodeLinkDesc(get_nodes(desc), get_links(desc)),

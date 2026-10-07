@@ -8,6 +8,12 @@ end
 struct MissingDesc <: EMInp.AbstractElementDesc end
 struct DuplicateDesc <: EMInp.AbstractElementDesc end
 
+EMInp.create_element_desc(
+    desc_type::Type{DummyDesc},
+    data::Dict,
+    casetype::EMInp.AbstractInputCase,
+    storyline::EMInp.AbstractStoryline,
+) = DummyDesc(data["dummies"])
 EMInp.requires(::Type{DummyDesc}) = (EMB.Node,)
 EMInp.requires(::Type{MissingDesc}) = (DummyElement,)
 function EMInp.create_elements(
@@ -51,10 +57,41 @@ end
 nodelink_desc() = EMInp.NodeLinkDesc(deepcopy(techs), deepcopy(links))
 ids(𝒳) = sort([x.id for x ∈ 𝒳])
 
+@testset "Case description creation" begin
+    EMRHExt = Base.get_extension(EMInp, :EMRHExt)
+    desc_types(desc) = typeof.(EMInp.get_element_desc(desc))
+
+    # Test the keys of the element descriptions
+    @test EMInp.element_names(BaseCase("case")) == ["future_values", "links", "techs"]
+    @test EMInp.element_names(GeoBaseCase("case")) ==
+          ["areas", "future_values", "transmissions"]
+
+    # Test the case descriptions of the base case
+    @test desc_types(EMInp.case_desc(casedata)) == [EMInp.NodeLinkDesc]
+    data = Dict("techs" => Dict(), "future_values" => Dict())
+    desc = EMInp.create_casedesc(data, BaseCase("case"), BaseStoryline())
+    @test desc_types(desc) == [EMRHExt.FutureValueDesc, EMInp.NodeLinkDesc]
+
+    # Test the case descriptions of the geography case
+    data = Dict("techs" => Dict(), "areas" => Dict(), "transmissions" => Dict())
+    desc = EMInp.create_casedesc(data, GeoBaseCase("case"), BaseStoryline())
+    @test desc_types(desc) == [EMGExt.AreaTransDesc]
+    data["future_values"] = Dict()
+    desc = EMInp.create_casedesc(data, GeoBaseCase("case"), BaseStoryline())
+    @test desc_types(desc) == [EMGExt.AreaTransDesc, EMRHExt.FutureValueDesc]
+
+    # Test that the legacy method is deprecated
+    desc = @test_deprecated EMInp.create_casedesc(Dict("techs" => Dict()))
+    @test isa(desc, EMInp.CaseDesc)
+end
+
 @testset "Node and link description" begin
     # Create the case with the legacy and the new case description
     desc_legacy = EMInp.CaseDesc(deepcopy(techs), deepcopy(links))
-    case_legacy = EMInp.create_case(EMInp.CaseData(casedata, desc_legacy), modeltype)
+    case_legacy = @test_deprecated EMInp.create_case(
+        EMInp.CaseData(casedata, desc_legacy),
+        modeltype,
+    )
     case = EMInp.create_case(casedata_elem(nodelink_desc()), modeltype)
 
     # Test that the cases are equivalent
@@ -155,6 +192,18 @@ end
     @test length(𝒟) == 1
     @test [d.id for d ∈ 𝒟[1]] == ["a_$(length(𝒩))", "b_$(length(𝒩))"]
     @test get_couplings(case) == [[get_nodes, get_links]]
+
+    # Test that a registered element description is read from the case data
+    data = Dict("techs" => deepcopy(techs), "links" => deepcopy(links), "dummies" => ["c"])
+    EMInp.ELEMENTDESC_MAP["dummies"] = DummyDesc
+    desc = try
+        EMInp.create_casedesc(data, BaseCase("case"), BaseStoryline())
+    finally
+        delete!(EMInp.ELEMENTDESC_MAP, "dummies")
+    end
+    case = EMInp.create_case(EMInp.CaseData(casedata, desc), modeltype)
+    𝒟 = filter(el -> isa(el, Vector{DummyElement}), get_elements_vec(case))
+    @test [d.id for d ∈ 𝒟[1]] == ["c_$(length(get_nodes(case)))"]
 
     # Test that unmet requirements and duplicate element types result in errors
     @test_throws ErrorException EMInp.create_case(casedata_elem(MissingDesc()), modeltype)

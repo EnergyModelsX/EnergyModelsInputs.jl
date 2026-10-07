@@ -2,6 +2,10 @@
     abstract type AbstractGeoCaseDesc <: EMInp.AbstractCaseDesc
 
 Abstract supertype for different case descriptions when incorporating geographical features.
+
+!!! warning "Deprecated"
+    `AbstractGeoCaseDesc` and its subtypes are deprecated and will be removed in the next
+    breaking release. Use an `ElementCaseDesc` with an [`AreaTransDesc`](@ref) instead.
 """
 abstract type AbstractGeoCaseDesc <: EMInp.AbstractCaseDesc end
 
@@ -18,6 +22,10 @@ representing geographical regions. The additional required data is represented b
 - **`transmissions::Dict{Union{AbstractString,Symbol}, Dict}`** is the dictionary of the
   transmission corridors in the case study. The subdictionaries contains the information
   about start and end areas, the transmission modes and if necessary, the extra data.
+
+!!! warning "Deprecated"
+    `GeoCaseDesc` is deprecated and will be removed in the next breaking release. Use an
+    `ElementCaseDesc` with an [`AreaTransDesc`](@ref) instead.
 """
 struct GeoCaseDesc <: AbstractGeoCaseDesc
     areas::Dict{Union{AbstractString,Symbol},Dict}
@@ -39,6 +47,10 @@ representing geographical regions. The additional required data is represented b
   about start and end areas, the transmission modes and if necessary, the extra data.
 - **`fut_val::Dict{Any, Any}`** is the dictionary of future value types present in the case
   study.
+
+!!! warning "Deprecated"
+    `FVGeoCaseDesc` is deprecated and will be removed in the next breaking release. Use an
+    `ElementCaseDesc` with an [`AreaTransDesc`](@ref) and a `FutureValueDesc` instead.
 """
 struct FVGeoCaseDesc <: AbstractGeoCaseDesc
     areas::Dict{Union{AbstractString,Symbol},Dict}

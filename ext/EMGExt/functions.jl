@@ -1,29 +1,3 @@
-
-"""
-    EMInp.create_casedesc(data::Dict, casetype::AbstractGeoInputCase, storyline::AbstractStoryline)
-
-Returns a [`GeoCaseDesc`](@ref) object containing the areas and transmissions data based on
-the loaded merged case file, loaded in `data`.
-
-# Arguments
-- `data::Dict` is the data loaded from the merged YAML file.
-- `casetype::AbstractGeoInputCase` is the geographical input case.
-"""
-function EMInp.create_casedesc(
-    data::Dict,
-    casetype::AbstractGeoInputCase,
-    storyline::AbstractStoryline,
-)
-    data_areas = copy(data["areas"])
-    data_transmissions = copy(data["transmissions"])
-
-    if haskey(data, "future_values")
-        return FVGeoCaseDesc(data_areas, data_transmissions, copy(data["future_values"]))
-    else
-        return GeoCaseDesc(data_areas, data_transmissions)
-    end
-end
-
 """
     EMInp.create_element_desc(
         desc_type::Type{AreaTransDesc},
@@ -160,11 +134,20 @@ end
 Returns an instance of [`Case`](@extref EnergyModelsBase.Case) for the legacy case
 description [`GeoCaseDesc`](@ref). The case description is converted to an
 `ElementCaseDesc` with an [`AreaTransDesc`](@ref).
+
+!!! warning "Deprecated"
+    The method is deprecated and will be removed in the next breaking release. Methods
+    dispatching on the legacy case descriptions should be changed to dispatch on
+    `CaseData{ElementCaseDesc}` or to `create_elements`.
 """
 function EMInp.create_case(
     casedata::CaseData{<:AbstractGeoCaseDesc},
     modeltype::EnergyModel,
 )
+    Base.depwarn(
+        "`GeoCaseDesc` is deprecated. Use an `ElementCaseDesc` instead.",
+        :create_case,
+    )
     desc = EMInp.case_desc(casedata)
     elements = AbstractElementDesc[AreaTransDesc(get_areas(desc), get_transmissions(desc))]
     return EMInp.create_case(CaseData(casedata, ElementCaseDesc(elements)), modeltype)
@@ -197,8 +180,8 @@ data, it creates a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailabi
 the resources required based on the specified links and the transmission corridors of the
 `parent`.
 
-The method for the legacy case description [`GeoCaseDesc`](@ref) calls the method with an
-[`AreaTransDesc`](@ref) as `parent`.
+The deprecated method for the legacy case description [`GeoCaseDesc`](@ref) calls the
+method with an [`AreaTransDesc`](@ref) as `parent`.
 """
 function EMInp.create_availability_links(
     prefix::String,
@@ -252,6 +235,11 @@ function EMInp.create_availability_links(
     𝒩ᵃᵛ::Vector{<:EMB.Node},
     𝒫ᵈⁱʳ::Vector{<:Resource},
 )
+    Base.depwarn(
+        "`GeoCaseDesc` is deprecated. Use an `ElementCaseDesc` and call the method with " *
+        "an `AreaTransDesc` as `parent` instead.",
+        :create_availability_links,
+    )
     parent = AreaTransDesc(get_areas(casedata), get_transmissions(casedata))
     return EMInp.create_availability_links(prefix, casedata, parent, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
 end
