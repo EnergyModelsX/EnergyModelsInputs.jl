@@ -17,7 +17,15 @@ EnergyModelsInputs.AbstractGeoInputCase
 
 ```@docs
 EnergyModelsInputs.AbstractCaseDesc
+EnergyModelsInputs.ElementCaseDesc
 EnergyModelsInputs.CaseDesc
+```
+
+## [`ElementDescription` types](@id lib-int-types-elem_desc)
+
+```@docs
+EnergyModelsInputs.AbstractElementDesc
+EnergyModelsInputs.NodeLinkDesc
 ```
 
 ## [`ExtraCaseData` types](@id lib-int-types-extra_case_data)

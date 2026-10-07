@@ -15,7 +15,20 @@ CurrentModule = EnergyModelsInputs
 ```@docs
 create_casedata
 create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline)
-create_case(casedata::CaseData, modeltype::EnergyModel)
+create_case(casedata::CaseData{ElementCaseDesc}, modeltype::EnergyModel)
+create_case(casedata::CaseData{<:Union{CaseDesc,FVCaseDesc}}, modeltype::EnergyModel)
+```
+
+## [Element description functions](@id lib-int-fun-elem_desc)
+
+The following functions must or can be extended when introducing a new [`AbstractElementDesc`](@ref):
+
+```@docs
+create_element_desc
+create_elements
+requires
+is_valid
+get_element_desc
 ```
 
 ## [Extension functions](@id lib-int-fun-ext)
@@ -25,7 +38,7 @@ The following functions are incorporated for adding all instances for a given ty
 ```@docs
 create_modeltype(type::Type{OperationalModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
 create_resources
-create_nodes(prefix::String, case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
+create_nodes(prefix::String, case_data::AbstractCaseData, case_desc::Union{AbstractCaseDesc,AbstractElementDesc}, modeltype::EnergyModel)
 create_links
 create_node_links
 create_availability_links

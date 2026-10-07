@@ -45,6 +45,10 @@ include("utils.jl")
         include("test_utilities.jl")
     end
 
+    @testset "Input | Case description" begin
+        include("test_casedesc.jl")
+    end
+
     @testset "Input | Base" begin
         @testset "Standard" begin
             include("test_EMB_base.jl")

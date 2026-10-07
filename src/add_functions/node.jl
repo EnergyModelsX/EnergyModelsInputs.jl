@@ -1,5 +1,10 @@
 """
-    create_nodes(prefix::String, case_data::AbstractCaseData, case_desc::AbstractCaseDesc, modeltype::EnergyModel)
+    create_nodes(
+        prefix::String,
+        case_data::AbstractCaseData,
+        case_desc::Union{AbstractCaseDesc,AbstractElementDesc},
+        modeltype::EnergyModel,
+    )
 
 Returns a `Vector{Node}` consisting of all nodes in the specified `case_desc`.
 The nodes utilize the id specified in the YAML file with a given `prefix`.
@@ -7,7 +12,7 @@ The nodes utilize the id specified in the YAML file with a given `prefix`.
 function create_nodes(
     prefix::String,
     case_data::AbstractCaseData,
-    case_desc::AbstractCaseDesc,
+    case_desc::Union{AbstractCaseDesc,AbstractElementDesc},
     modeltype::EnergyModel,
 )
     # Instantiate the vector

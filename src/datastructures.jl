@@ -85,18 +85,111 @@ struct FVCaseDesc <: AbstractCaseDesc
 end
 
 """
-    EMB.get_nodes(case_desc::AbstractCaseDesc)
+    abstract type AbstractElementDesc
 
-Returns the technologies of the case description.
+Supertype for element descriptions. An element description holds the data of one or more
+top-level collections of the merged case file, *e.g.*, `techs` and `links`, and creates the
+corresponding vectors of `AbstractElement`s.
+
+A new element description must be registered in `ELEMENTDESC_MAP` with the key of its
+top-level collection and requires methods for [`create_element_desc`](@ref) and
+[`create_elements`](@ref). Methods for [`requires`](@ref) and [`is_valid`](@ref) are
+optional.
+"""
+abstract type AbstractElementDesc end
+
+"""
+    struct NodeLinkDesc <: AbstractElementDesc
+
+Element description of the nodes and links of a case or an area.
+
+## Fields
+- **`techs::Dict{Union{AbstractString,Symbol},Dict}`** is the dictionary of technologies.
+- **`links::Dict{Union{AbstractString,Symbol},Dict}`** is the dictionary of links.
+
+!!! tip "Constructor"
+    The constructor `NodeLinkDesc(data::Dict)` extracts the values of the keys `"techs"` and
+    `"links"` from `data`. Missing keys result in empty dictionaries.
+"""
+struct NodeLinkDesc <: AbstractElementDesc
+    techs::Dict{Union{AbstractString,Symbol},Dict}
+    links::Dict{Union{AbstractString,Symbol},Dict}
+end
+NodeLinkDesc(data::Dict) =
+    NodeLinkDesc(copy(get(data, "techs", Dict())), copy(get(data, "links", Dict())))
+
+"""
+    requires(::Type{<:AbstractElementDesc})
+
+Returns a tuple of the `AbstractElement` types that must be created before the elements of
+an element description of the given type. The requirement is satisfied if any element
+description creates a vector of a required type, *e.g.*, `EMB.Node` is satisfied by both
+nodes created directly and nodes created within areas.
+
+The default method returns an empty tuple.
+"""
+requires(::Type{<:AbstractElementDesc}) = ()
+
+"""
+    struct ElementCaseDesc <: AbstractCaseDesc
+
+Composable description of the energy system in the case. It consists of the element
+descriptions of all top-level collections of the merged case file. The elements of each
+element description are created through the function [`create_elements`](@ref).
+
+## Fields
+- **`elements::Vector{<:AbstractElementDesc}`** is the vector of element descriptions.
+"""
+struct ElementCaseDesc <: AbstractCaseDesc
+    elements::Vector{<:AbstractElementDesc}
+end
+
+"""
+    get_element_desc(case_desc::ElementCaseDesc)
+    get_element_desc(case_desc::ElementCaseDesc, desc_type::Type{<:AbstractElementDesc})
+
+Returns the vector of element descriptions of the case description or, if `desc_type` is
+given, the first element description of type `desc_type`. If the case description does not
+include an element description of this type, it returns `nothing`.
+"""
+get_element_desc(case_desc::ElementCaseDesc) = case_desc.elements
+function get_element_desc(
+    case_desc::ElementCaseDesc,
+    desc_type::Type{<:AbstractElementDesc},
+)
+    idx = findfirst(desc -> isa(desc, desc_type), get_element_desc(case_desc))
+    return isnothing(idx) ? nothing : get_element_desc(case_desc)[idx]
+end
+
+"""
+    EMB.get_nodes(case_desc::AbstractCaseDesc)
+    EMB.get_nodes(case_desc::NodeLinkDesc)
+    EMB.get_nodes(case_desc::ElementCaseDesc)
+
+Returns the technologies of the case or element description. An [`ElementCaseDesc`](@ref)
+without a [`NodeLinkDesc`](@ref) returns an empty dictionary.
 """
 EMB.get_nodes(case_desc::AbstractCaseDesc) = case_desc.techs
+EMB.get_nodes(case_desc::NodeLinkDesc) = case_desc.techs
+function EMB.get_nodes(case_desc::ElementCaseDesc)
+    desc = get_element_desc(case_desc, NodeLinkDesc)
+    return isnothing(desc) ? Dict() : get_nodes(desc)
+end
 
 """
     EMB.get_links(case_desc::AbstractCaseDesc)
+    EMB.get_links(case_desc::NodeLinkDesc)
+    EMB.get_links(case_desc::ElementCaseDesc)
 
-Returns the links of the case description.
+Returns the links of the case or element description. An [`ElementCaseDesc`](@ref) without
+a [`NodeLinkDesc`](@ref) returns an empty dictionary.
 """
 EMB.get_links(case_desc::AbstractCaseDesc) = case_desc.links
+EMB.get_links(case_desc::NodeLinkDesc) = case_desc.links
+function EMB.get_links(case_desc::ElementCaseDesc)
+    desc = get_element_desc(case_desc, NodeLinkDesc)
+    return isnothing(desc) ? Dict() : get_links(desc)
+end
 
 """
     abstract type AbstractInputCase <: AbstractCase
@@ -112,6 +205,19 @@ Supertype for creating the input cases for creating a model instance, when
 `EnergyModelsGeography` should be considered.
 """
 abstract type AbstractGeoInputCase <: AbstractInputCase end
+
+"""
+    is_valid(::Type{<:AbstractElementDesc}, ::AbstractInputCase)
+    is_valid(::Type{NodeLinkDesc}, ::AbstractGeoInputCase)
+
+Returns whether an element description of the given type can be used in the given input
+case. Only the keys of valid element descriptions are read from the case file.
+
+The default method returns `true`. A [`NodeLinkDesc`](@ref) is invalid for an
+[`AbstractGeoInputCase`](@ref) as nodes and links are in this case part of the areas.
+"""
+is_valid(::Type{<:AbstractElementDesc}, ::AbstractInputCase) = true
+is_valid(::Type{NodeLinkDesc}, ::AbstractGeoInputCase) = false
 
 """
     struct BaseCase <: AbstractInputCase
@@ -265,6 +371,10 @@ Defines all the necessary data for running the case.
 - **`modeltype::EnergyModel`** is the model type used in the analysis.
 - **`extra_case_data::Vector{AbstractExtraCaseData}`** can be used to define extra case
   data needed in other packages.
+
+!!! tip "Constructor"
+    The constructor `CaseData(casedata::CaseData, case_desc::AbstractCaseDesc)` returns a
+    copy of `casedata` with the case description replaced by `case_desc`.
 """
 struct CaseData{T<:AbstractCaseDesc} <: AbstractCaseData
     data_path::String
@@ -275,6 +385,18 @@ struct CaseData{T<:AbstractCaseDesc} <: AbstractCaseData
     products::Array{Resource}
     modeltype::EnergyModel
     extra_case_data::Vector{AbstractExtraCaseData}
+end
+function CaseData(casedata::CaseData, case_desc::AbstractCaseDesc)
+    return CaseData(
+        casedata.data_path,
+        casedata.case,
+        casedata.storyline,
+        case_desc,
+        casedata.time_structure,
+        casedata.products,
+        casedata.modeltype,
+        casedata.extra_case_data,
+    )
 end
 
 """
