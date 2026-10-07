@@ -53,46 +53,6 @@ for simplified extraction of data from the input file.
 abstract type AbstractCaseDesc end
 
 """
-    struct CaseDesc <: AbstractCaseDesc
-
-Description of the energy system in the case, i.e. list of technologies used.
-
-# Fields
-- **`techs::Dict{Any,Any}`** is the dictionary of technologies present in the case study.
-- **`links::Dict{Any,Any}`** is the dictionary of links present in the case study.
-
-!!! warning "Deprecated"
-    `CaseDesc` is deprecated and will be removed in the next breaking release. Use an
-    [`ElementCaseDesc`](@ref) with a [`NodeLinkDesc`](@ref) instead.
-"""
-struct CaseDesc <: AbstractCaseDesc
-    techs::Dict{Any,Any}
-    links::Dict{Any,Any}
-end
-
-"""
-    struct FVCaseDesc <: AbstractCaseDesc
-
-Description of the energy system in the case, *i.e.*, the list of technologies, their links,
-and potential future values.
-
-# Fields
-- **`techs::Dict{Any,Any}`** is the dictionary of technologies present in the case study.
-- **`links::Dict{Any,Any}`** is the dictionary of links present in the case study.
-- **`fut_val::Dict{Any, Any}`** is the dictionary of future value types present in the case
-  study.
-
-!!! warning "Deprecated"
-    `FVCaseDesc` is deprecated and will be removed in the next breaking release. Use an
-    [`ElementCaseDesc`](@ref) with a [`NodeLinkDesc`](@ref) and a `FutureValueDesc` instead.
-"""
-struct FVCaseDesc <: AbstractCaseDesc
-    techs::Dict{Any,Any}
-    links::Dict{Any,Any}
-    fut_val::Dict{Any,Any}
-end
-
-"""
     abstract type AbstractElementDesc
 
 Supertype for element descriptions. An element description holds the data of one or more
@@ -101,8 +61,8 @@ corresponding vectors of `AbstractElement`s.
 
 A new element description must be registered in `ELEMENTDESC_MAP` with the key of its
 top-level collection and requires methods for [`create_element_desc`](@ref) and
-[`create_elements`](@ref). Methods for [`requires`](@ref) and [`is_valid`](@ref) are
-optional.
+[`create_elements`](@ref). Methods for [`requires`](@ref), [`is_valid`](@ref), and
+[`element_order`](@ref) are optional.
 """
 abstract type AbstractElementDesc end
 
@@ -189,14 +149,12 @@ function get_element_desc(
 end
 
 """
-    EMB.get_nodes(case_desc::AbstractCaseDesc)
     EMB.get_nodes(case_desc::NodeLinkDesc)
     EMB.get_nodes(case_desc::ElementCaseDesc)
 
-Returns the technologies of the case or element description. An [`ElementCaseDesc`](@ref)
+Returns the technologies of the element or case description. An [`ElementCaseDesc`](@ref)
 without a [`NodeLinkDesc`](@ref) returns an empty dictionary.
 """
-EMB.get_nodes(case_desc::AbstractCaseDesc) = case_desc.techs
 EMB.get_nodes(case_desc::NodeLinkDesc) = case_desc.techs
 function EMB.get_nodes(case_desc::ElementCaseDesc)
     desc = get_element_desc(case_desc, NodeLinkDesc)
@@ -204,14 +162,12 @@ function EMB.get_nodes(case_desc::ElementCaseDesc)
 end
 
 """
-    EMB.get_links(case_desc::AbstractCaseDesc)
     EMB.get_links(case_desc::NodeLinkDesc)
     EMB.get_links(case_desc::ElementCaseDesc)
 
-Returns the links of the case or element description. An [`ElementCaseDesc`](@ref) without
+Returns the links of the element or case description. An [`ElementCaseDesc`](@ref) without
 a [`NodeLinkDesc`](@ref) returns an empty dictionary.
 """
-EMB.get_links(case_desc::AbstractCaseDesc) = case_desc.links
 EMB.get_links(case_desc::NodeLinkDesc) = case_desc.links
 function EMB.get_links(case_desc::ElementCaseDesc)
     desc = get_element_desc(case_desc, NodeLinkDesc)

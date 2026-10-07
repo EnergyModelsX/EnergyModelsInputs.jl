@@ -4,8 +4,7 @@ using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInputs
 using .EnergyModelsInputs:
-    AbstractCaseData, CaseData, AbstractCaseDesc, AbstractGeoInputCase,
-    AbstractElementDesc, ElementCaseDesc, NodeLinkDesc
+    AbstractCaseData, AbstractGeoInputCase, ElementCaseDesc, NodeLinkDesc
 using JuMP
 using TimeStruct
 using YAML

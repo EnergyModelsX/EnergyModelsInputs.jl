@@ -16,7 +16,6 @@ CurrentModule = EnergyModelsInputs
 create_casedata
 create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline)
 create_case(casedata::CaseData{ElementCaseDesc}, modeltype::EnergyModel)
-create_case(casedata::CaseData{<:Union{CaseDesc,FVCaseDesc}}, modeltype::EnergyModel)
 ```
 
 ## [Element description functions](@id lib-int-fun-elem_desc)

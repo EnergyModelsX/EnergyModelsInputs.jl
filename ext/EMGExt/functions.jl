@@ -142,42 +142,10 @@ function EMInp.create_elements(
 end
 
 """
-    EMInp.create_case(casedata::CaseData{<:AbstractGeoCaseDesc}, modeltype::EnergyModel)
-
-Returns an instance of [`Case`](@extref EnergyModelsBase.Case) for the legacy case
-description [`GeoCaseDesc`](@ref). The case description is converted to an
-`ElementCaseDesc` with an [`AreaTransDesc`](@ref).
-
-!!! warning "Deprecated"
-    The method is deprecated and will be removed in the next breaking release. Methods
-    dispatching on the legacy case descriptions should be changed to dispatch on
-    `CaseData{ElementCaseDesc}` or to `create_elements`.
-"""
-function EMInp.create_case(
-    casedata::CaseData{<:AbstractGeoCaseDesc},
-    modeltype::EnergyModel,
-)
-    Base.depwarn(
-        "`GeoCaseDesc` is deprecated. Use an `ElementCaseDesc` instead.",
-        :create_case,
-    )
-    desc = EMInp.case_desc(casedata)
-    elements = AbstractElementDesc[AreaTransDesc(get_areas(desc), get_transmissions(desc))]
-    return EMInp.create_case(CaseData(casedata, ElementCaseDesc(elements)), modeltype)
-end
-
-"""
     EMInp.create_availability_links(
         prefix::String,
         casedata::AbstractCaseData,
         parent::AreaTransDesc,
-        𝒩::Vector{<:EMB.Node},
-        𝒩ᵃᵛ::Vector{<:EMB.Node},
-        𝒫ᵈⁱʳ::Vector{<:Resource},
-    )
-    EMInp.create_availability_links(
-        prefix::String,
-        casedata::CaseData{<:AbstractGeoCaseDesc},
         𝒩::Vector{<:EMB.Node},
         𝒩ᵃᵛ::Vector{<:EMB.Node},
         𝒫ᵈⁱʳ::Vector{<:Resource},
@@ -193,9 +161,6 @@ data, it creates a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailabi
 the resources required based on the specified links and the transmission corridors of the
 `parent`. A transmission corridor is connected to the area if it names the area by its name
 or its id, as in [`match_area`](@ref).
-
-The deprecated method for the legacy case description [`GeoCaseDesc`](@ref) calls the
-method with an [`AreaTransDesc`](@ref) as `parent`.
 """
 function EMInp.create_availability_links(
     prefix::String,
@@ -241,19 +206,4 @@ function EMInp.create_availability_links(
         𝒩, ℒᵃᵛ = EMInp.create_availability_links(push!(𝒩, n_av), 𝒩ᵃᵛ, n_av)
     end
     return  𝒩, ℒᵃᵛ
-end
-function EMInp.create_availability_links(
-    prefix::String,
-    casedata::CaseData{<:AbstractGeoCaseDesc},
-    𝒩::Vector{<:EMB.Node},
-    𝒩ᵃᵛ::Vector{<:EMB.Node},
-    𝒫ᵈⁱʳ::Vector{<:Resource},
-)
-    Base.depwarn(
-        "`GeoCaseDesc` is deprecated. Use an `ElementCaseDesc` and call the method with " *
-        "an `AreaTransDesc` as `parent` instead.",
-        :create_availability_links,
-    )
-    parent = AreaTransDesc(get_areas(casedata), get_transmissions(casedata))
-    return EMInp.create_availability_links(prefix, casedata, parent, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
 end

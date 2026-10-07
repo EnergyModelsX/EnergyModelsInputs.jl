@@ -31,12 +31,10 @@ EMRHExt.create_single_future_value
 
 ### [Types](@id lib-int-EMRHExt-EMInp-typ)
 
-The following types are introduced for simplifying the internal calculations, either directly or within the `EnergyModelsGeography` extension:
+The following type is introduced for simplifying the internal calculations:
 
 ```@docs
 EMRHExt.FutureValueDesc
-EMInp.FVCaseDesc
-EMGExt.FVGeoCaseDesc
 ```
 
 ### [Internal methods](@id lib-int-EMRHExt-EMInp-int_met)
@@ -48,7 +46,6 @@ EMInp.create_element_desc(desc_type::Type{EMRHExt.FutureValueDesc}, data::Dict, 
 EMInp.requires(::Type{EMRHExt.FutureValueDesc})
 EMInp.element_order(::Type{EMRHExt.FutureValueDesc})
 EMInp.create_elements(desc::EMRHExt.FutureValueDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::EMInp.AbstractCaseData, modeltype::EnergyModel)
-EMInp.create_case(casedata::EMInp.CaseData{<:EMInp.FVCaseDesc}, modeltype::EnergyModel)
 ```
 
 Functions for writing input files:
@@ -70,7 +67,7 @@ The following type is introduced for simplifying the internal calculations:
 
 ### [Functions for accessing fields](@id lib-int-EMRHExt-EMRH-fun_field)
 
-The following functions are introduced for [`FVCaseDesc`](@ref EMInp.FVCaseDesc) types and [`FVGeoCaseDesc`](@ref EMGExt.FVGeoCaseDesc):
+The following functions are introduced for [`FutureValueDesc`](@ref EMRHExt.FutureValueDesc) and `ElementCaseDesc` types:
 
 ```@docs
 EMRH.get_future_value

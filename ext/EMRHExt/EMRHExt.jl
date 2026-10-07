@@ -5,8 +5,7 @@ using EnergyModelsRecedingHorizon
 using .EnergyModelsRecedingHorizon: RecHorEnergyModel
 using EnergyModelsInputs
 using .EnergyModelsInputs:
-    AbstractCaseData, CaseData, AbstractCaseDesc, FVCaseDesc, AbstractElementDesc,
-    ElementCaseDesc, NodeLinkDesc, case_desc
+    AbstractCaseData, AbstractCaseDesc, AbstractElementDesc, ElementCaseDesc
 using TimeStruct
 
 using CSV

@@ -41,8 +41,6 @@ The following types are introduced for simplifying the internal calculations.
 
 ```@docs
 AreaTransDesc
-AbstractGeoCaseDesc
-GeoCaseDesc
 ```
 
 ### [Internal methods](@id lib-int-EMGExt-EMInp-int_met)
@@ -54,7 +52,6 @@ EMInp.create_element_desc(desc_type::Type{AreaTransDesc}, data::Dict, casetype::
 EMInp.is_valid(::Type{AreaTransDesc}, ::EMInp.AbstractInputCase)
 EMInp.element_order(::Type{AreaTransDesc})
 EMInp.create_elements(desc::AreaTransDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::EMInp.AbstractCaseData, modeltype::EnergyModel)
-EMInp.create_case(case_data::CaseData{<:AbstractGeoCaseDesc}, modeltype::EnergyModel)
 EMInp.create_availability_links(prefix::String, casedata::EMInp.AbstractCaseData, parent::AreaTransDesc, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
 ```
 
@@ -73,7 +70,7 @@ EMInp._to_dict(node::Area, misc::Dict; inv_default_map::OrderedDict = OrderedDic
 
 ### [Functions for accessing fields](@id lib-int-EMGExt-EMG-fun_field)
 
-The following functions are introduced for [`AreaTransDesc`](@ref) and [`GeoCaseDesc`](@ref) types and [`CaseData`](@ref):
+The following functions are introduced for [`AreaTransDesc`](@ref) and `ElementCaseDesc` types and [`CaseData`](@ref EMInp.CaseData):
 
 ```@docs
 EMG.get_areas

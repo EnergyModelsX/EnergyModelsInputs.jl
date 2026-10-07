@@ -55,7 +55,6 @@ function casedata_elem(descs...)
     return EMInp.CaseData(casedata, desc)
 end
 nodelink_desc() = EMInp.NodeLinkDesc(deepcopy(techs), deepcopy(links))
-ids(𝒳) = sort([x.id for x ∈ 𝒳])
 
 @testset "Case description creation" begin
     EMRHExt = Base.get_extension(EMInp, :EMRHExt)
@@ -87,31 +86,9 @@ ids(𝒳) = sort([x.id for x ∈ 𝒳])
     el_types = [EMB.Node, Link, EMG.Area, EMG.Transmission, EMRH.FutureValue]
     @test length(get_elements_vec(case_rh)) == length(el_types)
     @test all(isa(𝒳, Vector{<:T}) for (𝒳, T) ∈ zip(get_elements_vec(case_rh), el_types))
-
-    # Test that the legacy method is deprecated
-    desc = @test_deprecated EMInp.create_casedesc(Dict("techs" => Dict()))
-    @test isa(desc, EMInp.CaseDesc)
 end
 
 @testset "Node and link description" begin
-    # Create the case with the legacy and the new case description
-    desc_legacy = EMInp.CaseDesc(deepcopy(techs), deepcopy(links))
-    case_legacy = @test_deprecated EMInp.create_case(
-        EMInp.CaseData(casedata, desc_legacy),
-        modeltype,
-    )
-    case = EMInp.create_case(casedata_elem(nodelink_desc()), modeltype)
-
-    # Test that the cases are equivalent
-    @test ids(get_nodes(case)) == ids(get_nodes(case_legacy))
-    @test ids(get_links(case)) == ids(get_links(case_legacy))
-    @test get_couplings(case) == [[get_nodes, get_links]]
-
-    # Test that the objective values are equivalent
-    m_legacy = run_model(case_legacy, modeltype, optimizer)
-    m = run_model(case, modeltype, optimizer)
-    @test objective_value(m) ≈ objective_value(m_legacy)
-
     # Test the accessor functions
     desc = EMInp.case_desc(casedata_elem(nodelink_desc()))
     @test isa(EMInp.get_element_desc(desc, EMInp.NodeLinkDesc), EMInp.NodeLinkDesc)
