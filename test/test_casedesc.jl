@@ -109,6 +109,43 @@ end
     @test length(𝒳_𝒳) == 3
 end
 
+@testset "Area and transmission description" begin
+    # Create the case data of the geography case
+    casedata_geo, dir_geo = EMInp.create_casedata(
+        datafolder,
+        OperationalModel,
+        𝒯,
+        BaseStoryline(),
+        GeoBaseCase("case_geo"),
+    )
+    rm(dir_geo; recursive=true)
+    desc_geo = EMInp.case_desc(casedata_geo)
+    areas() = deepcopy(get_areas(desc_geo))
+    transmissions() = deepcopy(get_transmissions(desc_geo))
+    areatrans_desc(data) = EMInp.create_element_desc(
+        EMGExt.AreaTransDesc,
+        data,
+        GeoBaseCase("case_geo"),
+        BaseStoryline(),
+    )
+    casedata_geo_elem(desc) = EMInp.CaseData(casedata_geo, EMInp.ElementCaseDesc([desc]))
+
+    # Create the case with areas and transmission corridors
+    desc = areatrans_desc(Dict("areas" => areas(), "transmissions" => transmissions()))
+    @test get_areas(desc) == get_areas(desc_geo)
+    @test get_transmissions(desc) == get_transmissions(desc_geo)
+    case = EMInp.create_case(casedata_geo_elem(desc), modeltype)
+    𝒜 = get_areas(case)
+    @test isa(get_elements_vec(case)[3], Vector{<:EMG.Area})
+    @test isa(get_elements_vec(case)[4], Vector{<:EMG.Transmission})
+    @test all(isa(EMG.availability_node(a), GeoAvailability) for a ∈ 𝒜)
+    @test get_couplings(case) == [[get_nodes, get_links], [get_areas, get_transmissions]]
+
+    # Test that a missing key of areas or transmission corridors results in an error
+    @test_throws ArgumentError areatrans_desc(Dict("areas" => areas()))
+    @test_throws ArgumentError areatrans_desc(Dict("transmissions" => transmissions()))
+end
+
 @testset "Extensibility" begin
     # Test that a new element description is created after its requirements
     casedata_dummy = casedata_elem(DummyDesc(["a", "b"]), nodelink_desc())
