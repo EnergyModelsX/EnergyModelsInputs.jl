@@ -98,3 +98,19 @@ end
         @test [get_future_value] ∈ 𝒳_𝒳
     end
 end
+
+@testset "Initial data in other models" begin
+    # Test that the initial data is ignored with a warning in an `OperationalModel`
+    # The warning is only shown once, although two nodes have initial data
+    msg =
+        "The extension data `InitialData` is only used with a `RecHorOperationalModel`. " *
+        "It is ignored for the model type `OperationalModel`."
+    case_op, _ = @test_logs (:warn, msg) setup_case(
+        data_EMRH,
+        OperationalModel,
+        𝒯,
+        BaseCase("case_base"),
+    )
+    co2_stor_op = filter(n -> n.id == "co2_storage", get_nodes(case_op))[1]
+    @test !any(isa(data, InitData) for data ∈ node_data(co2_stor_op))
+end

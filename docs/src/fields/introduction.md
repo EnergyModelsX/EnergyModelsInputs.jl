@@ -165,7 +165,9 @@ An `id` of a node must not be a substring of another node `id` in the same case,
 A field of the kind `enum(MAP)` selects a Julia type through the mapping `MAP` of `EnergyModelsInputs`.
 A mapping is a dictionary with the accepted strings as keys and the corresponding Julia types as values.
 The string is by convention the name of the Julia type, *e.g.*, `type: RefSource` selects the node type `RefSource` through `NODE_MAP`.
-The string must match a key of the mapping exactly, including the capitalization, otherwise the creation of the case fails with a `KeyError`.
+The string must match a key of the mapping exactly, including the capitalization.
+Otherwise, the creation of the case fails with an `ArgumentError` that names the field.
+The mappings `AREA_MAP` and `TRANSMODE_MAP` raise a `KeyError` instead.
 The mappings `RESOURCE_MAP`, `NODE_MAP`, `LINK_MAP`, `EMISSIONSDATA_MAP`, `STORAGEBEHAVIOR_MAP`, and `STORAGEPARAMETERS_MAP` are always available.
 The mappings `AREA_MAP` and `TRANSMODE_MAP` require `EnergyModelsGeography` while the mappings `INVTYPE_MAP` and `LIFEMODE_MAP` require `EnergyModelsInvestments`.
 Extensions add their types to the mappings when the corresponding package is loaded.

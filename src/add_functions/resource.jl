@@ -20,7 +20,7 @@ function create_resources(
         push!(
             𝒫,
             create_single_resource(
-                RESOURCE_MAP[p_data["type"]],
+                map_type(RESOURCE_MAP, p_data, "type"),
                 p_data,
                 dir_data,
                 id,

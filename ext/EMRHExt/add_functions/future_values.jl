@@ -17,7 +17,7 @@ function create_future_values(
     # Create all specified future values
     for (id, fv_data) ∈ get_future_value(casedesc)
         v, v_x = create_single_future_value(
-            FUTURE_VALUE_MAP[fv_data["type"]],
+            EMInp.map_type(FUTURE_VALUE_MAP, fv_data, "type"),
             id,
             fv_data,
             𝒩,

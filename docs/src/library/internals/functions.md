@@ -48,6 +48,7 @@ create_single_link
 ```@docs
 cp_input!
 match_node
+map_type
 save_results
 ```
 

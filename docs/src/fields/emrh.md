@@ -70,7 +70,7 @@ They are added to an element through the value `InitialData` in the field `addit
 
 | Field | Parameter | Description |
 | :--- | :--- | :--- |
-| `initial_data_value` | `init_val_dict` | Initial values of the variables with the variable names as keys, *e.g.*, `stor_level`. **Kind:** `{string: number}` **Restrictions:** only with a `RecHorOperationalModel`. |
+| `initial_data_value` | `init_val_dict` | Initial values of the variables with the variable names as keys, *e.g.*, `stor_level`. **Kind:** `{string: number}` **Restrictions:** only with a `RecHorOperationalModel`, ignored with a warning for other model types. |
 
 ## [Receding accumulating](@id fields-emrh-stor_behav)
 

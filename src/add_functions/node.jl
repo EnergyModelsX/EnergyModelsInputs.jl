@@ -18,7 +18,7 @@ function create_nodes(
         push!(
             𝒩,
             create_single_node(
-                NODE_MAP[node_data["type"]],
+                map_type(NODE_MAP, node_data, "type"),
                 prefix * "$(id)",
                 node_data,
                 case_data,
@@ -151,10 +151,10 @@ function create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    return RefStorage{STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    return RefStorage{map_type(STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")}(
         id,
         get_stor_params(
-            STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            map_type(STORAGEPARAMETERS_MAP, node_data, "charge_parameters_type"),
             "charge",
             node_data,
             dir_data,
@@ -162,7 +162,7 @@ function create_single_node(
             storyline,
         ),
         get_stor_params(
-            STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            map_type(STORAGEPARAMETERS_MAP, node_data, "level_parameters_type"),
             "level",
             node_data,
             dir_data,

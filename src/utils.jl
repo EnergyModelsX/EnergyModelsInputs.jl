@@ -193,6 +193,28 @@ function match_node(node_id::String, 𝒩::Vector{<:EMB.Node})
 end
 
 """
+    map_type(type_map::Dict, data::Dict, field::String)
+    map_type(type_map::Dict, key, field::String)
+
+Returns the value registered in the mapping `type_map` (*e.g.*, `NODE_MAP`) for the string
+given in the field `field` of the input data `data`, or for the string `key`.
+
+An `ArgumentError` naming the field `field` is thrown if the string is not registered in
+`type_map`.
+"""
+map_type(type_map::Dict, data::Dict, field::String) = map_type(type_map, data[field], field)
+function map_type(type_map::Dict, key, field::String)
+    haskey(type_map, key) && return type_map[key]
+    throw(
+        ArgumentError(
+            "The type string `$(key)` of the field `$(field)` is used within a " *
+            "declaration, but not registered. Please check that you do not have a typo " *
+            "and that the package providing the type is loaded.",
+        ),
+    )
+end
+
+"""
     save_results(model::Model; directory=joinpath(pwd(),"csv_files"))
 
 Saves the model results of all variables as CSV files. The model results are saved in a new directory.

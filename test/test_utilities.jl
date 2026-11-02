@@ -478,4 +478,30 @@ end
         "The mode string `H₂ pipe` is used within a declaration, but not defined" *
         " in the case file. Please check that you do not have a typo."
     @test_throws msg EMGExt.match_mode("H₂ pipe", ℳ)
+
+    # Type mapping test
+    # - map_type(type_map::Dict, data::Dict, field::String)
+    # - map_type(type_map::Dict, key, field::String)
+    @test RefSource == EMInp.map_type(EMInp.NODE_MAP, Dict("type" => "RefSource"), "type")
+    @test Linear == EMInp.map_type(EMInp.LINK_MAP, "Linear", "formulation")
+    msg_end =
+        "is used within a declaration, but not registered. Please check that you do not " *
+        "have a typo and that the package providing the type is loaded."
+    msg = "The type string `RefSourc` of the field `type` " * msg_end
+    node_data = Dict("type" => "RefSourc")
+    @test_throws ArgumentError(msg) EMInp.map_type(EMInp.NODE_MAP, node_data, "type")
+    msg = "The type string `Linar` of the field `formulation` " * msg_end
+    link_data = Dict("formulation" => "Linar")
+    @test_throws ArgumentError(msg) EMInp.map_type(EMInp.LINK_MAP, link_data, "formulation")
+    msg = "The type string `Cyclic` of the field `storage_behavior` " * msg_end
+    stor_data = Dict("storage_behavior" => "Cyclic")
+    stor_map = EMInp.STORAGEBEHAVIOR_MAP
+    @test_throws ArgumentError(msg) EMInp.map_type(stor_map, stor_data, "storage_behavior")
+
+    # Extension mappings with a field name depending on the capacity
+    EMIExt = Base.get_extension(EMInp, :EMIExt)
+    inv_data = Dict("invest_charge_lifetime_mode" => "Studied")
+    msg = "The type string `Studied` of the field `invest_charge_lifetime_mode` " * msg_end
+    @test_throws ArgumentError(msg) EMIExt.get_lifetime_mode(inv_data, "charge")
+    @test EMI.UnlimitedLife == EMIExt.get_lifetime_mode(Dict(), "charge")
 end
