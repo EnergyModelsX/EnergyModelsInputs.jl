@@ -158,7 +158,10 @@ All profiles must correspond to the time structure of the case, that is, an arra
 
 A dictionary is introduced in the YAML file through a separate line for each key with an additional indent.
 The ids used in `id(resource)`, `id(node)`, `name(area)`, and the dictionary keys are matched against the `id`s defined in the input files.
-An `id` of a node must not be a substring of another node `id` in the same case, as the matching is based on the occurrence of the string.
+A node is first matched by its exact `id`.
+Within an area of `EnergyModelsGeography`, the `id` of a node is prefixed with the area id, *e.g.*, `oslo_` for the area `oslo`, and links within the area can use the `id` without the prefix.
+If no node has this `id`, the first node whose `id` contains the given string is used.
+A warning lists all candidates if the string is contained in the `id`s of several nodes.
 
 ### [Mappings](@id fields-shared-kinds-enum)
 

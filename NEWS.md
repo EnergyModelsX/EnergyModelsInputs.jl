@@ -7,6 +7,8 @@
 * Replaced the `KeyError` for unregistered type strings with an `ArgumentError` that names the field.
 * Replaced the `UndefVarError` and `KeyError` for missing ramping limits of hydrogen nodes with an `ArgumentError`.
 * Replaced the `MethodError` for `InitialData` in models other than `RecHorOperationalModel` with a warning, the data is ignored.
+* Node ids are matched exactly first (within an area also without the area prefix) before an id containing the string is used, and several candidates result in a warning.
+* The matching of resource, node, area, and mode ids no longer replaces other errors with the typo message.
 
 ### Bug fixes
 

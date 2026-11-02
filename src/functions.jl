@@ -347,7 +347,7 @@ function create_node_links(
 )
     # Create the nodes and the direct links
     𝒩 = create_nodes(prefix, casedata, casedesc, modeltype)
-    ℒᵈⁱʳ, 𝒩ᵈⁱʳ, 𝒫ᵈⁱʳ = create_links(𝒩, casedata, casedesc, modeltype)
+    ℒᵈⁱʳ, 𝒩ᵈⁱʳ, 𝒫ᵈⁱʳ = create_links(𝒩, casedata, casedesc, modeltype; prefix)
 
     # Add the availability node, if necessary
     n_av = filter(n -> isa(n, Availability), 𝒩)

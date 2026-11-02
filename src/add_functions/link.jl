@@ -3,18 +3,23 @@
         𝒩::Vector{<:EMB.Node},
         case_data::AbstractCaseData,
         case_desc::AbstractCaseDesc,
-        modeltype::EnergyModel,
+        modeltype::EnergyModel;
+        prefix::String="",
     )
 
 Returns a `Vector{Link}` consisting of all specified links for the node set, a
 `Vector{Node}` of the `Node`s with specified links, and the unique `Vector{Resource}` of
 the resources coupled to the availability node.
+
+The `prefix` of the node ids is used for matching the node ids of the links through
+[`match_node`](@ref).
 """
 function create_links(
     𝒩::Vector{<:EMB.Node},
     case_data::AbstractCaseData,
     case_desc::AbstractCaseDesc,
-    modeltype::EnergyModel,
+    modeltype::EnergyModel;
+    prefix::String="",
 )
     # Instantiate the vectors
     ℒᵈⁱʳ = Link[]
@@ -24,8 +29,8 @@ function create_links(
     # Create all specified links
     if !isempty(get_links(case_desc))
         for (_, link_data) ∈ get_links(case_desc)
-            from = match_node(link_data["from"], 𝒩)
-            to = match_node(link_data["to"], 𝒩)
+            from = match_node(link_data["from"], 𝒩; prefix)
+            to = match_node(link_data["to"], 𝒩; prefix)
             push!(
                 ℒᵈⁱʳ,
                 create_single_link(
