@@ -17,9 +17,21 @@ Pages = [
     "manual/quick-start.md",
     "manual/philosophy.md",
     "manual/file_format.md",
-    "manual/file_field_info.md",
     "manual/simple-example.md",
     "manual/NEWS.md",
+]
+Depth = 1
+```
+
+## Field reference outline
+
+```@contents
+Pages = [
+    "fields/introduction.md",
+    "fields/emb.md",
+    "fields/emg.md",
+    "fields/emi.md",
+    "fields/emrh.md",
 ]
 Depth = 1
 ```
@@ -33,7 +45,6 @@ Pages = [
     "extensions/emco2.md",
     "extensions/emh2.md",
     "extensions/emheat.md",
-    "extensions/emrh.md",
 ]
 Depth = 1
 ```

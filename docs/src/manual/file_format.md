@@ -37,7 +37,7 @@ The indentation of the file is important and each sublevel must be indented with
 For more examples of the file format, please refer to the example input files.
 Information regarding the meaning of the fields of each type, can also be found in the documentation of the corresponding package.
 
-All available values are described in *[field names](@ref man-field_info)*.
+All available values are described in the *[field reference](@ref fields-intro)*.
 
 ### [`resources.yml`](@id man-format-yaml-resources)
 

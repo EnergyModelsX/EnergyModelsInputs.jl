@@ -1,5 +1,13 @@
 # Release notes
 
+## Unversioned
+
+### Documentation
+
+* Restructured the field descriptions as tables with the columns field, parameter, and description, in which the description states the kind of the value and whether the field is optional.
+* Added a section on shared field groups covering the table format, the common element fields, the storage element fields, and the kinds of field values.
+* Moved the field descriptions into the new section *Field reference* with an introduction on the shared field groups and one page each for `EnergyModelsBase`, `EnergyModelsGeography`, `EnergyModelsInvestments`, and `EnergyModelsRecedingHorizon`.
+
 ## Version 0.8.3 (2026-07-01)
 
 ### Enhancements
