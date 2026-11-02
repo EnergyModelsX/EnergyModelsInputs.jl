@@ -557,3 +557,19 @@ end
         "unsupported value `rel`. The haversine distance is hence used as distance factor."
     @test 500.0 == (@test_logs (:warn, msg) EMGExt.get_distance_factor(mode_data, 500.0))
 end
+
+@testset "Write utilities" begin
+    # Short strategic profiles of operational profiles are written inline
+    misc = Dict(:profile_threshold => 3, :nested_field => ["capacity"])
+    prof = StrategicProfile([OperationalProfile([1, 2]), OperationalProfile([3, 4])])
+    vals = EMInp.extract_values(prof, misc)
+    @test vals == [[1, 2], [3, 4]]
+    ts = TwoLevel(2, 1, SimpleTimes(2, 1))
+    @test all(time_profile(vals, ts, "")[t] == prof[t] for t ∈ ts)
+
+    # Anchors are only added to top-level keys equal to the id
+    yaml_string = "axb:\n  a.b: 1\na.b:\n  x: 2\n"
+    default_map = OrderedDict(Dict("id" => "a.b", "anchor" => "default_ab") => [])
+    @test EMInp.add_anchor_to_yaml_string(yaml_string, default_map) ==
+          "axb:\n  a.b: 1\na.b: &default_ab\n  x: 2\n"
+end

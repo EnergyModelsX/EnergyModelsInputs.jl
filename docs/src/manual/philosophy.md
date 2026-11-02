@@ -94,11 +94,6 @@ It is instead also possible to describe each technology directly within the case
 In this case, you can leave the file `techs.yml` empty.
 When using `EnergyModelsGeography`, this also applies to the files `transmission_modes.yml` and `regions.yml`.
 
-!!! warning "Uniqueness of default keys"
-    Default keys must be unique.
-    It is not possible that a key is present within another key.
-    As an example, you cannot define `default_ccgt` and `default_ccgt_ccs` as `default_ccgt` is present within `default_ccgt_ccs`.
-
 ## [Storylines](@id man-phil-storylines)
 
 The package implements the concept of storylines to help conduct analysis on the cases.

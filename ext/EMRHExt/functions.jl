@@ -38,3 +38,28 @@ function EMInp.create_case(casedata::CaseData{<:FVCaseDesc}, modeltype::EnergyMo
 
     return Case(𝒯, 𝒫, [𝒩, ℒ, 𝒱], couplings)
 end
+
+"""
+    EMInp.create_input_files(
+        case::Case,
+        modeltype::RecHorOperationalModel,
+        folder::String;
+        kwargs...,
+    )
+
+Writing input files is not implemented for a `RecHorOperationalModel` and throws an
+`ArgumentError`.
+"""
+function EMInp.create_input_files(
+    case::Case,
+    modeltype::RecHorOperationalModel,
+    folder::String;
+    kwargs...,
+)
+    throw(
+        ArgumentError(
+            "Writing input files is not implemented for the model type " *
+            "`RecHorOperationalModel`.",
+        ),
+    )
+end

@@ -135,3 +135,11 @@ end
     co2_stor_op = filter(n -> n.id == "co2_storage", get_nodes(case_op))[1]
     @test !any(isa(data, InitData) for data ∈ node_data(co2_stor_op))
 end
+
+@testset "Writing input files" begin
+    # Writing input files is not implemented for receding horizon models
+    msg =
+        "Writing input files is not implemented for the model type " *
+        "`RecHorOperationalModel`."
+    @test_throws ArgumentError(msg) create_input_files(case, modeltype, "")
+end

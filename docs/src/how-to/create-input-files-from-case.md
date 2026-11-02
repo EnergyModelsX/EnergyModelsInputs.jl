@@ -15,6 +15,7 @@ create_input_files(case, model, folder)
 
 Some optional keyword arguments can be adjusted.
 By default, the function writes `OperationalProfile`s to .csv-files if they have more than 10 elements.
+This also applies to the `OperationalProfile`s within a `StrategicProfile`, while other nested profiles are always written to .csv-files.
 This can be adjusted to, say, 20, as follows:
 
 ```julia
@@ -34,6 +35,9 @@ For an example of this functionality, see the file `test/test_EMB_base.jl`.
     For this reason, you must manually fix potential costs and losses after file creation for each of the `TransmissionModes`, if desired.
 
     Also note that even though the `regions.yml` file is created, its coupling to the case file must currently be done manually.
+
+!!! danger "Using EnergyModelsRecedingHorizon"
+    Writing input files is not implemented for a `RecHorOperationalModel` and results in an error.
 
 ## [Customized elements](@id how_to-create_inp_files-custom)
 
