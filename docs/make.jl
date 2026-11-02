@@ -47,8 +47,9 @@ makedocs(
     format=Documenter.HTML(;
         prettyurls=get(ENV, "CI", "false") == "true",
         edit_link="main",
-        assets=String[],
+        assets=["assets/custom.css"],
         canonical="https://clean_export.pages.sintef.no/energymodelsinputs.jl/",
+        collapselevel=1,
     ),
     modules=[
         EnergyModelsInputs,
@@ -62,9 +63,15 @@ makedocs(
             "Quick Start"=>"manual/quick-start.md",
             "Philosophy"=>"manual/philosophy.md",
             "File format"=>"manual/file_format.md",
-            "File fields"=>"manual/file_field_info.md",
             "Example"=>"manual/simple-example.md",
             "Release notes"=>"manual/NEWS.md",
+        ],
+        "Field reference" => Any[
+            "Introduction"=>"fields/introduction.md",
+            "Base"=>"fields/emb.md",
+            "Geography"=>"fields/emg.md",
+            "Investments"=>"fields/emi.md",
+            "RecedingHorizon"=>"fields/emrh.md",
         ],
         "Extensions" => Any[
             "Information"=>"extensions/general.md",
@@ -72,7 +79,6 @@ makedocs(
             "CO₂"=>"extensions/emco2.md",
             "Hydrogen"=>"extensions/emh2.md",
             "Heat"=>"extensions/emheat.md",
-            "RecedingHorizon"=>"extensions/emrh.md",
         ],
         "How to" => Any[
             "Create input files"=>"how-to/create-input-files-from-case.md",

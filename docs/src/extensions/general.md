@@ -59,19 +59,32 @@ function create_single_node(
 end
 ```
 
+The argument `storyline` allows you to create a type differently for a given storyline.
+In this case, you add a method that dispatches in addition on the storyline type, *e.g.*, `storyline::Storyline`.
+
 ## [Summary](@id ext-gen-new_pkg-sum)
 
 The following mapping dictionary and functions must be updated for implementing new elements:
 
-| Type  | Map   | Function |
-|:------|:------|:---------|
-| `Node`    | `NODE_MAP`    | [`create_single_node`](@ref EnergyModelsInputs.create_single_node) |
-| `Link`    | `LINK_MAP`    | [`create_single_link`](@ref EnergyModelsInputs.create_single_link) |
-| `Data`    | `EXTDATA_MAP` | [`create_single_data`](@ref EnergyModelsInputs.create_single_data) |
-| `Area`    | `AREA_MAP`    | [`create_single_area`](@ref EMGExt.create_single_area) |
+| Type | Map | Function |
+| :--- | :--- | :--- |
+| `Resource` | `RESOURCE_MAP` | [`create_single_resource`](@ref EnergyModelsInputs.create_single_resource) |
+| `Node` | `NODE_MAP` | [`create_single_node`](@ref EnergyModelsInputs.create_single_node) |
+| `Link` | `LINK_MAP` | [`create_single_link`](@ref EnergyModelsInputs.create_single_link) |
+| `Formulation` | `LINK_MAP` | - |
+| `ExtensionData` | `EXTDATA_MAP` | [`create_single_data`](@ref EnergyModelsInputs.create_single_data) |
+| `EmissionsData` | `EMISSIONSDATA_MAP` | [`create_emission_data`](@ref EnergyModelsInputs.create_emission_data) |
+| `StorageBehavior` | `STORAGEBEHAVIOR_MAP` | - |
+| `AbstractStorageParameters` | `STORAGEPARAMETERS_MAP` | [`get_stor_params`](@ref EnergyModelsInputs.get_stor_params) |
+| `Area` | `AREA_MAP` | [`create_single_area`](@ref EMGExt.create_single_area) |
 | `TransmissionMode` | `TRANSMODE_MAP` | [`create_single_transmission_mode`](@ref EMGExt.create_single_transmission_mode) |
 
-For `TransmissionMode`s, you must furthermore create new methods for the functions [`get_inlet_resources`](@ref EMGExt.get_inlet_resources) and [`get_outlet_resources`](@ref EMGExt.get_outlet_resources) if you use different names than specified for the subtypes of `PipeMode` and `TransmissionMode`, see the *[description of `EnergyModelsGeography`](@ref man-field_info-emg-emg)*.
+Link formulations and storage behaviors do not have fields.
+They only require the entry in the mapping.
+
+If your types require the selection between several subtypes of a field, *e.g.*, different types of load limits of a node, you can declare your own mapping in your extension.
+
+For `TransmissionMode`s, you must furthermore create new methods for the functions [`get_inlet_resources`](@ref EMGExt.get_inlet_resources) and [`get_outlet_resources`](@ref EMGExt.get_outlet_resources) if you use different names than specified for the subtypes of `PipeMode` and `TransmissionMode`, see the *[description of `EnergyModelsGeography`](@ref fields-emg)*.
 
 Note that the mapping dictionary is declared within `EnergyModelsInputs`.
 You must hence use, *e.g.*, `EnergyModelsInputs.NODE_MAP` when you plan to add a new type or when creating a new method for `create_single_node`.
@@ -86,3 +99,20 @@ EMGExt.TRANSMODE_MAP # To access the transmission mode map
 ```
 
 if the extension is loaded.
+
+## [Write input files](@id ext-gen-new_pkg-write)
+
+The function [`create_input_files`](@ref) is only kept for backwards compatibility and should not be used for new developments.
+If you still require it for your types, you have to add a method to the function [`input_map`](@ref EnergyModelsInputs.input_map) or [`add_additional_fields!`](@ref EnergyModelsInputs.add_additional_fields!), as described in *[Create input files from case](@ref how_to-create_inp_files-custom)*.
+
+## [Document the fields](@id ext-gen-new_pkg-doc)
+
+You should document the fields of your types in the format described in the Section *[Table format](@ref fields-shared-format)* of the introduction to the field reference.
+Additional kinds and mappings are explained in a separate section, as done for *[`EnergyModelsRenewableProducers`](@ref ext-EMRP-kinds)*.
+
+## [Checklist](@id ext-gen-new_pkg-check)
+
+1. Register your types in the mappings within the function `__init__` of your extension.
+2. Add the methods for creating your types.
+3. Document the fields of your types.
+4. Test the creation of a case including your types.
