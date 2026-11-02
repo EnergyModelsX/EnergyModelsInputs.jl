@@ -131,73 +131,13 @@ This means that only the first level is replaced and all subsequent levels must 
 The *deep* merge on the other hand, goes through the whole tree structure and only replaces an existing value at the designated location.
 
 !!! warning "Caveats of storylines"
-    **Storyline modes**:\
     You cannot use *normal* when the file includes tags to the default description through, *e.g.*, `<<: *default_ng_power_plant`.
     In this case, you **must** use *deep*.
 
     In addition, you cannot add new parameters in the *deep* mode.
+    Parameters of the storyline that are not present in the *Default* file are ignored with a warning.
 
-    **Problems in reading**:\
-    The current structure for merging storylines requires some styles to follow when utilizing the mode *deep*:
-
-    1. The *Default* case file cannot include any comments behind the technology name where technologies are modified through the storyline and are based on default technologies.
-       One example based on above's description is given by:
-
-       ```yaml
-       ng_pp_2: # Comment leading to an error
-         <<: *default_ng_power_plant
-       ```
-
-       If the file includes such comments, you will receive a `KeyError` as the default feature is not loaded.
-       The solution is to remove the comment or move it below the field name.
-
-    2. The *Default* case technology names cannot have a space between the name and the semicolon **if** it uses the default feature.
-       An example is given by:
-
-       ```yaml
-       ng_pp_2 :
-         <<: *default_ng_power_plant
-       ```
-
-       In this case, you will receive the following `MethodError`:
-
-       ```julia
-       ERROR: MethodError: no method matching +(::Nothing, ::Int64)
-       ```
-
-       It is advised to never include a space.
-
-    3. The *Default* files should not include a full line comment that is not aligned with the position.
-       The following code
-
-       ```yaml
-       techs:
-       # Erroneous comment
-         ng_pp_2 :
-           <<: *default_ng_power_plant
-       ```
-
-       can result in a `MethodError`:
-
-       ```julia
-       ERROR: MethodError: no method matching +(::Nothing, ::Int64)
-       ```
-
-       while
-
-       ```yaml
-       techs:
-         # Erroneous code structure
-         ng_pp_2 :
-           <<: *default_ng_power_plant
-       ```
-
-       would not result in an error.
-       This caveat does not occur in every instance.
-       We are currently uncertain when it may occur and when not.
-       It is hence advised to follow the rules outlined above.
-    4. You cannot include the characters `&` or `<<:` in comments or element names if you use storylines with the *deep* configuration.
-       This problem is related to the approach chosen for overwriting the parameters in the *deep* configuration.
+    Anchors (`&`) are only supported for keys with nested values, *e.g.*, `default_ng_power_plant: &default_ng_power_plant`, but not for single values such as `capacity: &capacity 25`.
 
 !!! note "Using storylines"
     Storylines should not be confused with sensitivities.

@@ -205,8 +205,8 @@ Merge two YAML files into a single output file.
     level 1 element from the specific file into the default file. If an element exists in
     the specific file but not in the default file, it adds that element to the merged dictionary.
 
-    After merging, it reads the default file as text and finds the default tags (lines
-    containing "&") in the default file. It stores these tags in a dictionary.
+    After merging, it reads the default file as text and finds the default tags (lines in
+    which "&" follows the key) in the default file. It stores these tags in a dictionary.
 
     Finally, it re-adds the tags to the merged dictionary and saves the result to the output
     file.
@@ -239,8 +239,8 @@ function merge_yaml!(
     config::NormalConfig,
 )
     # load files
-    dict_def = YAML.load(open(file_def); dicttype=OrderedDict)
-    dict_story = YAML.load(open(file_story); dicttype=OrderedDict)
+    dict_def = YAML.load_file(file_def; dicttype=OrderedDict)
+    dict_story = YAML.load_file(file_story; dicttype=OrderedDict)
 
     # merge each level1 element
     dict_dest = Dict()
@@ -257,12 +257,12 @@ function merge_yaml!(
         readlines(f)
     end
 
-    # find the default tags in the default file
-    default_tags = filter(x -> occursin("&", x), txt_def)
+    # find the default tags in the default file, that is, an `&` directly behind a key
+    default_tags = filter(x -> occursin(r"^[^#]*?:\s*&", x), txt_def)
     tags = Dict()
     for l ∈ default_tags
-        tmp = split(l, ":")
-        tags[tmp[1]] = tmp[2]
+        tmp = split(l, ":"; limit=2)
+        tags[rstrip(tmp[1])] = tmp[2]
     end
 
     # readd the tags and save the file
@@ -283,17 +283,17 @@ function merge_yaml!(
         readlines(f)
     end
 
-    # retrieve the "&" tags
-    default_tags = filter(x -> occursin("&", x), txt_def)
+    # retrieve the "&" tags directly behind a key
+    default_tags = filter(x -> occursin(r"^[^#]*?:\s*&", x), txt_def)
     tags = Dict()
     for l ∈ default_tags
-        tmp = split(l, ":")
-        tags[tmp[1]] = tmp[2]
+        tmp = split(l, ":"; limit=2)
+        tags[rstrip(tmp[1])] = tmp[2]
     end
 
     # retrieve the "<<: *" tags
     # the <<: tag must be right under the parent for this to work
-    default_tags_star = filter(x -> occursin("<<:", x), txt_def)
+    default_tags_star = filter(x -> startswith(lstrip(x), "<<:"), txt_def)
     tags_star = Dict()
     for l ∈ unique(default_tags_star)
         i_s = findall(x -> x == l, txt_def)
@@ -303,8 +303,8 @@ function merge_yaml!(
     end
 
     # remove the tags from the default and storyline file
-    txt_def = filter(x -> !occursin("<<:", x), txt_def)
-    txt_story = filter(x -> !occursin("<<:", x), txt_story)
+    txt_def = filter(x -> !startswith(lstrip(x), "<<:"), txt_def)
+    txt_story = filter(x -> !startswith(lstrip(x), "<<:"), txt_story)
 
     # parse them as nested dictionary
     dict_def = YAML.load(join(txt_def, "\n"); dicttype=OrderedDict)

@@ -39,7 +39,8 @@ end
 """
     update_dict(dict::AbstractDict, paths::Array)
 
-Update the values in a dictionary based on the provided paths.
+Update the values in a dictionary based on the provided paths. A path that is not present in
+the dictionary results in a warning.
 
 # Arguments
 - `dict::AbstractDict` is a dictionary that needs to be updated.
@@ -60,26 +61,16 @@ update_dict(dict, paths)  # returns Dict("key1" => Dict("subkey1" => "new_value1
 function update_dict(dict::AbstractDict, paths::Array)
     for path ∈ paths
         sub_dict = dict
-        for i ∈ 1:(length(path)-2)
-            key = path[i]
-            if haskey(sub_dict, key)
-                sub_dict = sub_dict[key]
-            else
-                @warn(
-                    "Key $(key) not found in dictionary. This can be caused by different " *
-                    "structures in the file in `Default` and your storyline, e.g., " *
-                    "different individual subkeys."
-                )
-                break
-            end
+        for key ∈ path[1:(end-2)]
+            sub_dict = isa(sub_dict, AbstractDict) ? get(sub_dict, key, nothing) : nothing
         end
         last_key = path[end-1]
         if isa(sub_dict, AbstractDict) && haskey(sub_dict, last_key)
             sub_dict[last_key] = path[end]
         else
             @warn(
-                "Key $(last_key) not found in dictionary. This is caused by specifying a " *
-                "parameter in the storyline which is not present in the `Default` file."
+                "The key `$(join(path[1:(end-1)], "."))` of the storyline is not present " *
+                "in the file in `Default`. Its value is hence ignored.",
             )
         end
     end
@@ -90,7 +81,9 @@ end
     re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict)
     re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_star::Dict)
 
-Add missing tags to a merged YAML file and write the updated file.
+Add missing tags to a merged YAML file and write the updated file. The tags are added to
+the keys with the same name and indentation, and an `ArgumentError` is thrown if a key is
+not present in the merged file.
 
 # Arguments
 - `file_out` is a string representing the path of the output file where the updated YAML file
@@ -111,12 +104,15 @@ function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict)
     end
 
     #find the techs defined as defaults and add the missing tags
-    for i ∈ eachindex(merged_txt)
-        for (k, v) ∈ tags
-            if occursin(k, merged_txt[i])
-                merged_txt[i] = merged_txt[i] * v
-            end
-        end
+    for (k, v) ∈ tags
+        i = findfirst(x -> x == "$(k):", merged_txt)
+        isnothing(i) && throw(
+            ArgumentError(
+                "The key `$(strip(k))` with the anchor `$(strip(v))` is not present in " *
+                "the merged file `$(file_out)`.",
+            ),
+        )
+        merged_txt[i] = merged_txt[i] * v
     end
 
     #write the updated file with the tags
@@ -134,6 +130,12 @@ function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_s
     # identify the defaults and add the missing tags
     for (k, v) ∈ tags
         i = findfirst(x -> x == "$(k):", merged_txt)
+        isnothing(i) && throw(
+            ArgumentError(
+                "The key `$(strip(k))` with the anchor `$(strip(v))` is not present in " *
+                "the merged file `$(file_out)`.",
+            ),
+        )
         merged_txt[i] = merged_txt[i] * v
     end
 
@@ -141,6 +143,12 @@ function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_s
     for (k, v) ∈ tags_star
         # the last element of k is the tag to be added
         i = findfirst(x -> k[1:(end-1)] == get_path(merged_txt, x), eachindex(merged_txt))
+        isnothing(i) && throw(
+            ArgumentError(
+                "The key `$(join(k[1:(end-1)], "."))` with the merge key `$(strip(v))` " *
+                "is not present in the merged file `$(file_out)`.",
+            ),
+        )
         # finds " ~" at ends of string
         if i != length(merged_txt)
             insert!(merged_txt, i + 1, v)
@@ -163,7 +171,8 @@ Return the path of a node in a tree represented as indented lines.
 # Arguments
 - `lines` is an array of strings where each string represents a node in the tree. The
   indentation (number of leading spaces) in each line represents the depth of the node in
-  the tree.
+  the tree. The node is given by the key of the line, while empty lines and comment lines
+  are skipped.
 - `line_number::Int` is an integer representing the line number (1-indexed) of the node for
   which the path is to be returned.
 
@@ -180,8 +189,10 @@ get_path(lines, 3)  # returns ["root", "child1", "grandchild1"]
 function get_path(lines, line_number::Int)
     path = []
     for (i, line) ∈ enumerate(lines)
-        indent = count(c -> c == ' ', line) ÷ 2
-        node = strip(line)
+        # Only the key of a line is used, while empty and comment lines are skipped
+        node = strip(first(split(line, ":")))
+        (isempty(node) || startswith(node, "#")) && continue
+        indent = (length(line) - length(lstrip(line))) ÷ 2
         if indent >= length(path)
             push!(path, node)
         else

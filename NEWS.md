@@ -12,6 +12,7 @@
 * A subtype of `Sink` without its own `create_single_node` method results in a warning, as it is created as `RefSink`.
 * The key of a file in `storyline_config.yml` takes precedence over the key `case`, while a missing key or an unsupported value results in an `ArgumentError`.
 * Files in a folder of a storyline that do not exist in the base folder result in a warning, as they are ignored.
+* Keys of a storyline missing in the default file result in a single warning naming the full key, and anchors that cannot be re-added after the merge result in an `ArgumentError`.
 * Silent fallbacks result in a warning: a CSV file with several values but without the column `op` or `part`, a missing CAPEX or maximum installed capacity of investment data, and an unsupported `cost_loss_type`.
 
 ### Bug fixes
@@ -19,6 +20,8 @@
 * Fixed the creation of hydrogen nodes whose load limits are given with different number types.
 * Fixed the reading of cut coefficients given as path to a CSV file within the CSV file of the coefficients.
 * Fixed the misspelled key `TransmissionMode` for the field `element` of future values.
+* Fixed the merge of storylines for comments, values with spaces or colons, a space before the colon of a key, and keys contained in other keys.
+* Fixed the files of the *normal* merge of storylines remaining open.
 
 ### Documentation
 

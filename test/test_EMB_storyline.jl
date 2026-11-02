@@ -227,3 +227,57 @@ end
         "`deep` in the file `storyline_config.yml`."
     @test_throws ArgumentError(msg) EMInp.StoryConfig("Deep")
 end
+
+@testset "Merging of files" begin
+    # Create a default file with comments, values including spaces and colons, and keys
+    # contained in other keys, and a storyline file with a key missing in the default file
+    dir = mktempdir()
+    file_def = joinpath(dir, "default.yml")
+    file_story = joinpath(dir, "storyline.yml")
+    file_out = joinpath(dir, "merged.yml")
+    write(
+        file_def,
+        """
+        default_tech: &default_tech
+          type: RefSource # R&D costs, see <<: below
+          name: power plant 1
+          time: "10:30"
+          capacity: 10
+        default_tech_large: &default_tech_large
+          capacity: 100
+        techs:
+        # Unaligned comment
+          tech_1 : # Comment
+            <<: *default_tech
+            capacity: 20
+          tech_2:
+            <<: *default_tech
+        """,
+    )
+    write(file_story, "techs:\n  tech_1:\n    capacity: 30\n  tech_3:\n    capacity: 5\n")
+
+    # Test the deep merge
+    msg =
+        "The key `techs.tech_3.capacity` of the storyline is not present in the file in " *
+        "`Default`. Its value is hence ignored."
+    deep = EMInp.DeepConfig()
+    @test_logs (:warn, msg) EMInp.merge_yaml!(file_def, file_story, file_out, deep)
+    merged = YAML.load_file(file_out)
+    @test merged["techs"]["tech_1"]["capacity"] == 30
+    @test merged["techs"]["tech_1"]["name"] == "power plant 1"
+    @test merged["techs"]["tech_1"]["time"] == "10:30"
+    @test merged["techs"]["tech_2"]["capacity"] == 10
+    @test !haskey(merged["techs"], "tech_3")
+
+    # Test the normal merge with keys contained in other keys
+    EMInp.merge_yaml!(file_def, file_story, file_out, EMInp.NormalConfig())
+    merged = YAML.load_file(file_out)
+    @test merged["default_tech"]["capacity"] == 10
+    @test merged["default_tech_large"]["capacity"] == 100
+
+    # Anchors of single values result in an error
+    write(file_def, "capacity: &capacity 10\n")
+    write(file_story, "capacity: 20\n")
+    @test_throws ArgumentError EMInp.merge_yaml!(file_def, file_story, file_out, deep)
+    rm(dir; recursive=true)
+end
