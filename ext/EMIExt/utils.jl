@@ -54,19 +54,31 @@ end
     get_CAPEX(element_data::Dict, str)
 
 Returns the CAPEX value for a given capacity `str` of an element described through
-`element_data`.
+`element_data`. A missing field results in a warning, as the CAPEX is then set to 0.
 """
 function get_CAPEX(element_data::Dict, str)
-    return get_field(element_data, "invest_capacity_CAPEX", nothing, str)
+    capex = get_field(element_data, "invest_capacity_CAPEX", nothing, str)
+    isnothing(capex) && @warn(
+        "The field `invest_$(something(str, "capacity"))_CAPEX` is missing in the " *
+        "investment data. It is hence set to 0.",
+    )
+    return capex
 end
 
 """
     get_max_inst(element_data::Dict, str)
 
-Returns the maximum installed investment capacity for a given capacity `str` of an element described through `element_data`.
+Returns the maximum installed investment capacity for a given capacity `str` of an element
+described through `element_data`. A missing field results in a warning, as the maximum
+installed capacity is then set to 0.
 """
 function get_max_inst(element_data::Dict, str)
-    return get_field(element_data, "invest_capacity_max_installed", nothing, str)
+    max_inst = get_field(element_data, "invest_capacity_max_installed", nothing, str)
+    isnothing(max_inst) && @warn(
+        "The field `invest_$(something(str, "capacity"))_max_installed` is missing in " *
+        "the investment data. It is hence set to 0.",
+    )
+    return max_inst
 end
 
 """

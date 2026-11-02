@@ -63,7 +63,7 @@ It is implemented for the default types of `EnergyModelsBase`, that is:
 - [`RefSink`](@extref EnergyModelsBase.RefSink).
 
 If you have created a new nodal description, it is necessary that you add a method to this
-function.
+function. A subtype of `Sink` without its own method is created as `RefSink` with a warning.
 """
 function create_single_node(
     node_type::Type{<:Availability},
@@ -187,6 +187,12 @@ function create_single_node(
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
     dir_data = data_path(case_data)
+
+    # Warn if a subtype of `Sink` without its own method is created as `RefSink`
+    node_type !== RefSink && @warn(
+        "No method of `create_single_node` is defined for the node type " *
+        "`$(nameof(node_type))`. The node `$(id)` is hence created as `RefSink`.",
+    )
 
     # Create the node
     return RefSink(

@@ -480,7 +480,7 @@ struct NormalConfig <: AbstractConfig end
 
 Translate the string `config` into a corresponding [`AbstractConfig`](@ref) type.
 A value of `deep` returns a [`DeepConfig`](@ref) while a value of `normal` returns a
-[`NormalConfig`](@ref).
+[`NormalConfig`](@ref). Other values throw an `ArgumentError`.
 """
 function StoryConfig(config::String)
     if config == "deep"
@@ -488,4 +488,10 @@ function StoryConfig(config::String)
     elseif config == "normal"
         return NormalConfig()
     end
+    throw(
+        ArgumentError(
+            "The storyline configuration `$(config)` is not supported. Please use " *
+            "`normal` or `deep` in the file `storyline_config.yml`.",
+        ),
+    )
 end

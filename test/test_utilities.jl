@@ -423,6 +423,14 @@
     test_op(ts)
     test_spop(ts)
     test_tree(ts)
+
+    # Several values without the column `op` or `part` result in a warning
+    ts = TwoLevel(2, 1, SimpleTimes(4, 1))
+    msg =
+        "The CSV file `t_val.csv` has several values for the same operational time " *
+        "structure, but neither the column `op` nor `part`. Only the first value is used."
+    tp_read = @test_logs (:warn, msg) time_profile("t_val.csv", ts, dir_src)
+    @test tp_read == FixedProfile(1)
 end
 
 @testset "Other utilities" begin
@@ -531,4 +539,21 @@ end
     msg = "The type string `Studied` of the field `invest_charge_lifetime_mode` " * msg_end
     @test_throws ArgumentError(msg) EMIExt.get_lifetime_mode(inv_data, "charge")
     @test EMI.UnlimitedLife == EMIExt.get_lifetime_mode(Dict(), "charge")
+
+    # Missing investment fields result in a warning
+    msg =
+        "The field `invest_capacity_CAPEX` is missing in the investment data. " *
+        "It is hence set to 0."
+    @test isnothing(@test_logs (:warn, msg) EMIExt.get_CAPEX(Dict(), nothing))
+    msg =
+        "The field `invest_level_max_installed` is missing in the investment data. " *
+        "It is hence set to 0."
+    @test isnothing(@test_logs (:warn, msg) EMIExt.get_max_inst(Dict(), "level"))
+
+    # Unsupported cost loss types result in a warning and the haversine distance
+    mode_data = Dict("name" => "powerline", "cost_loss_type" => "rel", "distance" => 10)
+    msg =
+        "The field `cost_loss_type` of the transmission mode `powerline` has the " *
+        "unsupported value `rel`. The haversine distance is hence used as distance factor."
+    @test 500.0 == (@test_logs (:warn, msg) EMGExt.get_distance_factor(mode_data, 500.0))
 end

@@ -219,3 +219,11 @@ end
         @test all(capacity(demand_el, t) == prof[t] for t ∈ 𝒯)
     end
 end
+
+@testset "Storyline configuration" begin
+    # An unsupported value results in an error
+    msg =
+        "The storyline configuration `Deep` is not supported. Please use `normal` or " *
+        "`deep` in the file `storyline_config.yml`."
+    @test_throws ArgumentError(msg) EMInp.StoryConfig("Deep")
+end

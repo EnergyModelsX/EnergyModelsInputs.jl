@@ -121,6 +121,10 @@ The values of the storyline can be replaced in the default files in two ways:
 - *deep*
 
 The file `storyline_config.yml` specifies for each file in which way they should be merged.
+The key is the name of the file or folder without the extension.
+The key `case` is used for all files containing `case` in their name without their own key.
+A missing key or a value other than `normal` and `deep` results in an `ArgumentError`.
+Files in a folder of the storyline are ignored with a warning if the corresponding folder of the base storyline does not contain them.
 
 The *normal* merge has the same behaviour as the YAML default feature.
 This means that only the first level is replaced and all subsequent levels must be repeated to be kept.

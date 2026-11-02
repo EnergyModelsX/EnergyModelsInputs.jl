@@ -207,10 +207,22 @@ function create_casedata(
     end
     for file ∈ file_names(casetype)
         # Extract the configuration key and copy the files
-        if !isa(storyline, BaseStoryline)
-            conf_type = StoryConfig(occursin("case", file) ? config["case"] : config[file])
-        else
+        # The key of the file takes precedence over the key `case`
+        if isa(storyline, BaseStoryline)
             conf_type = NormalConfig()
+        elseif haskey(config, file)
+            conf_type = StoryConfig(config[file])
+        elseif occursin("case", file) && haskey(config, "case")
+            conf_type = StoryConfig(config["case"])
+        else
+            dir_base = name_base(storyline)
+            throw(
+                ArgumentError(
+                    "The input file `$(file)` has no entry in the file " *
+                    "`storyline_config.yml` of the folder `$(dir_base)`. Please add the " *
+                    "key `$(file)` with the value `normal` or `deep`.",
+                ),
+            )
         end
         cp_input!(dir_src, dir_dest, file, conf_type, storyline)
     end
