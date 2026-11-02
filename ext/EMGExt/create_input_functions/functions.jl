@@ -45,12 +45,12 @@ function EMInp.create_case_file(
         if isa(dict["element"], Union{Area,Transmission})
             case = misc[:case]
             area_nodes, area_links = nodes_in_area(dict["element"], get_links(case))
-            if dict["anchor"][(end-5):end] == "_techs"
+            if endswith(dict["anchor"], "_techs")
                 regions_dict[dict["id"]] = OrderedDict(
                     node.id => EMInp._to_dict(node, misc; inv_default_map) for
                     node ∈ area_nodes
                 )
-            elseif dict["anchor"][(end-5):end] == "_links"
+            elseif endswith(dict["anchor"], "_links")
                 regions_dict[dict["id"]] = OrderedDict(
                     link.id => EMInp._to_dict(link, misc; inv_default_map) for
                     link ∈ area_links

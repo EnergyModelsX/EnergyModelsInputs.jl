@@ -326,6 +326,7 @@ end
     max_length(::TimeProfile)
     max_length(profile::OperationalProfile)
     max_length(profile::StrategicProfile{T, FixedProfile{T}}) where {T}
+    max_length(profile::StrategicProfile{T, OperationalProfile{T}}) where {T}
     max_length(::FixedProfile)
 
 Return the total length of the profile within `profile`.
@@ -334,6 +335,9 @@ max_length(::TimeProfile) = typemax(Int64)
 max_length(profile::OperationalProfile) = length(profile.vals)
 max_length(::FixedProfile) = 1
 function max_length(profile::StrategicProfile{T,FixedProfile{T}}) where {T}
+    return maximum(max_length(val) for val ∈ profile.vals)
+end
+function max_length(profile::StrategicProfile{T,OperationalProfile{T}}) where {T}
     return maximum(max_length(val) for val ∈ profile.vals)
 end
 
@@ -452,12 +456,16 @@ end
     add_anchor_to_yaml_string(yaml_string::String, default_map::OrderedDict)
 
 Adds YAML anchors to the `yaml_string` for each key in `default_map`.
+The anchor is added to the first top-level key that is equal to the id of the entry.
 """
 function add_anchor_to_yaml_string(yaml_string::String, default_map::OrderedDict)
     for dict ∈ keys(default_map)
         id = dict["id"]
-        yaml_string =
-            replace(yaml_string, Regex(id * ":") => "$id: &$(dict["anchor"])"; count=1)
+        yaml_string = replace(
+            yaml_string,
+            Regex("^\\Q$(id)\\E:", "m") => "$id: &$(dict["anchor"])";
+            count=1,
+        )
     end
     return yaml_string
 end

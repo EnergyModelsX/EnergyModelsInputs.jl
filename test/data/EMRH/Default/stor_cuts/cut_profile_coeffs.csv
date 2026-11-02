@@ -1,0 +1,3 @@
+cut,element,value
+1,co2_storage,Default/stor_cuts/cut_profile.csv
+1,el_storage,-100

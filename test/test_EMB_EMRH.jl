@@ -96,6 +96,27 @@ end
 
         # Test that the couplings are correctly included
         @test [get_future_value] ∈ 𝒳_𝒳
+
+        # Test that a coefficient in a CSV file can be a path to a CSV file
+        casedata, merge_folder = EMInp.create_casedata(
+            data_EMRH,
+            RecHorOperationalModel,
+            𝒯,
+            BaseStoryline(),
+            BaseCase("case_base"),
+        )
+        rm(merge_folder; recursive=true)
+        cuts_data = Dict(
+            "coefficients" => "Default/stor_cuts/cut_profile_coeffs.csv",
+            "bounds" => "Default/stor_cuts/cut_profile_bounds.csv",
+        )
+        EMRHExt = Base.get_extension(EMInp, :EMRHExt)
+        cuts = EMRHExt.create_stor_val_cuts(cuts_data, Dict(), 𝒩, casedata)
+        coeffs = EMRH.coefficients(cuts[1])
+        @test (el_stor, -100) ∈ coeffs
+        co2_coeff = filter(c -> c[1] == co2_stor, coeffs)[1][2]
+        @test isa(co2_coeff, OperationalProfile)
+        @test co2_coeff.vals == [100, 90, 80, 70]
     end
 end
 
@@ -113,4 +134,12 @@ end
     )
     co2_stor_op = filter(n -> n.id == "co2_storage", get_nodes(case_op))[1]
     @test !any(isa(data, InitData) for data ∈ node_data(co2_stor_op))
+end
+
+@testset "Writing input files" begin
+    # Writing input files is not implemented for receding horizon models
+    msg =
+        "Writing input files is not implemented for the model type " *
+        "`RecHorOperationalModel`."
+    @test_throws ArgumentError(msg) create_input_files(case, modeltype, "")
 end

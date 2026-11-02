@@ -46,6 +46,12 @@ Functions for creating the `Case` type:
 EMInp.create_case(casedata::EMInp.CaseData{<:EMInp.FVCaseDesc}, modeltype::EnergyModel)
 ```
 
+Functions for writing input files:
+
+```@docs
+EMInp.create_input_files(case::Case, modeltype::RecHorOperationalModel, folder::String)
+```
+
 ## [EnergyModelsGeography extension](@id lib-int-EMRHExt-EMG)
 
 ### [Types](@id lib-int-EMRHExt-EMG-typ)

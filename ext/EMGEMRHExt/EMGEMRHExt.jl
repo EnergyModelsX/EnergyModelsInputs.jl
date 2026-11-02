@@ -20,10 +20,10 @@ include("functions.jl")
 
 function __init__()
     EMRHExt.ELEMENT_MAP["Area"] = EMGExt.AREA_MAP
-    EMRHExt.ELEMENT_MAP["TransmisssionMode"] = EMGExt.TRANSMODE_MAP
+    EMRHExt.ELEMENT_MAP["TransmissionMode"] = EMGExt.TRANSMODE_MAP
 
     EMRHExt.ELEMENT_FUN_MAP["Area"] = EMGExt.match_area
-    EMRHExt.ELEMENT_FUN_MAP["TransmisssionMode"] = EMGExt.match_mode
+    EMRHExt.ELEMENT_FUN_MAP["TransmissionMode"] = EMGExt.match_mode
 end
 
 end
