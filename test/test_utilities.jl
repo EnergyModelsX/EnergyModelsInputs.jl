@@ -452,6 +452,33 @@ end
         "in the case file. Please check that you do not have a typo."
     @test_throws msg EMInp.match_node("solar_PV", 𝒩)
 
+    # Exact ids are preferred over ids containing the node string
+    penalty = Dict(:surplus => prof, :deficit => prof)
+    snk_2 = RefSink("snk_2", prof, penalty, Dict(power => 1))
+    𝒩 = [src, snk_2, snk]
+    @test snk == EMInp.match_node("snk", 𝒩)
+    @test snk_2 == EMInp.match_node("snk_2", 𝒩)
+
+    # An exact id results in no warning, even if other node ids before contain it
+    snk_3 = RefSink("snk_3", prof, penalty, Dict(power => 1))
+    @test snk == (@test_logs EMInp.match_node("snk", [snk_2, snk_3, snk]))
+
+    # Node ids with a prefix (e.g., an area) are matched exactly through the prefix
+    snk_a = RefSink("a_snk", prof, penalty, Dict(power => 1))
+    snk_a_2 = RefSink("a_snk_2", prof, penalty, Dict(power => 1))
+    @test snk_a == (@test_logs EMInp.match_node("snk", [snk_a_2, snk_a]; prefix="a_"))
+    @test snk_a_2 == EMInp.match_node("snk_2", [snk_a_2, snk_a]; prefix="a_")
+    @test snk_a == EMInp.match_node("a_snk", [snk_a_2, snk_a]; prefix="a_")
+
+    # A node string contained in a single id is matched without a warning
+    @test src == (@test_logs EMInp.match_node("sr", 𝒩))
+
+    # A node string contained in several ids results in a warning and the first node
+    msg =
+        "The node string `nk` is contained in the ids of several nodes (`snk_2`, `snk`). " *
+        "The node `snk_2` is used. Please use the full node id."
+    @test snk_2 == (@test_logs (:warn, msg) EMInp.match_node("nk", 𝒩))
+
     # Area matching test
     # - match_area(area_id::String, 𝒜::Vector{<:Area})
     av = GenAvailability("av_node", 𝒫)

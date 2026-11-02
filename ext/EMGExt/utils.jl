@@ -4,16 +4,13 @@
 Find and return the first instance of an area with `area_id` in all areas `𝒜`.
 """
 function match_area(area_id::String, 𝒜::Vector{<:Area})
-    a = try
-        𝒜[findfirst(a -> String(a.name) == area_id || String(a.id) == area_id, 𝒜)]
-    catch BoundsError
-        error(
-            "The area string `$(area_id)` is used within a declaration for a transmission " *
-            "corridor, but not defined in the case file. Please check that you do not " *
-            "have a typo.",
-        )
-    end
-    return a
+    idx = findfirst(a -> String(a.name) == area_id || String(a.id) == area_id, 𝒜)
+    isnothing(idx) && error(
+        "The area string `$(area_id)` is used within a declaration for a transmission " *
+        "corridor, but not defined in the case file. Please check that you do not " *
+        "have a typo.",
+    )
+    return 𝒜[idx]
 end
 
 """
@@ -22,15 +19,12 @@ end
 Find and return the first instance of a mode with `mode_id` in all modes `ℳ`.
 """
 function match_mode(mode_id::String, ℳ::Vector{<:TransmissionMode})
-    tm = try
-        ℳ[findfirst(tm -> String(tm.id) == mode_id, ℳ)]
-    catch BoundsError
-        error(
-            "The mode string `$(mode_id)` is used within a declaration, but not defined " *
-            "in the case file. Please check that you do not have a typo.",
-        )
-    end
-    return tm
+    idx = findfirst(tm -> String(tm.id) == mode_id, ℳ)
+    isnothing(idx) && error(
+        "The mode string `$(mode_id)` is used within a declaration, but not defined " *
+        "in the case file. Please check that you do not have a typo.",
+    )
+    return ℳ[idx]
 end
 
 """

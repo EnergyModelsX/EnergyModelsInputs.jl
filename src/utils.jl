@@ -37,15 +37,12 @@ end
 Find and return the first instance of a resource with `p_id` in all resources `𝒫`.
 """
 function match_resource(p_id::AbstractString, 𝒫::Array{<:Resource})
-    p = try
-        first(filter(x -> p_id == x.id, 𝒫))
-    catch BoundsError
-        error(
-            "The resource string `$(p_id)` is used within a declaration, but not defined" *
-            " in the file `resources.yml`. Please check that you do not have a typo.",
-        )
-    end
-    return p
+    idx = findfirst(x -> p_id == x.id, 𝒫)
+    isnothing(idx) && error(
+        "The resource string `$(p_id)` is used within a declaration, but not defined" *
+        " in the file `resources.yml`. Please check that you do not have a typo.",
+    )
+    return 𝒫[idx]
 end
 
 """
@@ -176,20 +173,44 @@ time_profile(x::Vector{Vector{T}}, ts::TimeStructure, _::String) where {T<:Real}
 time_profile(x::Nothing, ts::TimeStructure, _::String) = FixedProfile(0)
 
 """
-    match_node(node_id::String, 𝒩::Vector{<:EMB.Node})
+    match_node(node_id::String, 𝒩::Vector{<:EMB.Node}; prefix::String="")
 
-Find and return the first instance of a node with `node_id` in all nodes `𝒩`.
+Find and return the node with the id `node_id` in all nodes `𝒩`.
+
+A node whose id is equal to `node_id` or to `prefix * node_id` is preferred. The `prefix`
+is the prefix of the node ids, *e.g.*, the area id in `EnergyModelsGeography`. Otherwise,
+the first node whose id contains `node_id` is returned. A warning lists all candidates if
+several node ids contain `node_id`.
 """
-function match_node(node_id::String, 𝒩::Vector{<:EMB.Node})
-    n = try
-        𝒩[findfirst(n -> occursin(node_id, String(n.id)), 𝒩)]
-    catch BoundsError
-        error(
-            "The node string `$(node_id)` is used within a declaration, but not defined " *
-            "in the case file. Please check that you do not have a typo.",
+function match_node(node_id::String, 𝒩::Vector{<:EMB.Node}; prefix::String="")
+    # Identify the node with the exact id, if it exists, or otherwise the first node whose
+    # id contains `node_id` and the number of these nodes
+    full_id = prefix * node_id
+    n_match = nothing
+    n_count = 0
+    for n ∈ 𝒩
+        n_id = String(n.id)
+        if n_id == full_id || n_id == node_id
+            n_match = n
+            n_count = 1
+            break
+        elseif occursin(node_id, n_id)
+            isnothing(n_match) && (n_match = n)
+            n_count += 1
+        end
+    end
+    isnothing(n_match) && error(
+        "The node string `$(node_id)` is used within a declaration, but not defined " *
+        "in the case file. Please check that you do not have a typo.",
+    )
+    if n_count > 1
+        cand = join(["`$(n.id)`" for n ∈ 𝒩 if occursin(node_id, String(n.id))], ", ")
+        @warn(
+            "The node string `$(node_id)` is contained in the ids of several nodes " *
+            "($(cand)). The node `$(n_match.id)` is used. Please use the full node id.",
         )
     end
-    return n
+    return n_match
 end
 
 """
