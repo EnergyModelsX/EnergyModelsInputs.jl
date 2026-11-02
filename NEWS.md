@@ -17,6 +17,8 @@
 ### Bug fixes
 
 * Fixed the creation of hydrogen nodes whose load limits are given with different number types.
+* Fixed the reading of cut coefficients given as path to a CSV file within the CSV file of the coefficients.
+* Fixed the misspelled key `TransmissionMode` for the field `element` of future values.
 
 ### Documentation
 

@@ -117,7 +117,7 @@ The CSV approach provides all cuts through two CSV files with the following fiel
 
 | Field | Parameter | Description |
 | :--- | :--- | :--- |
-| `coefficients` | `coeffs` | Path to the CSV file with the cut coefficients. The file has the columns `cut` with the identifier of the cut, `element` with the id of the storage node, and `value` with the coefficient. A cut can have several rows for different storage nodes. **Kind:** `string` **Restrictions:** the column `value` contains numbers. |
+| `coefficients` | `coeffs` | Path to the CSV file with the cut coefficients. The file has the columns `cut` with the identifier of the cut, `element` with the id of the storage node, and `value` with the coefficient as number or as path to a CSV file of a `profile`. A cut can have several rows for different storage nodes. **Kind:** `string` |
 | `bounds` | `rhs` | Path to the CSV file with the right hand side constants. The file has the columns `cut` with the identifier of the cut and `value` with the right hand side constant. **Kind:** `string` |
 
 The column `cut` links the rows of both CSV files.

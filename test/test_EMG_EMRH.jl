@@ -61,4 +61,9 @@ end
 
     # Test that the couplings are correctly included
     @test [get_future_value, get_nodes] ∈ 𝒳_𝒳 || [get_nodes, get_future_value] ∈ 𝒳_𝒳
+
+    # Test that transmission modes are registered as elements
+    EMRHExt = Base.get_extension(EMInp, :EMRHExt)
+    @test EMRHExt.ELEMENT_MAP["TransmissionMode"] == EMGExt.TRANSMODE_MAP
+    @test EMRHExt.ELEMENT_FUN_MAP["TransmissionMode"] == EMGExt.match_mode
 end

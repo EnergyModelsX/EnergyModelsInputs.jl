@@ -158,12 +158,17 @@ function create_stor_val_cuts(
     # Define the coefficients
     cuts = StorageValueCut[]
     for cut ∈ eachrow(df_bounds)
-        coeffs = ElementValue[
-            ElementValue(
-                el_map(String(n.element), 𝒩),
-                isa(n.value, Number) ? n.value : time_profile(m.value, 𝒯, dir_data),
-            )
-        for n ∈ eachrow(filter(r -> r.cut == cut.cut, df_coeffs))]
+        coeffs = ElementValue[]
+        for n ∈ eachrow(filter(r -> r.cut == cut.cut, df_coeffs))
+            if isa(n.value, Number)
+                value = n.value
+            else
+                # A column with a path is read as strings, including the numbers
+                num = tryparse(Float64, n.value)
+                value = isnothing(num) ? time_profile(String(n.value), 𝒯, dir_data) : num
+            end
+            push!(coeffs, ElementValue(el_map(String(n.element), 𝒩), value))
+        end
         push!(cuts, StorageValueCut(cut.cut, coeffs, cut.value))
     end
     return cuts
