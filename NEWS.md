@@ -9,6 +9,10 @@
 * Replaced the `MethodError` for `InitialData` in models other than `RecHorOperationalModel` with a warning, the data is ignored.
 * Node ids are matched exactly first (within an area also without the area prefix) before an id containing the string is used, and several candidates result in a warning.
 * The matching of resource, node, area, and mode ids no longer replaces other errors with the typo message.
+* A subtype of `Sink` without its own `create_single_node` method results in a warning, as it is created as `RefSink`.
+* The key of a file in `storyline_config.yml` takes precedence over the key `case`, while a missing key or an unsupported value results in an `ArgumentError`.
+* Files in a folder of a storyline that do not exist in the base folder result in a warning, as they are ignored.
+* Silent fallbacks result in a warning: a CSV file with several values but without the column `op` or `part`, a missing CAPEX or maximum installed capacity of investment data, and an unsupported `cost_loss_type`.
 
 ### Bug fixes
 

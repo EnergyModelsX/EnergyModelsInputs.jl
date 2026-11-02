@@ -35,7 +35,7 @@ Returns the distance factor for a given mode and distance.
 The distance factor is 1 if the cost loss type is 'absolute' or the distance from
 `mode_data` if the cost loss type is 'relative'. If relative and the distance is not
 provided, it is the haversine distance between the 'from' and 'to' areas, rounded to
-4 decimal places.
+4 decimal places. Other cost loss types result in a warning.
 
 # Arguments
 - `mode_data::Dict` is the transmission mode data, a dictionary containing the cost loss
@@ -43,9 +43,18 @@ provided, it is the haversine distance between the 'from' and 'to' areas, rounde
 - `dist::Float64` is the calculated distance based on the haversine.
 """
 function get_distance_factor(mode_data::Dict, dist::Float64)
-    if !haskey(mode_data, "cost_loss_type") || mode_data["cost_loss_type"] == "absolute"
+    cost_loss_type = get(mode_data, "cost_loss_type", "absolute")
+    if cost_loss_type ∉ ["absolute", "relative"]
+        @warn(
+            "The field `cost_loss_type` of the transmission mode `$(mode_data["name"])` " *
+            "has the unsupported value `$(cost_loss_type)`. The haversine distance is " *
+            "hence used as distance factor.",
+        )
+    end
+
+    if cost_loss_type == "absolute"
         dist_fact = 1
-    elseif (mode_data["cost_loss_type"] == "relative") && haskey(mode_data, "distance")
+    elseif (cost_loss_type == "relative") && haskey(mode_data, "distance")
         dist_fact = mode_data["distance"]
     else
         dist_fact = dist

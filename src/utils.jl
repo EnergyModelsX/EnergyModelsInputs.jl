@@ -84,6 +84,7 @@ type of the input `x`:
 """
 function time_profile(x::String, ts::TimeStructure, dir_data::String)
     df = CSV.read(normpath(dir_data, x), DataFrame, comment="#")
+    metadata!(df, "file", x; style=:note)
     sort!(df)
     return _time_profile(df, ts)
 end
@@ -162,6 +163,11 @@ function _time_profile(df::DataFrame, ts::SimpleTimes)
     elseif "part" in names(df)
         return PartitionProfile(vals)
     else
+        @warn(
+            "The CSV file `$(metadata(df, "file", ""))` has several values for the same " *
+            "operational time structure, but neither the column `op` nor `part`. " *
+            "Only the first value is used.",
+        )
         return FixedProfile(vals[1])
     end
 end

@@ -73,7 +73,7 @@ The id of a transmission mode in the created case is given by `<from>_<to>-<name
 
     | Field | Parameter | Description |
     | :--- | :--- | :--- |
-    | `cost_loss_type` | `-` | Specifies whether the affected fields are `absolute` and independent of the distance or `relative` to the distance with a unit `x/km` in which `x` stands for the unit of the field. **Kind:** `string` **Optional:** the values are absolute if the field is not provided. |
+    | `cost_loss_type` | `-` | Specifies whether the affected fields are `absolute` and independent of the distance or `relative` to the distance with a unit `x/km` in which `x` stands for the unit of the field. **Kind:** `string` **Restrictions:** `absolute` or `relative`, other values result in a warning and the use of the distance between the areas calculated from their coordinates. **Optional:** the values are absolute if the field is not provided. |
     | `distance` | `-` | Distance used for scaling the affected fields in the case of `relative`. It allows you to use other units than `x/km`. **Kind:** `number` **Optional:** the distance between the two areas calculated from their coordinates in km is used if the field is not provided. |
 
 ### [`RefDynamic` and `RefStatic`](@id fields-emg-tm-dynamic_static)

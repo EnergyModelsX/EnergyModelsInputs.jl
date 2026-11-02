@@ -59,6 +59,8 @@ function create_single_node(
 end
 ```
 
+A new subtype of `Sink` always requires its own method, as the method for `Sink` subtypes creates a `RefSink` and warns if it is called for another type.
+
 The argument `storyline` allows you to create a type differently for a given storyline.
 In this case, you add a method that dispatches in addition on the storyline type, *e.g.*, `storyline::Storyline`.
 

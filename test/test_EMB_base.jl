@@ -156,6 +156,42 @@ end
     @test inputs(demand_el, power) == 1
 end
 
+# Subtype of `Sink` without a method of `create_single_node`
+struct SinkWithoutMethod <: EMB.Sink end
+
+@testset "Sink subtype without method" begin
+    # Create the case data of the case
+    casedata, merge_folder = EMInp.create_casedata(
+        datafolder,
+        OperationalModel,
+        𝒯,
+        BaseStoryline(),
+        BaseCase("case_base"),
+    )
+    rm(merge_folder; recursive=true)
+
+    # Test that the node is created as `RefSink` with a warning
+    node_data = Dict(
+        "capacity" => 10,
+        "penalty_surplus" => 0,
+        "penalty_deficit" => 1e6,
+        "input" => Dict("power" => 1),
+    )
+    msg =
+        "No method of `create_single_node` is defined for the node type " *
+        "`SinkWithoutMethod`. The node `snk` is hence created as `RefSink`."
+    snk = @test_logs (:warn, msg) EMInp.create_single_node(
+        SinkWithoutMethod,
+        "snk",
+        node_data,
+        casedata,
+        BaseStoryline(),
+        modeltype,
+    )
+    @test isa(snk, RefSink)
+    @test capacity(snk) == FixedProfile(10)
+end
+
 @testset "GenAvailability" begin
     # The explicit GenAvailability node without `resources` should use all products
     @test isa(avail, GenAvailability)

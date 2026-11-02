@@ -28,8 +28,8 @@ function create_data(
                 !isnothing(data) && push!(extra_data, data)
             else
                 @warn(
-                    "The data_type for $(key) is missing from `EXTDATA_MAP`" *
-                    "It is hence not included",
+                    "The data type `$(key)` is missing from `EXTDATA_MAP`. " *
+                    "It is hence not included.",
                 )
             end
         end

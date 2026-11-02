@@ -113,7 +113,18 @@ optimize!(m_case_tech)
 ############################################################################################
 # Test the techs split case to be equal
 inp_case = BaseCase("global_data", "resources", "techs_split", "case_split")
-m_techs, case, _ = setup_case_model(subfolder, InvestmentModel, 𝒯, storyline, inp_case)
+
+# The file `settings.yml` only exists in the storyline folder and is hence ignored
+msg =
+    "The file `settings.yml` in the folder `techs_split` of the storyline `storyline` " *
+    "does not exist in the folder `techs_split` of `Default`. It is hence ignored."
+m_techs, case, _ = @test_logs (:warn, msg) setup_case_model(
+    subfolder,
+    InvestmentModel,
+    𝒯,
+    storyline,
+    inp_case,
+)
 
 # Run and solve the model
 set_optimizer(m_techs, optimizer)

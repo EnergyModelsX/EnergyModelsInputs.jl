@@ -147,6 +147,15 @@ function cp_input!(
         # Get all subfiles for the given type and crate the new directory
         sub_files = filter(endswith(".yml"), readdir(file_base))
         mkpath(file_dest)
+
+        # Warn for subfiles that only exist in the storyline directory, as they are ignored
+        for sub_file ∈ setdiff(filter(endswith(".yml"), readdir(file_story)), sub_files)
+            @warn(
+                "The file `$(sub_file)` in the folder `$(file)` of the storyline " *
+                "`$(name(storyline))` does not exist in the folder `$(file)` of " *
+                "`$(name_base(storyline))`. It is hence ignored.",
+            )
+        end
         # Copy all sub files into a new folder
         for sub_file ∈ sub_files
             if isfile(joinpath(file_story, sub_file))
