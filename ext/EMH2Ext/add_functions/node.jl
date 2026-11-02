@@ -21,7 +21,7 @@ function EMInp.create_single_node(
         resource_dict(Dict(node_data["output"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
         get_load_limits(
-            LOAD_MAP[node_data["load_limits_type"]],
+            EMInp.map_type(LOAD_MAP, node_data, "load_limits_type"),
             node_data,
             dir_data,
             𝒯,
@@ -48,10 +48,15 @@ function EMInp.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = SimpleHydrogenStorage{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    stor_behavior = EMInp.map_type(EMInp.STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")
+    tmp = SimpleHydrogenStorage{stor_behavior}(
         id,
         get_stor_params(
-            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.map_type(
+                EMInp.STORAGEPARAMETERS_MAP,
+                node_data,
+                "charge_parameters_type",
+            ),
             "charge",
             node_data,
             dir_data,
@@ -59,7 +64,11 @@ function EMInp.create_single_node(
             storyline,
         ),
         get_stor_params(
-            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.map_type(
+                EMInp.STORAGEPARAMETERS_MAP,
+                node_data,
+                "level_parameters_type",
+            ),
             "level",
             node_data,
             dir_data,
@@ -90,10 +99,15 @@ function EMInp.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = HydrogenStorage{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    stor_behavior = EMInp.map_type(EMInp.STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")
+    tmp = HydrogenStorage{stor_behavior}(
         id,
         get_stor_params(
-            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.map_type(
+                EMInp.STORAGEPARAMETERS_MAP,
+                node_data,
+                "charge_parameters_type",
+            ),
             "charge",
             node_data,
             dir_data,
@@ -101,7 +115,11 @@ function EMInp.create_single_node(
             storyline,
         ),
         get_stor_params(
-            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.map_type(
+                EMInp.STORAGEPARAMETERS_MAP,
+                node_data,
+                "level_parameters_type",
+            ),
             "level",
             node_data,
             dir_data,
@@ -134,7 +152,7 @@ function EMInp.create_single_node(
     dir_data = data_path(case_data)
 
     if haskey(node_data, "ramp_parameter_type")
-        ramp_type = RAMP_MAP[node_data["ramp_parameter_type"]]
+        ramp_type = EMInp.map_type(RAMP_MAP, node_data, "ramp_parameter_type")
     else
         ramp_type = RampNone
     end
@@ -149,7 +167,7 @@ function EMInp.create_single_node(
         resource_dict(Dict(node_data["output"]), 𝒫),
         create_data(node_type, node_data, case_data, modeltype),
         get_load_limits(
-            LOAD_MAP[node_data["load_limits_type"]],
+            EMInp.map_type(LOAD_MAP, node_data, "load_limits_type"),
             node_data,
             dir_data,
             𝒯,
@@ -170,10 +188,7 @@ function get_load_limits(
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
-    return LoadLimits(
-        node_data["minimum_load"],
-        node_data["maximum_load"],
-    )
+    return LoadLimits(promote(node_data["minimum_load"], node_data["maximum_load"])...)
 end
 
 function get_ramp_parameters(
@@ -193,6 +208,13 @@ function get_ramp_parameters(
             time_profile(node_data["ramp_limit_up"], 𝒯, dir_data),
             time_profile(node_data["ramp_limit_down"], 𝒯, dir_data),
         )
+    else
+        throw(
+            ArgumentError(
+                "The ramping type `RampBi` requires either the field `ramp_limit` or " *
+                "both fields `ramp_limit_up` and `ramp_limit_down`.",
+            ),
+        )
     end
     return tmp
 end
@@ -205,11 +227,16 @@ function get_ramp_parameters(
 )
     bool_ramp = haskey(node_data, "ramp_limit")
     bool_up = haskey(node_data, "ramp_limit_up")
-    if bool_ramp && !bool_up
+    if bool_up
+        tmp = RampUp(time_profile(node_data["ramp_limit_up"], 𝒯, dir_data))
+    elseif bool_ramp
         tmp = RampUp(time_profile(node_data["ramp_limit"], 𝒯, dir_data))
     else
-        tmp = RampUp(
-            time_profile(node_data["ramp_limit_up"], 𝒯, dir_data),
+        throw(
+            ArgumentError(
+                "The ramping type `RampUp` requires either the field `ramp_limit` or " *
+                "the field `ramp_limit_up`.",
+            ),
         )
     end
     return tmp
@@ -223,11 +250,16 @@ function get_ramp_parameters(
 )
     bool_ramp = haskey(node_data, "ramp_limit")
     bool_down = haskey(node_data, "ramp_limit_down")
-    if bool_ramp && !bool_down
+    if bool_down
+        tmp = RampDown(time_profile(node_data["ramp_limit_down"], 𝒯, dir_data))
+    elseif bool_ramp
         tmp = RampDown(time_profile(node_data["ramp_limit"], 𝒯, dir_data))
     else
-        tmp = RampDown(
-            time_profile(node_data["ramp_limit_down"], 𝒯, dir_data),
+        throw(
+            ArgumentError(
+                "The ramping type `RampDown` requires either the field `ramp_limit` or " *
+                "the field `ramp_limit_down`.",
+            ),
         )
     end
     return tmp

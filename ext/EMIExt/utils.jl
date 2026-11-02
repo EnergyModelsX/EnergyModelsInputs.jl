@@ -24,14 +24,12 @@ If no lifetime mode is specified, it utilizes
 [`UnlimitedLife`](@extref EnergyModelsInvestments.UnlimitedLife).
 """
 function get_lifetime_mode(element_data::Dict, str)
-    return LIFEMODE_MAP[
-        get_field(
-        element_data,
-        "invest_capacity_lifetime_mode",
-        "Unlimited",
-        str,
+    field = "invest_capacity_lifetime_mode"
+    return EMInp.map_type(
+        LIFEMODE_MAP,
+        get_field(element_data, field, "Unlimited", str),
+        isnothing(str) ? field : replace(field, "capacity" => str),
     )
-    ]
 end
 
 """
@@ -44,14 +42,12 @@ If no investment mode is specified, it utilizes
 [`ContinuousInvestment`](@extref EnergyModelsInvestments.ContinuousInvestment).
 """
 function get_inv_mode(element_data::Dict, str)
-    return INVTYPE_MAP[
-        get_field(
-        element_data,
-        "invest_capacity_investment_mode",
-        "Continuous",
-        str,
+    field = "invest_capacity_investment_mode"
+    return EMInp.map_type(
+        INVTYPE_MAP,
+        get_field(element_data, field, "Continuous", str),
+        isnothing(str) ? field : replace(field, "capacity" => str),
     )
-    ]
 end
 
 """

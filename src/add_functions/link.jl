@@ -29,7 +29,7 @@ function create_links(
             push!(
                 ℒᵈⁱʳ,
                 create_single_link(
-                    LINK_MAP[link_data["type"]],
+                    map_type(LINK_MAP, link_data, "type"),
                     from,
                     to,
                     link_data,
@@ -76,7 +76,6 @@ function create_single_link(
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
 )
-    return link_type(
-        string(from.id, "-", to.id), from, to, LINK_MAP[link_data["formulation"]](),
-    )
+    formulation = map_type(LINK_MAP, link_data, "formulation")
+    return link_type(string(from.id, "-", to.id), from, to, formulation())
 end

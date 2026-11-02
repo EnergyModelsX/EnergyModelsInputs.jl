@@ -43,8 +43,8 @@ The *[electrolyzer node types](@extref EnergyModelsHydrogen lib-pub-nodes-elect)
 | `input` | `input` | Input resources of the node with their conversion values relative to the capacity utilization. **Kind:** `{id: number}` **Restrictions:** non-negative values. |
 | `output` | `output` | Output resources of the node with their conversion values relative to the capacity utilization. **Kind:** `{id: number}` **Restrictions:** non-negative values. |
 | `load_limits_type` | `-` | Type of the load limits given as the name of the composite type. The implemented string is [`LoadLimits`](@extref EnergyModelsHydrogen.LoadLimits), which provides a lower and an upper limit. **Kind:** `enum(LOAD_MAP)` |
-| `minimum_load` | `min` of `load_limits` | Minimum load of the node as fraction of the installed capacity. The node can alternatively be turned off. **Kind:** `number` **Restrictions:** non-negative and of the same number type as `maximum_load`, that is, both values are written either as integers or with decimals. |
-| `maximum_load` | `max` of `load_limits` | Maximum load of the node as fraction of the installed capacity. **Kind:** `number` **Restrictions:** larger than or equal to `minimum_load` and of the same number type. |
+| `minimum_load` | `min` of `load_limits` | Minimum load of the node as fraction of the installed capacity. The node can alternatively be turned off. **Kind:** `number` **Restrictions:** non-negative. |
+| `maximum_load` | `max` of `load_limits` | Maximum load of the node as fraction of the installed capacity. **Kind:** `number` **Restrictions:** larger than or equal to `minimum_load`. |
 | `degradation_rate` | `degradation_rate` | Drop in efficiency of the electrolyzer stack due to degradation in %/1000 h. **Kind:** `number` **Restrictions:** in the range [0, 100). |
 | `stack_replacement_cost` | `stack_replacement_cost` | Cost for replacing the electrolyzer stack. A stack can be replaced once in each strategic period. **Kind:** `profile` **Restrictions:** non-negative in all strategic periods and without variations within a strategic period, that is, no operational, scenario, or representative variations. |
 | `stack_lifetime` | `stack_lifetime` | Total operational lifetime of the electrolyzer stack. **Kind:** `number` **Restrictions:** non-negative. |
@@ -130,8 +130,8 @@ A `Reformer` node includes unit commitment through the states start-up, shutdown
 | `input` | `input` | Input resources of the node with their conversion values relative to the capacity utilization. **Kind:** `{id: number}` **Restrictions:** non-negative values. |
 | `output` | `output` | Output resources of the node with their conversion values relative to the capacity utilization. The CO₂ resource must be included if the node captures CO₂ through `CaptureEnergyEmissions`. **Kind:** `{id: number}` **Restrictions:** non-negative values. |
 | `load_limits_type` | `-` | Type of the load limits given as the name of the composite type. The implemented string is [`LoadLimits`](@extref EnergyModelsHydrogen.LoadLimits), which provides a lower and an upper limit. **Kind:** `enum(LOAD_MAP)` |
-| `minimum_load` | `min` of `load_limits` | Minimum load of the node as fraction of the installed capacity. The node can alternatively be turned off. **Kind:** `number` **Restrictions:** non-negative and of the same number type as `maximum_load`, that is, both values are written either as integers or with decimals. |
-| `maximum_load` | `max` of `load_limits` | Maximum load of the node as fraction of the installed capacity. **Kind:** `number` **Restrictions:** larger than or equal to `minimum_load` and of the same number type. |
+| `minimum_load` | `min` of `load_limits` | Minimum load of the node as fraction of the installed capacity. The node can alternatively be turned off. **Kind:** `number` **Restrictions:** non-negative. |
+| `maximum_load` | `max` of `load_limits` | Maximum load of the node as fraction of the installed capacity. **Kind:** `number` **Restrictions:** larger than or equal to `minimum_load`. |
 | `commit_startup_OPEX` | `opex` of `startup` | Operating expense per unit of installed capacity and duration while the node is starting up. **Kind:** `profile` **Restrictions:** non-negative in all operational periods. |
 | `commit_startup_time` | `time` of `startup` | Minimum duration of the start-up. **Kind:** `profile` **Restrictions:** non-negative and without operational or scenario variations, that is, variations only over strategic or representative periods. |
 | `commit_shutdown_OPEX` | `opex` of `shutdown` | Operating expense per unit of installed capacity and duration while the node is shutting down. **Kind:** `profile` **Restrictions:** non-negative in all operational periods. |
@@ -147,3 +147,4 @@ A `Reformer` node includes unit commitment through the states start-up, shutdown
 !!! warning "Specifying ramping parameters"
     For `RampBi`, the directional limits are only used if both `ramp_limit_up` and `ramp_limit_down` are provided, otherwise `ramp_limit` is used for both directions.
     For `RampUp` and `RampDown`, the directional limit is used if it is provided, otherwise `ramp_limit` is used.
+    If the required fields are missing, the creation of the case fails with an `ArgumentError`.

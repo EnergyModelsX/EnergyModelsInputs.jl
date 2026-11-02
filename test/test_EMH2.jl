@@ -258,3 +258,34 @@ end
         create_default_elements_from_techs=false,
     )
 end
+
+@testset "Load limits and ramping parameters" begin
+    EMH2Ext = Base.get_extension(EMInp, :EMH2Ext)
+    𝒯 = TwoLevel(1, 1, SimpleTimes(2, 1))
+    story = BaseStoryline()
+    ramp_fun = EMH2Ext.get_ramp_parameters
+
+    # Test that load limits of different number types are accepted
+    load_data = Dict("minimum_load" => 0, "maximum_load" => 1.0)
+    load_lim = EMH2Ext.get_load_limits(LoadLimits, load_data, "", 𝒯, story)
+    @test isa(load_lim, LoadLimits{Float64})
+    @test load_lim.min == 0.0
+    @test load_lim.max == 1.0
+
+    # Test that missing ramping limits result in an error
+    msg =
+        "The ramping type `RampBi` requires either the field `ramp_limit` or both " *
+        "fields `ramp_limit_up` and `ramp_limit_down`."
+    ramp_data = Dict("ramp_limit_up" => 0.1)
+    @test_throws ArgumentError(msg) ramp_fun(RampBi, ramp_data, "", 𝒯, story)
+    msg =
+        "The ramping type `RampUp` requires either the field `ramp_limit` or the field " *
+        "`ramp_limit_up`."
+    ramp_data = Dict("ramp_limit_down" => 0.1)
+    @test_throws ArgumentError(msg) ramp_fun(RampUp, ramp_data, "", 𝒯, story)
+    msg =
+        "The ramping type `RampDown` requires either the field `ramp_limit` or the " *
+        "field `ramp_limit_down`."
+    ramp_data = Dict("ramp_limit_up" => 0.1)
+    @test_throws ArgumentError(msg) ramp_fun(RampDown, ramp_data, "", 𝒯, story)
+end

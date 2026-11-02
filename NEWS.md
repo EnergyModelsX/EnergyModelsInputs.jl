@@ -2,6 +2,16 @@
 
 ## Unversioned
 
+### Enhancements
+
+* Replaced the `KeyError` for unregistered type strings with an `ArgumentError` that names the field.
+* Replaced the `UndefVarError` and `KeyError` for missing ramping limits of hydrogen nodes with an `ArgumentError`.
+* Replaced the `MethodError` for `InitialData` in models other than `RecHorOperationalModel` with a warning, the data is ignored.
+
+### Bug fixes
+
+* Fixed the creation of hydrogen nodes whose load limits are given with different number types.
+
 ### Documentation
 
 * Restructured the field descriptions as tables with the columns field, parameter, and description, in which the description states the kind of the value and whether the field is optional.

@@ -45,7 +45,11 @@ function EMInp.create_single_node(
     # Create the node
     if haskey(node_data, "discharge_parameters_type")
         discharge_par = get_stor_params(
-            EMInp.STORAGEPARAMETERS_MAP[node_data["discharge_parameters_type"]],
+            EMInp.map_type(
+                EMInp.STORAGEPARAMETERS_MAP,
+                node_data,
+                "discharge_parameters_type",
+            ),
             "discharge",
             node_data,
             dir_data,
@@ -55,10 +59,15 @@ function EMInp.create_single_node(
     else
         discharge_par = StorOpexVar(FixedProfile(0))
     end
-    tmp = ThermalEnergyStorage{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    stor_behavior = EMInp.map_type(EMInp.STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")
+    tmp = ThermalEnergyStorage{stor_behavior}(
         id,
         get_stor_params(
-            EMInp.STORAGEPARAMETERS_MAP[node_data["charge_parameters_type"]],
+            EMInp.map_type(
+                EMInp.STORAGEPARAMETERS_MAP,
+                node_data,
+                "charge_parameters_type",
+            ),
             "charge",
             node_data,
             dir_data,
@@ -66,7 +75,11 @@ function EMInp.create_single_node(
             storyline,
         ),
         get_stor_params(
-            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.map_type(
+                EMInp.STORAGEPARAMETERS_MAP,
+                node_data,
+                "level_parameters_type",
+            ),
             "level",
             node_data,
             dir_data,
@@ -96,10 +109,15 @@ function EMInp.create_single_node(
     dir_data = data_path(case_data)
 
     # Create the node
-    tmp = BoundRateTES{EMInp.STORAGEBEHAVIOR_MAP[node_data["storage_behavior"]]}(
+    stor_behavior = EMInp.map_type(EMInp.STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")
+    tmp = BoundRateTES{stor_behavior}(
         id,
         get_stor_params(
-            EMInp.STORAGEPARAMETERS_MAP[node_data["level_parameters_type"]],
+            EMInp.map_type(
+                EMInp.STORAGEPARAMETERS_MAP,
+                node_data,
+                "level_parameters_type",
+            ),
             "level",
             node_data,
             dir_data,

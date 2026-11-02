@@ -66,7 +66,7 @@ function create_single_data(
     modeltype::EnergyModel,
 )
     return create_emission_data(
-        EMISSIONSDATA_MAP[node_data["emissions_type"]],
+        map_type(EMISSIONSDATA_MAP, node_data, "emissions_type"),
         element_type,
         node_data,
         case_data,

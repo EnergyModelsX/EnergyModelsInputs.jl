@@ -22,7 +22,7 @@ function EMInp.create_single_link(
         link_data["pipeline_loss_factor"],
         time_profile(link_data["temperature_ground"], 𝒯, dir_data),
         match_resource(link_data["resource_heat"], 𝒫),
-        EMInp.LINK_MAP[link_data["formulation"]](),
+        EMInp.map_type(EMInp.LINK_MAP, link_data, "formulation")(),
         create_data(link_type, link_data, case_data, modeltype),
     )
 end
