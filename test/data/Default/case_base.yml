@@ -23,7 +23,7 @@ techs:
     invest_capacity_add: 25
     invest_capacity_lifetime_mode: Period
     invest_capacity_lifetime: 15
-  ng_ccgt_d:
+  ng_ccgt_d :
     <<: *default_ccgt_ccs
     capacity: 0
     emissions_type: CaptureProcessEmissions
