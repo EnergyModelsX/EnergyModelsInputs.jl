@@ -60,7 +60,7 @@ default_ccgt_wo: &default_ccgt_wo
   invest_capacity_investment_mode: SemiContinuous
   invest_capacity_initial: 20
 
-default_ccgt_ccs: &default_ccgt_ccs
+default_ccgt_ccs : &default_ccgt_ccs
   <<: *default_ccgt_wo
   input:
     ng: 2

@@ -121,6 +121,51 @@ dist_bgo_trd = EMInp.Distances.haversine(
     @test EMI.lifetime_mode(emi_inv_data) == UnlimitedLife()
 end
 
+# Map for the case_geo.yml file (anchor to elements id's)
+default_to_tech::OrderedDict{String,Dict} = OrderedDict(
+    "default_source_ng" => Dict(
+        :ids => ["Berg_source_ng", "Trondheim_source_ng", "Oslo_source_ng"],
+        :anchor => "default_source_ng",
+        :id => "NGSource",
+    ),
+    "default_demand_el" => Dict(
+        :ids => ["Berg_demand_el", "Trondheim_demand_el", "Oslo_demand_el"],
+        :anchor => "default_demand_el",
+        :id => "default_demand_el",
+    ),
+    "default_ccgt_ccs" => Dict(
+        :ids => [
+            "Berg_ng_ccgt_b",
+            "Trondheim_ng_ccgt_b",
+            "Trondheim_ng_ccgt_a",
+            "Oslo_ng_ccgt_b",
+            "Oslo_ng_ccgt_a",
+        ],
+        :anchor => "default_ccgt_ccs",
+        :id => "default_ccgt_ccs",
+    ),
+    "default_direct" => Dict(
+        :ids => [l.id for l ∈ get_links(case)],
+        :anchor => "default_direct",
+        :id => "direct_link",
+    ),
+    "default_region_a_techs" => Dict(
+        :ids => ["Trondheim", "BGO"],
+        :anchor => "default_region_a_techs",
+        :id => "Trondheim",
+    ),
+    "default_region_b_techs" => Dict(
+        :ids => ["Oslo"],
+        :anchor => "default_region_b_techs",
+        :id => "Oslo",
+    ),
+    "default_region_b_links" => Dict(
+        :ids => ["Oslo"],
+        :anchor => "default_region_b_links",
+        :id => "Oslo",
+    ),
+)
+
 default_map, default_regions = get_defaults(case)
 test_create_input_files(
     case,

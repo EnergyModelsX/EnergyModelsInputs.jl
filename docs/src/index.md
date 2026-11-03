@@ -5,10 +5,11 @@ The package reads YAML and CSV files and automatically handles the creation of t
 The core package includes all descriptions from [`EnergyModelsBase`](https://energymodelsx.github.io/EnergyModelsBase.jl/stable/).
 It can be used in combination with other packages from the same framework such as [`EnergyModelsGeography`](https://energymodelsx.github.io/EnergyModelsGeography.jl/) and [`EnergyModelsInvestments`](https://energymodelsx.github.io/EnergyModelsInvestments.jl/).
 
-In the current state, it also includes extensions for [`EnergyModelsCO2`](https://energymodelsx.github.io/EnergyModelsCO2.jl/stable/), [`EnergyModelsHeat`](https://energymodelsx.github.io/EnergyModelsHeat.jl/stable/), [`EnergyModelsHydrogen`](https://energymodelsx.github.io/EnergyModelsHydrogen.jl/stable/), and [`EnergyModelsRenewableProducers`](https://energymodelsx.github.io/EnergyModelsRenewableProducers.jl/stable/).
+In the current state, it also includes extensions for [`EnergyModelsCO2`](https://energymodelsx.github.io/EnergyModelsCO2.jl/stable/), [`EnergyModelsHeat`](https://energymodelsx.github.io/EnergyModelsHeat.jl/stable/), [`EnergyModelsHydrogen`](https://energymodelsx.github.io/EnergyModelsHydrogen.jl/stable/), [`EnergyModelsRecedingHorizon`](https://energymodelsx.github.io/EnergyModelsRecedingHorizon.jl/stable/), and [`EnergyModelsRenewableProducers`](https://energymodelsx.github.io/EnergyModelsRenewableProducers.jl/stable/).
 These extensions will eventually be moved to the respective packages, once `EnergyModelsInputs` is registered in the general registry.
 
-The YAML files need to be structured as described in the *[simple example](@ref man-exampl)*.
+The YAML files need to be structured as described in the section *[File format](@ref man-format)*.
+The section *[Examples](@ref man-exampl)* explains how to run the provided examples.
 
 ## Manual outline
 

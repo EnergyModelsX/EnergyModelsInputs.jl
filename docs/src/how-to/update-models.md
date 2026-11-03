@@ -6,6 +6,11 @@ This document is designed to provide users with information regarding how they h
 
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 
+### [Extension data mapping](@id how_to-update-06-ext_data)
+
+We renamed the mapping for extension data from `EXTRADATA_MAP` to `EXTDATA_MAP` to reflect the renaming of `Data` to `ExtensionData` in `EnergyModelsBase` 0.9.1.
+If you registered your own data types, you must register them in `EXTDATA_MAP` instead.
+
 ### [Scheduling constraints types](@id how_to-update-06-sched_con)
 
 We reworked the [`ScheduleConstraint`](@extref EnergyModelsRenewableProducers.ScheduleConstraint) introduced through `EnergyModelsRenewableProducers` as it was not able to include two different types of [`ScheduleConstraint`](@extref EnergyModelsRenewableProducers.ScheduleConstraint).
