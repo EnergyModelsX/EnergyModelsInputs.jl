@@ -13,6 +13,9 @@ create_input_files(case, model, folder)
     If your `case` includes custom `Node`s, `Link`s, `Resource`s, etc, you need to extend `EnergyModelsInputs` with corresponding functionality.
     See the *[customized elements](@ref how_to-create_inp_files-custom)* section below for more details on how to do this.
 
+    Only nodes and links, and areas and transmission corridors with `EnergyModelsGeography`, are written.
+    Other elements, *e.g.*, future values, are not written and result in a warning.
+
 Some optional keyword arguments can be adjusted.
 By default, the function writes `OperationalProfile`s to .csv-files if they have more than 10 elements.
 This also applies to the `OperationalProfile`s within a `StrategicProfile`, while other nested profiles are always written to .csv-files.

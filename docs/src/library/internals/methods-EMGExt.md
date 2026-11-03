@@ -64,6 +64,7 @@ EMInp._to_dict(::EMInp.SystemGeo, misc::Dict; inv_default_map::OrderedDict = Ord
 EMInp.input_map(mode::TransmissionMode)
 EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::PipeLinepackSimple)
 EMInp._to_dict(node::Area, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+EMInp.is_written(::Area)
 ```
 
 ## [EnergyModelsGeography](@id lib-int-EMGExt-EMG)

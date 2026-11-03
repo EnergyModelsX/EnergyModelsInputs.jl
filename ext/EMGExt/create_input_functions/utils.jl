@@ -7,6 +7,15 @@ EMG.get_areas(system::EMInp.SystemGeo) =
     filter(el -> isa(el, Vector{<:Area}), EMInp.get_elements_vec(system))[1]
 
 """
+    EMInp.is_written(::Area)
+    EMInp.is_written(::Transmission)
+
+`Area`s and `Transmission` corridors are written to the input files.
+"""
+EMInp.is_written(::Area) = true
+EMInp.is_written(::Transmission) = true
+
+"""
     EMInp._to_dict(::EMInp.SystemGeo, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
 
 Converts an `EMInp.SystemGeo` to a YAML representation.

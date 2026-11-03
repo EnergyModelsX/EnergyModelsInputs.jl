@@ -163,6 +163,11 @@ end
     @test all(isa(EMG.availability_node(a), GeoAvailability) for a ∈ 𝒜)
     @test get_couplings(case) == [[get_nodes, get_links], [get_areas, get_transmissions]]
 
+    # Test that all elements are written
+    dir_write = mktempdir()
+    @test_logs min_level=Base.CoreLogging.Warn create_input_files(case, modeltype, dir_write)
+    rm(dir_write; recursive=true)
+
     # Test that a missing key of areas or transmission corridors results in an error
     @test_throws ArgumentError areatrans_desc(Dict("areas" => areas()))
     @test_throws ArgumentError areatrans_desc(Dict("transmissions" => transmissions()))
@@ -189,6 +194,15 @@ end
     case = EMInp.create_case(EMInp.CaseData(casedata, desc), modeltype)
     𝒟 = filter(el -> isa(el, Vector{DummyElement}), get_elements_vec(case))
     @test [d.id for d ∈ 𝒟[1]] == ["c_$(length(get_nodes(case)))"]
+
+    # Test that elements that are not written result in a warning
+    dir_write = mktempdir()
+    @test_logs (:warn, r"`DummyElement`") match_mode=:any create_input_files(
+        case,
+        modeltype,
+        dir_write,
+    )
+    rm(dir_write; recursive=true)
 
     # Test that unmet requirements and duplicate element types result in errors
     @test_throws ErrorException EMInp.create_case(casedata_elem(MissingDesc()), modeltype)

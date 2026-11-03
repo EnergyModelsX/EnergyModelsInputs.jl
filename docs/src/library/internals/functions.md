@@ -132,6 +132,7 @@ Other internal functions include
 add_anchor_to_yaml_string
 add_data!
 includes_area
+is_written(::Any)
 getfirst
 parse_case
 add_techs_and_links!
