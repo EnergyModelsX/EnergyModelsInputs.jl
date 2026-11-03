@@ -55,6 +55,13 @@ EMInp.create_elements(desc::AreaTransDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, caseda
 EMInp.create_availability_links(prefix::String, casedata::EMInp.AbstractCaseData, parent::AreaTransDesc, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
 ```
 
+Functions for the areas as elements of future values:
+
+```@docs
+EMInp.element_type_map(::Type{<:Area})
+EMInp.element_accessor(::Type{<:Area})
+```
+
 Functions for writing input files:
 
 ```@docs

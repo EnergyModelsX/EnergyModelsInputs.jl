@@ -24,7 +24,16 @@ EMRHExt.create_single_future_value
 
 ### [Utility methods](@id lib-int-EMRHExt-ext-util)
 
+The following function creates the cuts of [`StorageValueCuts`](@extref EnergyModelsRecedingHorizon.StorageValueCuts):
+
 ```@docs
+EMRHExt.create_stor_val_cuts
+```
+
+The following function extracts the elements of a future value:
+
+```@docs
+EMRHExt.get_fv_elements
 ```
 
 ## [EnergyModelsInputs](@id lib-int-EMRHExt-EMInp)
@@ -52,15 +61,6 @@ Functions for writing input files:
 
 ```@docs
 EMInp.create_input_files(case::Case, modeltype::RecHorOperationalModel, folder::String)
-```
-
-## [EnergyModelsGeography extension](@id lib-int-EMRHExt-EMG)
-
-### [Types](@id lib-int-EMRHExt-EMG-typ)
-
-The following type is introduced for simplifying the internal calculations:
-
-```@docs
 ```
 
 ## [EnergyModelsRecedingHorizon](@id lib-int-EMRHExt-EMRH)
