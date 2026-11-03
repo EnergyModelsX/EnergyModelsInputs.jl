@@ -527,6 +527,9 @@ The `parent` is the element description containing the nodes and links, *e.g.*, 
 is used for dispatching on the creation of the
 [`Availability`](@extref EnergyModelsBase.Availability) node in
 [`create_availability_links`](@ref). It is `nothing` if not specified.
+
+If several `Availability` nodes are specified, only the first is connected to the nodes
+without specified links, with a warning if there are such nodes.
 """
 create_node_links(prefix::String, casedata::AbstractCaseData, modeltype::EnergyModel) =
     create_node_links(prefix, casedata, case_desc(casedata), modeltype)
@@ -552,8 +555,15 @@ function create_node_links(
     𝒩ᵃᵛ = setdiff(𝒩, vcat(𝒩ᵈⁱʳ, n_av))
     if isempty(n_av)
         𝒩, ℒᵃᵛ = create_availability_links(prefix, casedata, parent, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
-    else
+    elseif !isempty(𝒩ᵃᵛ)
+        length(n_av) > 1 && @warn(
+            "Several `Availability` nodes are specified (" *
+            join(["`$(n.id)`" for n ∈ n_av], ", ") * "). Only the node `$(n_av[1].id)` " *
+            "is connected to the nodes without specified links.",
+        )
         𝒩, ℒᵃᵛ = create_availability_links(𝒩, 𝒩ᵃᵛ, n_av[1])
+    else
+        ℒᵃᵛ = Link[]
     end
     ℒ = vcat(ℒᵈⁱʳ, ℒᵃᵛ)
     return 𝒩, ℒ

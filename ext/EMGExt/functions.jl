@@ -44,6 +44,9 @@ The nodes (`𝒩`), links (`ℒ`), areas (`𝒜`), and
 are returned with the couplings `[get_nodes, get_links]` and
 `[get_areas, get_transmissions]`. The nodes and links of each area are created through a
 `NodeLinkDesc` with the area id as prefix.
+
+An `ArgumentError` is thrown for an area without availability node, that is an area whose
+nodes and transmission corridors do not use any resource.
 """
 function EMInp.create_elements(
     desc::AreaTransDesc,
@@ -69,15 +72,25 @@ function EMInp.create_elements(
         append!(𝒩, 𝒩ᵃ)
         append!(ℒ, ℒᵃ)
 
+        # Identify the availability node of the area
+        n_av = filter(n -> isa(n, Availability), 𝒩ᵃ)
+        isempty(n_av) && throw(
+            ArgumentError(
+                "The area `$(area_id)` has no availability node, as neither its nodes " *
+                "nor the transmission corridors connected to it use any resource. " *
+                "Please add nodes to the area or connect it to a transmission corridor.",
+            ),
+        )
+
         # Add the new area
         push!(
             𝒜,
             create_single_area(
-                AREA_MAP[area_data["type"]],
+                EMInp.map_type(AREA_MAP, area_data, "type"),
                 ("id" ∈ keys(area_data) ? area_data["id"] : area_id),
                 ("name" ∈ keys(area_data) ? area_data["name"] : area_id),
                 area_data,
-                filter(n -> isa(n, Availability), 𝒩ᵃ)[1],
+                n_av[1],
                 casedata,
                 EMInp.storyline(casedata),
                 modeltype,
@@ -109,7 +122,7 @@ function EMInp.create_elements(
             push!(
                 ℳ,
                 create_single_transmission_mode(
-                    TRANSMODE_MAP[mode_data["type"]],
+                    EMInp.map_type(TRANSMODE_MAP, mode_data, "type"),
                     "$(corr_data["from"])_$(corr_data["to"])-$(mode_data["name"])",
                     mode_data,
                     dist_fact,
@@ -178,7 +191,8 @@ to `Node`s without specified `Link`s.
 If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified in the input
 data, it creates a [`GeoAvailability`](@extref EnergyModelsGeography.GeoAvailability) with
 the resources required based on the specified links and the transmission corridors of the
-`parent`.
+`parent`. A transmission corridor is connected to the area if it names the area by its name
+or its id, as in [`match_area`](@ref).
 
 The deprecated method for the legacy case description [`GeoCaseDesc`](@ref) calls the
 method with an [`AreaTransDesc`](@ref) as `parent`.
@@ -198,21 +212,21 @@ function EMInp.create_availability_links(
         has_input(n) && append!(𝒫ᵃᵛ, inputs(n))
     end
 
-    # Find all resources exchanged with the area
-    area_id = prefix[1:end-1]
+    # Find all resources exchanged with the area, named by its name or id as in `match_area`
+    area_id = chop(prefix)
     𝒫 = get_products(casedata)
     𝒫ᶠˡᵒʷ = Resource[]
     area = get_areas(parent)[area_id]
-    area_name = haskey(area, "name") ? area["name"] : area_id
+    area_names = [get(area, "name", area_id), get(area, "id", area_id)]
     for transmission ∈ values(get_transmissions(parent))
-        if area_name == transmission["to"]
+        if transmission["to"] ∈ area_names
             for mode_data ∈ values(transmission["modes"])
-                mode_type = TRANSMODE_MAP[mode_data["type"]]
+                mode_type = EMInp.map_type(TRANSMODE_MAP, mode_data, "type")
                 append!(𝒫ᶠˡᵒʷ, get_outlet_resources(mode_type, mode_data, 𝒫))
             end
-        elseif area_name == transmission["from"]
+        elseif transmission["from"] ∈ area_names
             for mode_data ∈ values(transmission["modes"])
-                mode_type = TRANSMODE_MAP[mode_data["type"]]
+                mode_type = EMInp.map_type(TRANSMODE_MAP, mode_data, "type")
                 append!(𝒫ᶠˡᵒʷ, get_inlet_resources(mode_type, mode_data, 𝒫))
             end
         end
