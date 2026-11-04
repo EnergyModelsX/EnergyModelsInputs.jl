@@ -55,8 +55,8 @@ save_results
 ## [Merge functions](@id lib-int-fun-read-merge)
 
 ```@docs
-merge_case!
-merge_yaml!
+merge_case
+merge_yaml
 ```
 
 ## [Storyline functions](@id lib-int-fun-read-storyline)
@@ -64,6 +64,6 @@ merge_yaml!
 ```@docs
 traverse_dict
 update_dict
-re_add_tags!
+re_add_tags
 get_path
 ```

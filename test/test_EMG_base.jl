@@ -293,14 +293,13 @@ test_create_input_files(
     @test count(l -> occursin("Stavanger_", l.from.id), ℒᵉ) == 1
 
     # An area without nodes and transmission corridors results in an error
-    casedata, merge_folder = EMInp.create_casedata(
+    casedata, _ = EMInp.create_casedata(
         datafolder,
         OperationalModel,
         𝒯,
         BaseStoryline(),
         GeoBaseCase("case_geo_edge"),
     )
-    rm(merge_folder; recursive=true)
     area_data = Dict("type" => "RefArea", "latitude" => 60.0, "longitude" => 5.0)
     desc = EMGExt.AreaTransDesc(Dict("areas" => Dict("Isolated" => area_data)))
     casedata_iso = EMInp.CaseData(casedata, EMInp.ElementCaseDesc([desc]))

@@ -78,16 +78,14 @@ function update_dict(dict::AbstractDict, paths::Array)
 end
 
 """
-    re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict)
-    re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_star::Dict)
+    re_add_tags(merged::AbstractDict, tags::Dict; file::String="")
+    re_add_tags(merged::AbstractDict, tags::Dict, tags_star::Dict; file::String="")
 
-Add missing tags to a merged YAML file and write the updated file. The tags are added to
-the keys with the same name and indentation, and an `ArgumentError` is thrown if a key is
-not present in the merged file.
+Returns the YAML text of the merged dictionary `merged` with the missing tags added. The
+tags are added to the keys with the same name and indentation, and an `ArgumentError` is
+thrown if a key is not present in the merged text.
 
-# Arguments
-- `file_out` is a string representing the path of the output file where the updated YAML file
-  will be written.
+## Arguments
 - `merged` is a dictionary representing the merged YAML file.
 - `tags` is a dictionary where each key-value pair represents a `&`-tag
   (*e.g.*, "Test1"=> " &default_Test1"). These tags will be added to the corresponding keys
@@ -95,13 +93,13 @@ not present in the merged file.
 - `tags_star` is a dictionary where each key-value pair represents a `<<: *`-tag,
   (*e.g.*, ["Region1","Test1","<<: *default_Test1"] => "<<: *default_Test1"). These tags will
   be added to the corresponding keys in the merged file, but only if the key ends with a `*`.
+
+## Keyword arguments
+- `file::String=""` is the name of the file used in the error messages.
 """
-function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict)
-    # write the merged file to yaml and read it as txt
-    YAML.write_file(file_out, merged)
-    merged_txt = open(file_out) do f
-        readlines(f)
-    end
+function re_add_tags(merged::AbstractDict, tags::Dict; file::String="")
+    # write the merged dictionary to yaml and split it into lines
+    merged_txt = readlines(IOBuffer(YAML.yaml(merged)))
 
     #find the techs defined as defaults and add the missing tags
     for (k, v) ∈ tags
@@ -109,23 +107,18 @@ function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict)
         isnothing(i) && throw(
             ArgumentError(
                 "The key `$(strip(k))` with the anchor `$(strip(v))` is not present in " *
-                "the merged file `$(file_out)`.",
+                "the merged file `$(file)`.",
             ),
         )
         merged_txt[i] = merged_txt[i] * v
     end
 
-    #write the updated file with the tags
-    open(file_out, "w") do file
-        write(file, join(merged_txt, "\n"))
-    end
+    # return the updated text with the tags
+    return join(merged_txt, "\n")
 end
-function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_star::Dict)
-    # write the merged file to yaml and read it as txt
-    YAML.write_file(file_out, merged)
-    merged_txt = open(file_out) do f
-        readlines(f)
-    end
+function re_add_tags(merged::AbstractDict, tags::Dict, tags_star::Dict; file::String="")
+    # write the merged dictionary to yaml and split it into lines
+    merged_txt = readlines(IOBuffer(YAML.yaml(merged)))
 
     # identify the defaults and add the missing tags
     for (k, v) ∈ tags
@@ -133,7 +126,7 @@ function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_s
         isnothing(i) && throw(
             ArgumentError(
                 "The key `$(strip(k))` with the anchor `$(strip(v))` is not present in " *
-                "the merged file `$(file_out)`.",
+                "the merged file `$(file)`.",
             ),
         )
         merged_txt[i] = merged_txt[i] * v
@@ -146,7 +139,7 @@ function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_s
         isnothing(i) && throw(
             ArgumentError(
                 "The key `$(join(k[1:(end-1)], "."))` with the merge key `$(strip(v))` " *
-                "is not present in the merged file `$(file_out)`.",
+                "is not present in the merged file `$(file)`.",
             ),
         )
         # finds " ~" at ends of string
@@ -157,10 +150,8 @@ function re_add_tags!(file_out::String, merged::AbstractDict, tags::Dict, tags_s
         end
     end
 
-    # write the updated file with the tags
-    open(file_out, "w") do file
-        write(file, join(merged_txt, "\n"))
-    end
+    # return the updated text with the tags
+    return join(merged_txt, "\n")
 end
 
 """

@@ -98,14 +98,13 @@ end
         @test [get_future_value] ∈ 𝒳_𝒳
 
         # Test that a coefficient in a CSV file can be a path to a CSV file
-        casedata, merge_folder = EMInp.create_casedata(
+        casedata, _ = EMInp.create_casedata(
             data_EMRH,
             RecHorOperationalModel,
             𝒯,
             BaseStoryline(),
             BaseCase("case_base"),
         )
-        rm(merge_folder; recursive=true)
         cuts_data = Dict(
             "coefficients" => "Default/stor_cuts/cut_profile_coeffs.csv",
             "bounds" => "Default/stor_cuts/cut_profile_bounds.csv",
@@ -121,14 +120,13 @@ end
 
 @testset "Elements of future values" begin
     # Create the case data for creating the future values directly
-    casedata, merge_folder = EMInp.create_casedata(
+    casedata, _ = EMInp.create_casedata(
         data_EMRH,
         RecHorOperationalModel,
         𝒯,
         BaseStoryline(),
         BaseCase("case_base"),
     )
-    rm(merge_folder; recursive=true)
     𝒳ᵛᵉᶜ = get_elements_vec(case)
     create_fv(fv_data) = EMRHExt.create_future_values(
         𝒳ᵛᵉᶜ,

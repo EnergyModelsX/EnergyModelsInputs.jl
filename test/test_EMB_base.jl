@@ -161,14 +161,13 @@ struct SinkWithoutMethod <: EMB.Sink end
 
 @testset "Sink subtype without method" begin
     # Create the case data of the case
-    casedata, merge_folder = EMInp.create_casedata(
+    casedata, _ = EMInp.create_casedata(
         datafolder,
         OperationalModel,
         𝒯,
         BaseStoryline(),
         BaseCase("case_base"),
     )
-    rm(merge_folder; recursive=true)
 
     # Test that the node is created as `RefSink` with a warning
     node_data = Dict(
