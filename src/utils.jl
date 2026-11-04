@@ -264,6 +264,25 @@ element_accessor(::Type{<:EMB.Node}) = get_nodes
 element_accessor(::Type{<:Link}) = get_links
 
 """
+    _warn_type(node_type::Type{<:EMB.Node}, ref_type::Type{<:EMB.Node}, id)
+
+Warns that the node `id` of the type `node_type` is created with the fields of the reference
+type `ref_type`, if `node_type` is not `ref_type`. It is called by the methods of
+[`create_single_node`](@ref) for the abstract types `Availability`, `Source`,
+`NetworkNode`, and `Sink`, as `node_type` has no dedicated method in this case.
+
+A new method returning `nothing` suppresses the warning for a type that has the same fields
+as the reference type, *e.g.*, `GeoAvailability` in the `EnergyModelsGeography` extension.
+"""
+function _warn_type(node_type::Type{<:EMB.Node}, ref_type::Type{<:EMB.Node}, id)
+    node_type !== ref_type && @warn(
+        "No method of `create_single_node` is defined for the node type " *
+        "`$(nameof(node_type))`. The node `$(id)` is hence created with the fields of a " *
+        "`$(nameof(ref_type))`.",
+    )
+end
+
+"""
     save_results(model::Model; directory=joinpath(pwd(),"csv_files"))
 
 Saves the model results of all variables as CSV files. The model results are saved in a new directory.

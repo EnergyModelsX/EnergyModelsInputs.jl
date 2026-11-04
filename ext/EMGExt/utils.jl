@@ -42,6 +42,15 @@ Returns the function `get_areas` that extracts the areas from a `Case`.
 EMInp.element_accessor(::Type{<:Area}) = get_areas
 
 """
+    EMInp._warn_type(::Type{GeoAvailability}, ::Type{GenAvailability}, ::Any)
+
+Suppresses the warning for a `GeoAvailability` node created through the method of
+[`create_single_node`](@ref EnergyModelsInputs.create_single_node) for `Availability`
+nodes, as it has the same fields as a `GenAvailability`.
+"""
+EMInp._warn_type(::Type{GeoAvailability}, ::Type{GenAvailability}, ::Any) = nothing
+
+"""
     haversine(area_from::Area, area_to::Area; radius::Real=6372.8)
 
 Returns the haversine distance between the areas `area_from` and `area_to` on a sphere with

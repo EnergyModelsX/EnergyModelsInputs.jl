@@ -42,6 +42,17 @@ Your input files do not require any changes.
 !!! warning "Required changes"
     If you created methods for the function [`create_modeltype`](@ref EnergyModelsInputs.create_modeltype) for your own model type, you must replace the argument `dir_dest::String` by `data::Dict` and remove the loading of the file `global_data.yml`.
 
+### [Wrong or incomplete input](@id how_to-update-08-input)
+
+We changed the handling of wrong or incomplete input:
+
+* A subtype of `Sink` without its own method for the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node) is created as its own type with the fields of a `RefSink` instead of as `RefSink`, still with a warning.
+* A subtype of `Availability`, `Source`, or `NetworkNode` without its own method for the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node) results in a warning, as it is created with the fields of a `GenAvailability`, `RefSource`, or `RefNetworkNode`.
+
+!!! warning "Required changes"
+    If you use a subtype of `Sink` with other fields than a `RefSink`, you must add a method for the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node), as described in *[Add a function for your new type](@ref ext-gen-new_pkg-fun)*.
+    If you rely on the methods for `Availability`, `Source`, or `NetworkNode` for a type with the fields of the reference type, you can add a method for the function [`_warn_type`](@ref EnergyModelsInputs._warn_type) returning `nothing` to suppress the warning.
+
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 
 ### [Extension data mapping](@id how_to-update-06-ext_data)

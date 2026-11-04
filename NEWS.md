@@ -12,6 +12,7 @@
 * Replaced the mapping `INVMODEFIELDS_MAP` of the `EnergyModelsInvestments` extension by the function `inv_mode_fields`, so that a new investment mode requires a method instead of an entry.
 * The functions `create_modeltype` and `create_resources` receive the loaded data of the files `global_data.yml` and `resources.yml` instead of the directory of the merged files.
 * Renamed the internal functions `merge_case!`, `merge_yaml!`, and `re_add_tags!` to `merge_case`, `merge_yaml`, and `re_add_tags`, as they work on texts instead of files, while `cp_input!` reads the files into a dictionary of texts.
+* A subtype of `Sink` without its own `create_single_node` method is created as its own type with the fields of a `RefSink` instead of as `RefSink`, still with a warning.
 
 ### Enhancements
 
@@ -19,6 +20,7 @@
 * Future values receive the elements given by the field `element`, so that new future value types can use all elements registered in `ELEMENT_MAP`.
 * Wrong or unsupported input (unregistered type strings, elements of future values other than nodes, areas without availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
 * Storylines are merged in memory, so that no temporary folders are created in the data folder, and `keep_tmp_files=true` only writes the merged files.
+* A subtype of `Availability`, `Source`, or `NetworkNode` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
 
 ### Bug fixes
 

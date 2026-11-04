@@ -292,6 +292,13 @@ test_create_input_files(
     @test count(l -> n_av_s ∈ (l.from, l.to), ℒᵉ) == 0
     @test count(l -> occursin("Stavanger_", l.from.id), ℒᵉ) == 1
 
+    # A `GeoAvailability` node has the fields of a `GenAvailability` and does not warn
+    @test isnothing(@test_logs EMInp._warn_type(GeoAvailability, GenAvailability, "av"))
+    msg =
+        "No method of `create_single_node` is defined for the node type `GeoAvailability`." *
+        " The node `av` is hence created with the fields of a `RefSink`."
+    @test_logs (:warn, msg) EMInp._warn_type(GeoAvailability, RefSink, "av")
+
     # An area without nodes and transmission corridors results in an error
     casedata, _ = EMInp.create_casedata(
         datafolder,

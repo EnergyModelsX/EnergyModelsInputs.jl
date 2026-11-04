@@ -68,7 +68,9 @@ It is implemented for the default types of `EnergyModelsBase`, that is:
 - [`RefSink`](@extref EnergyModelsBase.RefSink).
 
 If you have created a new nodal description, it is necessary that you add a method to this
-function. A subtype of `Sink` without its own method is created as `RefSink` with a warning.
+function. A subtype of `Availability`, `Source`, `NetworkNode`, or `Sink` without its own
+method is created with the fields of the corresponding reference type (`GenAvailability`,
+`RefSource`, `RefNetworkNode`, or `RefSink`) and a warning, see [`_warn_type`](@ref).
 """
 function create_single_node(
     node_type::Type{<:Availability},
@@ -80,6 +82,9 @@ function create_single_node(
 )
     # Extract the resources
     𝒫 = get_products(case_data)
+
+    # Warn if the node is created with the fields of a `GenAvailability`
+    _warn_type(node_type, GenAvailability, id)
 
     # Create the node – fall back to all products when `resources` is not specified
     if haskey(node_data, "resources")
@@ -108,6 +113,9 @@ function create_single_node(
     𝒫 = get_products(case_data)
     dir_data = data_path(case_data)
 
+    # Warn if the node is created with the fields of a `RefSource`
+    _warn_type(node_type, RefSource, id)
+
     # Create the node
     return node_type(
         id,
@@ -130,6 +138,9 @@ function create_single_node(
     𝒯 = get_time_struct(case_data)
     𝒫 = get_products(case_data)
     dir_data = data_path(case_data)
+
+    # Warn if the node is created with the fields of a `RefNetworkNode`
+    _warn_type(node_type, RefNetworkNode, id)
 
     # Create the node
     return node_type(
@@ -193,14 +204,11 @@ function create_single_node(
     𝒫 = get_products(case_data)
     dir_data = data_path(case_data)
 
-    # Warn if a subtype of `Sink` without its own method is created as `RefSink`
-    node_type !== RefSink && @warn(
-        "No method of `create_single_node` is defined for the node type " *
-        "`$(nameof(node_type))`. The node `$(id)` is hence created as `RefSink`.",
-    )
+    # Warn if the node is created with the fields of a `RefSink`
+    _warn_type(node_type, RefSink, id)
 
     # Create the node
-    return RefSink(
+    return node_type(
         id,
         time_profile(node_data["capacity"], 𝒯, dir_data),
         Dict(
