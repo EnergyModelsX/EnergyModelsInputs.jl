@@ -76,6 +76,13 @@ It is implemented for the default types of `EnergyModelsRecedingHorizon`, that i
 
 If you have created a new future value description, it is necessary that you add a method to
 this function.
+
+!!! warning "Errors"
+    The methods for `TypeFutureValue` and `StorageValueCuts` throw an `ArgumentError` if
+    the key `element` is not `Node`, as `EnergyModelsRecedingHorizon` only supports nodes
+    for these types. The method for `StorageValueCuts` throws in addition an
+    `ArgumentError` if the coefficients of the cuts include nodes that are not `Storage`
+    nodes.
 """
 function create_single_future_value(
     fv_type::Type{TypeFutureValue},
@@ -88,6 +95,13 @@ function create_single_future_value(
 )
     # Identify the chosen element type
     el_type, _ = get_fv_elements(id, fv_data, 𝒳ᵛᵉᶜ)
+    el_type <: EMB.Node || throw(
+        ArgumentError(
+            "The future value `$(id)` of the type `TypeFutureValue` uses the element " *
+            "`$(nameof(el_type))`. `EnergyModelsRecedingHorizon` only supports future " *
+            "values of this type for nodes.",
+        ),
+    )
     el_map = EMInp.element_type_map(el_type)
 
     # Create the future value and the corresponding coupling
@@ -106,9 +120,26 @@ function create_single_future_value(
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
 )
-    # Create the cuts
-    _, 𝒩 = get_fv_elements(id, fv_data, 𝒳ᵛᵉᶜ)
+    # Identify the nodes and create the cuts
+    el_type, 𝒩 = get_fv_elements(id, fv_data, 𝒳ᵛᵉᶜ)
+    el_type <: EMB.Node || throw(
+        ArgumentError(
+            "The future value `$(id)` of the type `StorageValueCuts` uses the element " *
+            "`$(nameof(el_type))`. Storage value cuts are only defined for storage nodes.",
+        ),
+    )
     cuts = create_stor_val_cuts(fv_data["cuts"], 𝒩, case_data)
+
+    # Check that the coefficients of the cuts only include storage nodes
+    𝒩ⁿᵒⁿ = unique([
+        n for cut ∈ cuts for (n, _) ∈ EMRH.coefficients(cut) if !isa(n, Storage)
+    ])
+    isempty(𝒩ⁿᵒⁿ) || throw(
+        ArgumentError(
+            "The storage value cuts `$(id)` include coefficients of the nodes " *
+            "`$(join([n.id for n ∈ 𝒩ⁿᵒⁿ], "`, `"))`, which are not storage nodes.",
+        ),
+    )
 
     # Create the future value and the corresponding coupling
     return StorageValueCuts(

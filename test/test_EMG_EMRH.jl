@@ -83,4 +83,29 @@ end
         EMRHExt.create_future_values(get_elements_vec(case), casedata, desc, modeltype)
     @test 𝒱ᵈ[1].elements == 𝒜
     @test 𝒱ᵈ_𝒳 == [[get_future_value, get_areas]]
+
+    # Test the errors for areas, as they are not supported by the future value types
+    create_fv(fv_data) = EMRHExt.create_future_values(
+        get_elements_vec(case),
+        casedata,
+        EMRHExt.FutureValueDesc(Dict("fv" => fv_data)),
+        modeltype,
+    )
+    msg =
+        "The future value `fv` of the type `TypeFutureValue` uses the element `Area`. " *
+        "`EnergyModelsRecedingHorizon` only supports future values of this type for nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict(
+            "type" => "TypeFutureValue",
+            "element" => "Area",
+            "element_type" => "RefArea",
+            "future_value" => Dict("cap_use" => 1),
+        ),
+    )
+    msg =
+        "The future value `fv` of the type `StorageValueCuts` uses the element `Area`. " *
+        "Storage value cuts are only defined for storage nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict("type" => "StorageValueCuts", "element" => "Area"),
+    )
 end

@@ -176,6 +176,43 @@ end
     @test_throws ArgumentError(msg) create_fv(
         Dict("type" => "DummyFutureValue", "element" => "Area"),
     )
+
+    # Test the errors for elements that are not supported by the future value types
+    msg =
+        "The future value `fv` of the type `TypeFutureValue` uses the element `Link`. " *
+        "`EnergyModelsRecedingHorizon` only supports future values of this type for nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict(
+            "type" => "TypeFutureValue",
+            "element" => "Link",
+            "element_type" => "Direct",
+            "future_value" => Dict("cap_use" => 1),
+        ),
+    )
+    msg =
+        "The future value `fv` of the type `StorageValueCuts` uses the element `Link`. " *
+        "Storage value cuts are only defined for storage nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict("type" => "StorageValueCuts", "element" => "Link"),
+    )
+
+    # Test the error for coefficients of nodes that are not storage nodes
+    msg =
+        "The storage value cuts `fv` include coefficients of the nodes `source_ng`, " *
+        "which are not storage nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict(
+            "type" => "StorageValueCuts",
+            "time" => 0,
+            "weight" => 1,
+            "cuts" => [
+                Dict(
+                    "coefficients" => Dict("co2_storage" => 1, "source_ng" => 1),
+                    "bound" => 0,
+                ),
+            ],
+        ),
+    )
 end
 
 @testset "Initial data in other models" begin
