@@ -25,8 +25,8 @@ include(joinpath("create_input_functions", "utils.jl"))
 include("functions.jl")
 include("utils.jl")
 
-TRANSMODE_MAP = Dict{String,Any}()
-AREA_MAP = Dict{String,Any}()
+const TRANSMODE_MAP = Dict{String,Any}()
+const AREA_MAP = Dict{String,Any}()
 
 function __init__()
     EMInp.NODE_MAP["GeoAvailability"] = GeoAvailability

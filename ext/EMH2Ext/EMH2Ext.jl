@@ -15,8 +15,8 @@ const EMInp = EnergyModelsInputs
 include(joinpath("add_functions", "node.jl"))
 include(joinpath("create_input_functions", "node.jl"))
 
-LOAD_MAP = Dict{String,Any}()
-RAMP_MAP = Dict{String,Any}()
+const LOAD_MAP = Dict{String,Any}()
+const RAMP_MAP = Dict{String,Any}()
 
 # Type Map
 function __init__()

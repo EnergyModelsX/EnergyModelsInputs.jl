@@ -17,8 +17,8 @@ include(joinpath("add_functions", "data.jl"))
 include(joinpath("create_input_functions", "node.jl"))
 include(joinpath("create_input_functions", "data.jl"))
 
-PQ_MAP = Dict{String,Any}()
-BAT_LIFE_MAP = Dict{String,Any}()
+const PQ_MAP = Dict{String,Any}()
+const BAT_LIFE_MAP = Dict{String,Any}()
 
 # Type Map
 function __init__()

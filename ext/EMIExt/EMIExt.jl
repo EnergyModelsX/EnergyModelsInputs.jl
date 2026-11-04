@@ -18,9 +18,9 @@ include(joinpath("create_input_functions", "utils.jl"))
 include("functions.jl")
 include("utils.jl")
 
-INVTYPE_MAP = Dict{Union{Nothing,String},Any}()
-INVMODEFIELDS_MAP = Dict{Union{Nothing,Any},Array{String}}()
-LIFEMODE_MAP = Dict{Union{Nothing,String},Any}()
+const INVTYPE_MAP = Dict{Union{Nothing,String},Any}()
+const INVMODEFIELDS_MAP = Dict{Union{Nothing,Any},Array{String}}()
+const LIFEMODE_MAP = Dict{Union{Nothing,String},Any}()
 
 function __init__()
     EMInp.EXTDATA_MAP["InvestmentData"] = SingleInvData
