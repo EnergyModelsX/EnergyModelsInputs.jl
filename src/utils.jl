@@ -163,12 +163,13 @@ function _time_profile(df::DataFrame, ts::SimpleTimes)
     elseif "part" in names(df)
         return PartitionProfile(vals)
     else
-        @warn(
-            "The CSV file `$(metadata(df, "file", ""))` has several values for the same " *
-            "operational time structure, but neither the column `op` nor `part`. " *
-            "Only the first value is used.",
+        throw(
+            ArgumentError(
+                "The CSV file `$(metadata(df, "file", ""))` has several values for the " *
+                "same operational time structure, but neither the column `op` nor " *
+                "`part`. Please add one of the columns.",
+            ),
         )
-        return FixedProfile(vals[1])
     end
 end
 

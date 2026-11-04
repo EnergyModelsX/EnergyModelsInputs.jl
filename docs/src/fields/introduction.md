@@ -153,7 +153,7 @@ A `profile` is converted to a `TimeProfile` depending on the provided YAML value
 - An empty value (`null`) results in a `FixedProfile` with the value 0.
 
 All profiles must correspond to the time structure of the case, that is, an array must have one value for each strategic period and an inner array one value for each operational period.
-A CSV file with several values for the operational periods requires the column `op` or `part`, otherwise only the first value is used with a warning.
+A CSV file with several values for the operational periods requires the column `op` or `part`, otherwise it results in an error.
 
 ### [Ids and dictionaries](@id fields-shared-kinds-id)
 
