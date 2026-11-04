@@ -275,6 +275,15 @@ end
     @test merged["default_tech"]["capacity"] == 10
     @test merged["default_tech_large"]["capacity"] == 100
 
+    # Values that an element only inherits through `<<:` cannot be changed by a storyline
+    write(file_story, "techs:\n  tech_2:\n    capacity: 30\n")
+    msg =
+        "The key `techs.tech_2.capacity` of the storyline is not present in the file in " *
+        "`Default`. Its value is hence ignored."
+    @test_logs (:warn, msg) EMInp.merge_yaml!(file_def, file_story, file_out, deep)
+    merged = YAML.load_file(file_out)
+    @test merged["techs"]["tech_2"]["capacity"] == 10
+
     # Anchors of single values result in an error
     write(file_def, "capacity: &capacity 10\n")
     write(file_story, "capacity: 20\n")
