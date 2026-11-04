@@ -24,6 +24,7 @@ const EMInp = EnergyModelsInputs
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
 const EMGExt = Base.get_extension(EMInp, :EMGExt)
+const EMRHExt = Base.get_extension(EMInp, :EMRHExt)
 const EMHeat = EnergyModelsHeat
 const EMH2 = EnergyModelsHydrogen
 const EMI = EnergyModelsInvestments

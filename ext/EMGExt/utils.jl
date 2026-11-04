@@ -28,6 +28,20 @@ function match_mode(mode_id::String, ℳ::Vector{<:TransmissionMode})
 end
 
 """
+    EMInp.element_type_map(::Type{<:Area})
+
+Returns the mapping `AREA_MAP` of the type strings to the area types.
+"""
+EMInp.element_type_map(::Type{<:Area}) = AREA_MAP
+
+"""
+    EMInp.element_accessor(::Type{<:Area})
+
+Returns the function `get_areas` that extracts the areas from a `Case`.
+"""
+EMInp.element_accessor(::Type{<:Area}) = get_areas
+
+"""
     get_distance_factor(mode_data::Dict, dist::Float64)
 
 Returns the distance factor for a given mode and distance.

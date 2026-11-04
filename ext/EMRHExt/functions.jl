@@ -43,7 +43,7 @@ EMInp.create_element_desc(
     )
 
 Returns the vector of `FutureValue`s `𝒱` and the corresponding couplings of the
-[`FutureValueDesc`](@ref) `desc`. The `Node`s are extracted from the already created element
+[`FutureValueDesc`](@ref) `desc`. The future values receive the already created element
 vectors `𝒳ᵛᵉᶜ`.
 """
 function EMInp.create_elements(
@@ -52,7 +52,7 @@ function EMInp.create_elements(
     casedata::AbstractCaseData,
     modeltype::EnergyModel,
 )
-    𝒱, 𝒱_𝒳 = create_future_values(get_nodes(𝒳ᵛᵉᶜ), casedata, desc, modeltype)
+    𝒱, 𝒱_𝒳 = create_future_values(𝒳ᵛᵉᶜ, casedata, desc, modeltype)
     return Vector[𝒱], 𝒱_𝒳
 end
 

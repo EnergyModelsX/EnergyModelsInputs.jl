@@ -57,7 +57,6 @@ end
 nodelink_desc() = EMInp.NodeLinkDesc(deepcopy(techs), deepcopy(links))
 
 @testset "Case description creation" begin
-    EMRHExt = Base.get_extension(EMInp, :EMRHExt)
     desc_types(desc) = typeof.(EMInp.get_element_desc(desc))
 
     # Test the keys of the element descriptions
@@ -100,7 +99,6 @@ end
 
 @testset "Future value description" begin
     # Create the case data of the receding horizon case
-    EMRHExt = Base.get_extension(EMInp, :EMRHExt)
     data_EMRH = joinpath(pkgdir(EMInp), "test", "data", "EMRH")
     𝒯ʳʰ = TwoLevel(1, 1, SimpleTimes(24, 1); op_per_strat=24)
     casedata_rh, dir_rh = EMInp.create_casedata(

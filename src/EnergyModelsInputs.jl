@@ -43,8 +43,7 @@ EXTDATA_MAP = Dict{String,Any}()
 EMISSIONSDATA_MAP = Dict{String,Any}()
 STORAGEBEHAVIOR_MAP = Dict{String,Any}()
 STORAGEPARAMETERS_MAP = Dict{String,Any}()
-ELEMENT_MAP = Dict{String,Dict}()
-ELEMENT_FUN_MAP = Dict{String,Function}()
+ELEMENT_MAP = Dict{String,Type{<:EMB.AbstractElement}}()
 ELEMENTDESC_MAP = Dict{String,Any}()
 
 function __init__()
@@ -71,9 +70,8 @@ function __init__()
     STORAGEPARAMETERS_MAP["StorCapOpexVar"] = StorCapOpexVar
     STORAGEPARAMETERS_MAP["StorCapOpexFixed"] = StorCapOpexFixed
     STORAGEPARAMETERS_MAP["StorOpexVar"] = StorOpexVar
-    ELEMENT_MAP["Node"] = NODE_MAP
-    ELEMENT_MAP["Link"] = LINK_MAP
-    ELEMENT_FUN_MAP["Node"] = match_node
+    ELEMENT_MAP["Node"] = EMB.Node
+    ELEMENT_MAP["Link"] = Link
     ELEMENTDESC_MAP["techs"] = NodeLinkDesc
     ELEMENTDESC_MAP["links"] = NodeLinkDesc
 end

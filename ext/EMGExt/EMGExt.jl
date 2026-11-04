@@ -39,10 +39,7 @@ function __init__()
     AREA_MAP["RefArea"] = RefArea
     AREA_MAP["LimitedExchangeArea"] = LimitedExchangeArea
 
-    EMInp.ELEMENT_MAP["Area"] = AREA_MAP
-    EMInp.ELEMENT_MAP["TransmissionMode"] = TRANSMODE_MAP
-    EMInp.ELEMENT_FUN_MAP["Area"] = match_area
-    EMInp.ELEMENT_FUN_MAP["TransmissionMode"] = match_mode
+    EMInp.ELEMENT_MAP["Area"] = Area
 
     EMInp.ELEMENTDESC_MAP["areas"] = AreaTransDesc
     EMInp.ELEMENTDESC_MAP["transmissions"] = AreaTransDesc

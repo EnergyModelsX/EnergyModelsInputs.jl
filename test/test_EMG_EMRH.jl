@@ -61,8 +61,26 @@ end
 
     # Test that the couplings are correctly included
     @test [get_future_value, get_nodes] ∈ 𝒳_𝒳 || [get_nodes, get_future_value] ∈ 𝒳_𝒳
+end
 
-    # Test that transmission modes are registered as elements
-    @test EMInp.ELEMENT_MAP["TransmissionMode"] == EMGExt.TRANSMODE_MAP
-    @test EMInp.ELEMENT_FUN_MAP["TransmissionMode"] == EMGExt.match_mode
+@testset "Elements of future values" begin
+    # Test the mapping of the type strings of areas
+    @test EMInp.element_type_map(Area) == EMGExt.AREA_MAP
+
+    # Test that a future value receives the areas
+    casedata, merge_folder = EMInp.create_casedata(
+        data_EMRH,
+        RecHorOperationalModel,
+        𝒯,
+        BaseStoryline(),
+        GeoBaseCase("case_geo"),
+    )
+    rm(merge_folder; recursive=true)
+    desc = EMRHExt.FutureValueDesc(
+        Dict("fv" => Dict("type" => "DummyFutureValue", "element" => "Area")),
+    )
+    𝒱ᵈ, 𝒱ᵈ_𝒳 =
+        EMRHExt.create_future_values(get_elements_vec(case), casedata, desc, modeltype)
+    @test 𝒱ᵈ[1].elements == 𝒜
+    @test 𝒱ᵈ_𝒳 == [[get_future_value, get_areas]]
 end

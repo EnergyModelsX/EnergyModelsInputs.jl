@@ -21,6 +21,7 @@ include("datastructures.jl")
 include(joinpath("add_functions", "data.jl"))
 include(joinpath("add_functions", "future_values.jl"))
 include("functions.jl")
+include("utils.jl")
 
 FUTURE_VALUE_MAP = Dict{String,Any}()
 
