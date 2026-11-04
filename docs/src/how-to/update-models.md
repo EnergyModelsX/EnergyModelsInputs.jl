@@ -33,6 +33,15 @@ Other values than `Node` in the field `element` result however in an `ArgumentEr
     2. If you called the function [`create_stor_val_cuts`](@ref EMRHExt.create_stor_val_cuts), you must remove the argument `fv_data`.
     3. If you registered elements in `ELEMENT_MAP` or `ELEMENT_FUN_MAP`, you must register their supertype in `ELEMENT_MAP` and add methods to the functions [`element_accessor`](@ref EnergyModelsInputs.element_accessor) and [`element_type_map`](@ref EnergyModelsInputs.element_type_map), as described in *[Future values of the new elements](@ref how_to-add_elem_coll-fv)*.
 
+### [Model types and resources](@id how_to-update-08-model)
+
+The functions [`create_modeltype`](@ref EnergyModelsInputs.create_modeltype) and [`create_resources`](@ref EnergyModelsInputs.create_resources) receive the loaded data of the files `global_data.yml` and `resources.yml` instead of the directory of the merged files.
+
+Your input files do not require any changes.
+
+!!! warning "Required changes"
+    If you created methods for the function [`create_modeltype`](@ref EnergyModelsInputs.create_modeltype) for your own model type, you must replace the argument `dir_dest::String` by `data::Dict` and remove the loading of the file `global_data.yml`.
+
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 
 ### [Extension data mapping](@id how_to-update-06-ext_data)

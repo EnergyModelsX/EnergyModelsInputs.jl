@@ -25,7 +25,7 @@ The functions for creating the individual element descriptions and their element
 The following functions are incorporated for adding all instances for a given type:
 
 ```@docs
-create_modeltype(type::Type{OperationalModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
+create_modeltype(type::Type{OperationalModel}, dir_data::String, data::Dict, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
 create_resources
 create_nodes(prefix::String, case_data::AbstractCaseData, case_desc::Union{AbstractCaseDesc,AbstractElementDesc}, modeltype::EnergyModel)
 create_links

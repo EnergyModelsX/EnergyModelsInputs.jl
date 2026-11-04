@@ -11,7 +11,6 @@ using TimeStruct
 using CSV
 using DataFrames
 using OrderedCollections
-using YAML
 
 const EMB = EnergyModelsBase
 const EMInp = EnergyModelsInputs
