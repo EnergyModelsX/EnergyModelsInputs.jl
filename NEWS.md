@@ -29,6 +29,10 @@
 * Split the page of the internal functions into pages for reading, element descriptions, and writing.
 * Documented `create_stor_val_cuts` and removed an empty section of the internal methods of the `EnergyModelsRecedingHorizon` extension.
 
+### Additional updates
+
+* Removed the dependency on `Distances`, as the haversine distance between areas is calculated by a local function.
+
 ## Version 0.8.5 (2026-11-30)
 
 ### Public release on GitHub

@@ -8,7 +8,6 @@ using .EnergyModelsInputs:
 using JuMP
 using TimeStruct
 using YAML
-using Distances
 using OrderedCollections
 
 const EMB = EnergyModelsBase

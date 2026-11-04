@@ -27,6 +27,7 @@ create_single_transmission_mode
 ```@docs
 match_area
 match_mode
+haversine
 get_distance_factor
 update_values!
 get_inlet_resources

@@ -15,7 +15,6 @@ using OrderedCollections
 using YAML
 using CSV
 using DataFrames
-using Distances
 
 const EMB = EnergyModelsBase
 const TS = TimeStruct
