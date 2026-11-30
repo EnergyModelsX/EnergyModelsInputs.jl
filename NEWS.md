@@ -1,5 +1,12 @@
 # Release notes
 
+## Version 0.8.5 (2026-11-30)
+
+### Public release on GitHub
+
+* Released the existing version with all extensions located within `EnergyModelsInputs`.
+* The extensions will be removed in the breaking release 0.9.0, together with other changes.
+
 ## Version 0.8.4 (2026-11-03)
 
 ### Enhancements
