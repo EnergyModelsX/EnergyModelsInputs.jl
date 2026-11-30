@@ -1,7 +1,7 @@
 name = "EnergyModelsInputs"
 uuid = "f190300a-855a-48ab-be64-39eb4dc6a2a2"
-version = "0.8.4"
-authors = ["Dimitri Quentin Alexis Pinel <dimitri.pinel@sintef.no>"]
+version = "0.8.5"
+authors = ["Dimitri Quentin Alexis Pinel <dimitri.pinel@sintef.no>", "Julian Straus <julian.straus@sintef.no>"]
 
 [deps]
 CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
@@ -47,5 +47,5 @@ EnergyModelsRenewableProducers = "0.7"
 JuMP = "1"
 OrderedCollections = "1.8.0"
 TimeStruct = "0.9"
-YAML = "0.4.9"
+YAML = "0.4.9 - 0.4.17"
 julia = "1.10"

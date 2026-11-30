@@ -48,8 +48,8 @@ makedocs(
         prettyurls=get(ENV, "CI", "false") == "true",
         edit_link="main",
         assets=["assets/custom.css"],
-        canonical="https://clean_export.pages.sintef.no/energymodelsinputs.jl/",
         collapselevel=1,
+        ansicolor = true,
     ),
     modules=[
         EnergyModelsInputs,
@@ -98,7 +98,7 @@ makedocs(
         ],
     ],
     plugins=[links],
-    repo="https://gitlab.sintef.no/clean_export/energymodelsinputs.jl/blob/{commit}{path}#{line}",
+    repo="https://github.com/EnergyModelsX/EnergyModelsInputs.jl/blob/{commit}{path}#{line}",
 )
 
 deploydocs(;
