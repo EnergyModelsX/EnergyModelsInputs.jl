@@ -124,7 +124,7 @@ The column `cut` links the rows of both CSV files.
 
 !!! warning "Representation of the cuts"
     While both approaches are working, it is important that you 1) utilize the correct headers and 2) be certain about your value for the cut.
-    It is advised to look at the *[`EnergyModelsRecedingHorizon` example](https://gitlab.sintef.no/clean_export/energymodelsinputs.jl/-/blob/main/examples/example_EMRH.jl?ref_type=heads)* to understand how the input should be structured.
+    It is advised to look at the *[`EnergyModelsRecedingHorizon` example](https://github.com/EnergyModelsX/EnergyModelsInputs.jl/blob/main/examples/example_EMRH.jl)* to understand how the input should be structured.
     Both approaches are included within the example.
 
 An example for the introduction of a storage value cuts is given by the following YAML excerpt:

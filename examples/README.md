@@ -2,7 +2,7 @@
 
 You have to add the package `EnergyModelsInputs` to your current project in order to run the examples.
 It is not necessary to add the other used packages, as the example is instantiating itself.
-How to add packages is explained in the *[Quick start](https://clean_export.pages.sintef.no/energymodelsinputs.jl/manual/quick-start/)* of the documentation.
+How to add packages is explained in the *[Quick start](https://energymodelsx.github.io/EnergyModelsInputs.jl/stable/manual/quick-start/)* of the documentation.
 
 You can run from the Julia REPL the following code:
 

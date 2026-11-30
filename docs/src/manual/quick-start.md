@@ -17,18 +17,15 @@
 >    ] add EnergyModelsGeography
 >    ```
 >
-> 4. Install the package [`EnergyModelsInputs`](https://gitlab.sintef.no/clean_export/energymodelsinputs.jl), by running:
+> 4. Install the package [`EnergyModelsInputs`](https://github.com/EnergyModelsX/EnergyModelsInputs.jl), by running:
 >
 >    ```julia
 >    ] add EnergyModelsInputs
 >    ```
->
->    This requires that you have added the *[internal registry](https://gitlab.sintef.no/clean_export/registrycleanexport)*.
->    If this is not the case, you need to manually clone the package and add it locally to your environment.
 
 ## [Utilization](@id man-quick-utilize)
 
-The utilization of `EnergyModelsInputs` is best learned by playing with the *[commented examples](https://gitlab.sintef.no/clean_export/energymodelsinputs.jl/-/tree/main/examples?ref_type=heads)*.
+The utilization of `EnergyModelsInputs` is best learned by playing with the *[commented examples](https://github.com/EnergyModelsX/EnergyModelsInputs.jl/tree/main/examples)*.
 The required files are described in the *[section File format](@ref man-format)* while the field names of the files are explained in the *[section Field reference](@ref fields-intro)*.
 
 The key functions for utilizing `EnergyModelsInputs` are
