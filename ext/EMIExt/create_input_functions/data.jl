@@ -52,7 +52,7 @@ function input_map(data::EMI.AbstractInvData, prefix::String)
     if isa(data, StartInvData)
         map[prefix*"_initial"] = initial
     elseif isa(data, NoStartInvData)
-        map[prefix*"_initial"] = _ -> :null
+        map[prefix*"_initial"] = _ -> nothing
     end
 
     # Add lifetime mode fields

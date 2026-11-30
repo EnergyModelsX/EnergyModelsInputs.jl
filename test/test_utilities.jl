@@ -598,4 +598,10 @@ end
     default_map = OrderedDict(Dict("id" => "a.b", "anchor" => "default_ab") => [])
     @test EMInp.add_anchor_to_yaml_string(yaml_string, default_map) ==
           "axb:\n  a.b: 1\na.b: &default_ab\n  x: 2\n"
+
+    # Quoted merge keys of YAML 0.4.18 and later are turned back into merge keys
+    @test EMInp.unquote_merge_keys(
+        "a:\n  \"<<\": \"*default_a\"\n  b: \"x\"\n\"<<\": \"*default_c\"\n",
+    ) == "a:\n  <<: *default_a\n  b: \"x\"\n<<: *default_c\n"
+    @test EMInp.unquote_merge_keys("a:\n  <<: *default_a\n") == "a:\n  <<: *default_a\n"
 end
