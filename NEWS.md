@@ -7,6 +7,10 @@
 * Released the existing version with all extensions located within `EnergyModelsInputs`.
 * The extensions will be removed in the breaking release 0.9.0, together with other changes.
 
+### Additional updates
+
+* Restricted the compat of `YAML` to 0.4.17, as 0.4.18 writes the merge keys of `create_input_files` in quotes, so that the input files no longer use the default values of their anchors.
+
 ## Version 0.8.4 (2026-11-03)
 
 ### Enhancements
