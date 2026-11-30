@@ -101,6 +101,6 @@ makedocs(
     repo="https://gitlab.sintef.no/clean_export/energymodelsinputs.jl/blob/{commit}{path}#{line}",
 )
 
-# deploydocs(;
-#     repo = "github.com/EnergyModelsX/EnergyModelsInputs.jl.git",
-# )
+deploydocs(;
+    repo = "github.com/EnergyModelsX/EnergyModelsInputs.jl.git",
+)

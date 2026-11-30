@@ -1,7 +1,16 @@
+# All Manifest.toml files
 Manifest.toml
-test/data/Merged
-build/
+
+# Documentation based file
+docs/build/
 docs/src/manual/NEWS.md
+
+# All generated files in the test folder
 test/generated_files
 test/data/temp
 test/data/*/temp
+test/data/Merged
+
+# All Claude related files
+.claude
+CLAUDE.md
