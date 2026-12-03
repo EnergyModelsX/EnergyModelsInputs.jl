@@ -604,4 +604,19 @@ end
         "a:\n  \"<<\": \"*default_a\"\n  b: \"x\"\n\"<<\": \"*default_c\"\n",
     ) == "a:\n  <<: *default_a\n  b: \"x\"\n<<: *default_c\n"
     @test EMInp.unquote_merge_keys("a:\n  <<: *default_a\n") == "a:\n  <<: *default_a\n"
+
+    # Type strings of storage parameters are written without the module of the type
+    # - EMInp.input_map(node::Storage)
+    power = ResourceCarrier("Power", 0.0)
+    stor = RefStorage{CyclicStrategic}(
+        "stor",
+        StorCapOpexVar(FixedProfile(10), FixedProfile(1)),
+        StorCap(FixedProfile(100)),
+        power,
+        Dict(power => 1),
+        Dict(power => 1),
+    )
+    stor_map = EMInp.input_map(stor)
+    @test stor_map["charge_parameters_type"](stor) == :StorCapOpexVar
+    @test stor_map["level_parameters_type"](stor) == :StorCap
 end
