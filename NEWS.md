@@ -15,6 +15,7 @@
 * A subtype of `Sink` without its own `create_single_node` method is created as its own type with the fields of a `RefSink` instead of as `RefSink`, still with a warning.
 * A CSV file with several values but without the column `op` or `part` and a missing CAPEX, maximum installed capacity, field of the investment mode, or lifetime of investment data result in an `ArgumentError` instead of a warning or a value of 0.
 * Removed the internal functions `get_CAPEX`, `get_max_inst`, `get_initial_cap`, and `get_lifetime` of the `EnergyModelsInvestments` extension, as `get_field` reads the fields directly and throws an `ArgumentError` for missing required fields.
+* Moved the extensions for `EnergyModelsCO2`, `EnergyModelsHeat`, `EnergyModelsHydrogen`, `EnergyModelsRecedingHorizon`, and `EnergyModelsRenewableProducers` into these packages as extension `EMInpExt`, accessed with `Base.get_extension(<Package>, :EMInpExt)`.
 
 ### Enhancements
 

@@ -109,10 +109,8 @@ placed first in the [`Case`](@extref EnergyModelsBase.Case). Element description
 same value are sorted by their key in `ELEMENTDESC_MAP`.
 
 The default method returns 100. The element descriptions of `EnergyModelsInputs` and its
-extensions use the values
-- 10 for [`NodeLinkDesc`](@ref) and `AreaTransDesc`, and
-- 30 for `FutureValueDesc`,
-resulting in the element order `[𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ, 𝒱]`.
+extensions use the value 10 for [`NodeLinkDesc`](@ref) and `AreaTransDesc`, resulting in
+the element order `[𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ]`.
 """
 element_order(::Type{<:AbstractElementDesc}) = 100
 element_order(::Type{NodeLinkDesc}) = 10
@@ -312,9 +310,11 @@ collections of the case file, *e.g.*, `"techs"` and `"links"`. They are sorted b
 The keys are as well used for identifying the sub-files of a case folder through their
 prefix. Hence, a key must not be a prefix of another key.
 
-If all extensions are loaded, the keys are given by
-* [`BaseCase`](@ref): "links", "techs", and "future_values".
-* [`GeoBaseCase`](@ref): "areas", "transmissions", and "future_values".
+If the extension of `EnergyModelsGeography` is loaded, the keys are given by
+* [`BaseCase`](@ref): "links" and "techs".
+* [`GeoBaseCase`](@ref): "areas" and "transmissions".
+
+Extensions of other packages can add keys.
 """
 function element_names(case::AbstractInputCase)
     keys_valid = [key for (key, desc_type) ∈ ELEMENTDESC_MAP if is_valid(desc_type, case)]

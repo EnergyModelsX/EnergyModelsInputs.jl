@@ -1,6 +1,4 @@
-using CSV
 using YAML
-using DataFrames
 using HiGHS
 using JuMP
 using SCIP
@@ -12,24 +10,13 @@ using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInvestments
 
-using EnergyModelsCO2
-using EnergyModelsHeat
-using EnergyModelsHydrogen
-using EnergyModelsRecedingHorizon
-using EnergyModelsRenewableProducers
-
 using EnergyModelsInputs
 
 const EMInp = EnergyModelsInputs
 const EMB = EnergyModelsBase
 const EMG = EnergyModelsGeography
 const EMGExt = Base.get_extension(EMInp, :EMGExt)
-const EMRHExt = Base.get_extension(EMInp, :EMRHExt)
-const EMHeat = EnergyModelsHeat
-const EMH2 = EnergyModelsHydrogen
 const EMI = EnergyModelsInvestments
-const EMRH = EnergyModelsRecedingHorizon
-const EMRP = EnergyModelsRenewableProducers
 
 datafolder = joinpath(pkgdir(EnergyModelsInputs), "test", "data")
 optimizer = optimizer_with_attributes(HiGHS.Optimizer, MOI.Silent() => true)
@@ -63,9 +50,6 @@ include("utils.jl")
         @testset "Folder structure" begin
             include("test_EMB_folder.jl")
         end
-        @testset "Receding Horizon" begin
-            include("test_EMB_EMRH.jl")
-        end
     end
 
     @testset "Input | Geography" begin
@@ -81,25 +65,6 @@ include("utils.jl")
         @testset "Folder structure" begin
             include("test_EMG_folder.jl")
         end
-        @testset "Receding Horizon" begin
-            include("test_EMG_EMRH.jl")
-        end
-    end
-
-    @testset "Input | CO₂" begin
-        include("test_EMCO2.jl")
-    end
-
-    @testset "Input | Heat" begin
-        include("test_EMHeat.jl")
-    end
-
-    @testset "Input | Hydrogen" begin
-        include("test_EMH2.jl")
-    end
-
-    @testset "Input | Renewable Producers" begin
-        include("test_EMRP.jl")
     end
 
     @testset "Input | Examples" begin
