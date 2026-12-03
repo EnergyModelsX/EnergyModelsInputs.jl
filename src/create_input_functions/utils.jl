@@ -303,15 +303,7 @@ function extract_values(dict::Dict, misc::Dict)
 end
 function extract_values(profile::TimeProfile, misc::Dict)
     if isa(profile, OperationalProfile) || max_length(profile) > misc[:profile_threshold]
-        # Write to .csv-file
-        time_series_folder = misc[:time_series_folder]
-        if !isdir(time_series_folder)
-            mkpath(time_series_folder)
-        end
-        filename = join(misc[:nested_field], "_") * ".csv"
-        misc[:output_file] = joinpath(time_series_folder, filename)
-        profile_to_csv(profile, misc[:output_file], misc[:default_metadata])
-        return joinpath(misc[:time_series_folder], filename)
+        return profile_to_csv(profile, misc)
     else
         # Only `StrategicProfile`s of `FixedProfile`s or `OperationalProfile`s remain
         return [isa(p, FixedProfile) ? p.val : p.vals for p ∈ profile.vals]
@@ -344,14 +336,16 @@ function max_length(profile::StrategicProfile{T,OperationalProfile{T}}) where {T
 end
 
 """
-    profile_to_csv(
-        profile::TimeProfile,
-        filename::String,
-        metadata::Vector{String},
-    )
+    profile_to_csv(profile::TimeProfile, filename::String, metadata::Vector{String})
+    profile_to_csv(profile::TimeProfile, misc::Dict)
 
 Converts a `TimeProfile` into a CSV file starting with `metadata` (being a `Vector` of
 `String`s where each component represents a line in the CSV file and should start with `#`).
+
+When `misc` is given, the file is written to the folder `misc[:time_series_folder]` with the
+metadata `misc[:default_metadata]` and a file name joining the entries of
+`misc[:nested_field]`. The method returns the path of the file, that is the value written to
+the input file. It is used by [`extract_values`](@ref).
 """
 function profile_to_csv(
     profile::TimeProfile,
@@ -366,13 +360,23 @@ function profile_to_csv(
     cols = intersect(desired_order, names(df))
 
     # Write the metadata and profile to a CSV file
-    @info "Writing $filename"
     open(filename, "w") do io
         for line ∈ metadata
             println(io, line)
         end
         CSV.write(io, df[:, cols]; append=true, header=true)
     end
+end
+function profile_to_csv(profile::TimeProfile, misc::Dict)
+    time_series_folder = misc[:time_series_folder]
+    if !isdir(time_series_folder)
+        mkpath(time_series_folder)
+    end
+    filename = join(misc[:nested_field], "_") * ".csv"
+    misc[:output_file] = joinpath(time_series_folder, filename)
+    @info "Writing $(misc[:output_file])"
+    profile_to_csv(profile, misc[:output_file], misc[:default_metadata])
+    return misc[:output_file]
 end
 
 """

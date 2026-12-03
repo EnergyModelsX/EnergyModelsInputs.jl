@@ -613,6 +613,14 @@ end
     prof_read = time_profile(path, ts, "")
     @test isa(prof_read, OperationalProfile)
     @test all(prof_read[t] == prof[t] for t ∈ ts)
+
+    # Profiles are written to a CSV file independent of the threshold
+    # - EMInp.profile_to_csv(profile::TimeProfile, misc::Dict)
+    misc[:nested_field] = ["snk", "capacity"]
+    prof = StrategicProfile([4, 5])
+    path = EMInp.profile_to_csv(prof, misc)
+    @test path == joinpath(dir_ts, "snk_capacity.csv")
+    @test all(time_profile(path, ts, "")[t] == prof[t] for t ∈ ts)
     rm(dir_ts; recursive=true)
 
     # Anchors are only added to top-level keys equal to the id
