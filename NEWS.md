@@ -32,6 +32,7 @@
 * Fixed the creation of areas whose id ends in a multibyte character.
 * Fixed the merge keys and the missing initial capacities of investment data in input files written by `create_input_files` with `YAML` 0.4.18 or later, so that the upper bound of the compat of `YAML` is removed.
 * Fixed the storage parameter types written by `create_input_files`, which included the module name if the type was not available in `Main`, so that the input files could not be read.
+* Fixed the writing of an `OperationalProfile` by `create_input_files`, which was written as a vector up to `profile_threshold` and hence read as a `StrategicProfile`; it is now always written to a CSV file.
 
 ### Documentation
 

@@ -593,6 +593,28 @@ end
     ts = TwoLevel(2, 1, SimpleTimes(2, 1))
     @test all(time_profile(vals, ts, "")[t] == prof[t] for t ∈ ts)
 
+    # Strategic profiles of fixed profiles are written inline
+    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
+    @test EMInp.extract_values(StrategicProfile([1, 2]), misc) == [1, 2]
+
+    # Short operational profiles are written to a CSV file, as a vector is read as
+    # strategic profile
+    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
+    dir_ts = mktempdir()
+    misc = Dict(
+        :profile_threshold => 3,
+        :nested_field => ["src", "capacity"],
+        :time_series_folder => dir_ts,
+        :default_metadata => ["#metadata"],
+    )
+    prof = OperationalProfile([1, 2])
+    path = EMInp.extract_values(prof, misc)
+    @test path == joinpath(dir_ts, "src_capacity.csv")
+    prof_read = time_profile(path, ts, "")
+    @test isa(prof_read, OperationalProfile)
+    @test all(prof_read[t] == prof[t] for t ∈ ts)
+    rm(dir_ts; recursive=true)
+
     # Anchors are only added to top-level keys equal to the id
     yaml_string = "axb:\n  a.b: 1\na.b:\n  x: 2\n"
     default_map = OrderedDict(Dict("id" => "a.b", "anchor" => "default_ab") => [])

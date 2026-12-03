@@ -278,14 +278,18 @@ function add_anchor!(
 end
 
 """
-    extract_values(val::Dict, misc::Dict)
-    extract_values(val::TimeProfile, misc::Dict)
-    extract_values(val::FixedProfile, misc::Dict)
-    extract_values(val::Any, misc::Dict)
+    extract_values(dict::Dict, misc::Dict)
+    extract_values(profile::TimeProfile, misc::Dict)
+    extract_values(profile::FixedProfile, ::Dict)
+    extract_values(val::Any, ::Dict)
 
-Convert all entries of `val` being of type `TimeProfile` to multidimensional arrays (or
+Convert all entries of `dict` being of type `TimeProfile` to multidimensional arrays (or
 written to .csv-files if `max_length(profile) > misc[:profile_threshold]`), other values
 are left as is.
+
+An `OperationalProfile` is always written to a .csv-file, as a vector is read as a
+`StrategicProfile`. Hence, only `StrategicProfile`s of `FixedProfile`s or
+`OperationalProfile`s are converted to arrays.
 """
 function extract_values(dict::Dict, misc::Dict)
     # Extract values from the dictionary
@@ -298,7 +302,8 @@ function extract_values(dict::Dict, misc::Dict)
     return values
 end
 function extract_values(profile::TimeProfile, misc::Dict)
-    if max_length(profile) > misc[:profile_threshold] # Write to .csv-file
+    if isa(profile, OperationalProfile) || max_length(profile) > misc[:profile_threshold]
+        # Write to .csv-file
         time_series_folder = misc[:time_series_folder]
         if !isdir(time_series_folder)
             mkpath(time_series_folder)
@@ -308,11 +313,8 @@ function extract_values(profile::TimeProfile, misc::Dict)
         profile_to_csv(profile, misc[:output_file], misc[:default_metadata])
         return joinpath(misc[:time_series_folder], filename)
     else
-        if eltype(profile.vals) <: TimeProfile
-            return [extract_values(p, misc) for p ∈ profile.vals]
-        else
-            return profile.vals
-        end
+        # Only `StrategicProfile`s of `FixedProfile`s or `OperationalProfile`s remain
+        return [isa(p, FixedProfile) ? p.val : p.vals for p ∈ profile.vals]
     end
 end
 function extract_values(profile::FixedProfile, ::Dict)

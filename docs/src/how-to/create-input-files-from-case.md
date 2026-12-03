@@ -17,9 +17,9 @@ create_input_files(case, model, folder)
     Other elements, *e.g.*, future values, are not written and result in a warning.
 
 Some optional keyword arguments can be adjusted.
-By default, the function writes `OperationalProfile`s to .csv-files if they have more than 10 elements.
-This also applies to the `OperationalProfile`s within a `StrategicProfile`, while other nested profiles are always written to .csv-files.
-This can be adjusted to, say, 20, as follows:
+By default, the function writes the `OperationalProfile`s within a `StrategicProfile` to .csv-files if they have more than 10 elements.
+A plain `OperationalProfile` and other nested profiles are always written to .csv-files.
+The threshold can be adjusted to, say, 20, as follows:
 
 ```julia
 create_input_files(case, model, folder; profile_threshold = 20)
