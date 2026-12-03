@@ -642,3 +642,36 @@ end
     @test stor_map["charge_parameters_type"](stor) == :StorCapOpexVar
     @test stor_map["level_parameters_type"](stor) == :StorCap
 end
+
+@testset "Case data" begin
+    # Case data for tests of extensions with the default values of the keyword arguments
+    # - EMInp.CaseData(𝒯::TimeStructure, 𝒫::Vector{<:Resource}, modeltype::EnergyModel; kwargs...)
+    𝒯 = TwoLevel(2, 1, SimpleTimes(4, 1))
+    co2 = ResourceEmit("CO₂", 1.0)
+    power = ResourceCarrier("Power", 0.0)
+    𝒫 = [co2, power]
+    modeltype = OperationalModel(Dict(co2 => FixedProfile(10)), Dict(co2 => FixedProfile(0)), co2)
+    case_data = EMInp.CaseData(𝒯, 𝒫, modeltype)
+    @test get_time_struct(case_data) == 𝒯
+    @test get_products(case_data) == 𝒫
+    @test EMInp.get_modeltype(case_data) == modeltype
+    @test data_path(case_data) == ""
+    @test EMInp.case(case_data) == BaseCase("case")
+    @test EMInp.storyline(case_data) == BaseStoryline()
+    @test isa(EMInp.case_desc(case_data), EMInp.ElementCaseDesc)
+    @test isempty(EMInp.get_element_desc(EMInp.case_desc(case_data)))
+    @test isempty(case_data.extra_case_data)
+
+    # Case data with the keyword arguments
+    case_data = EMInp.CaseData(
+        𝒯,
+        𝒫,
+        modeltype;
+        data_path="data",
+        case=GeoBaseCase("case_geo"),
+        storyline=Storyline("story"),
+    )
+    @test data_path(case_data) == "data"
+    @test EMInp.case(case_data) == GeoBaseCase("case_geo")
+    @test EMInp.storyline(case_data) == Storyline("story")
+end
