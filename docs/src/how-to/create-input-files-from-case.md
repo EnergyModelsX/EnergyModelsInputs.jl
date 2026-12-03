@@ -117,7 +117,7 @@ end
 
 In addition, you **must** add the type mapping to the global dictionary `NODE_MAP`, *e.g.*, as  `EMInp.NODE_MAP["LimitedFlexibleInput"] = LimitedFlexibleInput`.
 
-For a full example in extending `EnergyModelsInputs` to your package, see one of the already implemented extensions of this package.
+For a full example in extending `EnergyModelsInputs` to your package, see the extensions `EMInpExt` of the packages listed in *[Packages with an extension](@ref ext-gen-pkgs)*.
 
 ## [Motivation for the functionality](@id how_to-create_inp_files-motivation)
 

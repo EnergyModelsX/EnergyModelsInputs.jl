@@ -4,7 +4,7 @@ This section lists the fields of the YAML input files for each element type.
 The fields are grouped by the package introducing the element type.
 Each element type is described through a table with the same three columns.
 A link to the documentation of the respective package is provided on each page for further details on the modelling of the element.
-The fields of the other extensions are described on the *[extension pages](@ref ext-gen)*.
+The fields of the types of other packages are described in the documentation of the respective package, see *[Packages with an extension](@ref ext-gen-pkgs)*.
 
 This page explains the layout of the field tables, the vocabulary used for the kind of a value, and the field groups that are shared by several element types.
 Every element table repeats the rows of the shared groups it uses.
@@ -50,7 +50,7 @@ They are repeated in the tables of the respective element types.
 | `additional_data` | `data` | Extension data of the element as keys of `EXTDATA_MAP`. The fields of the chosen data types are provided next to the fields of the element. **Kind:** `[string]` **Restrictions:** at most one emission data type for each element. **Optional:** an empty array or a missing field results in no extension data. |
 
 The implemented strings for `additional_data` are `EmissionsData` for the *[emission data](@ref fields-emb-emdata)* as well as `InvestmentData` and `StorageInvestmentData` for the *[investment data](@ref fields-emi-invdata)* if `EnergyModelsInvestments` is loaded.
-Other packages can register additional strings as outlined in the *[extension pages](@ref ext-gen)*.
+Other packages can register additional strings as outlined in *[Add the types to the mapping](@ref ext-gen-new_pkg-map)*.
 
 The field names follow the following rules:
 
@@ -88,7 +88,7 @@ The implemented storage behaviors are:
 - [`AccumulatingEmissions`](@extref EnergyModelsBase.AccumulatingEmissions) accumulates all inflow within a strategic period, so that the change of the storage level over a strategic period can be positive or negative.
   It is designed for stored emissions, *e.g.*, CO₂ storages, and allows the storage node to serve as an emission point for the stored `ResourceEmit`.
 
-Other packages can register additional storage behaviors in `STORAGEBEHAVIOR_MAP`, as outlined in the respective extension pages.
+Other packages can register additional storage behaviors in `STORAGEBEHAVIOR_MAP`, which are described in the documentation of the respective package, see *[Packages with an extension](@ref ext-gen-pkgs)*.
 
 ### [Storage capacities](@id fields-shared-stor-cap)
 

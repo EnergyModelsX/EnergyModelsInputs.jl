@@ -8,11 +8,8 @@
 This package is designed to simplify the creation of energy system models using the `EnergyModelsX` framework by allowing to build models from files (YAML, CSV).
 It natively supports structures defined in `EnergyModelsBase`, `EnergyModelsGeography` and `EnergyModelsInvestments` and can be easily extended to support additional packages by defining an extension in these packages.
 
-> [!IMPORTANT]
-> At the current stage, all extensions for the individual packages are still located within `EnergyModelsInputs`, as the packages could not have extensions for an unregistered package.
-> This will change once the package `EnergyModelsInputs` is registered, as we will then move the extensions to the respective packages.
->
-> At that point, we will also release a new breaking version in which the connections may change.
+Packages such as `EnergyModelsCO2`, `EnergyModelsHeat`, `EnergyModelsHydrogen`, `EnergyModelsRecedingHorizon`, and `EnergyModelsRenewableProducers` include an extension for `EnergyModelsInputs`.
+They are listed in the *[documentation](https://energymodelsx.github.io/EnergyModelsInputs.jl/stable/extensions/general/)*.
 
 ## Usage
 

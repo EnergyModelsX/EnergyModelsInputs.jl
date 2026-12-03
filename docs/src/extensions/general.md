@@ -6,9 +6,68 @@ To use this package with other packages, it is necessary to add an extension to 
 - a mapping dictionary, making the link between the strings used in the input file and the types defined by your package and
 - the necessary functions to create the instances of the structures based on the additional input data for your package.
 
-!!! note "Current status"
-    Extensions should be located in the package that wishes to be compatible with `EnergyModelsInputs`.
-    However, before the package is registered and made open externally, the support of some additional package is temporarily implemented here.
+## [Packages with an extension](@id ext-gen-pkgs)
+
+The following packages include an extension for `EnergyModelsInputs`.
+The fields of their types are described in the documentation of the respective package:
+
+| Package | Input documentation |
+| :--- | :--- |
+| `EnergyModelsCO2` | *[Use input files](https://energymodelsx.github.io/EnergyModelsCO2.jl/stable/how-to/use_input_files/)* |
+| `EnergyModelsFlex` | *[Use input files](https://energymodelsx.github.io/EnergyModelsFlex.jl/stable/how-to/use_input_files/)* |
+| `EnergyModelsHeat` | *[Use input files](https://energymodelsx.github.io/EnergyModelsHeat.jl/stable/howto/use_input_files/)* |
+| `EnergyModelsHydrogen` | *[Use input files](https://energymodelsx.github.io/EnergyModelsHydrogen.jl/stable/how-to/use_input_files/)* |
+| `EnergyModelsLanguageInterfaces` | *[Use input files](https://energymodelsx.github.io/EnergyModelsLanguageInterfaces.jl/stable/how-to/use_input_files/)* |
+| `EnergyModelsRecedingHorizon` | *[Use input files](https://energymodelsx.github.io/EnergyModelsRecedingHorizon.jl/stable/how-to/use_input_files/)* |
+| `EnergyModelsRenewableProducers` | *[Use input files](https://energymodelsx.github.io/EnergyModelsRenewableProducers.jl/stable/how-to/use_input_files/)* |
+
+The extension of a package is loaded if both the package and `EnergyModelsInputs` are loaded.
+You can access it through, *e.g.*, `Base.get_extension(EnergyModelsCO2, :EMInpExt)`.
+
+## [Create the extension](@id ext-gen-new_pkg-ext)
+
+The extension is located in the package that it supports, in the folder `ext/EMInpExt`.
+`EnergyModelsInputs` is a weak dependency of this package, declared in its `Project.toml`:
+
+```toml
+[weakdeps]
+EnergyModelsInputs = "f190300a-855a-48ab-be64-39eb4dc6a2a2"
+
+[extensions]
+EMInpExt = "EnergyModelsInputs"
+
+[compat]
+EnergyModelsInputs = "0.9"
+```
+
+The module of the extension loads the required packages and registers all types in the function `__init__`:
+
+```julia
+module EMInpExt
+
+using EnergyModelsBase
+using EnergyModelsInputs
+using EnergyModelsInputs.OrderedCollections: OrderedDict
+using MyPackage
+using TimeStruct
+
+const EMB = EnergyModelsBase
+const EMInp = EnergyModelsInputs
+
+include(joinpath("add_functions", "node.jl"))
+include(joinpath("create_input_functions", "node.jl"))
+
+function __init__()
+    EMInp.NODE_MAP["MyNode"] = MyNode
+end
+
+end
+```
+
+The files follow the layout of `EnergyModelsInputs`: the methods for reading are in the folder `add_functions` and the methods for writing in the folder `create_input_functions`, with one file per kind of element, *e.g.*, `node.jl` or `link.jl`.
+
+`OrderedDict` is required for writing input files.
+It is imported through `EnergyModelsInputs`, so that your package does not require `OrderedCollections` as a dependency.
 
 ## [Add the types to the mapping](@id ext-gen-new_pkg-map)
 
@@ -59,8 +118,15 @@ function create_single_node(
 end
 ```
 
-A new subtype of `Availability`, `Source`, `NetworkNode`, or `Sink` with other fields than the corresponding reference type (`GenAvailability`, `RefSource`, `RefNetworkNode`, or `RefSink`) requires its own method.
+A new subtype of `Availability`, `Source`, `NetworkNode`, `Storage`, or `Sink` with other fields than the corresponding reference type (`GenAvailability`, `RefSource`, `RefNetworkNode`, `RefStorage`, or `RefSink`) requires its own method.
 The methods for these abstract types create the node with the fields of the reference type and warn if they are called for another type.
+A subtype of `Storage` requires its own method as well if the storage behavior is not its only type parameter, as the method for `Storage` creates the node with the behavior as single type parameter.
+A type with exactly the fields of the reference type requires no method.
+It is sufficient to register it in `NODE_MAP` and to suppress the warning through a method for the function [`_warn_type`](@ref EnergyModelsInputs._warn_type):
+
+```julia
+EMInp._warn_type(::Type{MyNode}, ::Type{RefNetworkNode}, ::Any) = nothing
+```
 
 The argument `storyline` allows you to create a type differently for a given storyline.
 In this case, you add a method that dispatches in addition on the storyline type, *e.g.*, `storyline::Storyline`.
@@ -113,11 +179,40 @@ If you still require it for your types, you have to add a method to the function
 ## [Document the fields](@id ext-gen-new_pkg-doc)
 
 You should document the fields of your types in the format described in the Section *[Table format](@ref fields-shared-format)* of the introduction to the field reference.
-Additional kinds and mappings are explained in a separate section, as done for *[`EnergyModelsRenewableProducers`](@ref ext-EMRP-kinds)*.
+Additional kinds and mappings are explained in a separate section of your documentation page.
+
+## [Test the extension](@id ext-gen-new_pkg-test)
+
+The constructor `CaseData(𝒯, 𝒫, modeltype)` of [`CaseData`](@ref EnergyModelsInputs.CaseData) creates the case data that the functions for creating your types require.
+It allows testing these functions without input files:
+
+```julia
+case_data = EMInp.CaseData(𝒯, 𝒫, modeltype)
+node_data = Dict(
+    "type" => "MyNode",
+    "capacity" => 10,
+    "OPEX_variable" => 2,
+    "OPEX_fixed" => 1,
+    "input" => Dict("Power" => 1),
+    "output" => Dict("Heat" => 0.9),
+)
+node_type = EMInp.NODE_MAP[node_data["type"]]
+n = EMInp.create_single_node(
+    node_type,
+    "my_node",
+    node_data,
+    case_data,
+    BaseStoryline(),
+    modeltype,
+)
+```
+
+The keyword arguments `data_path`, `case`, and `storyline` of the constructor set the corresponding fields, *e.g.*, the folder of CSV files.
 
 ## [Checklist](@id ext-gen-new_pkg-check)
 
-1. Register your types in the mappings within the function `__init__` of your extension.
-2. Add the methods for creating your types.
-3. Document the fields of your types.
-4. Test the creation of a case including your types.
+1. Add `EnergyModelsInputs` as weak dependency and create the extension `EMInpExt` in your package.
+2. Register your types in the mappings within the function `__init__` of your extension.
+3. Add the methods for creating your types.
+4. Document the fields of your types.
+5. Test the creation of your types and of a case including them.

@@ -21,7 +21,7 @@
 
 * New collections in the case file are supported through a subtype of `AbstractElementDesc` registered in `ELEMENTDESC_MAP` without a new `create_case` method.
 * Future values receive the elements given by the field `element`, so that new future value types can use all elements registered in `ELEMENT_MAP`.
-* Wrong or unsupported input (unregistered type strings, elements of future values other than nodes, areas without availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
+* Wrong or unsupported input (unregistered type strings, areas without availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
 * Storylines are merged in memory, so that no temporary folders are created in the data folder, and `keep_tmp_files=true` only writes the merged files.
 * A subtype of `Availability`, `Source`, `NetworkNode`, or `Storage` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
 * Added the constructor `CaseData(𝒯, 𝒫, modeltype; data_path, case, storyline)` with an empty case description, so that tests of extensions can create the case data for, *e.g.*, `create_single_node`.
@@ -42,6 +42,8 @@
 * Added the how-to page *Add element collections*.
 * Split the page of the internal functions into pages for reading, element descriptions, and writing.
 * Documented `create_stor_val_cuts` and removed an empty section of the internal methods of the `EnergyModelsRecedingHorizon` extension.
+* Removed the field and library pages of the moved extensions, as their fields are documented in the respective packages.
+* Added sections on the packages with an extension, the creation and the tests of an extension to the page *Extend to work with other packages*, and a section on the moved extensions to the page *Update your model to the latest versions*.
 
 ### Additional updates
 

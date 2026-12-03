@@ -40,8 +40,9 @@ The type of the latter is dependent on whether you want to use `EnergyModelsGeog
 - [`GeoBaseCase`](@ref) if you use `EnergyModelsGeography`.
 
 !!! tip "Package loading"
-    `EnergyModelsInputs` uses extensions for loading the required functionality for all other packages of `EnergyModelsX`.
-    As a consequence, you must load these individual packages beforehand.
+    The functionality for other packages of `EnergyModelsX` is provided through package extensions.
+    The extensions for `EnergyModelsGeography` and `EnergyModelsInvestments` are part of `EnergyModelsInputs`, while the other packages include an extension for `EnergyModelsInputs`, see *[Packages with an extension](@ref ext-gen-pkgs)*.
+    An extension is only loaded if you load the individual package.
 
     As an example, if you want to utilize a geographical description, investments, and hydrogen technologies, you must load the respective packages through:
 
