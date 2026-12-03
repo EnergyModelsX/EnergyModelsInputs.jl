@@ -190,3 +190,53 @@ function get_defaults(case)
     default_regions = areas[2:3]
     return default_map, default_regions
 end
+
+# Test types for the interface used by extensions of other packages
+struct TestResource <: Resource
+    id::Any
+    co2_int::Float64
+    temperature::Float64
+end
+struct TestCaptureData <: CaptureData{Float64}
+    co2_capture::Float64
+end
+struct TestSource <: Source
+    id::Any
+    cap::TimeProfile
+    opex_var::TimeProfile
+    opex_fixed::TimeProfile
+    output::Dict{<:Resource,<:Real}
+    data::Vector{<:ExtensionData}
+end
+struct TestNetworkNode <: NetworkNode
+    id::Any
+    cap::TimeProfile
+    opex_var::TimeProfile
+    opex_fixed::TimeProfile
+    input::Dict{<:Resource,<:Real}
+    output::Dict{<:Resource,<:Real}
+    loss_factor::Float64
+    data::Vector{<:ExtensionData}
+end
+struct TestStorage{T} <: Storage{T}
+    id::Any
+    charge::EMB.AbstractStorageParameters
+    level::EMB.UnionCapacity
+    discharge::EMB.AbstractStorageParameters
+    stor_res::Resource
+    input::Dict{<:Resource,<:Real}
+    output::Dict{<:Resource,<:Real}
+    level_init::Float64
+    data::Vector{<:ExtensionData}
+end
+struct TestLink <: Link
+    id::Any
+    from::EMB.Node
+    to::EMB.Node
+    formulation::EMB.Formulation
+    loss::Float64
+end
+abstract type TestElement <: AbstractElement end
+struct TestElementA <: TestElement
+    id::Any
+end

@@ -67,6 +67,10 @@ include("utils.jl")
         end
     end
 
+    @testset "Input | Extension interface" begin
+        include("test_extension.jl")
+    end
+
     @testset "Input | Examples" begin
         include("test_examples.jl")
     end
