@@ -131,6 +131,8 @@ The *deep* merge on the other hand, goes through the whole tree structure and on
 
     In addition, you cannot add new parameters in the *deep* mode.
     Parameters of the storyline that are not present in the *Default* file are ignored with a warning.
+    This includes parameters that an element only inherits through `<<:`.
+    A storyline can hence only change the parameters that an element sets itself.
 
     Anchors (`&`) are only supported for keys with nested values, *e.g.*, `default_ng_power_plant: &default_ng_power_plant`, but not for single values such as `capacity: &capacity 25`.
 

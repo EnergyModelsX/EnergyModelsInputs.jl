@@ -1,13 +1,12 @@
 function EMInp.create_modeltype(
     type::Type{RecHorOperationalModel},
     dir_data::String,
-    dir_dest::String,
+    data::Dict,
     𝒫::Vector{<:Resource},
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
-    # Read the global data and create the modeltype
-    data = YAML.load_file(joinpath(dir_dest, "global_data.yml"))
+    # Create the modeltype from the global data
     co2_name = haskey(data, "co2_instance") ? data["co2_instance"] : "CO2"
     return RecHorOperationalModel(
         resource_dict(Dict(data["emission_limit"]), 𝒫, 𝒯, dir_data),

@@ -11,7 +11,7 @@
 The function is used to create an instance of the model. Case creation includes data reading
 and model creation.
 
-# Arguments
+## Arguments
 - `datafolder::String` is the datafolder with the input YAML files.
 - `type_of_model::Type{<:EnergyModel}` is the energy model, *e.g.*, it is specified as
   `OperationalModel`. It is **NOT** the instance.
@@ -21,11 +21,12 @@ and model creation.
   base folder is called `Default`.
 - `casetype::AbstractInputCase` is the considered case.
 
-# Keyword arguments
+## Keyword arguments
 - `keep_tmp_files::Bool = false` is a keyword argument specifying whether the merged files
-  should be kept or not. If `true`, the path to that folder is given as an additional output.
+  are written to the folder `merged` of the `datafolder`. If `true`, the path to that folder
+  is given as an additional output.
 
-# Returns
+## Returns
 - `m` is a JuMP model based on the input files.
 - `case` is a [`Case`](@extref EnergyModelsBase.Case) as used within `EnergyModelsX`.
 - `modeltype` is an [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance, based only
@@ -82,7 +83,7 @@ end
 The function is used to create an instance of the case and the modeltype. Case creation
 includes data reading and the creation of the [`Case`](@extref EnergyModelsBase.Case).
 
-# Arguments
+## Arguments
 - `datafolder::String` is the datafolder with the input YAML files.
 - `type_of_model::Type{<:EnergyModel}` is the energy model, *e.g.*, it is specified as
   `OperationalModel`. It is **NOT** the instance.
@@ -92,11 +93,12 @@ includes data reading and the creation of the [`Case`](@extref EnergyModelsBase.
   base folder is called `Default`.
 - `casetype::AbstractInputCase` is the considered case.
 
-# Keyword arguments
+## Keyword arguments
 - `keep_tmp_files::Bool = false` is a keyword argument specifying whether the merged files
-  should be kept or not. If `true`, the path to that folder is given as an additional output.
+  are written to the folder `merged` of the `datafolder`. If `true`, the path to that folder
+  is given as an additional output.
 
-# Returns
+## Returns
 - `case` is a [`Case`](@extref EnergyModelsBase.Case) as used within `EnergyModelsX`.
 - `modeltype` is an [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance, based only
   on the provided `type_of_model`.
@@ -127,7 +129,6 @@ function setup_case(
     if keep_tmp_files == true
         return case, modeltype, merge_folder
     else
-        rm(merge_folder; recursive=true)
         return case, modeltype
     end
 end
@@ -158,10 +159,10 @@ end
         keep_tmp_files = false,
     )
 
-Create a [`CaseData`](@ref) object by merging input files from a default directory and a storyline-
-specific directory.
+Create a [`CaseData`](@ref) object by merging input files from a default directory and a
+storyline-specific directory. The files are merged in memory.
 
-# Arguments
+## Arguments
 - `dir_src::String` is the root directory containing the default and storyline-specific
   directories.
 - `type_of_model::Type{<:EnergyModel}` is the type of the model to run, *e.g.*,
@@ -170,14 +171,15 @@ specific directory.
 - `storyline::AbstractStoryline` is the storyline object.
 - `casetype::AbstractInputCase` is the type of the case object.
 
-# Optional Arguments
-- `keep_tmp_files::Bool` = false: whether to store the merged file in a temporary or a
-  permanent directory.
+## Keyword arguments
+- `keep_tmp_files::Bool` = false: whether to write the merged files to the directory
+  `merged` of `dir_src`.
 
-# Returns
+## Returns
 - `casedata` is a [`CaseData`](@ref) object containing the case data corresponding to the
   merged data of default and the storyline.
-- `dir_dest` is the path to the directory where the merged files are stored.
+- `dir_dest` is the path to the directory where the merged files are written, if
+  `keep_tmp_files=true`, and `nothing` otherwise.
 """
 function create_casedata(
     dir_src::String,
@@ -187,26 +189,15 @@ function create_casedata(
     casetype::AbstractInputCase;
     keep_tmp_files::Bool=false,
 )
-    if keep_tmp_files
-        dir_dest = joinpath(
-            dir_src,
-            "merged",
-            "$(String(nameof(typeof(casetype))))_$(name(storyline))",
-        )
-        if !isdir(dir_dest)
-            mkpath(dir_dest)
-        end
-    else
-        dir_dest = mktempdir(dir_src; prefix="emx_", cleanup=true)
-    end
-
     # Load the config file for the storyline
     if !isa(storyline, BaseStoryline)
         config =
             YAML.load_file(joinpath(dir_src, name_base(storyline), "storyline_config.yml"))
     end
+    # Read the input files into a dictionary of their texts
+    files = OrderedDict{String,String}()
     for file ∈ file_names(casetype)
-        # Extract the configuration key and copy the files
+        # Extract the configuration key and read the files
         # The key of the file takes precedence over the key `case`
         if isa(storyline, BaseStoryline)
             conf_type = NormalConfig()
@@ -224,16 +215,31 @@ function create_casedata(
                 ),
             )
         end
-        cp_input!(dir_src, dir_dest, file, conf_type, storyline)
+        cp_input!(files, dir_src, file, conf_type, storyline)
     end
 
-    # Merge the individual files into a single file for the application of merge keys
-    merge_case!(dir_dest, casetype, storyline)
-    merged_data = YAML.load_file(joinpath(dir_dest, name(casetype) * "_merged.yml"))
+    # Merge the individual files for the application of merge keys
+    merged_data = merge_case(files, casetype, storyline)
+
+    # Write the merged files, if requested
+    dir_dest = nothing
+    if keep_tmp_files
+        dir_name = "$(nameof(typeof(casetype)))_$(name(storyline))"
+        dir_dest = joinpath(dir_src, "merged", dir_name)
+        for (file, txt) ∈ files
+            file_dest = joinpath(dir_dest, split(file, "/")...)
+            mkpath(dirname(file_dest))
+            write(file_dest, txt)
+        end
+        YAML.write_file(joinpath(dir_dest, name(casetype) * "_merged.yml"), merged_data)
+    end
 
     # Create the individual fields of `CaseData`
-    𝒫 = create_resources(abspath(dir_src), dir_dest, 𝒯, storyline, casetype)
-    modeltype = create_modeltype(type_of_model, abspath(dir_src), dir_dest, 𝒫, 𝒯, storyline)
+    data_global = YAML.load(files[file_names(casetype)[1]*".yml"])
+    data_res = YAML.load(files[file_names(casetype)[2]*".yml"])
+    𝒫 = create_resources(abspath(dir_src), data_res, 𝒯, storyline, casetype)
+    modeltype =
+        create_modeltype(type_of_model, abspath(dir_src), data_global, 𝒫, 𝒯, storyline)
     case_desc = create_casedesc(merged_data, casetype, storyline)
 
     # Create the `CaseData` instance
@@ -316,19 +322,19 @@ create_element_desc(
     create_modeltype(
         type::Type{OperationalModel},
         dir_data::String,
-        dir_dest::String,
+        data::Dict,
         𝒫::Vector{<:Resource},
         𝒯::TimeStructure,
         storyline::AbstractStoryline,
     )
 
 Creates and returns the [`EnergyModel`](@extref EnergyModelsBase.EnergyModel) instance for
-the energy model.
+the energy model from the loaded data `data` of the file `global_data.yml`.
 
-# Arguments
+## Arguments
 - `type::Type{<:EnergyModel}` is the type of the energy model that should be created.
 - `dir_data::String` is the absolute path of the main directory.
-- `dir_dest::String` is the directory where the YAML file is located.
+- `data::Dict` is the loaded data of the file `global_data.yml`.
 - `𝒫::Vector{<:Resource}` is the vector of [`Resource`](@extref EnergyModelsBase.Resource)s
   used in the model.
 - `𝒯::TimeStructure` is the chosen time structure for the model.
@@ -337,13 +343,12 @@ the energy model.
 function create_modeltype(
     type::Type{OperationalModel},
     dir_data::String,
-    dir_dest::String,
+    data::Dict,
     𝒫::Vector{<:Resource},
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
 )
-    # Read the global data and create the modeltype
-    data = YAML.load_file(joinpath(dir_dest, "global_data.yml"))
+    # Create the modeltype from the global data
     co2_name = haskey(data, "co2_instance") ? data["co2_instance"] : "CO2"
     return OperationalModel(
         resource_dict(Dict(data["emission_limit"]), 𝒫, 𝒯, dir_data),

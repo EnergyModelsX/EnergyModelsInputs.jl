@@ -57,7 +57,7 @@ get_elements_vec(system::EMInp.AbstractSystem)
 Functions for creating the `Case` type:
 
 ```@docs
-EMInp.create_modeltype(type::Type{InvestmentModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
+EMInp.create_modeltype(type::Type{InvestmentModel}, dir_data::String, data::Dict, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
 EMInp.create_single_data(data_type::Type{<:InvestmentData}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
 ```
 

@@ -68,14 +68,13 @@ end
     @test EMInp.element_type_map(Area) == EMGExt.AREA_MAP
 
     # Test that a future value receives the areas
-    casedata, merge_folder = EMInp.create_casedata(
+    casedata, _ = EMInp.create_casedata(
         data_EMRH,
         RecHorOperationalModel,
         𝒯,
         BaseStoryline(),
         GeoBaseCase("case_geo"),
     )
-    rm(merge_folder; recursive=true)
     desc = EMRHExt.FutureValueDesc(
         Dict("fv" => Dict("type" => "DummyFutureValue", "element" => "Area")),
     )

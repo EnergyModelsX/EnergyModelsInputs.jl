@@ -31,13 +31,19 @@ optimize!(m_full)
 @test termination_status(m_full) == MOI.OPTIMAL
 @test objective_value(m_full) ≈ -4356.8755
 
-# Remove the tmp folder
-rm(merge_folder; recursive=true)
+# Test that the merged files are written with `keep_tmp_files=true`
+@test isfile(joinpath(merge_folder, "case_merged.yml"))
+@test isfile(joinpath(merge_folder, "techs.yml"))
+rm(dirname(merge_folder); recursive=true)
 
 ############################################################################################
 # Test the case-tech split to be equal
+dirs_subfolder = readdir(subfolder)
 m_case_tech, _, _ =
     setup_case_model(subfolder, OperationalModel, 𝒯, BaseCase("case_split_node"))
+
+# Test that no files are written without `keep_tmp_files=true`
+@test readdir(subfolder) == dirs_subfolder
 
 # Run and solve the model
 set_optimizer(m_case_tech, optimizer)
@@ -67,7 +73,15 @@ optimize!(m_case_link)
 ############################################################################################
 # Test the techs split case to be equal
 inp_case = BaseCase("global_data", "resources", "techs_split", "case_split")
-m_techs, _, _ = setup_case_model(subfolder, OperationalModel, 𝒯, inp_case)
+m_techs, _, _, merge_folder =
+    setup_case_model(subfolder, OperationalModel, 𝒯, inp_case; keep_tmp_files=true)
+
+# Test that the sub files are written into their folder with `keep_tmp_files=true`
+file_a = joinpath("techs_split", "techs_a.yml")
+@test readdir(joinpath(merge_folder, "techs_split")) == ["techs_a.yml", "techs_b.yml"]
+@test read(joinpath(merge_folder, file_a), String) ==
+      read(joinpath(subfolder, "Default", file_a), String)
+rm(dirname(merge_folder); recursive=true)
 
 # Run and solve the model
 set_optimizer(m_techs, optimizer)

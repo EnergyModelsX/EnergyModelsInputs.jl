@@ -229,15 +229,9 @@ end
 end
 
 @testset "Merging of files" begin
-    # Create a default file with comments, values including spaces and colons, and keys
-    # contained in other keys, and a storyline file with a key missing in the default file
-    dir = mktempdir()
-    file_def = joinpath(dir, "default.yml")
-    file_story = joinpath(dir, "storyline.yml")
-    file_out = joinpath(dir, "merged.yml")
-    write(
-        file_def,
-        """
+    # Create a default text with comments, values including spaces and colons, and keys
+    # contained in other keys, and a storyline text with a key missing in the default text
+    txt_def = """
         default_tech: &default_tech
           type: RefSource # R&D costs, see <<: below
           name: power plant 1
@@ -252,17 +246,15 @@ end
             capacity: 20
           tech_2:
             <<: *default_tech
-        """,
-    )
-    write(file_story, "techs:\n  tech_1:\n    capacity: 30\n  tech_3:\n    capacity: 5\n")
+        """
+    txt_story = "techs:\n  tech_1:\n    capacity: 30\n  tech_3:\n    capacity: 5\n"
 
     # Test the deep merge
     msg =
         "The key `techs.tech_3.capacity` of the storyline is not present in the file in " *
         "`Default`. Its value is hence ignored."
     deep = EMInp.DeepConfig()
-    @test_logs (:warn, msg) EMInp.merge_yaml!(file_def, file_story, file_out, deep)
-    merged = YAML.load_file(file_out)
+    merged = YAML.load(@test_logs (:warn, msg) EMInp.merge_yaml(txt_def, txt_story, deep))
     @test merged["techs"]["tech_1"]["capacity"] == 30
     @test merged["techs"]["tech_1"]["name"] == "power plant 1"
     @test merged["techs"]["tech_1"]["time"] == "10:30"
@@ -270,14 +262,32 @@ end
     @test !haskey(merged["techs"], "tech_3")
 
     # Test the normal merge with keys contained in other keys
-    EMInp.merge_yaml!(file_def, file_story, file_out, EMInp.NormalConfig())
-    merged = YAML.load_file(file_out)
+    merged = YAML.load(EMInp.merge_yaml(txt_def, txt_story, EMInp.NormalConfig()))
     @test merged["default_tech"]["capacity"] == 10
     @test merged["default_tech_large"]["capacity"] == 100
 
-    # Anchors of single values result in an error
-    write(file_def, "capacity: &capacity 10\n")
-    write(file_story, "capacity: 20\n")
-    @test_throws ArgumentError EMInp.merge_yaml!(file_def, file_story, file_out, deep)
-    rm(dir; recursive=true)
+    # Test that the merge of texts with CRLF line endings equals the merge with LF
+    txt_def_crlf = replace(txt_def, "\n" => "\r\n")
+    txt_story_crlf = replace(txt_story, "\n" => "\r\n")
+    @test EMInp.merge_yaml(txt_def_crlf, txt_story_crlf, EMInp.NormalConfig()) ==
+          EMInp.merge_yaml(txt_def, txt_story, EMInp.NormalConfig())
+    @test (@test_logs (:warn, msg) EMInp.merge_yaml(txt_def_crlf, txt_story_crlf, deep)) ==
+          (@test_logs (:warn, msg) EMInp.merge_yaml(txt_def, txt_story, deep))
+
+    # Values that an element only inherits through `<<:` cannot be changed by a storyline
+    txt_story = "techs:\n  tech_2:\n    capacity: 30\n"
+    msg =
+        "The key `techs.tech_2.capacity` of the storyline is not present in the file in " *
+        "`Default`. Its value is hence ignored."
+    merged = YAML.load(@test_logs (:warn, msg) EMInp.merge_yaml(txt_def, txt_story, deep))
+    @test merged["techs"]["tech_2"]["capacity"] == 10
+
+    # Anchors of single values result in an error naming the file
+    file = "global_data.yml"
+    msg =
+        "The key `capacity` with the anchor `&capacity 10` is not present in the merged " *
+        "file `$(file)`."
+    txt_def = "capacity: &capacity 10\n"
+    txt_story = "capacity: 20\n"
+    @test_throws ArgumentError(msg) EMInp.merge_yaml(txt_def, txt_story, deep; file)
 end

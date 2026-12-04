@@ -25,7 +25,7 @@ The functions for creating the individual element descriptions and their element
 The following functions are incorporated for adding all instances for a given type:
 
 ```@docs
-create_modeltype(type::Type{OperationalModel}, dir_data::String, dir_dest::String, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
+create_modeltype(type::Type{OperationalModel}, dir_data::String, data::Dict, 𝒫::Vector{<:Resource}, 𝒯::TimeStructure, storyline::AbstractStoryline)
 create_resources
 create_nodes(prefix::String, case_data::AbstractCaseData, case_desc::Union{AbstractCaseDesc,AbstractElementDesc}, modeltype::EnergyModel)
 create_links
@@ -55,8 +55,8 @@ save_results
 ## [Merge functions](@id lib-int-fun-read-merge)
 
 ```@docs
-merge_case!
-merge_yaml!
+merge_case
+merge_yaml
 ```
 
 ## [Storyline functions](@id lib-int-fun-read-storyline)
@@ -64,6 +64,6 @@ merge_yaml!
 ```@docs
 traverse_dict
 update_dict
-re_add_tags!
+re_add_tags
 get_path
 ```

@@ -37,14 +37,13 @@ end
 
 # Create the case data of the base case
 𝒯 = TwoLevel(4, 1, SimpleTimes(24, 1))
-casedata, dir_dest = EMInp.create_casedata(
+casedata, _ = EMInp.create_casedata(
     datafolder,
     OperationalModel,
     𝒯,
     BaseStoryline(),
     BaseCase("case_base"),
 )
-rm(dir_dest; recursive=true)
 modeltype = EMInp.get_modeltype(casedata)
 techs = get_nodes(EMInp.case_desc(casedata))
 links = get_links(EMInp.case_desc(casedata))
@@ -101,14 +100,13 @@ end
     # Create the case data of the receding horizon case
     data_EMRH = joinpath(pkgdir(EMInp), "test", "data", "EMRH")
     𝒯ʳʰ = TwoLevel(1, 1, SimpleTimes(24, 1); op_per_strat=24)
-    casedata_rh, dir_rh = EMInp.create_casedata(
+    casedata_rh, _ = EMInp.create_casedata(
         data_EMRH,
         RecHorOperationalModel,
         𝒯ʳʰ,
         BaseStoryline(),
         BaseCase("case_base"),
     )
-    rm(dir_rh; recursive=true)
     desc_rh = EMInp.case_desc(casedata_rh)
 
     # Create the case with the future values first to test the requirements
@@ -131,14 +129,13 @@ end
 
 @testset "Area and transmission description" begin
     # Create the case data of the geography case
-    casedata_geo, dir_geo = EMInp.create_casedata(
+    casedata_geo, _ = EMInp.create_casedata(
         datafolder,
         OperationalModel,
         𝒯,
         BaseStoryline(),
         GeoBaseCase("case_geo"),
     )
-    rm(dir_geo; recursive=true)
     desc_geo = EMInp.case_desc(casedata_geo)
     areas() = deepcopy(get_areas(desc_geo))
     transmissions() = deepcopy(get_transmissions(desc_geo))

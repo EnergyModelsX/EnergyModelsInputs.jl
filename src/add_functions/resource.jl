@@ -1,19 +1,16 @@
 """
-    create_resources(dir_data::String, dir_dest::String, 𝒯::TimeStructure, storyline::AbstractStoryline, case_type::AbstractInputCase)
+    create_resources(dir_data::String, data::Dict, 𝒯::TimeStructure, storyline::AbstractStoryline, case_type::AbstractInputCase)
 
-This function reads the products to be used in the case from the file `resources.yml`
-contained in a subfolder of the given folder.
+This function creates the products to be used in the case from the loaded data `data` of
+the file `resources.yml`.
 """
 function create_resources(
     dir_data::String,
-    dir_dest::String,
+    data::Dict,
     𝒯::TimeStructure,
     storyline::AbstractStoryline,
     case_type::AbstractInputCase,
 )
-    # Load the resource data
-    data = YAML.load_file(joinpath(dir_dest, "resources.yml"))
-
     # Create all resources
     𝒫 = Resource[]
     for (id, p_data) ∈ pairs(data)
