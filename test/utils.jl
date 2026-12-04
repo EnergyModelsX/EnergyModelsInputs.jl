@@ -1,4 +1,28 @@
 using Logging
+
+"""
+    DummyFutureValue <: EMRH.FutureValue
+
+Future value for testing the elements and couplings that a future value receives through
+`create_single_future_value`.
+"""
+struct DummyFutureValue <: EMRH.FutureValue
+    id::Any
+    elements::Vector
+end
+function EMRHExt.create_single_future_value(
+    fv_type::Type{DummyFutureValue},
+    id,
+    fv_data::Dict,
+    𝒳ᵛᵉᶜ::Vector{Vector},
+    case_data::EMInp.AbstractCaseData,
+    storyline::AbstractStoryline,
+    modeltype::EnergyModel,
+)
+    el_type, 𝒳 = EMRHExt.get_fv_elements(id, fv_data, 𝒳ᵛᵉᶜ)
+    return DummyFutureValue(id, 𝒳), [[get_future_value, EMInp.element_accessor(el_type)]]
+end
+EMRHExt.FUTURE_VALUE_MAP["DummyFutureValue"] = DummyFutureValue
 """
     fetch_element(elements, id)
 

@@ -1,0 +1,59 @@
+path_time_profiles: Default//time_series
+areas:
+  Oslo:
+    latitude: 59.921
+    longitude: 10.751
+    type: RefArea
+    techs:
+      <<: *default_region_a_techs
+      avail_a:
+        type: GeoAvailability
+      avail_b:
+        type: GeoAvailability
+  Berg:
+    name: Bergen
+    id: BGO
+    latitude: 60.389
+    longitude: 5.334
+    type: RefArea
+  Tromsø:
+    latitude: 69.649
+    longitude: 18.956
+    type: RefArea
+  Stavanger:
+    latitude: 58.970
+    longitude: 5.733
+    type: RefArea
+    techs:
+      avail_s:
+        type: GeoAvailability
+      source_coal:
+        type: RefSource
+        capacity: 40
+        OPEX_variable: 1
+        OPEX_fixed: 0
+        output:
+          coal: 1
+      demand_coal:
+        type: RefSink
+        capacity: 35
+        penalty_surplus: 0
+        penalty_deficit: 1e6
+        input:
+          coal: 1
+    links:
+      <<: *default_region_b_links
+
+transmissions:
+  osl-bgo:
+    from: Oslo
+    to: BGO
+    modes:
+      powerline:
+        <<: *default_power_line
+  osl-tos:
+    from: Oslo
+    to: Tromsø
+    modes:
+      lng_ship:
+        <<: *default_lng_ship

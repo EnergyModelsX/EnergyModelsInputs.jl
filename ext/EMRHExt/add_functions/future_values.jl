@@ -1,13 +1,19 @@
 """
-    create_future_values(𝒩::Vector{<:EMB.Node}, casedata::AbstractCaseData, casedesc::AbstractCaseDesc, modeltype::EnergyModel)
+    create_future_values(
+        𝒳ᵛᵉᶜ::Vector{Vector},
+        casedata::AbstractCaseData,
+        casedesc::Union{AbstractCaseDesc,AbstractElementDesc},
+        modeltype::EnergyModel,
+    )
 
 Returns a `Vector{FutureValue}` consisting of all future values types in the specified
-`case` file.
+`case` file and the corresponding couplings. The future values can be assigned to the
+elements of the already created element vectors `𝒳ᵛᵉᶜ`.
 """
 function create_future_values(
-    𝒩::Vector{<:EMB.Node},
+    𝒳ᵛᵉᶜ::Vector{Vector},
     casedata::AbstractCaseData,
-    casedesc::AbstractCaseDesc,
+    casedesc::Union{AbstractCaseDesc,AbstractElementDesc},
     modeltype::EnergyModel,
 )
     # Instantiate the vector
@@ -20,7 +26,7 @@ function create_future_values(
             EMInp.map_type(FUTURE_VALUE_MAP, fv_data, "type"),
             id,
             fv_data,
-            𝒩,
+            𝒳ᵛᵉᶜ,
             casedata,
             EMInp.storyline(casedata),
             modeltype,
@@ -37,14 +43,15 @@ end
         fv_type::Type{...},
         id,
         fv_data::Dict,
-        𝒩::Vector{<:EMB.Node},
+        𝒳ᵛᵉᶜ::Vector{Vector},
         case_data::AbstractCaseData,
         storyline::AbstractStoryline,
         modeltype::EnergyModel,
     )
 
-Returns a single future value of the given `fv_type` with the data provided in `fv_data`.
-The function can be redispatched for specific storylines or cases.
+Returns a single future value of the given `fv_type` with the data provided in `fv_data`
+and the corresponding couplings. The function can be redispatched for specific storylines
+or cases.
 
 # Arguments
 - `fv_type::Type{...}` is the corresponding future value type. If you specify a new future
@@ -52,7 +59,8 @@ The function can be redispatched for specific storylines or cases.
   `TypeFutureValue` future value.
 - `id` is the name/id of the future value type.
 - `fv_data::Dict` is the dictionary with the specific information of the future value.
-- `𝒩::Vector{<:EMB.Node}` is the vector of `Node`s in the case study.
+- `𝒳ᵛᵉᶜ::Vector{Vector}` is the vector of all element vectors created so far. The
+  elements of the future value can be extracted through [`get_fv_elements`](@ref).
 - `case_data::AbstractCaseData` is the case data. It is necessary to include it to extract
   the used time structure and resources.
 - `storyline::AbstractStoryline` is the used storyline. It is not used in default, but can
@@ -61,42 +69,77 @@ The function can be redispatched for specific storylines or cases.
 - `modeltype::EnergyModel` is the `EnergyModelsX` modeltype.
 
 It is implemented for the default types of `EnergyModelsRecedingHorizon`, that is:
-- [`TypeFutureValue`](@extref EnergyModelsRecedingHorizon.TypeFutureValue) and
-- [`StorageValueCuts`](@extref EnergyModelsRecedingHorizon.StorageValueCuts).
+- [`TypeFutureValue`](@extref EnergyModelsRecedingHorizon.TypeFutureValue) with the
+  coupling to the elements given by the key `element` and
+- [`StorageValueCuts`](@extref EnergyModelsRecedingHorizon.StorageValueCuts) without a
+  coupling to other elements.
 
 If you have created a new future value description, it is necessary that you add a method to
 this function.
+
+!!! warning "Errors"
+    The methods for `TypeFutureValue` and `StorageValueCuts` throw an `ArgumentError` if
+    the key `element` is not `Node`, as `EnergyModelsRecedingHorizon` only supports nodes
+    for these types. The method for `StorageValueCuts` throws in addition an
+    `ArgumentError` if the coefficients of the cuts include nodes that are not `Storage`
+    nodes.
 """
 function create_single_future_value(
     fv_type::Type{TypeFutureValue},
     id,
     fv_data::Dict,
-    𝒩::Vector{<:EMB.Node},
+    𝒳ᵛᵉᶜ::Vector{Vector},
     case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
 )
     # Identify the chosen element type
-    el_map = ELEMENT_MAP[get(fv_data, "element", "Node")]
+    el_type, _ = get_fv_elements(id, fv_data, 𝒳ᵛᵉᶜ)
+    el_type <: EMB.Node || throw(
+        ArgumentError(
+            "The future value `$(id)` of the type `TypeFutureValue` uses the element " *
+            "`$(nameof(el_type))`. `EnergyModelsRecedingHorizon` only supports future " *
+            "values of this type for nodes.",
+        ),
+    )
+    el_map = EMInp.element_type_map(el_type)
 
     # Create the future value and the corresponding coupling
     return TypeFutureValue(
-        el_map[fv_data["element_type"]],
+        EMInp.map_type(el_map, fv_data, "element_type"),
         Dict(Symbol(k) => v for (k, v) ∈ fv_data["future_value"]),
-    ), [[get_future_value, get_nodes]]
+    ), [[get_future_value, EMInp.element_accessor(el_type)]]
 end
 
 function create_single_future_value(
     fv_type::Type{StorageValueCuts},
     id,
     fv_data::Dict,
-    𝒩::Vector{<:EMB.Node},
+    𝒳ᵛᵉᶜ::Vector{Vector},
     case_data::AbstractCaseData,
     storyline::AbstractStoryline,
     modeltype::EnergyModel,
 )
-    # Create the cuts
-    cuts = create_stor_val_cuts(fv_data["cuts"], fv_data, 𝒩, case_data)
+    # Identify the nodes and create the cuts
+    el_type, 𝒩 = get_fv_elements(id, fv_data, 𝒳ᵛᵉᶜ)
+    el_type <: EMB.Node || throw(
+        ArgumentError(
+            "The future value `$(id)` of the type `StorageValueCuts` uses the element " *
+            "`$(nameof(el_type))`. Storage value cuts are only defined for storage nodes.",
+        ),
+    )
+    cuts = create_stor_val_cuts(fv_data["cuts"], 𝒩, case_data)
+
+    # Check that the coefficients of the cuts only include storage nodes
+    𝒩ⁿᵒⁿ = unique([
+        n for cut ∈ cuts for (n, _) ∈ EMRH.coefficients(cut) if !isa(n, Storage)
+    ])
+    isempty(𝒩ⁿᵒⁿ) || throw(
+        ArgumentError(
+            "The storage value cuts `$(id)` include coefficients of the nodes " *
+            "`$(join([n.id for n ∈ 𝒩ⁿᵒⁿ], "`, `"))`, which are not storage nodes.",
+        ),
+    )
 
     # Create the future value and the corresponding coupling
     return StorageValueCuts(
@@ -108,9 +151,28 @@ function create_single_future_value(
     ), [[get_future_value]]
 end
 
+"""
+    create_stor_val_cuts(cuts_data::Vector, 𝒩::Vector{<:EMB.Node}, case_data::AbstractCaseData)
+    create_stor_val_cuts(cuts_data::Dict, 𝒩::Vector{<:EMB.Node}, case_data::AbstractCaseData)
+
+Returns the vector of
+[`StorageValueCut`](@extref EnergyModelsRecedingHorizon.StorageValueCut)s of a
+[`StorageValueCuts`](@extref EnergyModelsRecedingHorizon.StorageValueCuts) future value.
+
+The cuts are provided either as a vector with the keys `coefficients` and `bound` for each
+cut or as a dictionary with the paths to the CSV files of the coefficients and the bounds
+(keys `coefficients` and `bounds`). The elements of the coefficients are identified through
+[`match_node`](@ref EnergyModelsInputs.match_node).
+
+## Arguments
+- `cuts_data` is the data of the cuts, a vector of cuts or a dictionary with the paths to
+  the CSV files.
+- `𝒩::Vector{<:EMB.Node}` is the vector of `Node`s in the case study.
+- `case_data::AbstractCaseData` is the case data. It is necessary to include it to extract
+  the used time structure and the path of the data.
+"""
 function create_stor_val_cuts(
     cuts_data::Vector,
-    fv_data::Dict,
     𝒩::Vector{<:EMB.Node},
     case_data::AbstractCaseData,
 )
@@ -118,15 +180,12 @@ function create_stor_val_cuts(
     𝒯 = get_time_struct(case_data)
     dir_data = data_path(case_data)
 
-    # Identify the chosen element type
-    el_map = ELEMENT_FUN_MAP[get(fv_data, "element", "Node")]
-
     # Define the coefficients
     cuts = StorageValueCut[]
     for (id, val) ∈ enumerate(cuts_data)
         coeffs = [
             ElementValue(
-                el_map(n, 𝒩),
+                EMInp.match_node(n, 𝒩),
                 isa(v, Number) ? v : time_profile(v, 𝒯, dir_data),
             )
         for (n, v) ∈ val["coefficients"]]
@@ -137,16 +196,12 @@ end
 
 function create_stor_val_cuts(
     cuts_data::Dict,
-    fv_data::Dict,
     𝒩::Vector{<:EMB.Node},
     case_data::AbstractCaseData,
 )
     # Extract the time structure and the resources
     𝒯 = get_time_struct(case_data)
     dir_data = data_path(case_data)
-
-    # Identify the chosen element type
-    el_map = ELEMENT_FUN_MAP[get(fv_data, "element", "Node")]
 
     # Read the respective data frames for bounds and coefficients
     df_coeffs = CSV.read(
@@ -167,7 +222,7 @@ function create_stor_val_cuts(
                 num = tryparse(Float64, n.value)
                 value = isnothing(num) ? time_profile(String(n.value), 𝒯, dir_data) : num
             end
-            push!(coeffs, ElementValue(el_map(String(n.element), 𝒩), value))
+            push!(coeffs, ElementValue(EMInp.match_node(String(n.element), 𝒩), value))
         end
         push!(cuts, StorageValueCut(cut.cut, coeffs, cut.value))
     end

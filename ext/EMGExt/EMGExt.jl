@@ -4,7 +4,7 @@ using EnergyModelsBase
 using EnergyModelsGeography
 using EnergyModelsInputs
 using .EnergyModelsInputs:
-    AbstractCaseData, CaseData, AbstractCaseDesc, AbstractGeoInputCase
+    AbstractCaseData, AbstractGeoInputCase, ElementCaseDesc, NodeLinkDesc
 using JuMP
 using TimeStruct
 using YAML
@@ -38,6 +38,11 @@ function __init__()
 
     AREA_MAP["RefArea"] = RefArea
     AREA_MAP["LimitedExchangeArea"] = LimitedExchangeArea
+
+    EMInp.ELEMENT_MAP["Area"] = Area
+
+    EMInp.ELEMENTDESC_MAP["areas"] = AreaTransDesc
+    EMInp.ELEMENTDESC_MAP["transmissions"] = AreaTransDesc
 end
 
 end

@@ -30,7 +30,6 @@ EMHeatExt = "EnergyModelsHeat"
 EMIExt = "EnergyModelsInvestments"
 EMRHExt = "EnergyModelsRecedingHorizon"
 EMRPExt = "EnergyModelsRenewableProducers"
-EMGEMRHExt = ["EnergyModelsGeography", "EnergyModelsRecedingHorizon"]
 
 [compat]
 CSV = "0.10.11"

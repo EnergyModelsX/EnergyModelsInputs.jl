@@ -444,6 +444,21 @@ function includes_area(case::Case)
 end
 
 """
+    is_written(::Any)
+    is_written(::EMB.Node)
+    is_written(::Link)
+
+Returns whether an element is written to the input files by [`create_input_files`](@ref).
+[`create_input_files`](@ref) warns for elements that are not written, *e.g.*, future values
+or elements of new element descriptions.
+
+The default method returns `false`, while `Node`s and `Link`s are written.
+"""
+is_written(::Any) = false
+is_written(::EMB.Node) = true
+is_written(::Link) = true
+
+"""
     parse_case(case::Case)
 
 Parse the case and return a `AbstractSystem` instance.

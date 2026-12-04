@@ -258,32 +258,59 @@ end
 
 """
     create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline)
-    create_casedesc(data::Dict)
 
-Returns a [`AbstractCaseDesc`](@ref) based on the loaded merged case file, loaded in `data`
-and the storyline.
-The default behavior returns a [`CaseDesc`](@ref) utilizing the stored values of the keys
-`"techs"` and `"links"` (if present) to return a [`CaseDesc`](@ref).
-
-If the input is limited to a dictionary, it utilizes the default behavior.
+Returns an [`ElementCaseDesc`](@ref) based on the loaded merged case file, loaded in `data`
+and the storyline. The [`ElementCaseDesc`](@ref) includes an element description for each
+key in [`element_names`](@ref) that is present in `data`. The element descriptions are
+created through the function [`create_element_desc`](@ref).
 
 # Arguments
 - `data::Dict` is the data loaded from the merged YAML file.
 - `casetype::AbstractInputCase` is the input case.
 - `storyline` is the storyline object.
 """
-create_casedesc(data::Dict, casetype::AbstractInputCase, storyline::AbstractStoryline) =
-    create_casedesc(data)
-function create_casedesc(data::Dict)
-    data_techs = copy(data["techs"])
-    data_links = haskey(data, "links") ? copy(data["links"]) : Dict()
-
-    if haskey(data, "future_values")
-        return FVCaseDesc(data_techs, data_links, copy(data["future_values"]))
-    else
-        return CaseDesc(data_techs, data_links)
-    end
+function create_casedesc(
+    data::Dict,
+    casetype::AbstractInputCase,
+    storyline::AbstractStoryline,
+)
+    desc_types = unique(
+        ELEMENTDESC_MAP[key] for key ∈ element_names(casetype) if haskey(data, key)
+    )
+    elements = AbstractElementDesc[
+        create_element_desc(desc_type, data, casetype, storyline) for
+        desc_type ∈ desc_types
+    ]
+    return ElementCaseDesc(elements)
 end
+
+"""
+    create_element_desc(
+        desc_type::Type{NodeLinkDesc},
+        data::Dict,
+        casetype::AbstractInputCase,
+        storyline::AbstractStoryline,
+    )
+
+Returns an element description of type `desc_type` based on the loaded merged case file,
+loaded in `data`. The function receives the complete merged case file so that an element
+description can combine several top-level collections.
+
+The default method creates a [`NodeLinkDesc`](@ref) from the keys `"techs"` and `"links"`.
+New [`AbstractElementDesc`](@ref) types require a new method.
+
+## Arguments
+- `desc_type::Type{<:AbstractElementDesc}` is the type of the element description.
+- `data::Dict` is the data loaded from the merged YAML file.
+- `casetype::AbstractInputCase` is the input case.
+- `storyline::AbstractStoryline` is the storyline object.
+"""
+create_element_desc(
+    desc_type::Type{NodeLinkDesc},
+    data::Dict,
+    casetype::AbstractInputCase,
+    storyline::AbstractStoryline,
+) = NodeLinkDesc(data)
 
 """
     create_modeltype(
@@ -331,30 +358,144 @@ end
 Returns an instance of [`Case`](@extref EnergyModelsBase.Case) which can be used for a model
 in `EnergyModelsX`.
 
-The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`s
-and `Link`s. The function can be extended through the model type.
+The function creates the elements of all element descriptions of the
+[`ElementCaseDesc`](@ref) through the function [`create_elements`](@ref). The element
+descriptions are created in their order within the [`ElementCaseDesc`](@ref), see
+[`element_order`](@ref). An element description is postponed until all `AbstractElement`
+types returned by [`requires`](@ref) are created. The couplings of the
+[`Case`](@extref EnergyModelsBase.Case) are the unique couplings returned by the individual
+element descriptions.
+
+The function can be extended through the model type.
+
+!!! warning "Errors"
+    The function throws an error if
+    - the requirements of an element description are not satisfied by any other element
+      description or
+    - two element descriptions create vectors of the same `AbstractElement` supertype.
 """
 function create_case(casedata::AbstractCaseData, modeltype::EnergyModel)
     # Create (or extract) the individual entries for the `Case` type
     𝒯 = get_time_struct(casedata)
     𝒫 = get_products(casedata)
-    𝒩, ℒ = create_node_links("", casedata, modeltype)
+    𝒳ᵛᵉᶜ = Vector[]
+    couplings = Vector{Function}[]
 
-    return Case(𝒯, 𝒫, [𝒩, ℒ])
+    # Create the elements once the required elements are created
+    has_elements(el_type) = any(isa(𝒳, Vector{<:el_type}) for 𝒳 ∈ 𝒳ᵛᵉᶜ)
+    pending = copy(get_element_desc(case_desc(casedata)))
+    while !isempty(pending)
+        idx = findfirst(desc -> all(has_elements, requires(typeof(desc))), pending)
+        if isnothing(idx)
+            desc = first(pending)
+            el_types = filter(!has_elements, collect(requires(typeof(desc))))
+            error(
+                "The element description `$(nameof(typeof(desc)))` requires elements of " *
+                "the type(s) `$(join(el_types, "`, `"))`, but no element description " *
+                "creates them. Please check that your case file includes the " *
+                "corresponding collection.",
+            )
+        end
+        desc = popat!(pending, idx)
+        𝒳ᵛᵉᶜⁿᵉʷ, couplingsⁿᵉʷ = create_elements(desc, 𝒳ᵛᵉᶜ, casedata, modeltype)
+
+        # Check that the new elements are not of an already existing supertype
+        for 𝒳ⁿᵉʷ ∈ 𝒳ᵛᵉᶜⁿᵉʷ, 𝒳 ∈ 𝒳ᵛᵉᶜ
+            if eltype(𝒳ⁿᵉʷ) <: eltype(𝒳) || eltype(𝒳) <: eltype(𝒳ⁿᵉʷ)
+                error(
+                    "The element description `$(nameof(typeof(desc)))` creates a vector " *
+                    "of `$(eltype(𝒳ⁿᵉʷ))`, but the case already includes a vector of " *
+                    "`$(eltype(𝒳))`. The elements of a given supertype must be created " *
+                    "by a single element description.",
+                )
+            end
+        end
+        append!(𝒳ᵛᵉᶜ, 𝒳ᵛᵉᶜⁿᵉʷ)
+        append!(couplings, couplingsⁿᵉʷ)
+    end
+
+    return Case(𝒯, 𝒫, 𝒳ᵛᵉᶜ, unique(couplings))
 end
 
 """
-    create_node_links(prefix::String, casedata::AbstractCaseData, modeltype::EnergyModel)
-    create_node_links(prefix::String, casedata::AbstractCaseData, casedesc::AbstractCaseDesc, modeltype::EnergyModel)
+    create_elements(
+        desc::NodeLinkDesc,
+        𝒳ᵛᵉᶜ::Vector{Vector},
+        casedata::AbstractCaseData,
+        modeltype::EnergyModel,
+    )
+
+Returns the vectors of `AbstractElement`s and the couplings of the element description
+`desc`. New [`AbstractElementDesc`](@ref) types require a new method.
+
+The method for a [`NodeLinkDesc`](@ref) returns the vectors of nodes `𝒩` and links `ℒ`,
+including the [`Availability`](@extref EnergyModelsBase.Availability) node, if required,
+and the coupling `[get_nodes, get_links]`.
+
+## Arguments
+- `desc::AbstractElementDesc` is the element description.
+- `𝒳ᵛᵉᶜ::Vector{Vector}` is the vector of all element vectors created so far. It always
+  includes the element types returned by [`requires`](@ref).
+- `casedata::AbstractCaseData` is the case data.
+- `modeltype::EnergyModel` is the `EnergyModelsX` modeltype.
+
+## Returns
+- `𝒳ᵛᵉᶜⁿᵉʷ::Vector{Vector}` is the vector of the new element vectors.
+- `couplings::Vector{Vector{Function}}` is the vector of the couplings of the new elements.
+"""
+function create_elements(
+    desc::NodeLinkDesc,
+    𝒳ᵛᵉᶜ::Vector{Vector},
+    casedata::AbstractCaseData,
+    modeltype::EnergyModel,
+)
+    𝒩, ℒ = create_node_links("", casedata, desc, nothing, modeltype)
+    return Vector[𝒩, ℒ], Vector{Function}[[get_nodes, get_links]]
+end
+
+"""
+    create_node_links(
+        prefix::String,
+        casedata::AbstractCaseData,
+        modeltype::EnergyModel,
+    )
+    create_node_links(
+        prefix::String,
+        casedata::AbstractCaseData,
+        casedesc::Union{AbstractCaseDesc,AbstractElementDesc},
+        modeltype::EnergyModel,
+    )
+    create_node_links(
+        prefix::String,
+        casedata::AbstractCaseData,
+        casedesc::Union{AbstractCaseDesc,AbstractElementDesc},
+        parent::Union{Nothing,AbstractElementDesc},
+        modeltype::EnergyModel,
+    )
 
 Returns the complete set of nodes `𝒩` and links `ℒ` for the given case data `casedata`.
+
+The `parent` is the element description containing the nodes and links, *e.g.*, an area. It
+is used for dispatching on the creation of the
+[`Availability`](@extref EnergyModelsBase.Availability) node in
+[`create_availability_links`](@ref). It is `nothing` if not specified.
+
+If several `Availability` nodes are specified, only the first is connected to the nodes
+without specified links, with a warning if there are such nodes.
 """
 create_node_links(prefix::String, casedata::AbstractCaseData, modeltype::EnergyModel) =
     create_node_links(prefix, casedata, case_desc(casedata), modeltype)
+create_node_links(
+    prefix::String,
+    casedata::AbstractCaseData,
+    casedesc::Union{AbstractCaseDesc,AbstractElementDesc},
+    modeltype::EnergyModel,
+) = create_node_links(prefix, casedata, casedesc, nothing, modeltype)
 function create_node_links(
     prefix::String,
     casedata::AbstractCaseData,
-    casedesc::AbstractCaseDesc,
+    casedesc::Union{AbstractCaseDesc,AbstractElementDesc},
+    parent::Union{Nothing,AbstractElementDesc},
     modeltype::EnergyModel,
 )
     # Create the nodes and the direct links
@@ -365,17 +506,42 @@ function create_node_links(
     n_av = filter(n -> isa(n, Availability), 𝒩)
     𝒩ᵃᵛ = setdiff(𝒩, vcat(𝒩ᵈⁱʳ, n_av))
     if isempty(n_av)
-        𝒩, ℒᵃᵛ = create_availability_links(prefix, casedata, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
-    else
+        𝒩, ℒᵃᵛ = create_availability_links(prefix, casedata, parent, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
+    elseif !isempty(𝒩ᵃᵛ)
+        length(n_av) > 1 && @warn(
+            "Several `Availability` nodes are specified (" *
+            join(["`$(n.id)`" for n ∈ n_av], ", ") * "). Only the node `$(n_av[1].id)` " *
+            "is connected to the nodes without specified links.",
+        )
         𝒩, ℒᵃᵛ = create_availability_links(𝒩, 𝒩ᵃᵛ, n_av[1])
+    else
+        ℒᵃᵛ = Link[]
     end
     ℒ = vcat(ℒᵈⁱʳ, ℒᵃᵛ)
     return 𝒩, ℒ
 end
 
 """
-    create_availability_links(prefix::String, casedata::CaseData, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
-    create_availability_links(𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, n_av::Availability)
+    create_availability_links(
+        prefix::String,
+        casedata::AbstractCaseData,
+        parent::Union{Nothing,AbstractElementDesc},
+        𝒩::Vector{<:EMB.Node},
+        𝒩ᵃᵛ::Vector{<:EMB.Node},
+        𝒫ᵈⁱʳ::Vector{<:Resource},
+    )
+    create_availability_links(
+        prefix::String,
+        casedata::CaseData,
+        𝒩::Vector{<:EMB.Node},
+        𝒩ᵃᵛ::Vector{<:EMB.Node},
+        𝒫ᵈⁱʳ::Vector{<:Resource},
+    )
+    create_availability_links(
+        𝒩::Vector{<:EMB.Node},
+        𝒩ᵃᵛ::Vector{<:EMB.Node},
+        n_av::Availability,
+    )
 
 Returns the complete set of nodes `𝒩` and the links between the
 [`Availability`](@extref EnergyModelsBase.Availability) node to `Node`s without specified
@@ -383,8 +549,18 @@ Returns the complete set of nodes `𝒩` and the links between the
 
 If no [`Availability`](@extref EnergyModelsBase.Availability) node is specified in the input
 data, it creates a [`GenAvailability`](@extref EnergyModelsBase.GenAvailability) with the
-resources required based on the specified links.
+resources required based on the specified links. The method with the argument `parent`
+allows for dispatching on the element description containing the nodes. Its default method
+calls the method without `parent`.
 """
+create_availability_links(
+    prefix::String,
+    casedata::AbstractCaseData,
+    parent::Union{Nothing,AbstractElementDesc},
+    𝒩::Vector{<:EMB.Node},
+    𝒩ᵃᵛ::Vector{<:EMB.Node},
+    𝒫ᵈⁱʳ::Vector{<:Resource},
+) = create_availability_links(prefix, casedata, 𝒩, 𝒩ᵃᵛ, 𝒫ᵈⁱʳ)
 function create_availability_links(
     prefix::String,
     casedata::CaseData,

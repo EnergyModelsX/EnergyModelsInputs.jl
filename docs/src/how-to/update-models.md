@@ -4,6 +4,35 @@
 Hence, there are frequently breaking changes occurring, although we plan to keep backwards compatibility.
 This document is designed to provide users with information regarding how they have to adjust their models to keep compatibility to the latest changes.
 
+## [Adjustments from 0.8.x](@id how_to-update-08)
+
+### [Case descriptions](@id how_to-update-08-case_desc)
+
+We replaced the case descriptions `CaseDesc`, `FVCaseDesc`, `GeoCaseDesc`, and `FVGeoCaseDesc` by the composable [`ElementCaseDesc`](@ref EnergyModelsInputs.ElementCaseDesc).
+It includes one element description for each collection in the case file, *e.g.*, a [`NodeLinkDesc`](@ref EnergyModelsInputs.NodeLinkDesc) for `techs` and `links`.
+
+Your input files do not require any changes.
+
+!!! warning "Required changes"
+    If you created methods for the function [`create_case`](@ref EnergyModelsInputs.create_case) dispatching on `CaseData` with one of the removed case descriptions, you must dispatch on `CaseData{ElementCaseDesc}` instead.
+    If your method adds new elements, you should instead create a new element description as described in *[Add element collections](@ref how_to-add_elem_coll)*.
+
+### [Future values](@id how_to-update-08-fv)
+
+We reworked the selection of the elements of future values through the field `element`.
+The mapping `ELEMENT_MAP` moved from the `EnergyModelsRecedingHorizon` extension to the base package.
+It maps the strings to the `AbstractElement` supertypes `Node`, `Link`, and `Area` instead of the mappings of their types.
+The mapping `ELEMENT_FUN_MAP` and the string `TransmissionMode` were removed.
+
+Your input files do not require any changes.
+Other values than `Node` in the field `element` result however in an `ArgumentError`, as `EnergyModelsRecedingHorizon` only supports future values of nodes.
+
+!!! warning "Required changes"
+    1. If you created methods for the function [`create_single_future_value`](@ref EMRHExt.create_single_future_value), you must replace the argument `𝒩::Vector{<:EMB.Node}` by the vector of all element vectors `𝒳ᵛᵉᶜ::Vector{Vector}`.
+       The elements given by the field `element` are extracted through the function [`get_fv_elements`](@ref EMRHExt.get_fv_elements).
+    2. If you called the function [`create_stor_val_cuts`](@ref EMRHExt.create_stor_val_cuts), you must remove the argument `fv_data`.
+    3. If you registered elements in `ELEMENT_MAP` or `ELEMENT_FUN_MAP`, you must register their supertype in `ELEMENT_MAP` and add methods to the functions [`element_accessor`](@ref EnergyModelsInputs.element_accessor) and [`element_type_map`](@ref EnergyModelsInputs.element_type_map), as described in *[Future values of the new elements](@ref how_to-add_elem_coll-fv)*.
+
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 
 ### [Extension data mapping](@id how_to-update-06-ext_data)

@@ -61,9 +61,51 @@ end
 
     # Test that the couplings are correctly included
     @test [get_future_value, get_nodes] ∈ 𝒳_𝒳 || [get_nodes, get_future_value] ∈ 𝒳_𝒳
+end
 
-    # Test that transmission modes are registered as elements
-    EMRHExt = Base.get_extension(EMInp, :EMRHExt)
-    @test EMRHExt.ELEMENT_MAP["TransmissionMode"] == EMGExt.TRANSMODE_MAP
-    @test EMRHExt.ELEMENT_FUN_MAP["TransmissionMode"] == EMGExt.match_mode
+@testset "Elements of future values" begin
+    # Test the mapping of the type strings of areas
+    @test EMInp.element_type_map(Area) == EMGExt.AREA_MAP
+
+    # Test that a future value receives the areas
+    casedata, merge_folder = EMInp.create_casedata(
+        data_EMRH,
+        RecHorOperationalModel,
+        𝒯,
+        BaseStoryline(),
+        GeoBaseCase("case_geo"),
+    )
+    rm(merge_folder; recursive=true)
+    desc = EMRHExt.FutureValueDesc(
+        Dict("fv" => Dict("type" => "DummyFutureValue", "element" => "Area")),
+    )
+    𝒱ᵈ, 𝒱ᵈ_𝒳 =
+        EMRHExt.create_future_values(get_elements_vec(case), casedata, desc, modeltype)
+    @test 𝒱ᵈ[1].elements == 𝒜
+    @test 𝒱ᵈ_𝒳 == [[get_future_value, get_areas]]
+
+    # Test the errors for areas, as they are not supported by the future value types
+    create_fv(fv_data) = EMRHExt.create_future_values(
+        get_elements_vec(case),
+        casedata,
+        EMRHExt.FutureValueDesc(Dict("fv" => fv_data)),
+        modeltype,
+    )
+    msg =
+        "The future value `fv` of the type `TypeFutureValue` uses the element `Area`. " *
+        "`EnergyModelsRecedingHorizon` only supports future values of this type for nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict(
+            "type" => "TypeFutureValue",
+            "element" => "Area",
+            "element_type" => "RefArea",
+            "future_value" => Dict("cap_use" => 1),
+        ),
+    )
+    msg =
+        "The future value `fv` of the type `StorageValueCuts` uses the element `Area`. " *
+        "Storage value cuts are only defined for storage nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict("type" => "StorageValueCuts", "element" => "Area"),
+    )
 end

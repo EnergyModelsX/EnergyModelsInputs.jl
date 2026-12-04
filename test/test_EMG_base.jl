@@ -247,3 +247,64 @@ test_create_input_files(
     𝒯;
     objective_addition=140.0,
 )
+
+@testset "Area edge cases" begin
+    # The case includes areas without `techs`, a transmission corridor naming an area by its
+    # id, an area id ending in a multibyte character, two explicit availability nodes, and an
+    # explicit availability node in an area whose other nodes all have specified links
+    m_edge, case_edge, modeltype_edge = @test_logs(
+        (:warn, r"Several `Availability` nodes are specified"),
+        match_mode=:any,
+        setup_case_model(datafolder, OperationalModel, 𝒯, GeoBaseCase("case_geo_edge")),
+    )
+    set_optimizer(m_edge, optimizer)
+    optimize!(m_edge)
+    @test termination_status(m_edge) == MOI.OPTIMAL
+
+    𝒫ᵉ = get_products(case_edge)
+    𝒩ᵉ = get_nodes(case_edge)
+    ℒᵉ = get_links(case_edge)
+    𝒜ᵉ = get_areas(case_edge)
+    power_e = filter(p -> p.id == "power", 𝒫ᵉ)[1]
+    ng_e = filter(p -> p.id == "ng", 𝒫ᵉ)[1]
+    oslo_e = filter(a -> a.id == "Oslo", 𝒜ᵉ)[1]
+    bergen_e = filter(a -> a.id == "BGO", 𝒜ᵉ)[1]
+    tromso_e = filter(a -> a.id == "Tromsø", 𝒜ᵉ)[1]
+
+    # The areas without nodes only include the resources of their transmission corridors,
+    # also if the corridor names the area by its id
+    @test inputs(availability_node(bergen_e)) == [power_e]
+    @test inputs(availability_node(tromso_e)) == [ng_e]
+    @test availability_node(tromso_e).id == "Tromsø_availability"
+    @test length(get_transmissions(case_edge)) == 2
+
+    # Only the first explicit availability node is connected to the nodes without links
+    n_av = availability_node(oslo_e)
+    n_av_other = filter(n -> isa(n, Availability) && n ≠ n_av, 𝒩ᵉ)
+    n_av_other = filter(n -> occursin("Oslo_", n.id), n_av_other)
+    @test n_av.id ∈ ["Oslo_avail_a", "Oslo_avail_b"]
+    @test length(n_av_other) == 1
+    @test count(l -> n_av ∈ (l.from, l.to), ℒᵉ) == 6
+    @test count(l -> n_av_other[1] ∈ (l.from, l.to), ℒᵉ) == 0
+
+    # An explicit availability node is not connected if all other nodes have links
+    stavanger_e = filter(a -> a.id == "Stavanger", 𝒜ᵉ)[1]
+    n_av_s = availability_node(stavanger_e)
+    @test n_av_s.id == "Stavanger_avail_s"
+    @test count(l -> n_av_s ∈ (l.from, l.to), ℒᵉ) == 0
+    @test count(l -> occursin("Stavanger_", l.from.id), ℒᵉ) == 1
+
+    # An area without nodes and transmission corridors results in an error
+    casedata, merge_folder = EMInp.create_casedata(
+        datafolder,
+        OperationalModel,
+        𝒯,
+        BaseStoryline(),
+        GeoBaseCase("case_geo_edge"),
+    )
+    rm(merge_folder; recursive=true)
+    area_data = Dict("type" => "RefArea", "latitude" => 60.0, "longitude" => 5.0)
+    desc = EMGExt.AreaTransDesc(Dict("areas" => Dict("Isolated" => area_data)))
+    casedata_iso = EMInp.CaseData(casedata, EMInp.ElementCaseDesc([desc]))
+    @test_throws ArgumentError EMInp.create_case(casedata_iso, modeltype_edge)
+end

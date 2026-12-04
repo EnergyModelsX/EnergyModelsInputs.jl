@@ -2,7 +2,7 @@
     create_links(
         𝒩::Vector{<:EMB.Node},
         case_data::AbstractCaseData,
-        case_desc::AbstractCaseDesc,
+        case_desc::Union{AbstractCaseDesc,AbstractElementDesc},
         modeltype::EnergyModel;
         prefix::String="",
     )
@@ -17,7 +17,7 @@ The `prefix` of the node ids is used for matching the node ids of the links thro
 function create_links(
     𝒩::Vector{<:EMB.Node},
     case_data::AbstractCaseData,
-    case_desc::AbstractCaseDesc,
+    case_desc::Union{AbstractCaseDesc,AbstractElementDesc},
     modeltype::EnergyModel;
     prefix::String="",
 )

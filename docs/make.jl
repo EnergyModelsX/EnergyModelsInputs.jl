@@ -82,13 +82,16 @@ makedocs(
         ],
         "How to" => Any[
             "Create input files"=>"how-to/create-input-files-from-case.md",
+            "Add element collections"=>"how-to/add-element-collection.md",
             "Update models"=>"how-to/update-models.md",
         ],
         "Library" => Any[
             "Public"=>"library/public.md",
             "Internals"=>Any[
                 "library/internals/types.md",
-                "library/internals/functions.md",
+                "library/internals/functions-read.md",
+                "library/internals/functions-elem_desc.md",
+                "library/internals/functions-write.md",
                 "library/internals/methods-fields.md",
                 "library/internals/methods-EMB.md",
                 "library/internals/methods-EMGExt.md",

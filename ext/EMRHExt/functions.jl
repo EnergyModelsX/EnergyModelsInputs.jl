@@ -17,26 +17,43 @@ function EMInp.create_modeltype(
 end
 
 """
-    EMInp.create_case(casedata::CaseData{<:FVCaseDesc}, modeltype::EnergyModel)
+    EMInp.create_element_desc(
+        desc_type::Type{FutureValueDesc},
+        data::Dict,
+        casetype::EMInp.AbstractInputCase,
+        storyline::AbstractStoryline,
+    )
 
-Returns an instance of [`Case`](@extref EnergyModelsBase.Case) which can be used for a model
-in `EnergyModelsX`.
-
-The default approach creates a standard `EnergyModelsBase` case type, that is with `Node`s
-and `Link`s, extended with `FutureValue`s. The function can be extended through the model
-type.
+Returns a [`FutureValueDesc`](@ref) from the key `"future_values"` of the loaded merged
+case file, loaded in `data`.
 """
-function EMInp.create_case(casedata::CaseData{<:FVCaseDesc}, modeltype::EnergyModel)
-    # Create (or extract) the individual entries for the `Case` type
-    𝒯 = get_time_struct(casedata)
-    𝒫 = get_products(casedata)
-    𝒩, ℒ = EMInp.create_node_links("", casedata, modeltype)
-    𝒱, 𝒱_𝒳 = create_future_values(𝒩, casedata, case_desc(casedata), modeltype)
+EMInp.create_element_desc(
+    desc_type::Type{FutureValueDesc},
+    data::Dict,
+    casetype::EMInp.AbstractInputCase,
+    storyline::AbstractStoryline,
+) = FutureValueDesc(copy(data["future_values"]))
 
-    # Identify the required couplings
-    couplings = vcat([[get_nodes, get_links]], 𝒱_𝒳)
+"""
+    EMInp.create_elements(
+        desc::FutureValueDesc,
+        𝒳ᵛᵉᶜ::Vector{Vector},
+        casedata::AbstractCaseData,
+        modeltype::EnergyModel,
+    )
 
-    return Case(𝒯, 𝒫, [𝒩, ℒ, 𝒱], couplings)
+Returns the vector of `FutureValue`s `𝒱` and the corresponding couplings of the
+[`FutureValueDesc`](@ref) `desc`. The future values receive the already created element
+vectors `𝒳ᵛᵉᶜ`.
+"""
+function EMInp.create_elements(
+    desc::FutureValueDesc,
+    𝒳ᵛᵉᶜ::Vector{Vector},
+    casedata::AbstractCaseData,
+    modeltype::EnergyModel,
+)
+    𝒱, 𝒱_𝒳 = create_future_values(𝒳ᵛᵉᶜ, casedata, desc, modeltype)
+    return Vector[𝒱], 𝒱_𝒳
 end
 
 """

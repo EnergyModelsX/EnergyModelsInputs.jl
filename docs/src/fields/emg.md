@@ -38,7 +38,7 @@ The following fields are used by all area types:
 | `name` | `name` | Name of the area. **Kind:** `string` **Optional:** the key of the area in the case file is used if the field is not provided. |
 | `longitude` | `lon` | Longitudinal position of the area in degrees. **Kind:** `number` |
 | `latitude` | `lat` | Latitudinal position of the area in degrees. **Kind:** `number` |
-| `techs` | `-` | Nodes of the area with the fields of the respective node types. All nodes of the area must be provided here. **Kind:** `{id: element}` |
+| `techs` | `-` | Nodes of the area with the fields of the respective node types. All nodes of the area must be provided here. **Kind:** `{id: element}` **Restrictions:** an area without nodes must be connected to a transmission corridor, as its availability node requires resources. **Optional:** the area has only an availability node with the resources of its transmission corridors if the field is not provided. |
 | `links` | `-` | Links of the area with the fields of the respective link types. **Kind:** `{id: element}` **Optional:** nodes without specified links are connected through the availability node of the area. |
 
 A [`LimitedExchangeArea`](@extref EnergyModelsGeography.LimitedExchangeArea) requires in addition the following field:

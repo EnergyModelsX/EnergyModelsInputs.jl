@@ -15,13 +15,6 @@ CurrentModule =
 
 ### [Extension methods](@id lib-int-EMGExt-ext-ext)
 
-The following functions are incorporated for adding all instances for a given type:
-
-```@docs
-create_areas_nodes_links
-create_transmissions
-```
-
 For each individual type, you can provide new methods for the following functions:
 
 ```@docs
@@ -47,8 +40,7 @@ get_outlet_resources
 The following types are introduced for simplifying the internal calculations.
 
 ```@docs
-AbstractGeoCaseDesc
-GeoCaseDesc
+AreaTransDesc
 ```
 
 ### [Internal methods](@id lib-int-EMGExt-EMInp-int_met)
@@ -56,9 +48,18 @@ GeoCaseDesc
 Functions for creating the `Case` type:
 
 ```@docs
-EMInp.create_casedesc(data::Dict, casetype::EMInp.AbstractGeoInputCase, storyline::AbstractStoryline)
-EMInp.create_case(case_data::CaseData{<:AbstractGeoCaseDesc}, modeltype::EnergyModel)
-EMInp.create_availability_links(prefix::String, casedata::CaseData{<:AbstractGeoCaseDesc}, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
+EMInp.create_element_desc(desc_type::Type{AreaTransDesc}, data::Dict, casetype::EMInp.AbstractInputCase, storyline::AbstractStoryline)
+EMInp.is_valid(::Type{AreaTransDesc}, ::EMInp.AbstractInputCase)
+EMInp.element_order(::Type{AreaTransDesc})
+EMInp.create_elements(desc::AreaTransDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::EMInp.AbstractCaseData, modeltype::EnergyModel)
+EMInp.create_availability_links(prefix::String, casedata::EMInp.AbstractCaseData, parent::AreaTransDesc, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
+```
+
+Functions for the areas as elements of future values:
+
+```@docs
+EMInp.element_type_map(::Type{<:Area})
+EMInp.element_accessor(::Type{<:Area})
 ```
 
 Functions for writing input files:
@@ -70,13 +71,14 @@ EMInp._to_dict(::EMInp.SystemGeo, misc::Dict; inv_default_map::OrderedDict = Ord
 EMInp.input_map(mode::TransmissionMode)
 EMInp.add_additional_fields!(map::OrderedDict{String,Any}, ::PipeLinepackSimple)
 EMInp._to_dict(node::Area, misc::Dict; inv_default_map::OrderedDict = OrderedDict())
+EMInp.is_written(::Area)
 ```
 
 ## [EnergyModelsGeography](@id lib-int-EMGExt-EMG)
 
 ### [Functions for accessing fields](@id lib-int-EMGExt-EMG-fun_field)
 
-The following functions are introduced for [`GeoCaseDesc`](@ref) types and [`CaseData`](@ref):
+The following functions are introduced for [`AreaTransDesc`](@ref) and `ElementCaseDesc` types and [`CaseData`](@ref EMInp.CaseData):
 
 ```@docs
 EMG.get_areas

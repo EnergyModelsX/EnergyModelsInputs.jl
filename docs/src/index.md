@@ -55,6 +55,7 @@ Depth = 1
 ```@contents
 Pages = [
     "how-to/create-input-files-from-case.md",
+    "how-to/add-element-collection.md",
     "how-to/update-models.md",
 ]
 Depth = 1
@@ -66,7 +67,9 @@ Depth = 1
 Pages = [
     "library/public.md",
     "library/internals/types.md",
-    "library/internals/functions.md",
+    "library/internals/functions-read.md",
+    "library/internals/functions-elem_desc.md",
+    "library/internals/functions-write.md",
     "library/internals/methods-fields.md",
     "library/internals/methods-EMB.md",
     "library/internals/methods-EMGExt.md",

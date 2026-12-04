@@ -78,6 +78,15 @@ function create_input_files(
         "#metadata: Unit",
     ],
 )
+    # Warn for elements that are not written
+    el_types = unique(
+        nameof(typeof(el)) for 𝒳 ∈ get_elements_vec(case) for el ∈ 𝒳 if !is_written(el)
+    )
+    !isempty(el_types) && @warn(
+        "The case includes elements of the type(s) `$(join(el_types, "`, `"))`, which " *
+        "are not written to the input files.",
+    )
+
     # Create the output folder if it does not exist
     folder_default = joinpath(folder, "Default")
     if !isdir(folder_default)

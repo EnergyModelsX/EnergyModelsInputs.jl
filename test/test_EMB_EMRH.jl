@@ -110,14 +110,109 @@ end
             "coefficients" => "Default/stor_cuts/cut_profile_coeffs.csv",
             "bounds" => "Default/stor_cuts/cut_profile_bounds.csv",
         )
-        EMRHExt = Base.get_extension(EMInp, :EMRHExt)
-        cuts = EMRHExt.create_stor_val_cuts(cuts_data, Dict(), 𝒩, casedata)
+        cuts = EMRHExt.create_stor_val_cuts(cuts_data, 𝒩, casedata)
         coeffs = EMRH.coefficients(cuts[1])
         @test (el_stor, -100) ∈ coeffs
         co2_coeff = filter(c -> c[1] == co2_stor, coeffs)[1][2]
         @test isa(co2_coeff, OperationalProfile)
         @test co2_coeff.vals == [100, 90, 80, 70]
     end
+end
+
+@testset "Elements of future values" begin
+    # Create the case data for creating the future values directly
+    casedata, merge_folder = EMInp.create_casedata(
+        data_EMRH,
+        RecHorOperationalModel,
+        𝒯,
+        BaseStoryline(),
+        BaseCase("case_base"),
+    )
+    rm(merge_folder; recursive=true)
+    𝒳ᵛᵉᶜ = get_elements_vec(case)
+    create_fv(fv_data) = EMRHExt.create_future_values(
+        𝒳ᵛᵉᶜ,
+        casedata,
+        EMRHExt.FutureValueDesc(Dict("fv" => fv_data)),
+        modeltype,
+    )
+
+    # Test the mappings of the type strings of the element supertypes
+    @test EMInp.element_type_map(EMB.Node) == EMInp.NODE_MAP
+    @test EMInp.element_type_map(EMB.Link) == EMInp.LINK_MAP
+
+    # Test that a future value receives the elements given by the key `element`
+    𝒱ᵈ, 𝒱ᵈ_𝒳 = create_fv(Dict("type" => "DummyFutureValue", "element" => "Link"))
+    @test 𝒱ᵈ[1].elements == get_links(case)
+    @test 𝒱ᵈ_𝒳 == [[get_future_value, get_links]]
+    𝒱ᵈ, 𝒱ᵈ_𝒳 = create_fv(Dict("type" => "DummyFutureValue"))
+    @test 𝒱ᵈ[1].elements == get_nodes(case)
+    @test 𝒱ᵈ_𝒳 == [[get_future_value, get_nodes]]
+
+    # Test the errors for unregistered type strings
+    msg =
+        "The type string `Nod` of the field `element` is used within a declaration, " *
+        "but not registered. Please check that you do not have a typo and that the " *
+        "package providing the type is loaded."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict("type" => "DummyFutureValue", "element" => "Nod"),
+    )
+    msg =
+        "The type string `RefSourc` of the field `element_type` is used within a " *
+        "declaration, but not registered. Please check that you do not have a typo and " *
+        "that the package providing the type is loaded."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict(
+            "type" => "TypeFutureValue",
+            "element_type" => "RefSourc",
+            "future_value" => Dict("cap_use" => 1),
+        ),
+    )
+
+    # Test the error for elements that are not included in the case
+    msg =
+        "The future value `fv` uses the element `Area`, but the case does not include " *
+        "elements of the type `Area`."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict("type" => "DummyFutureValue", "element" => "Area"),
+    )
+
+    # Test the errors for elements that are not supported by the future value types
+    msg =
+        "The future value `fv` of the type `TypeFutureValue` uses the element `Link`. " *
+        "`EnergyModelsRecedingHorizon` only supports future values of this type for nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict(
+            "type" => "TypeFutureValue",
+            "element" => "Link",
+            "element_type" => "Direct",
+            "future_value" => Dict("cap_use" => 1),
+        ),
+    )
+    msg =
+        "The future value `fv` of the type `StorageValueCuts` uses the element `Link`. " *
+        "Storage value cuts are only defined for storage nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict("type" => "StorageValueCuts", "element" => "Link"),
+    )
+
+    # Test the error for coefficients of nodes that are not storage nodes
+    msg =
+        "The storage value cuts `fv` include coefficients of the nodes `source_ng`, " *
+        "which are not storage nodes."
+    @test_throws ArgumentError(msg) create_fv(
+        Dict(
+            "type" => "StorageValueCuts",
+            "time" => 0,
+            "weight" => 1,
+            "cuts" => [
+                Dict(
+                    "coefficients" => Dict("co2_storage" => 1, "source_ng" => 1),
+                    "bound" => 0,
+                ),
+            ],
+        ),
+    )
 end
 
 @testset "Initial data in other models" begin

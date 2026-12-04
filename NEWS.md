@@ -1,5 +1,32 @@
 # Release notes
 
+## Unversioned
+
+### Breaking changes
+
+* Replaced the case descriptions `CaseDesc`, `FVCaseDesc`, `GeoCaseDesc`, and `FVGeoCaseDesc` by the composable `ElementCaseDesc`, a vector of element descriptions with one description per collection in the case file.
+* Methods for `create_case` dispatching on the removed case descriptions must dispatch on `CaseData{ElementCaseDesc}` or be replaced by methods for `create_elements`.
+* Moved `ELEMENT_MAP` from the `EnergyModelsRecedingHorizon` extension to the base package, which maps the field `element` of future values to `AbstractElement` supertypes, and removed `ELEMENT_FUN_MAP` and the string `TransmissionMode`.
+* The functions `create_future_values` and `create_single_future_value` receive the vector of all element vectors instead of the nodes, and `create_stor_val_cuts` no longer receives the future value data.
+
+### Enhancements
+
+* New collections in the case file are supported through a subtype of `AbstractElementDesc` registered in `ELEMENTDESC_MAP` without a new `create_case` method.
+* Future values receive the elements given by the field `element`, so that new future value types can use all elements registered in `ELEMENT_MAP`.
+* Wrong or unsupported input (unregistered type strings, elements of future values other than nodes, areas without availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
+
+### Bug fixes
+
+* Fixed the creation of areas without `techs`.
+* Fixed the resources of the availability node of an area that a transmission corridor names by its id.
+* Fixed the creation of areas whose id ends in a multibyte character.
+
+### Documentation
+
+* Added the how-to page *Add element collections*.
+* Split the page of the internal functions into pages for reading, element descriptions, and writing.
+* Documented `create_stor_val_cuts` and removed an empty section of the internal methods of the `EnergyModelsRecedingHorizon` extension.
+
 ## Version 0.8.5 (2026-11-30)
 
 ### Public release on GitHub

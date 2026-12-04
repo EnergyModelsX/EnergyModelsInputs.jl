@@ -242,6 +242,28 @@ function map_type(type_map::Dict, key, field::String)
 end
 
 """
+    element_type_map(::Type{<:EMB.Node})
+    element_type_map(::Type{<:Link})
+
+Returns the mapping of the type strings to the types of the elements of the given supertype
+registered in `ELEMENT_MAP`, *e.g.*, `NODE_MAP` for `Node`s. A new supertype in
+`ELEMENT_MAP` requires a new method.
+"""
+element_type_map(::Type{<:EMB.Node}) = NODE_MAP
+element_type_map(::Type{<:Link}) = LINK_MAP
+
+"""
+    element_accessor(::Type{<:EMB.Node})
+    element_accessor(::Type{<:Link})
+
+Returns the function that extracts the elements of the given supertype registered in
+`ELEMENT_MAP` from a `Case`, *e.g.*, `get_nodes` for `Node`s. The function is used in the
+couplings of the `Case`. A new supertype in `ELEMENT_MAP` requires a new method.
+"""
+element_accessor(::Type{<:EMB.Node}) = get_nodes
+element_accessor(::Type{<:Link}) = get_links
+
+"""
     save_results(model::Model; directory=joinpath(pwd(),"csv_files"))
 
 Saves the model results of all variables as CSV files. The model results are saved in a new directory.

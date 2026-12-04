@@ -84,6 +84,8 @@ The following mapping dictionary and functions must be updated for implementing 
 Link formulations and storage behaviors do not have fields.
 They only require the entry in the mapping.
 
+If your package introduces a new `AbstractElement` with its own collection in the case file, see *[Add element collections](@ref how_to-add_elem_coll)*.
+
 If your types require the selection between several subtypes of a field, *e.g.*, different types of load limits of a node, you can declare your own mapping in your extension.
 
 For `TransmissionMode`s, you must furthermore create new methods for the functions [`get_inlet_resources`](@ref EMGExt.get_inlet_resources) and [`get_outlet_resources`](@ref EMGExt.get_outlet_resources) if you use different names than specified for the subtypes of `PipeMode` and `TransmissionMode`, see the *[description of `EnergyModelsGeography`](@ref fields-emg)*.

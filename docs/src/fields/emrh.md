@@ -61,6 +61,7 @@ The kind `[element]` is an array in which each entry starts with a dash (`-`) fo
 The extension registers `InitialData` in `EXTDATA_MAP` and `RecedingAccumulating` in `STORAGEBEHAVIOR_MAP`, as described in the Section *[Mappings](@ref fields-shared-kinds-enum)* of the introduction to the field reference.
 It introduces in addition the mapping `FUTURE_VALUE_MAP` for the field `type` of the future values with the strings `TypeFutureValue` and `StorageValueCuts`.
 The mapping is only available if `EnergyModelsRecedingHorizon` is loaded.
+The field `element` of the future values uses the mapping `ELEMENT_MAP` with the strings `Node`, `Link`, and, if `EnergyModelsGeography` is loaded, `Area`.
 
 ## [Initial data](@id fields-emrh-InitData)
 
@@ -89,8 +90,9 @@ The *[future value types](@extref EnergyModelsRecedingHorizon lib-pub-fut_val)* 
 The key of each future value is used as the id of a `StorageValueCuts`.
 
 !!! warning "Future values of abstract elements"
-    The implementation allows in theory to assign a future value to different subtypes of [`AbstractElement`](@extref EnergyModelsBase.AbstractElement), that is `Node`, `Link`, `Transmission`, or `Area`.
+    The implementation allows in theory to assign a future value to the subtypes of [`AbstractElement`](@extref EnergyModelsBase.AbstractElement) registered in `ELEMENT_MAP`, that is `Node`, `Link`, or `Area`.
     It is however in the current stage limited by the implementation in `EnergyModelsRecedingHorizon` which only allows for assigning a future value to variables of `Node`s.
+    Other elements can be used by new future value types, as described in the Section *[Future values of the new elements](@ref how_to-add_elem_coll-fv)*.
 
 ### [Storage end values](@id fields-emrh-fv-sev)
 
@@ -100,7 +102,7 @@ The future value is calculated from a set of cuts on the storage levels of the g
 | Field | Parameter | Description |
 | :--- | :--- | :--- |
 | `type` | `-` | Type of the future value given as the name of the composite type, here `StorageValueCuts`. **Kind:** `enum(FUTURE_VALUE_MAP)` |
-| `element` | `-` | Subtype of `AbstractElement` to which the cuts apply. **Kind:** `string` **Restrictions:** `Node`, as `EnergyModelsRecedingHorizon` only supports storage value cuts for nodes. **Optional:** `Node` is used if the field is not provided. |
+| `element` | `-` | Subtype of `AbstractElement` to which the cuts apply. **Kind:** `enum(ELEMENT_MAP)` **Restrictions:** `Node`, as `EnergyModelsRecedingHorizon` only supports storage value cuts for nodes; other values result in an `ArgumentError`. **Optional:** `Node` is used if the field is not provided. |
 | `time` | `time` | Time at which the cuts are valid relative to the start of the operational period. **Kind:** `integer` |
 | `weight` | `weight` | Weight of the cuts in the objective function, *e.g.*, if the end of the optimization horizon lies between two sets of cuts. **Kind:** `number` |
 | `time_weight` | `time_weight` | Weight of the cuts in the objective function due to the elapsed time. The value is overwritten when running the model. **Kind:** `number` **Optional:** a value of 1 is used if the field is not provided. |
@@ -110,14 +112,14 @@ The array approach states each cut explicitly as an entry of the array with the 
 
 | Field | Parameter | Description |
 | :--- | :--- | :--- |
-| `coefficients` | `coeffs` | Cut coefficients with the ids of the storage nodes as keys and the coefficients as values. **Kind:** `{id(node): profile}` |
+| `coefficients` | `coeffs` | Cut coefficients with the ids of the storage nodes as keys and the coefficients as values. **Kind:** `{id(node): profile}` **Restrictions:** only `Storage` nodes; other nodes result in an `ArgumentError`. |
 | `bound` | `rhs` | Right hand side constant of the cut. **Kind:** `number` |
 
 The CSV approach provides all cuts through two CSV files with the following fields:
 
 | Field | Parameter | Description |
 | :--- | :--- | :--- |
-| `coefficients` | `coeffs` | Path to the CSV file with the cut coefficients. The file has the columns `cut` with the identifier of the cut, `element` with the id of the storage node, and `value` with the coefficient as number or as path to a CSV file of a `profile`. A cut can have several rows for different storage nodes. **Kind:** `string` |
+| `coefficients` | `coeffs` | Path to the CSV file with the cut coefficients. The file has the columns `cut` with the identifier of the cut, `element` with the id of the storage node, and `value` with the coefficient as number or as path to a CSV file of a `profile`. A cut can have several rows for different storage nodes. **Kind:** `string` **Restrictions:** only `Storage` nodes in the column `element`; other nodes result in an `ArgumentError`. |
 | `bounds` | `rhs` | Path to the CSV file with the right hand side constants. The file has the columns `cut` with the identifier of the cut and `value` with the right hand side constant. **Kind:** `string` |
 
 The column `cut` links the rows of both CSV files.
@@ -165,7 +167,7 @@ The future value assigns a value to variables of all elements of a given type in
 | Field | Parameter | Description |
 | :--- | :--- | :--- |
 | `type` | `-` | Type of the future value given as the name of the composite type, here `TypeFutureValue`. **Kind:** `enum(FUTURE_VALUE_MAP)` |
-| `element` | `-` | Subtype of `AbstractElement` of the element type. **Kind:** `string` **Restrictions:** `Node`, as `EnergyModelsRecedingHorizon` only supports type future values for nodes. **Optional:** `Node` is used if the field is not provided. |
+| `element` | `-` | Subtype of `AbstractElement` of the element type. **Kind:** `enum(ELEMENT_MAP)` **Restrictions:** `Node`, as `EnergyModelsRecedingHorizon` only supports type future values for nodes; other values result in an `ArgumentError`. **Optional:** `Node` is used if the field is not provided. |
 | `element_type` | `element_type` | Type of the elements to which the future value applies given as the name of the composite type, *e.g.*, `RefSink`. **Kind:** `enum(NODE_MAP)` |
 | `future_value` | `val_dict` | Values used in the future value calculation with the variable names as keys. **Kind:** `{string: number}` **Restrictions:** variables indexed over the element as first index and the operational period as second index. |
 
