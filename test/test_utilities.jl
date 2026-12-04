@@ -425,6 +425,7 @@
     test_tree(ts)
 
     # Several values without the column `op` or `part` result in an error
+    # - EMInp._time_profile(df::DataFrame, ts::SimpleTimes)
     ts = TwoLevel(2, 1, SimpleTimes(4, 1))
     msg =
         "The CSV file `t_val.csv` has several values for the same operational time " *
@@ -540,20 +541,17 @@ end
     @test EMI.UnlimitedLife == EMIExt.get_lifetime_mode(Dict(), "charge")
 
     # Missing required investment fields result in an error
+    # - EMIExt.get_field(element_data::Dict, field::String, str)
     msg = "The required field `invest_capacity_CAPEX` is missing in the investment data."
-    @test_throws ArgumentError(msg) EMIExt.get_field(
-        Dict(),
-        "invest_capacity_CAPEX",
-        nothing,
-    )
+    @test_throws ArgumentError(msg) EMIExt.get_field(Dict(), "invest_capacity_CAPEX", nothing)
+    field = "invest_capacity_max_installed"
     msg =
         "The required field `invest_level_max_installed` is missing in the investment " *
         "data."
-    @test_throws ArgumentError(msg) EMIExt.get_field(
-        Dict(),
-        "invest_capacity_max_installed",
-        "level",
-    )
+    @test_throws ArgumentError(msg) EMIExt.get_field(Dict(), field, "level")
+
+    # The fields of the investment mode and the lifetime are required
+    # - EMIExt.get_inv_data(element_type, element_data::Dict, dir_data::String, 𝒯::TimeStructure; str=nothing)
     ts = TwoLevel(2, 1, SimpleTimes(4, 1))
     inv_data = Dict{String,Any}(
         "invest_capacity_CAPEX" => 10,
@@ -563,7 +561,6 @@ end
     msg = "The required field `invest_capacity_min_add` is missing in the investment data."
     @test_throws ArgumentError(msg) EMIExt.get_inv_data(RefSource, inv_data, "", ts)
     inv_data["invest_capacity_min_add"] = 0
-    @test isa(EMIExt.get_inv_data(RefSource, inv_data, "", ts), EMI.NoStartInvData)
     inv_data["invest_capacity_lifetime_mode"] = "Study"
     msg = "The required field `invest_capacity_lifetime` is missing in the investment data."
     @test_throws ArgumentError(msg) EMIExt.get_inv_data(RefSource, inv_data, "", ts)

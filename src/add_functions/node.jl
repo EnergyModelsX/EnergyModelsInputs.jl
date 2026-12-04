@@ -36,19 +36,12 @@ function create_nodes(
 end
 
 """
-    create_single_node(
-        node_type::Type{...},
-        id,
-        node_data::Dict,
-        case_data::AbstractCaseData,
-        storyline::AbstractStoryline,
-        modeltype::EnergyModel,
-    )
+    create_single_node(node_type::Type{...}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
 
-Returns a single node of the given `node_type` with the data provided in node. The function can
-be redispatched for specific storylines or cases.
+Returns a single node of the given `node_type` with the data provided in node. The function
+can be redispatched for specific storylines or cases.
 
-# Arguments
+## Arguments
 - `node_type::Type{...}` is the corresponding node type. If you specify a new node, you have
   to change the dispatch to, *e.g.*, `Type{NonDisRES}` for a `NonDisRES` node.
 - `id` is the name/id of the node.

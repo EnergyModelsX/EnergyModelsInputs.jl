@@ -20,6 +20,38 @@ power = filter(p -> p.id == "power", 𝒫)[1]
 ng = filter(p -> p.id == "ng", 𝒫)[1]
 co2 = filter(p -> p.id == "CO2", 𝒫)[1]
 
+# Subtypes of the abstract node types without a method of `create_single_node`
+struct AvailabilityWithoutMethod <: EMB.Availability
+    id::Any
+    input::Vector{<:Resource}
+    output::Vector{<:Resource}
+end
+AvailabilityWithoutMethod(id, 𝒫::Vector{<:Resource}) = AvailabilityWithoutMethod(id, 𝒫, 𝒫)
+struct SourceWithoutMethod <: EMB.Source
+    id::Any
+    cap::TimeProfile
+    opex_var::TimeProfile
+    opex_fixed::TimeProfile
+    output::Dict{<:Resource,<:Real}
+    data::Vector{<:ExtensionData}
+end
+struct NetworkNodeWithoutMethod <: EMB.NetworkNode
+    id::Any
+    cap::TimeProfile
+    opex_var::TimeProfile
+    opex_fixed::TimeProfile
+    input::Dict{<:Resource,<:Real}
+    output::Dict{<:Resource,<:Real}
+    data::Vector{<:ExtensionData}
+end
+struct SinkWithoutMethod <: EMB.Sink
+    id::Any
+    cap::TimeProfile
+    penalty::Dict{Symbol,<:TimeProfile}
+    input::Dict{<:Resource,<:Real}
+    data::Vector{<:ExtensionData}
+end
+
 @testset "Resource" begin
     # Check the type of the resources
     @test isa(coal, ResourceCarrier)
@@ -156,38 +188,6 @@ end
     @test inputs(demand_el, power) == 1
 end
 
-# Subtypes of the abstract node types without a method of `create_single_node`
-struct AvailabilityWithoutMethod <: EMB.Availability
-    id::Any
-    input::Vector{<:Resource}
-    output::Vector{<:Resource}
-end
-AvailabilityWithoutMethod(id, 𝒫::Vector{<:Resource}) = AvailabilityWithoutMethod(id, 𝒫, 𝒫)
-struct SourceWithoutMethod <: EMB.Source
-    id::Any
-    cap::TimeProfile
-    opex_var::TimeProfile
-    opex_fixed::TimeProfile
-    output::Dict{<:Resource,<:Real}
-    data::Vector{<:ExtensionData}
-end
-struct NetworkNodeWithoutMethod <: EMB.NetworkNode
-    id::Any
-    cap::TimeProfile
-    opex_var::TimeProfile
-    opex_fixed::TimeProfile
-    input::Dict{<:Resource,<:Real}
-    output::Dict{<:Resource,<:Real}
-    data::Vector{<:ExtensionData}
-end
-struct SinkWithoutMethod <: EMB.Sink
-    id::Any
-    cap::TimeProfile
-    penalty::Dict{Symbol,<:TimeProfile}
-    input::Dict{<:Resource,<:Real}
-    data::Vector{<:ExtensionData}
-end
-
 @testset "Node subtypes without method" begin
     # Create the case data of the case
     casedata, _ = EMInp.create_casedata(
@@ -198,8 +198,10 @@ end
         BaseCase("case_base"),
     )
 
-    # Test that the nodes are created with the fields of the reference type and a warning
     msg_start = "No method of `create_single_node` is defined for the node type "
+
+    # An `Availability` subtype is created with the fields of a `GenAvailability`
+    # - EMInp.create_single_node(node_type::Type{<:Availability}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
     msg =
         msg_start * "`AvailabilityWithoutMethod`. The node `av` is hence created with " *
         "the fields of a `GenAvailability`."
@@ -214,6 +216,8 @@ end
     @test isa(av, AvailabilityWithoutMethod)
     @test only(inputs(av)).id == "power"
 
+    # A `Source` subtype is created with the fields of a `RefSource`
+    # - EMInp.create_single_node(node_type::Type{<:Source}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
     node_data = Dict(
         "capacity" => 10,
         "OPEX_variable" => 1,
@@ -234,6 +238,9 @@ end
     )
     @test isa(src, SourceWithoutMethod)
     @test opex_var(src) == FixedProfile(1)
+
+    # A `NetworkNode` subtype is created with the fields of a `RefNetworkNode`
+    # - EMInp.create_single_node(node_type::Type{<:NetworkNode}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
     msg =
         msg_start * "`NetworkNodeWithoutMethod`. The node `nn` is hence created with " *
         "the fields of a `RefNetworkNode`."
@@ -249,6 +256,7 @@ end
     @test only(outputs(nn)).id == "power"
 
     # The reference types are created without a warning
+    # - EMInp._warn_type(node_type::Type{<:EMB.Node}, ref_type::Type{<:EMB.Node}, id)
     @test_logs EMInp.create_single_node(
         RefSource,
         "src",
@@ -258,6 +266,8 @@ end
         modeltype,
     )
 
+    # A `Sink` subtype is created with the fields of a `RefSink`
+    # - EMInp.create_single_node(node_type::Type{<:Sink}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
     node_data = Dict(
         "capacity" => 10,
         "penalty_surplus" => 0,
@@ -265,9 +275,8 @@ end
         "input" => Dict("power" => 1),
     )
     msg =
-        "No method of `create_single_node` is defined for the node type " *
-        "`SinkWithoutMethod`. The node `snk` is hence created with the fields of a " *
-        "`RefSink`."
+        msg_start * "`SinkWithoutMethod`. The node `snk` is hence created with the " *
+        "fields of a `RefSink`."
     snk = @test_logs (:warn, msg) EMInp.create_single_node(
         SinkWithoutMethod,
         "snk",
