@@ -54,6 +54,7 @@ EMInp.is_valid(::Type{AreaTransDesc}, ::EMInp.AbstractInputCase)
 EMInp.element_order(::Type{AreaTransDesc})
 EMInp.create_elements(desc::AreaTransDesc, 𝒳ᵛᵉᶜ::Vector{Vector}, casedata::EMInp.AbstractCaseData, modeltype::EnergyModel)
 EMInp.create_availability_links(prefix::String, casedata::EMInp.AbstractCaseData, parent::AreaTransDesc, 𝒩::Vector{<:EMB.Node}, 𝒩ᵃᵛ::Vector{<:EMB.Node}, 𝒫ᵈⁱʳ::Vector{<:Resource})
+EMInp._warn_type(::Type{GeoAvailability}, ::Type{GenAvailability}, ::Any)
 ```
 
 Functions for the areas as elements of future values:

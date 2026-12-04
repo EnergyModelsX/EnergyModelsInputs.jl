@@ -59,7 +59,8 @@ function create_single_node(
 end
 ```
 
-A new subtype of `Sink` always requires its own method, as the method for `Sink` subtypes creates a `RefSink` and warns if it is called for another type.
+A new subtype of `Availability`, `Source`, `NetworkNode`, or `Sink` with other fields than the corresponding reference type (`GenAvailability`, `RefSource`, `RefNetworkNode`, or `RefSink`) requires its own method.
+The methods for these abstract types create the node with the fields of the reference type and warn if they are called for another type.
 
 The argument `storyline` allows you to create a type differently for a given storyline.
 In this case, you add a method that dispatches in addition on the storyline type, *e.g.*, `storyline::Storyline`.

@@ -28,10 +28,6 @@ get_field
 get_lifetime_mode
 get_inv_mode
 inv_mode_fields
-get_CAPEX
-get_max_inst
-get_initial_cap
-get_lifetime
 inv_type
 ```
 

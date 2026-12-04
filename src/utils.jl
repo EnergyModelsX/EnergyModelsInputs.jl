@@ -163,12 +163,13 @@ function _time_profile(df::DataFrame, ts::SimpleTimes)
     elseif "part" in names(df)
         return PartitionProfile(vals)
     else
-        @warn(
-            "The CSV file `$(metadata(df, "file", ""))` has several values for the same " *
-            "operational time structure, but neither the column `op` nor `part`. " *
-            "Only the first value is used.",
+        throw(
+            ArgumentError(
+                "The CSV file `$(metadata(df, "file", ""))` has several values for the " *
+                "same operational time structure, but neither the column `op` nor " *
+                "`part`. Please add one of the columns.",
+            ),
         )
-        return FixedProfile(vals[1])
     end
 end
 
@@ -262,6 +263,25 @@ couplings of the `Case`. A new supertype in `ELEMENT_MAP` requires a new method.
 """
 element_accessor(::Type{<:EMB.Node}) = get_nodes
 element_accessor(::Type{<:Link}) = get_links
+
+"""
+    _warn_type(node_type::Type{<:EMB.Node}, ref_type::Type{<:EMB.Node}, id)
+
+Warns that the node `id` of the type `node_type` is created with the fields of the reference
+type `ref_type`, if `node_type` is not `ref_type`. It is called by the methods of
+[`create_single_node`](@ref) for the abstract types `Availability`, `Source`,
+`NetworkNode`, and `Sink`, as `node_type` has no dedicated method in this case.
+
+A new method returning `nothing` suppresses the warning for a type that has the same fields
+as the reference type, *e.g.*, `GeoAvailability` in the `EnergyModelsGeography` extension.
+"""
+function _warn_type(node_type::Type{<:EMB.Node}, ref_type::Type{<:EMB.Node}, id)
+    node_type !== ref_type && @warn(
+        "No method of `create_single_node` is defined for the node type " *
+        "`$(nameof(node_type))`. The node `$(id)` is hence created with the fields of a " *
+        "`$(nameof(ref_type))`.",
+    )
+end
 
 """
     save_results(model::Model; directory=joinpath(pwd(),"csv_files"))

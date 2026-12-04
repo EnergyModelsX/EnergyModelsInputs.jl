@@ -292,6 +292,10 @@ test_create_input_files(
     @test count(l -> n_av_s ∈ (l.from, l.to), ℒᵉ) == 0
     @test count(l -> occursin("Stavanger_", l.from.id), ℒᵉ) == 1
 
+    # A `GeoAvailability` node has the fields of a `GenAvailability` and does not warn
+    # - EMInp._warn_type(::Type{GeoAvailability}, ::Type{GenAvailability}, ::Any)
+    @test_logs EMInp._warn_type(GeoAvailability, GenAvailability, "av")
+
     # An area without nodes and transmission corridors results in an error
     casedata, _ = EMInp.create_casedata(
         datafolder,

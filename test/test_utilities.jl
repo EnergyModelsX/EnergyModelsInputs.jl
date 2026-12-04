@@ -424,13 +424,13 @@
     test_spop(ts)
     test_tree(ts)
 
-    # Several values without the column `op` or `part` result in a warning
+    # Several values without the column `op` or `part` result in an error
+    # - EMInp._time_profile(df::DataFrame, ts::SimpleTimes)
     ts = TwoLevel(2, 1, SimpleTimes(4, 1))
     msg =
         "The CSV file `t_val.csv` has several values for the same operational time " *
-        "structure, but neither the column `op` nor `part`. Only the first value is used."
-    tp_read = @test_logs (:warn, msg) time_profile("t_val.csv", ts, dir_src)
-    @test tp_read == FixedProfile(1)
+        "structure, but neither the column `op` nor `part`. Please add one of the columns."
+    @test_throws ArgumentError(msg) time_profile("t_val.csv", ts, dir_src)
 end
 
 @testset "Other utilities" begin
@@ -540,15 +540,30 @@ end
     @test_throws ArgumentError(msg) EMIExt.get_lifetime_mode(inv_data, "charge")
     @test EMI.UnlimitedLife == EMIExt.get_lifetime_mode(Dict(), "charge")
 
-    # Missing investment fields result in a warning
+    # Missing required investment fields result in an error
+    # - EMIExt.get_field(element_data::Dict, field::String, str)
+    msg = "The required field `invest_capacity_CAPEX` is missing in the investment data."
+    @test_throws ArgumentError(msg) EMIExt.get_field(Dict(), "invest_capacity_CAPEX", nothing)
+    field = "invest_capacity_max_installed"
     msg =
-        "The field `invest_capacity_CAPEX` is missing in the investment data. " *
-        "It is hence set to 0."
-    @test isnothing(@test_logs (:warn, msg) EMIExt.get_CAPEX(Dict(), nothing))
-    msg =
-        "The field `invest_level_max_installed` is missing in the investment data. " *
-        "It is hence set to 0."
-    @test isnothing(@test_logs (:warn, msg) EMIExt.get_max_inst(Dict(), "level"))
+        "The required field `invest_level_max_installed` is missing in the investment " *
+        "data."
+    @test_throws ArgumentError(msg) EMIExt.get_field(Dict(), field, "level")
+
+    # The fields of the investment mode and the lifetime are required
+    # - EMIExt.get_inv_data(element_type, element_data::Dict, dir_data::String, 𝒯::TimeStructure; str=nothing)
+    ts = TwoLevel(2, 1, SimpleTimes(4, 1))
+    inv_data = Dict{String,Any}(
+        "invest_capacity_CAPEX" => 10,
+        "invest_capacity_max_installed" => 20,
+        "invest_capacity_max_add" => 5,
+    )
+    msg = "The required field `invest_capacity_min_add` is missing in the investment data."
+    @test_throws ArgumentError(msg) EMIExt.get_inv_data(RefSource, inv_data, "", ts)
+    inv_data["invest_capacity_min_add"] = 0
+    inv_data["invest_capacity_lifetime_mode"] = "Study"
+    msg = "The required field `invest_capacity_lifetime` is missing in the investment data."
+    @test_throws ArgumentError(msg) EMIExt.get_inv_data(RefSource, inv_data, "", ts)
 
     # Unsupported cost loss types result in a warning and the haversine distance
     mode_data = Dict("name" => "powerline", "cost_loss_type" => "rel", "distance" => 10)
