@@ -556,6 +556,17 @@ end
         "The field `cost_loss_type` of the transmission mode `powerline` has the " *
         "unsupported value `rel`. The haversine distance is hence used as distance factor."
     @test 500.0 == (@test_logs (:warn, msg) EMGExt.get_distance_factor(mode_data, 500.0))
+
+    # The haversine distances are equal to the values of `Distances.haversine`
+    bergen = RefArea("BGO", "Bergen", 5.334, 60.389, av)
+    tromso = RefArea("TOS", "Tromsø", 18.955, 69.649, av)
+    @test round(EMGExt.haversine(oslo, bergen); digits=4) == 304.2376
+    @test round(EMGExt.haversine(oslo, trondheim); digits=4) == 391.5136
+    @test round(EMGExt.haversine(bergen, trondheim); digits=4) == 430.1502
+    @test round(EMGExt.haversine(oslo, tromso); digits=4) == 1147.3326
+    @test EMGExt.haversine(oslo, bergen) ≈ EMGExt.haversine(bergen, oslo)
+    @test EMGExt.haversine(oslo, oslo) == 0
+    @test EMGExt.haversine(oslo, bergen; radius=1) ≈ 304.2376 / 6372.8 rtol=1e-6
 end
 
 @testset "Write utilities" begin

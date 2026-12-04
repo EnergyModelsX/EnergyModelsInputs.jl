@@ -15,7 +15,6 @@ using OrderedCollections
 using YAML
 using CSV
 using DataFrames
-using Distances
 
 const EMB = EnergyModelsBase
 const TS = TimeStruct
@@ -36,15 +35,15 @@ include("merge_functions.jl")
 include("utils.jl")
 include("storyline_utils.jl")
 
-RESOURCE_MAP = Dict{String,Any}()
-NODE_MAP = Dict{String,Any}()
-LINK_MAP = Dict{String,Any}()
-EXTDATA_MAP = Dict{String,Any}()
-EMISSIONSDATA_MAP = Dict{String,Any}()
-STORAGEBEHAVIOR_MAP = Dict{String,Any}()
-STORAGEPARAMETERS_MAP = Dict{String,Any}()
-ELEMENT_MAP = Dict{String,Type{<:EMB.AbstractElement}}()
-ELEMENTDESC_MAP = Dict{String,Any}()
+const RESOURCE_MAP = Dict{String,Any}()
+const NODE_MAP = Dict{String,Any}()
+const LINK_MAP = Dict{String,Any}()
+const EXTDATA_MAP = Dict{String,Any}()
+const EMISSIONSDATA_MAP = Dict{String,Any}()
+const STORAGEBEHAVIOR_MAP = Dict{String,Any}()
+const STORAGEPARAMETERS_MAP = Dict{String,Any}()
+const ELEMENT_MAP = Dict{String,Type{<:EMB.AbstractElement}}()
+const ELEMENTDESC_MAP = Dict{String,Any}()
 
 function __init__()
     RESOURCE_MAP["ResourceCarrier"] = ResourceCarrier

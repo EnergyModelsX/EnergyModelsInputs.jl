@@ -8,6 +8,8 @@
 * Methods for `create_case` dispatching on the removed case descriptions must dispatch on `CaseData{ElementCaseDesc}` or be replaced by methods for `create_elements`.
 * Moved `ELEMENT_MAP` from the `EnergyModelsRecedingHorizon` extension to the base package, which maps the field `element` of future values to `AbstractElement` supertypes, and removed `ELEMENT_FUN_MAP` and the string `TransmissionMode`.
 * The functions `create_future_values` and `create_single_future_value` receive the vector of all element vectors instead of the nodes, and `create_stor_val_cuts` no longer receives the future value data.
+* Declared all mappings of type strings as `const`, so that they can still be extended, but no longer be reassigned.
+* Replaced the mapping `INVMODEFIELDS_MAP` of the `EnergyModelsInvestments` extension by the function `inv_mode_fields`, so that a new investment mode requires a method instead of an entry.
 
 ### Enhancements
 
@@ -26,6 +28,10 @@
 * Added the how-to page *Add element collections*.
 * Split the page of the internal functions into pages for reading, element descriptions, and writing.
 * Documented `create_stor_val_cuts` and removed an empty section of the internal methods of the `EnergyModelsRecedingHorizon` extension.
+
+### Additional updates
+
+* Removed the dependency on `Distances`, as the haversine distance between areas is calculated by a local function.
 
 ## Version 0.8.5 (2026-11-30)
 

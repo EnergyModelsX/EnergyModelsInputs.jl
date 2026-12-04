@@ -31,9 +31,7 @@ osl_trd = filter(l -> (l.from == Oslo) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)
 osl_bgo = filter(l -> (l.from == Oslo) && (l.to == Bergen), ℒᵗʳᵃⁿˢ)[1]
 bgo_trd = filter(l -> (l.from == Bergen) && (l.to == Trondheim), ℒᵗʳᵃⁿˢ)[1]
 
-dist_bgo_trd = EMInp.Distances.haversine(
-    (Bergen.lon, Bergen.lat), (Trondheim.lon, Trondheim.lat), 6372.8,
-)
+dist_bgo_trd = EMGExt.haversine(Bergen, Trondheim)
 
 @testset "SingleInvData" begin
     # NoStartInvData, ContinuousInvestment, UnlimitedLife

@@ -103,13 +103,7 @@ function EMInp.create_elements(
         # Calculate the distance between the areas
         area_from = match_area(corr_data["from"], 𝒜)
         area_to = match_area(corr_data["to"], 𝒜)
-        earth_radius = 6372.8
-        dist = haversine(
-            (area_from.lon, area_from.lat),
-            (area_to.lon, area_to.lat),
-            earth_radius,
-        )
-        dist = round(dist; digits=4)
+        dist = round(haversine(area_from, area_to); digits=4)
 
         # Create the transmission modes of the corridors
         ℳ = TransmissionMode[]

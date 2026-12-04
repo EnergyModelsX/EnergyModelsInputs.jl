@@ -51,6 +51,29 @@ function get_inv_mode(element_data::Dict, str)
 end
 
 """
+    inv_mode_fields(::Type{BinaryInvestment})
+    inv_mode_fields(::Type{DiscreteInvestment})
+    inv_mode_fields(::Type{ContinuousInvestment})
+    inv_mode_fields(::Type{SemiContinuousInvestment})
+    inv_mode_fields(::Type{FixedInvestment})
+    inv_mode_fields(::Type{SemiContinuousOffsetInvestment})
+
+Returns the fields of an investment mode in the input files, *e.g.*, `invest_capacity_add`
+for a [`BinaryInvestment`](@extref EnergyModelsInvestments.BinaryInvestment). The string
+`capacity` in the field names is replaced by the capacity of the investment data in
+[`get_inv_data`](@ref).
+"""
+inv_mode_fields(::Type{BinaryInvestment}) = ["invest_capacity_add"]
+inv_mode_fields(::Type{DiscreteInvestment}) = ["invest_capacity_increment"]
+inv_mode_fields(::Type{ContinuousInvestment}) =
+    ["invest_capacity_min_add", "invest_capacity_max_add"]
+inv_mode_fields(::Type{SemiContinuousInvestment}) =
+    ["invest_capacity_min_add", "invest_capacity_max_add"]
+inv_mode_fields(::Type{FixedInvestment}) = ["invest_capacity_add"]
+inv_mode_fields(::Type{SemiContinuousOffsetInvestment}) =
+    ["invest_capacity_min_add", "invest_capacity_max_add", "invest_capacity_CAPEX_offset"]
+
+"""
     get_CAPEX(element_data::Dict, str)
 
 Returns the CAPEX value for a given capacity `str` of an element described through

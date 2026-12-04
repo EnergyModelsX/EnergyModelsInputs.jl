@@ -18,9 +18,8 @@ include(joinpath("create_input_functions", "utils.jl"))
 include("functions.jl")
 include("utils.jl")
 
-INVTYPE_MAP = Dict{Union{Nothing,String},Any}()
-INVMODEFIELDS_MAP = Dict{Union{Nothing,Any},Array{String}}()
-LIFEMODE_MAP = Dict{Union{Nothing,String},Any}()
+const INVTYPE_MAP = Dict{Union{Nothing,String},Any}()
+const LIFEMODE_MAP = Dict{Union{Nothing,String},Any}()
 
 function __init__()
     EMInp.EXTDATA_MAP["InvestmentData"] = SingleInvData
@@ -33,18 +32,6 @@ function __init__()
     INVTYPE_MAP["SemiContinuous"] = SemiContinuousInvestment
     INVTYPE_MAP["Fixed"] = FixedInvestment
     INVTYPE_MAP["SemiContinuousOffset"] = SemiContinuousOffsetInvestment
-    INVMODEFIELDS_MAP[BinaryInvestment] = ["invest_capacity_add"]
-    INVMODEFIELDS_MAP[DiscreteInvestment] = ["invest_capacity_increment"]
-    INVMODEFIELDS_MAP[ContinuousInvestment] =
-        ["invest_capacity_min_add", "invest_capacity_max_add"]
-    INVMODEFIELDS_MAP[SemiContinuousInvestment] =
-        ["invest_capacity_min_add", "invest_capacity_max_add"]
-    INVMODEFIELDS_MAP[FixedInvestment] = ["invest_capacity_add"]
-    INVMODEFIELDS_MAP[SemiContinuousOffsetInvestment] = [
-        "invest_capacity_min_add",
-        "invest_capacity_max_add",
-        "invest_capacity_CAPEX_offset",
-    ]
     LIFEMODE_MAP[nothing] = UnlimitedLife
     LIFEMODE_MAP[""] = UnlimitedLife
     LIFEMODE_MAP["Unlimited"] = UnlimitedLife

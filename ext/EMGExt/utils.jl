@@ -42,6 +42,21 @@ Returns the function `get_areas` that extracts the areas from a `Case`.
 EMInp.element_accessor(::Type{<:Area}) = get_areas
 
 """
+    haversine(area_from::Area, area_to::Area; radius::Real=6372.8)
+
+Returns the haversine distance between the areas `area_from` and `area_to` on a sphere with
+the given `radius` in km. The coordinates are taken from the fields `lat` and `lon` of the
+areas, so that their order cannot be mixed up.
+"""
+function haversine(area_from::Area, area_to::Area; radius::Real=6372.8)
+    φ_from, φ_to = deg2rad(area_from.lat), deg2rad(area_to.lat)
+    Δφ = φ_to - φ_from
+    Δλ = deg2rad(area_to.lon - area_from.lon)
+    h = sin(Δφ / 2)^2 + cos(φ_from) * cos(φ_to) * sin(Δλ / 2)^2
+    return 2 * radius * asin(min(√h, one(h)))
+end
+
+"""
     get_distance_factor(mode_data::Dict, dist::Float64)
 
 Returns the distance factor for a given mode and distance.
