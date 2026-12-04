@@ -109,7 +109,7 @@ function get_inv_data(
 
     # Create the investment mode and add it to the array
     inv_mode_opt = []
-    for field ∈ INVMODEFIELDS_MAP[inv_mode]
+    for field ∈ inv_mode_fields(inv_mode)
         value = get_field(element_data, field, nothing, str)
         if !isnothing(value)
             append!(inv_mode_opt, [time_profile(value, 𝒯, dir_data)])
