@@ -17,8 +17,8 @@ create_input_files(case, model, folder)
     Other elements, *e.g.*, future values, are not written and result in a warning.
 
 Some optional keyword arguments can be adjusted.
-By default, the function writes the `OperationalProfile`s within a `StrategicProfile` to .csv-files if they have more than 10 elements.
-A plain `OperationalProfile` and other nested profiles are always written to .csv-files.
+By default, the function writes profiles with at most two levels as *[profile dictionaries](@ref man-format-dict)* if none of their arrays has more than 10 elements.
+Other profiles are written to .csv-files, while a `StrategicProfile` of `FixedProfile`s is always written as array.
 The threshold can be adjusted to, say, 20, as follows:
 
 ```julia

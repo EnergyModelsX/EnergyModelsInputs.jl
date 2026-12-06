@@ -127,7 +127,7 @@ The following kinds are used:
 
 | Kind | Accepted YAML value | Resulting Julia value |
 | :--- | :--- | :--- |
-| `profile` | A number, an array of numbers, an array of arrays of numbers, or a string | A `TimeProfile` as described below |
+| `profile` | A number, an array of numbers, a dictionary with the keys `type` and `values`, or a string | A `TimeProfile` as described below |
 | `number` | A single number | A `Real` |
 | `integer` | A single integer | An `Int` |
 | `bool` | `true` or `false` | A `Bool` |
@@ -148,11 +148,12 @@ A `profile` is converted to a `TimeProfile` depending on the provided YAML value
 
 - A number results in a `FixedProfile` with the same value in all periods.
 - An array of numbers results in a `StrategicProfile` with one value for each strategic period.
-- An array of arrays of numbers results in a `StrategicProfile` of `OperationalProfile`s with one inner array for each strategic period.
+- A dictionary with the keys `type` and `values` results in the profile given by `type`, as outlined in the Section *[Profile dictionaries](@ref man-format-dict)*.
 - A string is interpreted as the path to a CSV file as outlined in the Section *[CSV files](@ref man-format-csv)*.
 - An empty value (`null`) results in a `FixedProfile` with the value 0.
 
-All profiles must correspond to the time structure of the case, that is, an array must have one value for each strategic period and an inner array one value for each operational period.
+All profiles must correspond to the time structure of the case, that is, an array must have one value for each strategic period.
+An array of arrays is not supported and results in an error.
 A CSV file with several values for the operational periods requires the column `op` or `part`, otherwise it results in an error.
 
 ### [Ids and dictionaries](@id fields-shared-kinds-id)

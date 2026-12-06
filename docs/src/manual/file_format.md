@@ -308,10 +308,41 @@ regions: deep # Deep replacement of data, only data at the given location is rep
 case: deep
 ```
 
+## [Profile dictionaries](@id man-format-dict)
+
+A profile can be given inline as a dictionary with the keys `type` and `values`.
+The `type` is one of `operational`, `partition`, `strategic`, `representative`, `scenario`, and `strategic_stochastic`.
+The `values` of the types `operational` and `partition` are an array of numbers.
+The `values` of the types `strategic`, `representative`, and `scenario` are an array whose entries are numbers or nested dictionaries.
+The `values` of the type `strategic_stochastic` are an array with an array for each strategic period, which holds the entries of its branches.
+
+```yaml
+techs:
+  demand_el:
+    capacity:                         # OperationalProfile
+      type: operational
+      values: [5, 6, 7, 6]
+  source_el:
+    capacity:                         # StrategicProfile of RepresentativeProfiles
+      type: strategic
+      values:
+        - {type: representative, values: [10, 12]}
+        - 8                           # FixedProfile in the second strategic period
+        - type: representative
+          values:
+            - {type: operational, values: [5, 6, 7]}
+            - 9                       # FixedProfile in the second representative period
+```
+
+A number within `values` results in a `FixedProfile` for the respective period.
+Nested dictionaries must follow the levels of the time structure: `strategic` or `strategic_stochastic`, `representative`, `scenario`, and `operational` or `partition`.
+Levels can be skipped, *e.g.*, an `operational` profile within a `strategic` profile.
+A profile cannot contain both the types `operational` and `partition`.
+
 ## [CSV files](@id man-format-csv)
 
 The package can handle references to CSV files.
-At the lowest level, data can be given as single values, arrays or strings.
+At the lowest level, data can be given as single values, arrays, dictionaries, or strings.
 In the case of strings, it will assume it is a path and looks for a csv file at the given location.
 
 !!! note "Relative path"

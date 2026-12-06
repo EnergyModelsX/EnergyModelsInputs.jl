@@ -68,7 +68,7 @@ The id of a transmission mode in the created case is given by `<from>_<to>-<name
     Some fields of a `TransmissionMode` depend in practice on the distance between the two areas of the corridor.
     While `EnergyModelsGeography` does not include the distance in the calculation of these fields, `EnergyModelsInputs` allows you to specify whether the provided values are absolute or relative to the distance.
     The affected fields are the `loss` as well as the investment fields `invest_capacity_CAPEX` and `invest_capacity_CAPEX_offset`, as outlined for `EnergyModelsInvestments` in the Section *[Investment data for single capacities](@ref fields-emi-invdata-single)*.
-    The affected fields cannot be provided as a string pointing to a CSV file, as they are multiplied with the distance factor.
+    The affected fields cannot be provided as a dictionary or as a string pointing to a CSV file, as they are multiplied with the distance factor.
     The following fields control the calculation and can be added to all transmission mode types:
 
     | Field | Parameter | Description |
