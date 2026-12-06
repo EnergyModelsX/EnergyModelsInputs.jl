@@ -1,18 +1,27 @@
 # Testset for testing that the time profiles are correctly created
 @testset "Time profiles" begin
     dir_src = joinpath(pkgdir(EMInp), "test", "data", "utils")
+    prof_dict(type, vals) = Dict("type" => type, "values" => vals)
 
     # OperationalProfile
     function test_op(ts)
         tp_read = time_profile("t_op.csv", ts, dir_src)
+        tp_dict = time_profile(prof_dict("operational", [1, 2, 3, 4]), ts, "")
         tp_hard = OperationalProfile([1, 2, 3, 4])
         @test isa(tp_read, OperationalProfile{Int64})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(tp_dict, OperationalProfile{Int64})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # StrategicProfile{OperationalProfile}
     function test_spop(ts)
         tp_read = time_profile("t_spop.csv", ts, dir_src)
+        prof = prof_dict(
+            "strategic",
+            [prof_dict("operational", [10sp + op for op ∈ 1:4]) for sp ∈ 1:4],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             OperationalProfile([11, 12, 13, 14]),
             OperationalProfile([21, 22, 23, 24]),
@@ -21,33 +30,50 @@
         ])
         @test isa(tp_read, StrategicProfile{Int64,OperationalProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(tp_dict, StrategicProfile{Int64,OperationalProfile{Int64}})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # ScenarioProfile{FixedProfile}
     function test_scp(ts)
         tp_read = time_profile("t_scp.csv", ts, dir_src)
+        tp_dict = time_profile(prof_dict("scenario", [1, 2]), ts, "")
         tp_hard = ScenarioProfile([
             FixedProfile(1),
             FixedProfile(2),
         ])
         @test isa(tp_read, ScenarioProfile{Int64,FixedProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(tp_dict, ScenarioProfile{Int64,FixedProfile{Int64}})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # ScenarioProfile{OperationalProfile}
     function test_scpop(ts)
         tp_read = time_profile("t_scpop.csv", ts, dir_src)
+        prof = prof_dict(
+            "scenario",
+            [prof_dict("operational", [10scp + op for op ∈ 1:4]) for scp ∈ 1:2],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = ScenarioProfile([
             OperationalProfile([11, 12, 13, 14]),
             OperationalProfile([21, 22, 23, 24]),
         ])
         @test isa(tp_read, ScenarioProfile{Int64,OperationalProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(tp_dict, ScenarioProfile{Int64,OperationalProfile{Int64}})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # StrategicProfile{ScenarioProfile{FixedProfile}}
     function test_spscp(ts)
         tp_read = time_profile("t_spscp.csv", ts, dir_src)
+        prof = prof_dict(
+            "strategic",
+            [prof_dict("scenario", [10sp + scp for scp ∈ 1:2]) for sp ∈ 1:4],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             ScenarioProfile([FixedProfile(11), FixedProfile(12)]),
             ScenarioProfile([FixedProfile(21), FixedProfile(22)]),
@@ -59,11 +85,28 @@
             StrategicProfile{Int64,ScenarioProfile{Int64,FixedProfile{Int64}}},
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(
+            tp_dict,
+            StrategicProfile{Int64,ScenarioProfile{Int64,FixedProfile{Int64}}},
+        )
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # StrategicProfile{ScenarioProfile{FixedProfile}}
     function test_spscpop(ts)
         tp_read = time_profile("t_spscpop.csv", ts, dir_src)
+        prof = prof_dict(
+            "strategic",
+            [
+                prof_dict(
+                    "scenario",
+                    [
+                        prof_dict("operational", [100sp + 10scp + op for op ∈ 1:3])
+                    for scp ∈ 1:2],
+                )
+            for sp ∈ 1:4],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             ScenarioProfile([
                 OperationalProfile([111, 112, 113]),
@@ -87,33 +130,53 @@
             StrategicProfile{Int64,ScenarioProfile{Int64,OperationalProfile{Int64}}},
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(
+            tp_dict,
+            StrategicProfile{Int64,ScenarioProfile{Int64,OperationalProfile{Int64}}},
+        )
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # RepresentativeProfile{FixedProfile}
     function test_rp(ts)
         tp_read = time_profile("t_rp.csv", ts, dir_src)
+        tp_dict = time_profile(prof_dict("representative", [1, 2]), ts, "")
         tp_hard = RepresentativeProfile([
             FixedProfile(1),
             FixedProfile(2),
         ])
         @test isa(tp_read, RepresentativeProfile{Int64,FixedProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(tp_dict, RepresentativeProfile{Int64,FixedProfile{Int64}})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # RepresentativeProfile{OperationalProfile}
     function test_rpop(ts)
         tp_read = time_profile("t_rpop.csv", ts, dir_src)
+        prof = prof_dict(
+            "representative",
+            [prof_dict("operational", [10rp + op for op ∈ 1:4]) for rp ∈ 1:2],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = RepresentativeProfile([
             OperationalProfile([11, 12, 13, 14]),
             OperationalProfile([21, 22, 23, 24]),
         ])
         @test isa(tp_read, RepresentativeProfile{Int64,OperationalProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(tp_dict, RepresentativeProfile{Int64,OperationalProfile{Int64}})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # StrategicProfile{RepresentativeProfile{FixedProfile}}
     function test_sprp(ts)
         tp_read = time_profile("t_sprp.csv", ts, dir_src)
+        prof = prof_dict(
+            "strategic",
+            [prof_dict("representative", [10sp + rp for rp ∈ 1:2]) for sp ∈ 1:4],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             RepresentativeProfile([FixedProfile(11), FixedProfile(12)]),
             RepresentativeProfile([FixedProfile(21), FixedProfile(22)]),
@@ -125,11 +188,28 @@
             StrategicProfile{Int64,RepresentativeProfile{Int64,FixedProfile{Int64}}},
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(
+            tp_dict,
+            StrategicProfile{Int64,RepresentativeProfile{Int64,FixedProfile{Int64}}},
+        )
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # StrategicProfile{RepresentativeProfile{FixedProfile}}
     function test_sprpop(ts)
         tp_read = time_profile("t_sprpop.csv", ts, dir_src)
+        prof = prof_dict(
+            "strategic",
+            [
+                prof_dict(
+                    "representative",
+                    [
+                        prof_dict("operational", [100sp + 10rp + op for op ∈ 1:4])
+                    for rp ∈ 1:2],
+                )
+            for sp ∈ 1:4],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             RepresentativeProfile([
                 OperationalProfile([111, 112, 113, 114]),
@@ -153,11 +233,28 @@
             StrategicProfile{Int64,RepresentativeProfile{Int64,OperationalProfile{Int64}}},
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(
+            tp_dict,
+            StrategicProfile{Int64,RepresentativeProfile{Int64,OperationalProfile{Int64}}},
+        )
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # StrategicProfile{RepresentativeProfile{ScenarioProfile{FixedProfile}}}
     function test_sprpscp(ts)
         tp_read = time_profile("t_sprpscp.csv", ts, dir_src)
+        prof = prof_dict(
+            "strategic",
+            [
+                prof_dict(
+                    "representative",
+                    [
+                        prof_dict("scenario", [100sp + 10rp + scp for scp ∈ 1:2])
+                    for rp ∈ 1:2],
+                )
+            for sp ∈ 1:4],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             RepresentativeProfile([
                 ScenarioProfile([FixedProfile(111), FixedProfile(112)]),
@@ -184,11 +281,39 @@
             },
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(
+            tp_dict,
+            StrategicProfile{
+                Int64,
+                RepresentativeProfile{Int64,ScenarioProfile{Int64,FixedProfile{Int64}}},
+            },
+        )
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # StrategicProfile{RepresentativeProfile{ScenarioProfile{OperationalProfile}}}
     function test_sprpscpop(ts)
         tp_read = time_profile("t_sprpscpop.csv", ts, dir_src)
+        prof = prof_dict(
+            "strategic",
+            [
+                prof_dict(
+                    "representative",
+                    [
+                        prof_dict(
+                            "scenario",
+                            [
+                                prof_dict(
+                                    "operational",
+                                    [1000sp + 100rp + 10scp + op for op ∈ 1:4],
+                                )
+                            for scp ∈ 1:2],
+                        )
+                    for rp ∈ 1:2],
+                )
+            for sp ∈ 1:4],
+        )
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             RepresentativeProfile([
                 ScenarioProfile([
@@ -242,11 +367,43 @@
             },
         )
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(
+            tp_dict,
+            StrategicProfile{
+                Int64,
+                RepresentativeProfile{
+                    Int64,
+                    ScenarioProfile{Int64,OperationalProfile{Int64}},
+                },
+            },
+        )
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
     end
 
     # Mixed time profile structure
     function test_mixed(ts)
         tp_read = time_profile("t_mixed.csv", ts, dir_src)
+        prof = prof_dict("strategic", [
+            prof_dict("representative", [
+                prof_dict("scenario", [
+                    1111,
+                    prof_dict("operational", [1121, 1122, 1123, 1124]),
+                ]),
+                prof_dict("operational", [1211, 1212, 1213, 1214]),
+            ]),
+            prof_dict("scenario", [
+                prof_dict("operational", [2111, 2112, 2113, 2114]),
+                prof_dict("operational", [2121, 2122, 2123, 2124]),
+            ]),
+            [
+                prof_dict("representative", [
+                    prof_dict("scenario", [
+                        prof_dict("operational", [1000sp + 100rp + 10scp + i for i ∈ 1:4])
+                    for scp ∈ 1:2])
+                for rp ∈ 1:2])
+            for sp ∈ 3:4]...,
+        ])
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             RepresentativeProfile([
                 ScenarioProfile([
@@ -282,6 +439,8 @@
         ])
         @test isa(tp_read, StrategicProfile{Int64, TimeProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(tp_dict, StrategicProfile{Int64, TimeProfile{Int64}})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
 
 
         EMInp.profile_to_csv(tp_hard, "t_test.csv", ["#"])
@@ -294,6 +453,27 @@
     # Partition time profile structure
     function test_part(ts)
         tp_read = time_profile("t_part.csv", ts, dir_src)
+        prof = prof_dict("strategic", [
+            prof_dict("representative", [
+                prof_dict("scenario", [
+                    1111,
+                    prof_dict("partition", [1121, 1122]),
+                ]),
+                prof_dict("partition", [1211, 1212]),
+            ]),
+            prof_dict("scenario", [
+                prof_dict("partition", [2111, 2112]),
+                prof_dict("partition", [2121, 2122]),
+            ]),
+            [
+                prof_dict("representative", [
+                    prof_dict("scenario", [
+                        prof_dict("partition", [1000sp + 100rp + 10scp + i for i ∈ 1:2])
+                    for scp ∈ 1:2])
+                for rp ∈ 1:2])
+            for sp ∈ 3:4]...,
+        ])
+        tp_dict = time_profile(prof, ts, "")
         tp_hard = StrategicProfile([
             RepresentativeProfile([
                 ScenarioProfile([
@@ -335,6 +515,8 @@
         ])
         @test isa(tp_read, StrategicProfile{Int64, TimeProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ partition_duration(ts, part_prof))
+        @test isa(tp_dict, StrategicProfile{Int64, TimeProfile{Int64}})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ partition_duration(ts, part_prof))
 
         EMInp.profile_to_csv(tp_hard, "t_test.csv", ["#"])
         tp_write = time_profile("t_test.csv", ts, "")
@@ -346,6 +528,13 @@
     # StrategicStochasticProfile{OperationalProfile}
     function test_tree(ts)
         tp_read = time_profile("t_strat_tree.csv", ts, dir_src)
+        prof = prof_dict(
+            "strategic_stochastic",
+            [
+                [prof_dict("operational", [100sp + 10br + op for op ∈ 1:4]) for br ∈ 1:n_br]
+            for (sp, n_br) ∈ enumerate([1, 2, 4, 4])],
+        )
+        tp_dict = time_profile(prof, ts, "")
         op = OperationalProfile([11, 12, 13, 14])
         tp_hard = StrategicStochasticProfile([
             [op+100],
@@ -355,6 +544,8 @@
         ])
         @test isa(tp_read, StrategicStochasticProfile{Int64, OperationalProfile{Int64}})
         @test all(tp_read[t] == tp_hard[t] for t ∈ ts)
+        @test isa(tp_dict, StrategicStochasticProfile{Int64, OperationalProfile{Int64}})
+        @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
 
         EMInp.profile_to_csv(tp_hard, "t_test.csv", ["#"])
         tp_write = time_profile("t_test.csv", ts, "")
@@ -423,6 +614,89 @@
     test_op(ts)
     test_spop(ts)
     test_tree(ts)
+
+    # Profile with numbers on different levels in the YAML syntax
+    # - time_profile(x::AbstractDict, ts::TimeStructure, _::String)
+    ts = TwoLevel(3, 1, RepresentativePeriods(2, 8760, SimpleTimes(3, 1)))
+    prof = YAML.load("""
+        type: strategic
+        values:
+          - {type: representative, values: [10, 12]}
+          - 8
+          - type: representative
+            values:
+              - {type: operational, values: [5, 6, 7]}
+              - 9
+        """)
+    tp_dict = time_profile(prof, ts, "")
+    tp_hard = StrategicProfile([
+        RepresentativeProfile([FixedProfile(10), FixedProfile(12)]),
+        FixedProfile(8),
+        RepresentativeProfile([OperationalProfile([5, 6, 7]), FixedProfile(9)]),
+    ])
+    @test all(tp_dict[t] == tp_hard[t] for t ∈ ts)
+
+    # Integer and float values result in a profile of floats
+    # - EMInp._time_profile(T::Type{<:Union{OperationalProfile,PartitionProfile}}, vals::AbstractVector{<:Real}, ts::SimpleTimes)
+    ts = SimpleTimes(2, 1)
+    prof = YAML.load("{type: operational, values: [1, 2.5]}")
+    @test isa(time_profile(prof, ts, ""), OperationalProfile{Float64})
+
+    # Missing keys and invalid types result in an error
+    # - EMInp._time_profile(x::AbstractDict, ts::TimeStructure)
+    ts = TwoLevel(2, 1, SimpleTimes(4, 1))
+    msg = "A profile requires the keys `type` and `values`."
+    @test_throws ArgumentError(msg) time_profile(Dict("type" => "operational"), ts, "")
+    @test_throws ArgumentError(msg) time_profile(Dict("values" => [1, 2]), ts, "")
+    msg =
+        "The profile type `operation` is not valid. The valid types are `operational`, " *
+        "`partition`, `representative`, `scenario`, `strategic`, `strategic_stochastic`."
+    @test_throws ArgumentError(msg) time_profile(prof_dict("operation", [1, 2]), ts, "")
+
+    # A type missing in the time structure and a wrong order of nested profiles result in an
+    # error
+    # - EMInp._time_profile(T::Type{<:TimeProfile}, vals, ts::SimpleTimes)
+    msg_order =
+        " does not fit the time structure. Nested profiles must follow the order of the " *
+        "time structure: `strategic` or `strategic_stochastic`, `representative`, " *
+        "`scenario`, and `operational` or `partition`."
+    msg = "The profile type `representative`" * msg_order
+    prof = prof_dict("representative", [1, 2])
+    @test_throws ArgumentError(msg) time_profile(prof, ts, "")
+    ts = TwoLevel(2, 1, RepresentativePeriods(2, 8760, SimpleTimes(4, 1)))
+    msg = "The profile type `strategic`" * msg_order
+    prof = prof_dict("representative", [prof_dict("strategic", [1, 2]), 3])
+    @test_throws ArgumentError(msg) time_profile(prof, ts, "")
+
+    # Values of operational and partition profiles that are not numbers result in an error
+    # - EMInp._time_profile(T::Type{<:Union{OperationalProfile,PartitionProfile}}, vals, ts::SimpleTimes)
+    msg = "The `values` of a profile of type `operational` must be numbers."
+    prof = prof_dict("operational", [1, prof_dict("operational", [2, 3])])
+    @test_throws ArgumentError(msg) time_profile(prof, ts, "")
+
+    # Entries of nested profiles that are neither numbers nor profiles result in an error
+    # - EMInp._time_profile(x::Union{AbstractString,AbstractVector,Nothing}, ::TimeStructure)
+    msg = "The entry `2` of a profile is neither a number nor a profile."
+    @test_throws ArgumentError(msg) time_profile(prof_dict("strategic", [1, "2"]), ts, "")
+    ts = TwoLevelTree(1, [2, 2, 1], SimpleTimes(4, 1))
+
+    # Operational and partition profiles within one profile result in an error
+    # - time_profile(x::AbstractDict, ts::TimeStructure, _::String)
+    msg =
+        "The profile `{type: strategic, ...}` contains both the types `operational` and " *
+        "`partition`. Please use only one of them."
+    prof = prof_dict(
+        "strategic",
+        [prof_dict("operational", [1, 2]), prof_dict("partition", [3, 4])],
+    )
+    @test_throws ArgumentError(msg) time_profile(prof, ts, "")
+
+    # An array of arrays results in an error
+    # - time_profile(x::Vector{<:Vector}, ts::TimeStructure, _::String)
+    msg =
+        "An array of arrays is not supported as profile. Please use a profile with the " *
+        "keys `type` and `values` or a CSV file instead."
+    @test_throws ArgumentError(msg) time_profile([[1, 2], [3, 4]], ts, "")
 
     # Several values without the column `op` or `part` result in an error
     # - EMInp._time_profile(df::DataFrame, ts::SimpleTimes)
@@ -591,7 +865,6 @@ end
     vals = EMInp.extract_values(prof, misc)
     @test vals == [[1, 2], [3, 4]]
     ts = TwoLevel(2, 1, SimpleTimes(2, 1))
-    @test all(time_profile(vals, ts, "")[t] == prof[t] for t ∈ ts)
 
     # Strategic profiles of fixed profiles are written inline
     # - EMInp.extract_values(profile::TimeProfile, misc::Dict)

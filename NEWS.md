@@ -16,6 +16,7 @@
 * A CSV file with several values but without the column `op` or `part` and a missing CAPEX, maximum installed capacity, field of the investment mode, or lifetime of investment data result in an `ArgumentError` instead of a warning or a value of 0.
 * Removed the internal functions `get_CAPEX`, `get_max_inst`, `get_initial_cap`, and `get_lifetime` of the `EnergyModelsInvestments` extension, as `get_field` reads the fields directly and throws an `ArgumentError` for missing required fields.
 * Moved the extensions for `EnergyModelsCO2`, `EnergyModelsHeat`, `EnergyModelsHydrogen`, `EnergyModelsRecedingHorizon`, and `EnergyModelsRenewableProducers` into these packages as extension `EMInpExt`, accessed with `Base.get_extension(<Package>, :EMInpExt)`.
+* Removed arrays of arrays as profiles (`StrategicProfile`s of `OperationalProfile`s); they result in an `ArgumentError` and are given as a profile with the keys `type` and `values` or as a CSV file instead.
 
 ### Enhancements
 
@@ -26,6 +27,7 @@
 * A subtype of `Availability`, `Source`, `NetworkNode`, or `Storage` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
 * Added the constructor `CaseData(𝒯, 𝒫, modeltype; data_path, case, storyline)` with an empty case description, so that tests of extensions can create the case data for, *e.g.*, `create_single_node`.
 * Added the method `get_stor_params(capacity, node_data, dir_data, 𝒯, storyline)`, which reads the storage parameter type from the field `<capacity>_parameters_type`, so that readers of storage nodes in extensions require a single call per capacity.
+* Profiles of all types can be given inline as a dictionary with the keys `type` (*e.g.*, `partition` or `strategic`) and `values`, nested following the levels of the time structure, and are read like a CSV file.
 
 ### Bug fixes
 

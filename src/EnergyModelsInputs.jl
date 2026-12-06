@@ -44,6 +44,14 @@ const STORAGEBEHAVIOR_MAP = Dict{String,Any}()
 const STORAGEPARAMETERS_MAP = Dict{String,Any}()
 const ELEMENT_MAP = Dict{String,Type{<:EMB.AbstractElement}}()
 const ELEMENTDESC_MAP = Dict{String,Any}()
+const PROFILE_MAP = Dict{String,Type{<:TimeProfile}}(
+    "operational" => OperationalProfile,
+    "partition" => PartitionProfile,
+    "strategic" => StrategicProfile,
+    "representative" => RepresentativeProfile,
+    "scenario" => ScenarioProfile,
+    "strategic_stochastic" => StrategicStochasticProfile,
+)
 
 function __init__()
     RESOURCE_MAP["ResourceCarrier"] = ResourceCarrier

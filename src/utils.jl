@@ -46,10 +46,10 @@ function match_resource(p_id::AbstractString, 𝒫::Array{<:Resource})
 end
 
 """
-    time_profile(x::String, 𝒯::TimeStructure, dir_data::String)
+    time_profile(x::String, ts::TimeStructure, dir_data::String)
+    time_profile(x::AbstractDict, ts::TimeStructure, _::String)
     time_profile(x::Real, ts::TimeStructure, _::String)
     time_profile(x::Vector{<:Real}, ts::TimeStructure, _::String)
-    time_profile(x::Vector{Vector{T}}, ts::TimeStructure, _::String) where {T<:Real}
     time_profile(x::Nothing, ts::TimeStructure, _::String)
 
 Returns a `TimeProfile` for a given input. The type of the time profile is depending on the
@@ -76,10 +76,22 @@ type of the input `x`:
   - **`scp`**: The `TimeProfile` has variations in operational scenarios.
   - **`part`**: The `TimeProfile` has variations in partitions of operational periods.
   - **`op`**: The `TimeProfile` has variations in operational periods.
+- **`x::AbstractDict`**:
+  A profile with the keys `type` and `values`, read like a CSV file.
+
+  The types and their `values` are:
+  - **`operational`**, **`partition`**: An array of numbers.
+  - **`strategic`**, **`representative`**, **`scenario`**: An array of numbers or nested
+    profiles.
+  - **`strategic_stochastic`**: One array per strategic period with the values of its
+    branches (numbers or nested profiles).
+
+  Nested profiles follow the order of the time structure: `strategic` or
+  `strategic_stochastic`, `representative`, `scenario`, and `operational` or `partition`.
+  Levels may be skipped. `operational` and `partition` cannot be mixed in one profile. Other
+  input throws an `ArgumentError`.
 - **`x::Real`**: A `FixedProfile(x)`.
 - **`x::Vector{<:Real}`**: A `StrategicProfile(x)`.
-- **`x::Vector{Vector{T}}`**: A `StrategicProfile{OperationalProfile}` for the given input
-  in which the values of each operational profile is determined by the inner `Vector`.
 - **`x::Nothing`**: A `FixedProfile(0)`.
 """
 function time_profile(x::String, ts::TimeStructure, dir_data::String)
@@ -88,6 +100,27 @@ function time_profile(x::String, ts::TimeStructure, dir_data::String)
     sort!(df)
     return _time_profile(df, ts)
 end
+function time_profile(x::AbstractDict, ts::TimeStructure, _::String)
+    prof = _time_profile(x, ts)
+    if _has_type(x, "operational") && _has_type(x, "partition")
+        throw(
+            ArgumentError(
+                "The profile `{type: $(x["type"]), ...}` contains both the types " *
+                "`operational` and `partition`. Please use only one of them.",
+            ),
+        )
+    end
+    return prof
+end
+time_profile(x::Real, ts::TimeStructure, _::String) = FixedProfile(x)
+time_profile(x::Vector{<:Real}, ts::TimeStructure, _::String) = StrategicProfile(x)
+time_profile(x::Vector{<:Vector}, ts::TimeStructure, _::String) = throw(
+    ArgumentError(
+        "An array of arrays is not supported as profile. Please use a profile with the " *
+        "keys `type` and `values` or a CSV file instead.",
+    ),
+)
+time_profile(x::Nothing, ts::TimeStructure, _::String) = FixedProfile(0)
 
 filter_sp(df::DataFrame, sp::Int64) = filter(r -> r.sp == sp, df)
 filter_sp_branch(df::DataFrame, sp::Int64, branch::Int64) =
@@ -173,11 +206,88 @@ function _time_profile(df::DataFrame, ts::SimpleTimes)
     end
 end
 
-time_profile(x::Real, ts::TimeStructure, _::String) = FixedProfile(x)
-time_profile(x::Vector{<:Real}, ts::TimeStructure, _::String) = StrategicProfile(x)
-time_profile(x::Vector{Vector{T}}, ts::TimeStructure, _::String) where {T<:Real} =
-    StrategicProfile([OperationalProfile(y) for y ∈ x])
-time_profile(x::Nothing, ts::TimeStructure, _::String) = FixedProfile(0)
+function _time_profile(x::AbstractDict, ts::TimeStructure)
+    if !haskey(x, "type") || !haskey(x, "values")
+        throw(ArgumentError("A profile requires the keys `type` and `values`."))
+    end
+    if !haskey(PROFILE_MAP, x["type"])
+        valid = join(["`$(t)`" for t ∈ sort(collect(keys(PROFILE_MAP)))], ", ")
+        throw(
+            ArgumentError(
+                "The profile type `$(x["type"])` is not valid. The valid types are " *
+                "$(valid).",
+            ),
+        )
+    end
+    return _time_profile(PROFILE_MAP[x["type"]], x["values"], ts)
+end
+_time_profile(x::Real, ts::TimeStructure) = FixedProfile(x)
+_time_profile(x::Union{AbstractString,AbstractVector,Nothing}, ::TimeStructure) = throw(
+    ArgumentError("The entry `$(x)` of a profile is neither a number nor a profile."),
+)
+
+function _time_profile(T::Type{<:StrategicProfile}, vals, ts::TwoLevel)
+    return T([_time_profile(v, ts.operational[min(i, end)]) for (i, v) ∈ enumerate(vals)])
+end
+function _time_profile(T::Type{<:StrategicProfile}, vals, ts::TwoLevelTree)
+    sps = strategic_periods(first(strategic_scenarios(ts)))
+    return T([_time_profile(v, sps[min(i, end)].operational) for (i, v) ∈ enumerate(vals)])
+end
+function _time_profile(T::Type{<:StrategicStochasticProfile}, vals, ts::TwoLevelTree)
+    return T([
+        [
+            _time_profile(v, TS.get_strat_node(ts, sp, branch).operational)
+        for (branch, v) ∈ enumerate(branches)]
+    for (sp, branches) ∈ enumerate(vals)])
+end
+function _time_profile(T::Type{<:RepresentativeProfile}, vals, ts::RepresentativePeriods)
+    return T([_time_profile(v, ts.rep_periods[min(i, end)]) for (i, v) ∈ enumerate(vals)])
+end
+function _time_profile(T::Type{<:ScenarioProfile}, vals, ts::OperationalScenarios)
+    return T([_time_profile(v, ts.scenarios[min(i, end)]) for (i, v) ∈ enumerate(vals)])
+end
+function _time_profile(
+    T::Type{<:Union{OperationalProfile,PartitionProfile}},
+    vals::AbstractVector{<:Real},
+    ts::SimpleTimes,
+)
+    return T(collect(mapreduce(typeof, promote_type, vals), vals))
+end
+function _time_profile(
+    T::Type{<:Union{OperationalProfile,PartitionProfile}},
+    vals,
+    ts::SimpleTimes,
+)
+    throw(
+        ArgumentError(
+            "The `values` of a profile of type `$(_profile_type(T))` must be numbers.",
+        ),
+    )
+end
+_time_profile(T::Type{<:TimeProfile}, vals, ts::TwoLevel) =
+    _time_profile(T, vals, first(ts.operational))
+_time_profile(T::Type{<:TimeProfile}, vals, ts::TwoLevelTree) =
+    _time_profile(T, vals, ts.root.operational)
+_time_profile(T::Type{<:TimeProfile}, vals, ts::RepresentativePeriods) =
+    _time_profile(T, vals, first(ts.rep_periods))
+_time_profile(T::Type{<:TimeProfile}, vals, ts::OperationalScenarios) =
+    _time_profile(T, vals, first(ts.scenarios))
+function _time_profile(T::Type{<:TimeProfile}, vals, ts::SimpleTimes)
+    throw(
+        ArgumentError(
+            "The profile type `$(_profile_type(T))` does not fit the time structure. " *
+            "Nested profiles must follow the order of the time structure: `strategic` or " *
+            "`strategic_stochastic`, `representative`, `scenario`, and `operational` or " *
+            "`partition`.",
+        ),
+    )
+end
+
+_has_type(x::AbstractDict, type::String) = x["type"] == type || _has_type(x["values"], type)
+_has_type(x::AbstractVector, type::String) = any(v -> _has_type(v, type), x)
+_has_type(x, type::String) = false
+
+_profile_type(T::Type{<:TimeProfile}) = findfirst(t -> T <: t, PROFILE_MAP)
 
 """
     match_node(node_id::String, 𝒩::Vector{<:EMB.Node}; prefix::String="")
