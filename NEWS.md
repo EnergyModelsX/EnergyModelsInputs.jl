@@ -1,6 +1,6 @@
 # Release notes
 
-## Unversioned
+## Version 0.9.0 (2026-12-13)
 
 ### Breaking changes
 
