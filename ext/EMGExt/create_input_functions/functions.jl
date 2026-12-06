@@ -59,6 +59,7 @@ function EMInp.create_case_file(
         end
     end
     yaml_string = isempty(regions_dict) ? "" : YAML.write(regions_dict)
+    yaml_string = EMInp.unquote_merge_keys(yaml_string)
 
     # Add YAML anchors to be used in the case_geo.yml file
     yaml_string = EMInp.add_anchor_to_yaml_string(yaml_string, default_map)
@@ -71,7 +72,7 @@ function EMInp.create_case_file(
 
     case_base = EMInp._to_dict(case_system, misc; inv_default_map)
 
-    yaml_string = YAML.write(case_base)
+    yaml_string = EMInp.unquote_merge_keys(YAML.write(case_base))
     filename = joinpath(folder, casename * ".yml")
     @info "Writing $filename"
     open(filename, "w") do io

@@ -57,6 +57,7 @@ Other internal functions include
 
 ```@docs
 add_anchor_to_yaml_string
+unquote_merge_keys
 add_data!
 includes_area
 is_written(::Any)

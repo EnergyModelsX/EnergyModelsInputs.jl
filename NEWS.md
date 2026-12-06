@@ -29,6 +29,7 @@
 * Fixed the creation of areas without `techs`.
 * Fixed the resources of the availability node of an area that a transmission corridor names by its id.
 * Fixed the creation of areas whose id ends in a multibyte character.
+* Fixed the merge keys and the missing initial capacities of investment data in input files written by `create_input_files` with `YAML` 0.4.18 or later, so that the upper bound of the compat of `YAML` is removed.
 
 ### Documentation
 

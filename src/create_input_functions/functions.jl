@@ -231,7 +231,7 @@ function create_case_file(
     filename = joinpath(folder, casename * ".yml")
     case_base = _to_dict(case_system, misc; inv_default_map)
 
-    yaml_string = YAML.write(case_base)
+    yaml_string = unquote_merge_keys(YAML.write(case_base))
     @info "Writing $filename"
     open(filename, "w") do io
         write(io, add_empty_lines(yaml_string; level_threshold=1))

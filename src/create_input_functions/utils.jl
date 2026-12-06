@@ -486,6 +486,20 @@ function add_anchor_to_yaml_string(yaml_string::String, default_map::OrderedDict
 end
 
 """
+    unquote_merge_keys(yaml_string::String)
+
+Turns the quoted merge keys and aliases written by `YAML` 0.4.18 and later
+(`"<<": "*anchor"`) back into merge keys (`<<: *anchor`).
+The unquoted form of earlier versions is left unchanged.
+"""
+function unquote_merge_keys(yaml_string::String)
+    return replace(
+        yaml_string,
+        Regex("^(\\s*)\"?<<\"?: \"?\\*([^\"\\s]+)\"?\$", "m") => s"\1<<: *\2",
+    )
+end
+
+"""
     getfirst(f::Function, a::Vector)
 
 Return the first element of Vector `a` satisfying the requirement of Function `f`.
