@@ -98,34 +98,29 @@ function get_inv_data(
     inv_mode = get_inv_mode(element_data::Dict, str)
 
     # Create an array to be used for the creation of the investment data and push the
-    # CAPEX and maximum installed capacity
+    # required CAPEX and maximum installed capacity
     inv_data = []
-    append!(inv_data, [time_profile(get_CAPEX(element_data::Dict, str), 𝒯, dir_data)])
-    append!(inv_data, [time_profile(get_max_inst(element_data::Dict, str), 𝒯, dir_data)])
+    capex = get_field(element_data, "invest_capacity_CAPEX", str)
+    max_inst = get_field(element_data, "invest_capacity_max_installed", str)
+    append!(inv_data, [time_profile(capex, 𝒯, dir_data)])
+    append!(inv_data, [time_profile(max_inst, 𝒯, dir_data)])
 
     # Add the initial capacity to the node, if present
-    initial_cap = get_initial_cap(element_data::Dict, str)
+    initial_cap = get_field(element_data, "invest_capacity_initial", nothing, str)
     !isnothing(initial_cap) && append!(inv_data, [time_profile(initial_cap, 𝒯, dir_data)])
 
-    # Create the investment mode and add it to the array
+    # Create the investment mode from its required fields and add it to the array
     inv_mode_opt = []
     for field ∈ inv_mode_fields(inv_mode)
-        value = get_field(element_data, field, nothing, str)
-        if !isnothing(value)
-            append!(inv_mode_opt, [time_profile(value, 𝒯, dir_data)])
-        else
-            @warn(
-                "Missing field $(field) in one of your node with investment type " *
-                " $(string(inv_mode))",
-            )
-        end
+        value = get_field(element_data, field, str)
+        append!(inv_mode_opt, [time_profile(value, 𝒯, dir_data)])
     end
     append!(inv_data, [inv_mode(inv_mode_opt...)])
 
     # Create the lifetime mode and add it to the array
     if lifetime_mode != UnlimitedLife
-        lifetime = time_profile(get_lifetime(element_data::Dict, str), 𝒯, dir_data)
-        append!(inv_data, [lifetime_mode(lifetime)])
+        lifetime = get_field(element_data, "invest_capacity_lifetime", str)
+        append!(inv_data, [lifetime_mode(time_profile(lifetime, 𝒯, dir_data))])
     else
         append!(inv_data, [lifetime_mode()])
     end

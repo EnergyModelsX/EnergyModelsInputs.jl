@@ -85,7 +85,7 @@ The chosen investment mode determines which of the mode-specific fields are requ
 | [`Binary`](@extref EnergyModelsInvestments.BinaryInvestment) | yes | no | no | no | no |
 | [`Fixed`](@extref EnergyModelsInvestments.FixedInvestment) | yes | no | no | no | no |
 
-A missing required field results in a warning followed by an error when creating the investment mode.
+A missing required field results in an error.
 A field that is not required for the chosen investment mode is ignored.
 
 ### [Lifetime modes](@id fields-emi-invdata-life_mode)
@@ -124,8 +124,8 @@ The fields use `capacity` as `<cap>`.
 
 | Field | Parameter | Description |
 | :--- | :--- | :--- |
-| `invest_capacity_CAPEX` | `capex` | Capital expenditure per unit of added capacity in each strategic period. A missing field results in a warning and the value 0. **Kind:** `profile` with variations only over strategic periods. |
-| `invest_capacity_max_installed` | `max_inst` | Maximum installed capacity in each strategic period. A missing field results in a warning and the value 0. **Kind:** `profile` with variations only over strategic periods. **Restrictions:** not below the exogenous capacity, that is, `invest_capacity_initial` or the capacity field of the element, in all strategic periods. |
+| `invest_capacity_CAPEX` | `capex` | Capital expenditure per unit of added capacity in each strategic period. A missing field results in an error. **Kind:** `profile` with variations only over strategic periods. |
+| `invest_capacity_max_installed` | `max_inst` | Maximum installed capacity in each strategic period. A missing field results in an error. **Kind:** `profile` with variations only over strategic periods. **Restrictions:** not below the exogenous capacity, that is, `invest_capacity_initial` or the capacity field of the element, in all strategic periods. |
 | `invest_capacity_initial` | `initial` | Exogenous capacity of the element in each strategic period. **Kind:** `profile` with variations only over strategic periods. **Optional:** the capacity field of the element is used as exogenous capacity if the field is not provided. |
 | `invest_capacity_investment_mode` | `inv_mode` | Investment mode of the capacity given as the name of the composite type without the suffix `Investment`. The implemented strings are `Continuous`, `SemiContinuous`, `SemiContinuousOffset`, `Discrete`, `Binary`, and `Fixed`. **Kind:** `enum(INVTYPE_MAP)` **Optional:** `Continuous` is used if the field is not provided. |
 | `invest_capacity_min_add` | `min_add` | Minimum capacity addition in each strategic period. **Kind:** `profile` with variations only over strategic periods. **Restrictions:** not above `invest_capacity_max_add` in all strategic periods. **Required for:** `Continuous`, `SemiContinuous`, and `SemiContinuousOffset`. |
@@ -166,8 +166,8 @@ You only have to specify the fields for the capacities in which you want to incl
 
 | Field | Parameter | Description |
 | :--- | :--- | :--- |
-| `invest_<cap>_CAPEX` | `capex` | Capital expenditure per unit of added capacity `<cap>` in each strategic period. A missing field results in a warning and the value 0. **Kind:** `profile` with variations only over strategic periods. |
-| `invest_<cap>_max_installed` | `max_inst` | Maximum installed capacity `<cap>` in each strategic period. A missing field results in a warning and the value 0. **Kind:** `profile` with variations only over strategic periods. **Restrictions:** not below the exogenous capacity, that is, `invest_<cap>_initial` or the field `<cap>_capacity` of the node, in all strategic periods. |
+| `invest_<cap>_CAPEX` | `capex` | Capital expenditure per unit of added capacity `<cap>` in each strategic period. A missing field results in an error. **Kind:** `profile` with variations only over strategic periods. |
+| `invest_<cap>_max_installed` | `max_inst` | Maximum installed capacity `<cap>` in each strategic period. A missing field results in an error. **Kind:** `profile` with variations only over strategic periods. **Restrictions:** not below the exogenous capacity, that is, `invest_<cap>_initial` or the field `<cap>_capacity` of the node, in all strategic periods. |
 | `invest_<cap>_initial` | `initial` | Exogenous capacity `<cap>` of the node in each strategic period. **Kind:** `profile` with variations only over strategic periods. **Optional:** the field `<cap>_capacity` of the node is used as exogenous capacity if the field is not provided. |
 | `invest_<cap>_investment_mode` | `inv_mode` | Investment mode of the capacity `<cap>` given as the name of the composite type without the suffix `Investment`. The implemented strings are `Continuous`, `SemiContinuous`, `SemiContinuousOffset`, `Discrete`, `Binary`, and `Fixed`. **Kind:** `enum(INVTYPE_MAP)` **Optional:** `Continuous` is used if the field is not provided. |
 | `invest_<cap>_min_add` | `min_add` | Minimum addition of the capacity `<cap>` in each strategic period. **Kind:** `profile` with variations only over strategic periods. **Restrictions:** not above `invest_<cap>_max_add` in all strategic periods. **Required for:** `Continuous`, `SemiContinuous`, and `SemiContinuousOffset`. |
