@@ -280,16 +280,21 @@ end
 """
     extract_values(dict::Dict, misc::Dict)
     extract_values(profile::TimeProfile, misc::Dict)
+    extract_values(profile::StrategicProfile{T,FixedProfile{T}}, ::Dict) where {T}
     extract_values(profile::FixedProfile, ::Dict)
     extract_values(val::Any, ::Dict)
 
-Convert all entries of `dict` being of type `TimeProfile` to multidimensional arrays (or
-written to .csv-files if `max_length(profile) > misc[:profile_threshold]`), other values
-are left as is.
+Converts the input into the values of the input files, depending on its type:
 
-An `OperationalProfile` is always written to a .csv-file, as a vector is read as a
-`StrategicProfile`. Hence, only `StrategicProfile`s of `FixedProfile`s or
-`OperationalProfile`s are converted to arrays.
+- A `Dict` is converted entry by entry.
+- A `TimeProfile` is written as dictionary with the keys `type` and `values` (see
+  [`profile_to_dict`](@ref)) if it has at most two nested levels (see
+  [`profile_depth`](@ref)) and if none of its arrays is longer than
+  `misc[:profile_threshold]` (see [`max_length`](@ref)). Otherwise, it is written to a CSV
+  file through [`profile_to_csv`](@ref).
+- A `StrategicProfile` of `FixedProfile`s is written as array, independent of its length.
+- A `FixedProfile` is written as number.
+- Other values are returned unchanged.
 """
 function extract_values(dict::Dict, misc::Dict)
     # Extract values from the dictionary
@@ -302,12 +307,13 @@ function extract_values(dict::Dict, misc::Dict)
     return values
 end
 function extract_values(profile::TimeProfile, misc::Dict)
-    if isa(profile, OperationalProfile) || max_length(profile) > misc[:profile_threshold]
+    if profile_depth(profile) > 2 || max_length(profile) > misc[:profile_threshold]
         return profile_to_csv(profile, misc)
-    else
-        # Only `StrategicProfile`s of `FixedProfile`s or `OperationalProfile`s remain
-        return [isa(p, FixedProfile) ? p.val : p.vals for p ∈ profile.vals]
     end
+    return profile_to_dict(profile)
+end
+function extract_values(profile::StrategicProfile{T,FixedProfile{T}}, ::Dict) where {T}
+    return [p.val for p ∈ profile.vals]
 end
 function extract_values(profile::FixedProfile, ::Dict)
     return profile.val
@@ -317,22 +323,75 @@ function extract_values(val::Any, ::Dict)
 end
 
 """
-    max_length(::TimeProfile)
-    max_length(profile::OperationalProfile)
-    max_length(profile::StrategicProfile{T, FixedProfile{T}}) where {T}
-    max_length(profile::StrategicProfile{T, OperationalProfile{T}}) where {T}
     max_length(::FixedProfile)
+    max_length(profile::Union{OperationalProfile,PartitionProfile})
+    max_length(profile::Union{StrategicProfile,RepresentativeProfile,ScenarioProfile})
+    max_length(profile::StrategicStochasticProfile)
 
-Return the total length of the profile within `profile`.
+Returns the length of the longest array of `profile` at any of its levels, *e.g.*, the
+number of strategic periods, branches, representative periods, or scenarios, or the length
+of an operational or partition profile. A `FixedProfile` has the length 1.
 """
-max_length(::TimeProfile) = typemax(Int64)
-max_length(profile::OperationalProfile) = length(profile.vals)
 max_length(::FixedProfile) = 1
-function max_length(profile::StrategicProfile{T,FixedProfile{T}}) where {T}
-    return maximum(max_length(val) for val ∈ profile.vals)
+max_length(profile::Union{OperationalProfile,PartitionProfile}) = length(profile.vals)
+function max_length(profile::Union{StrategicProfile,RepresentativeProfile,ScenarioProfile})
+    return max(length(profile.vals), maximum(max_length, profile.vals))
 end
-function max_length(profile::StrategicProfile{T,OperationalProfile{T}}) where {T}
-    return maximum(max_length(val) for val ∈ profile.vals)
+function max_length(profile::StrategicStochasticProfile)
+    return max(
+        length(profile.vals),
+        maximum(length, profile.vals),
+        maximum(max_length(p) for branches ∈ profile.vals for p ∈ branches),
+    )
+end
+
+"""
+    profile_depth(::FixedProfile)
+    profile_depth(::Union{OperationalProfile,PartitionProfile})
+    profile_depth(profile::Union{StrategicProfile,RepresentativeProfile,ScenarioProfile})
+    profile_depth(profile::StrategicStochasticProfile)
+
+Returns the number of nested profile levels of `profile`, *e.g.*, 2 for a `StrategicProfile`
+of `OperationalProfile`s. A `FixedProfile` does not count as level.
+"""
+profile_depth(::FixedProfile) = 0
+profile_depth(::Union{OperationalProfile,PartitionProfile}) = 1
+function profile_depth(
+    profile::Union{StrategicProfile,RepresentativeProfile,ScenarioProfile},
+)
+    return 1 + maximum(profile_depth, profile.vals)
+end
+function profile_depth(profile::StrategicStochasticProfile)
+    return 1 + maximum(profile_depth(p) for branches ∈ profile.vals for p ∈ branches)
+end
+
+"""
+    profile_to_dict(profile::FixedProfile)
+    profile_to_dict(profile::T) where {T<:Union{OperationalProfile,PartitionProfile}}
+    profile_to_dict(profile::T) where {T<:Union{StrategicProfile,RepresentativeProfile,ScenarioProfile}}
+    profile_to_dict(profile::StrategicStochasticProfile)
+
+Converts `profile` into the dictionary with the keys `type` and `values` read by
+[`time_profile`](@ref). The entries of nested profiles are numbers for `FixedProfile`s and
+dictionaries otherwise.
+"""
+profile_to_dict(profile::FixedProfile) = profile.val
+function profile_to_dict(profile::T) where {T<:Union{OperationalProfile,PartitionProfile}}
+    return OrderedDict("type" => _profile_type(T), "values" => profile.vals)
+end
+function profile_to_dict(
+    profile::T,
+) where {T<:Union{StrategicProfile,RepresentativeProfile,ScenarioProfile}}
+    return OrderedDict(
+        "type" => _profile_type(T),
+        "values" => profile_to_dict.(profile.vals),
+    )
+end
+function profile_to_dict(profile::StrategicStochasticProfile)
+    return OrderedDict(
+        "type" => "strategic_stochastic",
+        "values" => [profile_to_dict.(branches) for branches ∈ profile.vals],
+    )
 end
 
 """

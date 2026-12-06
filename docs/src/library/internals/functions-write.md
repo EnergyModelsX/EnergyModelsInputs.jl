@@ -78,11 +78,13 @@ add_anchor!
 
 ## [Write `TimeProfile` functions](@id lib-int-fun-write-prof)
 
-The following functions are used to create the time profile CSV files.
+The following functions are used to write the time profiles to the input files or to CSV files.
 
 ```@docs
 extract_values
 max_length
+profile_depth
+profile_to_dict
 profile_to_csv
 profile_to_df
 ```

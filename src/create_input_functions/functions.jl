@@ -30,17 +30,12 @@ Creates input files for the given `case` and `modeltype` in the specified `folde
 
 ## Keyword arguments
 - `casename::String = "case_base"` - The name of the case file to be created.
-- `profile_threshold::Int64 = 10` - The threshold for creating CSV files for
-  TimeProfiles. If the length of a TimeProfile exceeds this threshold, it will be written to
-  a CSV file. This is the maximum length of the given time profile, that is an
-
-  ```julia
-  StrategicProfile([OperationalProfile(ones(10)), OperationalProfile(zeros(10))])
-  ```
-
-  has a length of 10. This approach is only working for a combination of `StrategicProfile`
-  with either `FixedProfile` or `OperationalProfile`. All other profiles, including a plain
-  `OperationalProfile`, are always written to a CSV file.
+- `profile_threshold::Int64 = 10` - The threshold for creating CSV files for TimeProfiles. A
+  profile with at most two nested levels is written as dictionary with the keys `type` and
+  `values` if none of its arrays is longer than the threshold, that is, the number of
+  strategic periods, branches, representative periods, and scenarios, and the length of
+  operational and partition profiles. Otherwise, it is written to a CSV file. A
+  `StrategicProfile` of `FixedProfile`s is always written as array.
 - `default_map::OrderedDict = OrderedDict()` - A map of default values with anchors to be
   used in the case file. The keys are dictionaries with the keys `"id"`, `"anchor"`, and
   `"element"`. The values are lists of elements that should use the default values.

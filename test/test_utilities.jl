@@ -859,20 +859,6 @@ end
 end
 
 @testset "Write utilities" begin
-    # Short strategic profiles of operational profiles are written inline
-    misc = Dict(:profile_threshold => 3, :nested_field => ["capacity"])
-    prof = StrategicProfile([OperationalProfile([1, 2]), OperationalProfile([3, 4])])
-    vals = EMInp.extract_values(prof, misc)
-    @test vals == [[1, 2], [3, 4]]
-    ts = TwoLevel(2, 1, SimpleTimes(2, 1))
-
-    # Strategic profiles of fixed profiles are written inline
-    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
-    @test EMInp.extract_values(StrategicProfile([1, 2]), misc) == [1, 2]
-
-    # Short operational profiles are written to a CSV file, as a vector is read as
-    # strategic profile
-    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
     dir_ts = mktempdir()
     misc = Dict(
         :profile_threshold => 3,
@@ -880,15 +866,120 @@ end
         :time_series_folder => dir_ts,
         :default_metadata => ["#metadata"],
     )
-    prof = OperationalProfile([1, 2])
+
+    # Strategic profiles of fixed profiles are written inline independent of their length
+    # - EMInp.extract_values(profile::StrategicProfile{T,FixedProfile{T}}, ::Dict) where {T}
+    @test EMInp.extract_values(StrategicProfile([1, 2, 3, 4]), misc) == [1, 2, 3, 4]
+
+    # Profiles with at most two levels and arrays up to the threshold are written as
+    # dictionaries, which are read as the same profile
+    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
+    # - EMInp.profile_to_dict(profile::T) where {T<:Union{OperationalProfile,PartitionProfile}}
+    # - EMInp.profile_to_dict(profile::T) where {T<:Union{StrategicProfile,RepresentativeProfile,ScenarioProfile}}
+    # - EMInp.profile_to_dict(profile::StrategicStochasticProfile)
+    op_dict(vals) = OrderedDict("type" => "operational", "values" => vals)
+    prof_cases = [
+        (
+            "Operational",
+            OperationalProfile([1, 2]),
+            op_dict([1, 2]),
+            SimpleTimes(2, 1),
+        ),
+        (
+            "Scenario",
+            ScenarioProfile([1, 2]),
+            OrderedDict("type" => "scenario", "values" => [1, 2]),
+            OperationalScenarios(2, SimpleTimes(2, 1)),
+        ),
+        (
+            "Strategic of operational",
+            StrategicProfile([OperationalProfile([1, 2]), OperationalProfile([3, 4])]),
+            OrderedDict("type" => "strategic", "values" => [op_dict([1, 2]), op_dict([3, 4])]),
+            TwoLevel(2, 1, SimpleTimes(2, 1)),
+        ),
+        (
+            "Strategic of representative",
+            StrategicProfile([RepresentativeProfile([1, 2]), FixedProfile(3)]),
+            OrderedDict(
+                "type" => "strategic",
+                "values" => [OrderedDict("type" => "representative", "values" => [1, 2]), 3],
+            ),
+            TwoLevel(2, 1, RepresentativePeriods(2, 8760, SimpleTimes(2, 1))),
+        ),
+        (
+            "Representative of operational",
+            RepresentativeProfile([OperationalProfile([1, 2]), OperationalProfile([3, 4])]),
+            OrderedDict(
+                "type" => "representative",
+                "values" => [op_dict([1, 2]), op_dict([3, 4])],
+            ),
+            RepresentativePeriods(2, 8760, SimpleTimes(2, 1)),
+        ),
+        (
+            "Strategic stochastic",
+            StrategicStochasticProfile([
+                [OperationalProfile([1, 2])],
+                [OperationalProfile([3, 4]), OperationalProfile([5, 6])],
+            ]),
+            OrderedDict(
+                "type" => "strategic_stochastic",
+                "values" => [[op_dict([1, 2])], [op_dict([3, 4]), op_dict([5, 6])]],
+            ),
+            TwoLevelTree(1, [2], SimpleTimes(2, 1)),
+        ),
+    ]
+    @testset "Dictionary - $(name)" for (name, prof, exp_dict, ts) ∈ prof_cases
+        vals = EMInp.extract_values(prof, misc)
+        @test vals == exp_dict
+        @test all(time_profile(vals, ts, "")[t] == prof[t] for t ∈ ts)
+    end
+    prof = PartitionProfile([1, 3])
+    exp_dict = OrderedDict("type" => "partition", "values" => [1, 3])
+    @test EMInp.extract_values(prof, misc) == exp_dict
+
+    # Profiles with more than two levels are written to a CSV file, even if they are short
+    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
+    # - EMInp.profile_depth(profile::Union{StrategicProfile,RepresentativeProfile,ScenarioProfile})
+    ts = TwoLevel(2, 1, RepresentativePeriods(2, 8760, SimpleTimes(2, 1)))
+    prof = StrategicProfile([
+        RepresentativeProfile([OperationalProfile([1, 2]), FixedProfile(3)]),
+        FixedProfile(4),
+    ])
     path = EMInp.extract_values(prof, misc)
     @test path == joinpath(dir_ts, "src_capacity.csv")
-    prof_read = time_profile(path, ts, "")
-    @test isa(prof_read, OperationalProfile)
-    @test all(prof_read[t] == prof[t] for t ∈ ts)
+    @test all(time_profile(path, ts, "")[t] == prof[t] for t ∈ ts)
+
+    # Profiles with an array longer than the threshold on any level are written to CSV
+    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
+    # - EMInp.max_length(profile::Union{OperationalProfile,PartitionProfile})
+    # - EMInp.max_length(profile::Union{StrategicProfile,RepresentativeProfile,ScenarioProfile})
+    prof_cases = [
+        ("Operational", OperationalProfile([1, 2, 3, 4]), SimpleTimes(4, 1)),
+        (
+            "Strategic",
+            StrategicProfile([
+                OperationalProfile([1, 2]),
+                FixedProfile(3),
+                FixedProfile(4),
+                FixedProfile(5),
+            ]),
+            TwoLevel(4, 1, SimpleTimes(2, 1)),
+        ),
+        (
+            "Representative",
+            StrategicProfile([RepresentativeProfile([1, 2, 3, 4]), FixedProfile(5)]),
+            TwoLevel(2, 1, RepresentativePeriods(4, 8760, SimpleTimes(2, 1))),
+        ),
+    ]
+    @testset "CSV file - $(name)" for (name, prof, ts) ∈ prof_cases
+        path = EMInp.extract_values(prof, misc)
+        @test path == joinpath(dir_ts, "src_capacity.csv")
+        @test all(time_profile(path, ts, "")[t] == prof[t] for t ∈ ts)
+    end
 
     # Profiles are written to a CSV file independent of the threshold
     # - EMInp.profile_to_csv(profile::TimeProfile, misc::Dict)
+    ts = TwoLevel(2, 1, SimpleTimes(2, 1))
     misc[:nested_field] = ["snk", "capacity"]
     prof = StrategicProfile([4, 5])
     path = EMInp.profile_to_csv(prof, misc)

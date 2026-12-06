@@ -27,16 +27,17 @@
 * A subtype of `Availability`, `Source`, `NetworkNode`, or `Storage` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
 * Added the constructor `CaseData(𝒯, 𝒫, modeltype; data_path, case, storyline)` with an empty case description, so that tests of extensions can create the case data for, *e.g.*, `create_single_node`.
 * Added the method `get_stor_params(capacity, node_data, dir_data, 𝒯, storyline)`, which reads the storage parameter type from the field `<capacity>_parameters_type`, so that readers of storage nodes in extensions require a single call per capacity.
-* Profiles of all types can be given inline as a dictionary with the keys `type` (*e.g.*, `partition` or `strategic`) and `values`, nested following the levels of the time structure, and are read like a CSV file.
+* Profiles of all types can be given inline as a nested dictionary with the keys `type` and `values`, read like a CSV file; `create_input_files` writes short profiles with at most two levels in this form.
 
 ### Bug fixes
 
 * Fixed the creation of areas without `techs`.
 * Fixed the resources of the availability node of an area that a transmission corridor names by its id.
 * Fixed the creation of areas whose id ends in a multibyte character.
-* Fixed the merge keys and the missing initial capacities of investment data in input files written by `create_input_files` with `YAML` 0.4.18 or later, so that the upper bound of the compat of `YAML` is removed.
-* Fixed the storage parameter types written by `create_input_files`, which included the module name if the type was not available in `Main`, so that the input files could not be read.
-* Fixed the writing of an `OperationalProfile` by `create_input_files`, which was written as a vector up to `profile_threshold` and hence read as a `StrategicProfile`; it is now always written to a CSV file.
+* Fixed the input files written by `create_input_files`:
+  * Merge keys and missing initial capacities of investment data with `YAML` 0.4.18 or later; the upper bound of the compat of `YAML` is removed.
+  * Storage parameter types included the module name if the type was not available in `Main`, so the files could not be read.
+  * An `OperationalProfile` was written as a vector and hence read as a `StrategicProfile`.
 * Fixed the reading of an integer capture rate (`emissions_CO2_capture: 1`), which resulted in a `MethodError`.
 
 ### Documentation
