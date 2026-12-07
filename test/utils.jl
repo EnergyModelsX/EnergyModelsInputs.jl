@@ -229,6 +229,15 @@ struct TestStorage{T} <: Storage{T}
     level_init::Float64
     data::Vector{<:ExtensionData}
 end
+struct TestStorageDefault{T} <: Storage{T}
+    id::Any
+    charge::EMB.AbstractStorageParameters
+    level::EMB.UnionCapacity
+    stor_res::Resource
+    input::Dict{<:Resource,<:Real}
+    output::Dict{<:Resource,<:Real}
+    data::Vector{<:ExtensionData}
+end
 struct TestLink <: Link
     id::Any
     from::EMB.Node

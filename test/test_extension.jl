@@ -144,6 +144,15 @@ stor = TestStorage{CyclicStrategic}(
     0.25,
     ExtensionData[],
 )
+stor_def_ref = TestStorageDefault{CyclicStrategic}(
+    "stor_def",
+    StorCapOpexVar(FixedProfile(5), FixedProfile(1)),
+    StorCap(FixedProfile(20)),
+    heat,
+    Dict(heat => 1),
+    Dict(heat => 1),
+    ExtensionData[],
+)
 snk = RefSink(
     "snk",
     FixedProfile(4),
@@ -168,6 +177,7 @@ EMInp.EMISSIONSDATA_MAP["TestCaptureData"] = TestCaptureData
 EMInp.NODE_MAP["TestSource"] = TestSource
 EMInp.NODE_MAP["TestNetworkNode"] = TestNetworkNode
 EMInp.NODE_MAP["TestStorage"] = TestStorage
+EMInp.NODE_MAP["TestStorageDefault"] = TestStorageDefault
 EMInp.LINK_MAP["TestLink"] = TestLink
 EMInp.ELEMENT_MAP["TestElement"] = TestElement
 try
@@ -244,6 +254,31 @@ try
         @test typeof(stor_read) == typeof(stor)
         @test same_fields(stor_read, stor)
 
+        # Test that a storage type without its own method is created as its own type with
+        # the fields of a `RefStorage` and a warning
+        # - EMInp.create_single_node(node_type::Type{<:Storage}, id, node_data::Dict, case_data::AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
+        node_data = Dict(
+            "type" => "TestStorageDefault",
+            "storage_behavior" => "CyclicStrategic",
+            "charge_parameters_type" => "StorCapOpexVar",
+            "charge_capacity" => 5,
+            "charge_OPEX_variable" => 1,
+            "level_parameters_type" => "StorCap",
+            "level_capacity" => 20,
+            "resource_stored" => "Heat",
+            "input" => Dict("Heat" => 1),
+            "output" => Dict("Heat" => 1),
+        )
+        node_type = EMInp.map_type(EMInp.NODE_MAP, node_data, "type")
+        args = ("stor_def", node_data, case_data, BaseStoryline(), modeltype)
+        msg =
+            "No method of `create_single_node` is defined for the node type " *
+            "`TestStorageDefault`. The node `stor_def` is hence created with the " *
+            "fields of a `RefStorage`."
+        stor_def = @test_logs (:warn, msg) EMInp.create_single_node(node_type, args...)
+        @test isa(stor_def, TestStorageDefault{CyclicStrategic})
+        @test same_fields(stor_def, stor_def_ref)
+
         # Test that a new link is created through its own method
         # - EMInp.create_single_link(link_type::Type{TestLink}, from::EMB.Node, to::EMB.Node, link_data::Dict, case_data::EMInp.AbstractCaseData, storyline::AbstractStoryline, modeltype::EnergyModel)
         link_data = Dict(
@@ -312,6 +347,7 @@ finally
     delete!(EMInp.NODE_MAP, "TestSource")
     delete!(EMInp.NODE_MAP, "TestNetworkNode")
     delete!(EMInp.NODE_MAP, "TestStorage")
+    delete!(EMInp.NODE_MAP, "TestStorageDefault")
     delete!(EMInp.LINK_MAP, "TestLink")
     delete!(EMInp.ELEMENT_MAP, "TestElement")
 end

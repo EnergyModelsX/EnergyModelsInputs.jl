@@ -61,9 +61,10 @@ It is implemented for the default types of `EnergyModelsBase`, that is:
 - [`RefSink`](@extref EnergyModelsBase.RefSink).
 
 If you have created a new nodal description, it is necessary that you add a method to this
-function. A subtype of `Availability`, `Source`, `NetworkNode`, or `Sink` without its own
-method is created with the fields of the corresponding reference type (`GenAvailability`,
-`RefSource`, `RefNetworkNode`, or `RefSink`) and a warning, see [`_warn_type`](@ref).
+function. A subtype of `Availability`, `Source`, `NetworkNode`, `Storage`, or `Sink` without
+its own method is created with the fields of the corresponding reference type
+(`GenAvailability`, `RefSource`, `RefNetworkNode`, `RefStorage`, or `RefSink`) and a
+warning, see [`_warn_type`](@ref).
 """
 function create_single_node(
     node_type::Type{<:Availability},
@@ -147,7 +148,7 @@ function create_single_node(
     )
 end
 function create_single_node(
-    node_type::Type{RefStorage},
+    node_type::Type{<:Storage{T} where T},
     id,
     node_data::Dict,
     case_data::AbstractCaseData,
@@ -159,8 +160,11 @@ function create_single_node(
     𝒫 = get_products(case_data)
     dir_data = data_path(case_data)
 
+    # Warn if the node is created with the fields of a `RefStorage`
+    _warn_type(node_type, RefStorage, id)
+
     # Create the node
-    return RefStorage{map_type(STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")}(
+    return node_type{map_type(STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")}(
         id,
         get_stor_params("charge", node_data, dir_data, 𝒯, storyline),
         get_stor_params("level", node_data, dir_data, 𝒯, storyline),

@@ -23,7 +23,7 @@
 * Future values receive the elements given by the field `element`, so that new future value types can use all elements registered in `ELEMENT_MAP`.
 * Wrong or unsupported input (unregistered type strings, elements of future values other than nodes, areas without availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
 * Storylines are merged in memory, so that no temporary folders are created in the data folder, and `keep_tmp_files=true` only writes the merged files.
-* A subtype of `Availability`, `Source`, or `NetworkNode` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
+* A subtype of `Availability`, `Source`, `NetworkNode`, or `Storage` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
 * Added the constructor `CaseData(𝒯, 𝒫, modeltype; data_path, case, storyline)` with an empty case description, so that tests of extensions can create the case data for, *e.g.*, `create_single_node`.
 * Added the method `get_stor_params(capacity, node_data, dir_data, 𝒯, storyline)`, which reads the storage parameter type from the field `<capacity>_parameters_type`, so that readers of storage nodes in extensions require a single call per capacity.
 
