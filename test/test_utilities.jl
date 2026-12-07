@@ -683,3 +683,52 @@ end
     @test EMInp.case(case_data) == GeoBaseCase("case_geo")
     @test EMInp.storyline(case_data) == Storyline("story")
 end
+
+@testset "Emission data" begin
+    𝒯 = TwoLevel(2, 1, SimpleTimes(4, 1))
+    co2 = ResourceEmit("CO₂", 1.0)
+    power = ResourceCarrier("Power", 0.0)
+    𝒫 = [co2, power]
+    modeltype = OperationalModel(Dict(co2 => FixedProfile(10)), Dict(co2 => FixedProfile(0)), co2)
+    case_data = EMInp.CaseData(𝒯, 𝒫, modeltype)
+
+    # An integer capture rate is read as `Float64` for a capture type with process emissions
+    # - EMInp.create_emission_data(data_type::Type{<:CaptureData}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+    node_data = Dict("emissions_process" => Dict("CO₂" => 2), "emissions_CO2_capture" => 1)
+    data = EMInp.create_emission_data(
+        CaptureProcessEmissions,
+        RefNetworkNode,
+        node_data,
+        case_data,
+        modeltype,
+    )
+    @test isa(data, CaptureProcessEmissions)
+    @test co2_capture(data) == 1.0
+
+    # An integer capture rate is read as `Float64` for `CaptureEnergyEmissions` with
+    # process emissions
+    # - EMInp.create_emission_data(data_type::Type{CaptureEnergyEmissions}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+    data = EMInp.create_emission_data(
+        CaptureEnergyEmissions,
+        RefNetworkNode,
+        node_data,
+        case_data,
+        modeltype,
+    )
+    @test isa(data, CaptureEnergyEmissions)
+    @test co2_capture(data) == 1.0
+
+    # An integer capture rate is read as `Float64` for `CaptureEnergyEmissions` without
+    # process emissions
+    # - EMInp.create_emission_data(data_type::Type{CaptureEnergyEmissions}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+    node_data = Dict("emissions_CO2_capture" => 1)
+    data = EMInp.create_emission_data(
+        CaptureEnergyEmissions,
+        RefNetworkNode,
+        node_data,
+        case_data,
+        modeltype,
+    )
+    @test isa(data, CaptureEnergyEmissions)
+    @test co2_capture(data) == 1.0
+end
