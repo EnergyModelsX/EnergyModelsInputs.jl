@@ -65,6 +65,7 @@ It is not required to provide new methods to these functions.
 time_profile
 resource_dict
 match_resource
+match_node
 create_data
 get_stor_params
 data_path
