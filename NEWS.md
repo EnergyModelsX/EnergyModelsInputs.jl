@@ -4,30 +4,32 @@
 
 ### Breaking changes
 
-* Replaced the case descriptions `CaseDesc`, `FVCaseDesc`, `GeoCaseDesc`, and `FVGeoCaseDesc` by the composable `ElementCaseDesc`, a vector of element descriptions with one description per collection in the case file.
+* Replaced the case descriptions `CaseDesc`, `FVCaseDesc`, `GeoCaseDesc`, and `FVGeoCaseDesc` with the composable `ElementCaseDesc`, a vector of element descriptions with one description per collection in the case file.
 * Methods for `create_case` dispatching on the removed case descriptions must dispatch on `CaseData{ElementCaseDesc}` or be replaced by methods for `create_elements`.
-* Moved `ELEMENT_MAP` from the `EnergyModelsRecedingHorizon` extension to the base package, which maps the field `element` of future values to `AbstractElement` supertypes, and removed `ELEMENT_FUN_MAP` and the string `TransmissionMode`.
-* The functions `create_future_values` and `create_single_future_value` receive the vector of all element vectors instead of the nodes, and `create_stor_val_cuts` no longer receives the future value data.
-* Declared all mappings of type strings as `const`, so that they can still be extended, but no longer be reassigned.
-* Replaced the mapping `INVMODEFIELDS_MAP` of the `EnergyModelsInvestments` extension by the function `inv_mode_fields`, so that a new investment mode requires a method instead of an entry.
-* The functions `create_modeltype` and `create_resources` receive the loaded data of the files `global_data.yml` and `resources.yml` instead of the directory of the merged files.
-* Renamed the internal functions `merge_case!`, `merge_yaml!`, and `re_add_tags!` to `merge_case`, `merge_yaml`, and `re_add_tags`, as they work on texts instead of files, while `cp_input!` reads the files into a dictionary of texts.
 * A subtype of `Sink` without its own `create_single_node` method is created as its own type with the fields of a `RefSink` instead of as `RefSink`, still with a warning.
-* A CSV file with several values but without the column `op` or `part` and a missing CAPEX, maximum installed capacity, field of the investment mode, or lifetime of investment data result in an `ArgumentError` instead of a warning or a value of 0.
-* Removed the internal functions `get_CAPEX`, `get_max_inst`, `get_initial_cap`, and `get_lifetime` of the `EnergyModelsInvestments` extension, as `get_field` reads the fields directly and throws an `ArgumentError` for missing required fields.
-* Moved the extensions for `EnergyModelsCO2`, `EnergyModelsHeat`, `EnergyModelsHydrogen`, `EnergyModelsRecedingHorizon`, and `EnergyModelsRenewableProducers` into these packages as extension `EMInpExt`, accessed with `Base.get_extension(<Package>, :EMInpExt)`.
-* Removed arrays of arrays as profiles (`StrategicProfile`s of `OperationalProfile`s); they result in an `ArgumentError` and are given as a profile with the keys `type` and `values` or as a CSV file instead.
+* Moved and renamed functions:
+  * Moved `ELEMENT_MAP`, which maps the field `element` of future values to `AbstractElement` supertypes, from the `EnergyModelsRecedingHorizon` extension to the base package, and removed `ELEMENT_FUN_MAP` and the string `TransmissionMode`.
+  * Declared all mappings of type strings as `const`, so that they can still be extended but no longer reassigned.
+  * Replaced the mapping `INVMODEFIELDS_MAP` of the `EnergyModelsInvestments` extension with the function `inv_mode_fields`, so that a new investment mode requires a method instead of an entry.
+  * The functions `create_modeltype` and `create_resources` receive the loaded data of the files `global_data.yml` and `resources.yml` instead of the directory of the merged files.
+  * Renamed the internal functions `merge_case!`, `merge_yaml!`, and `re_add_tags!` to `merge_case`, `merge_yaml`, and `re_add_tags`, as they work on texts instead of files, while `cp_input!` reads the files into a dictionary of texts.
+* Exception handling:
+  * A CSV file with several values but without the column `op` or `part`, and a missing CAPEX, maximum installed capacity, field of the investment mode, or lifetime of investment data, result in an `ArgumentError` instead of a warning or a value of 0.
+  * Removed the internal functions `get_CAPEX`, `get_max_inst`, `get_initial_cap`, and `get_lifetime` of the `EnergyModelsInvestments` extension, as `get_field` reads the fields directly and throws an `ArgumentError` for missing required fields.
+* Removed functionality:
+  * Removed the extensions for `EnergyModelsCO2`, `EnergyModelsHeat`, `EnergyModelsHydrogen`, `EnergyModelsRecedingHorizon`, and `EnergyModelsRenewableProducers`.
+  * Removed arrays of arrays as profiles (`StrategicProfile`s of `OperationalProfile`s); they result in an `ArgumentError` and must be given as a profile with the keys `type` and `values` or as a CSV file instead.
 
 ### Enhancements
 
 * New collections in the case file are supported through a subtype of `AbstractElementDesc` registered in `ELEMENTDESC_MAP` without a new `create_case` method.
-* Future values receive the elements given by the field `element`, so that new future value types can use all elements registered in `ELEMENT_MAP`.
-* Wrong or unsupported input (unregistered type strings, areas without availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
-* Storylines are merged in memory, so that no temporary folders are created in the data folder, and `keep_tmp_files=true` only writes the merged files.
-* A subtype of `Availability`, `Source`, `NetworkNode`, or `Storage` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
 * Added the constructor `CaseData(𝒯, 𝒫, modeltype; data_path, case, storyline)` with an empty case description, so that tests of extensions can create the case data for, *e.g.*, `create_single_node`.
-* Added the method `get_stor_params(capacity, node_data, dir_data, 𝒯, storyline)`, which reads the storage parameter type from the field `<capacity>_parameters_type`, so that readers of storage nodes in extensions require a single call per capacity.
-* Profiles of all types can be given inline as a nested dictionary with the keys `type` and `values`, read like a CSV file; `create_input_files` writes short profiles with at most two levels in this form.
+* Storylines are merged in memory, so that no temporary folders are created in the data folder, and `keep_tmp_files=true` only writes the merged files.
+* Improved input handling:
+  * Wrong or unsupported input (unregistered type strings, areas without an availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
+  * A subtype of `Availability`, `Source`, `NetworkNode`, or `Storage` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
+  * Added the method `get_stor_params(capacity, node_data, dir_data, 𝒯, storyline)`, which reads the storage parameter type from the field `<capacity>_parameters_type`, so that readers of storage nodes in extensions require a single call per capacity.
+  * Profiles of all types can be given inline as a nested dictionary with the keys `type` and `values`, read like a CSV file; `create_input_files` writes short profiles with at most two levels in this form.
 
 ### Bug fixes
 
@@ -35,7 +37,7 @@
 * Fixed the resources of the availability node of an area that a transmission corridor names by its id.
 * Fixed the creation of areas whose id ends in a multibyte character.
 * Fixed the input files written by `create_input_files`:
-  * Merge keys and missing initial capacities of investment data with `YAML` 0.4.18 or later; the upper bound of the compat of `YAML` is removed.
+  * Merge keys and missing initial capacities of investment data with `YAML` 0.4.18 or later; the upper compat bound of `YAML` is removed.
   * Storage parameter types included the module name if the type was not available in `Main`, so the files could not be read.
   * An `OperationalProfile` was written as a vector and hence read as a `StrategicProfile`.
 * Fixed the reading of an integer capture rate (`emissions_CO2_capture: 1`), which resulted in a `MethodError`.
@@ -44,9 +46,8 @@
 
 * Added the how-to page *Add element collections*.
 * Split the page of the internal functions into pages for reading, element descriptions, and writing.
-* Documented `create_stor_val_cuts` and removed an empty section of the internal methods of the `EnergyModelsRecedingHorizon` extension.
 * Removed the field and library pages of the moved extensions, as their fields are documented in the respective packages.
-* Added sections on the packages with an extension, the creation and the tests of an extension to the page *Extend to work with other packages*, and a section on the moved extensions to the page *Update your model to the latest versions*.
+* Added sections on the packages with an extension and on the creation and testing of an extension to the page *Extend to work with other packages*, and a section on the moved extensions to the page *Update your model to the latest versions*.
 * Added the section *Profile dictionaries* to the page *File format* and a section on profiles to the page *Update your model to the latest versions*.
 
 ### Additional updates
