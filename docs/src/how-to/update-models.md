@@ -68,6 +68,24 @@ We changed the handling of wrong or incomplete input:
     If you use a subtype of `Sink` with other fields than a `RefSink`, you must add a method for the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node), as described in *[Add a function for your new type](@ref ext-gen-new_pkg-fun)*.
     If you rely on the methods for `Availability`, `Source`, `NetworkNode`, or `Storage` for a type with the fields of the reference type, you can add a method for the function [`_warn_type`](@ref EnergyModelsInputs._warn_type) returning `nothing` to suppress the warning.
 
+### [Profiles](@id how_to-update-08-prof)
+
+Profiles of all types can be given as dictionaries with the keys `type` and `values`, as described in *[Profile dictionaries](@ref man-format-dict)*.
+Arrays of arrays of numbers are no longer supported, as their meaning was limited to a `StrategicProfile` of `OperationalProfile`s.
+
+!!! warning "Required changes"
+    If you used an array of arrays of numbers as profile, you must replace it by a dictionary or a CSV file, *e.g.*,
+
+    ```yaml
+    capacity:
+      type: strategic
+      values:
+        - {type: operational, values: [1, 2]}
+        - {type: operational, values: [3, 4]}
+    ```
+
+    instead of `capacity: [[1, 2], [3, 4]]`.
+
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 
 ### [Extension data mapping](@id how_to-update-06-ext_data)
