@@ -109,10 +109,8 @@ placed first in the [`Case`](@extref EnergyModelsBase.Case). Element description
 same value are sorted by their key in `ELEMENTDESC_MAP`.
 
 The default method returns 100. The element descriptions of `EnergyModelsInputs` and its
-extensions use the values
-- 10 for [`NodeLinkDesc`](@ref) and `AreaTransDesc`, and
-- 30 for `FutureValueDesc`,
-resulting in the element order `[𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ, 𝒱]`.
+extensions use the value 10 for [`NodeLinkDesc`](@ref) and `AreaTransDesc`, resulting in
+the element order `[𝒩, ℒ, 𝒜, ℒᵗʳᵃⁿˢ]`.
 """
 element_order(::Type{<:AbstractElementDesc}) = 100
 element_order(::Type{NodeLinkDesc}) = 10
@@ -312,9 +310,11 @@ collections of the case file, *e.g.*, `"techs"` and `"links"`. They are sorted b
 The keys are as well used for identifying the sub-files of a case folder through their
 prefix. Hence, a key must not be a prefix of another key.
 
-If all extensions are loaded, the keys are given by
-* [`BaseCase`](@ref): "links", "techs", and "future_values".
-* [`GeoBaseCase`](@ref): "areas", "transmissions", and "future_values".
+If the extension of `EnergyModelsGeography` is loaded, the keys are given by
+* [`BaseCase`](@ref): "links" and "techs".
+* [`GeoBaseCase`](@ref): "areas" and "transmissions".
+
+Extensions of other packages can add keys.
 """
 function element_names(case::AbstractInputCase)
     keys_valid = [key for (key, desc_type) ∈ ELEMENTDESC_MAP if is_valid(desc_type, case)]
@@ -351,7 +351,7 @@ abstract type AbstractCaseData end
 
 Defines all the necessary data for running the case.
 
-# Fields
+## Fields
 - **`data_path::String`** is the absolute path to the main folder for the input data.
 - **`case::AbstractInputCase`** is the used case.
 - **`storyline::AbstractStoryline`** is the used `Storyline`.
@@ -362,9 +362,17 @@ Defines all the necessary data for running the case.
 - **`extra_case_data::Vector{AbstractExtraCaseData}`** can be used to define extra case
   data needed in other packages.
 
-!!! tip "Constructor"
+!!! tip "Constructors"
     The constructor `CaseData(casedata::CaseData, case_desc::AbstractCaseDesc)` returns a
     copy of `casedata` with the case description replaced by `case_desc`.
+
+    The constructor `CaseData(𝒯, 𝒫, modeltype; kwargs...)` returns case data for the time
+    structure `𝒯::TimeStructure`, the resources `𝒫::Vector{<:Resource}`, and the model type
+    `modeltype::EnergyModel` with an empty [`ElementCaseDesc`](@ref) and without extra case
+    data. It can be used for creating the argument `case_data` of, *e.g.*,
+    [`create_single_node`](@ref) in tests of extensions. The keyword arguments `data_path`
+    (default `""`), `case` (default `BaseCase("case")`), and `storyline` (default
+    `BaseStoryline()`) set the corresponding fields.
 """
 struct CaseData{T<:AbstractCaseDesc} <: AbstractCaseData
     data_path::String
@@ -386,6 +394,25 @@ function CaseData(casedata::CaseData, case_desc::AbstractCaseDesc)
         casedata.products,
         casedata.modeltype,
         casedata.extra_case_data,
+    )
+end
+function CaseData(
+    𝒯::TimeStructure,
+    𝒫::Vector{<:Resource},
+    modeltype::EnergyModel;
+    data_path::String="",
+    case::AbstractInputCase=BaseCase("case"),
+    storyline::AbstractStoryline=BaseStoryline(),
+)
+    return CaseData(
+        data_path,
+        case,
+        storyline,
+        ElementCaseDesc(AbstractElementDesc[]),
+        𝒯,
+        𝒫,
+        modeltype,
+        AbstractExtraCaseData[],
     )
 end
 

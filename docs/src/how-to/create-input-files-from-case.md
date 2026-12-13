@@ -17,9 +17,9 @@ create_input_files(case, model, folder)
     Other elements, *e.g.*, future values, are not written and result in a warning.
 
 Some optional keyword arguments can be adjusted.
-By default, the function writes `OperationalProfile`s to .csv-files if they have more than 10 elements.
-This also applies to the `OperationalProfile`s within a `StrategicProfile`, while other nested profiles are always written to .csv-files.
-This can be adjusted to, say, 20, as follows:
+By default, the function writes the `OperationalProfile`s within a `StrategicProfile` to .csv-files if they have more than 10 elements.
+A plain `OperationalProfile` and other nested profiles are always written to .csv-files.
+The threshold can be adjusted to, say, 20, as follows:
 
 ```julia
 create_input_files(case, model, folder; profile_threshold = 20)
@@ -117,7 +117,7 @@ end
 
 In addition, you **must** add the type mapping to the global dictionary `NODE_MAP`, *e.g.*, as  `EMInp.NODE_MAP["LimitedFlexibleInput"] = LimitedFlexibleInput`.
 
-For a full example in extending `EnergyModelsInputs` to your package, see one of the already implemented extensions of this package.
+For a full example in extending `EnergyModelsInputs` to your package, see the extensions `EMInpExt` of the packages listed in *[Packages with an extension](@ref ext-gen-pkgs)*.
 
 ## [Motivation for the functionality](@id how_to-create_inp_files-motivation)
 

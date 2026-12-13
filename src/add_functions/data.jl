@@ -106,7 +106,7 @@ function create_emission_data(
         Dict{ResourceEmit,TimeProfile}(
             resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯, dir_data),
         ),
-        node_data["emissions_CO2_capture"],
+        Float64(node_data["emissions_CO2_capture"]),
     )
 end
 """
@@ -132,10 +132,10 @@ function create_emission_data(
             Dict{ResourceEmit,TimeProfile}(
                 resource_dict(Dict(node_data["emissions_process"]), 𝒫, 𝒯, dir_data),
             ),
-            node_data["emissions_CO2_capture"],
+            Float64(node_data["emissions_CO2_capture"]),
         )
     else
-        return CaptureEnergyEmissions(node_data["emissions_CO2_capture"])
+        return CaptureEnergyEmissions(Float64(node_data["emissions_CO2_capture"]))
     end
 end
 

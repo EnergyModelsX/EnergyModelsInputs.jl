@@ -1,29 +1,6 @@
 using Logging
 
 """
-    DummyFutureValue <: EMRH.FutureValue
-
-Future value for testing the elements and couplings that a future value receives through
-`create_single_future_value`.
-"""
-struct DummyFutureValue <: EMRH.FutureValue
-    id::Any
-    elements::Vector
-end
-function EMRHExt.create_single_future_value(
-    fv_type::Type{DummyFutureValue},
-    id,
-    fv_data::Dict,
-    𝒳ᵛᵉᶜ::Vector{Vector},
-    case_data::EMInp.AbstractCaseData,
-    storyline::AbstractStoryline,
-    modeltype::EnergyModel,
-)
-    el_type, 𝒳 = EMRHExt.get_fv_elements(id, fv_data, 𝒳ᵛᵉᶜ)
-    return DummyFutureValue(id, 𝒳), [[get_future_value, EMInp.element_accessor(el_type)]]
-end
-EMRHExt.FUTURE_VALUE_MAP["DummyFutureValue"] = DummyFutureValue
-"""
     fetch_element(elements, id)
 
 Fetch the element with the given `id` from the `elements` array.
@@ -212,4 +189,63 @@ function get_defaults(case)
     areas = get_areas(case)
     default_regions = areas[2:3]
     return default_map, default_regions
+end
+
+# Test types for the interface used by extensions of other packages
+struct TestResource <: Resource
+    id::Any
+    co2_int::Float64
+    temperature::Float64
+end
+struct TestCaptureData <: CaptureData{Float64}
+    co2_capture::Float64
+end
+struct TestSource <: Source
+    id::Any
+    cap::TimeProfile
+    opex_var::TimeProfile
+    opex_fixed::TimeProfile
+    output::Dict{<:Resource,<:Real}
+    data::Vector{<:ExtensionData}
+end
+struct TestNetworkNode <: NetworkNode
+    id::Any
+    cap::TimeProfile
+    opex_var::TimeProfile
+    opex_fixed::TimeProfile
+    input::Dict{<:Resource,<:Real}
+    output::Dict{<:Resource,<:Real}
+    loss_factor::Float64
+    data::Vector{<:ExtensionData}
+end
+struct TestStorage{T} <: Storage{T}
+    id::Any
+    charge::EMB.AbstractStorageParameters
+    level::EMB.UnionCapacity
+    discharge::EMB.AbstractStorageParameters
+    stor_res::Resource
+    input::Dict{<:Resource,<:Real}
+    output::Dict{<:Resource,<:Real}
+    level_init::Float64
+    data::Vector{<:ExtensionData}
+end
+struct TestStorageDefault{T} <: Storage{T}
+    id::Any
+    charge::EMB.AbstractStorageParameters
+    level::EMB.UnionCapacity
+    stor_res::Resource
+    input::Dict{<:Resource,<:Real}
+    output::Dict{<:Resource,<:Real}
+    data::Vector{<:ExtensionData}
+end
+struct TestLink <: Link
+    id::Any
+    from::EMB.Node
+    to::EMB.Node
+    formulation::EMB.Formulation
+    loss::Float64
+end
+abstract type TestElement <: AbstractElement end
+struct TestElementA <: TestElement
+    id::Any
 end

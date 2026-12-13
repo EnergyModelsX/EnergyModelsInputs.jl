@@ -24,7 +24,7 @@ element_order(::Type{<:AbstractElementDesc})
 
 ## [Element functions](@id lib-int-fun-elem_desc-elem)
 
-The following functions must be extended when registering a new `AbstractElement` supertype in `ELEMENT_MAP`, see *[Future values of the new elements](@ref how_to-add_elem_coll-fv)*:
+The following functions must be extended when registering a new `AbstractElement` supertype in `ELEMENT_MAP`, see *[Reference the new elements](@ref how_to-add_elem_coll-ref)*:
 
 ```@docs
 element_type_map(::Type{<:EMB.Node})

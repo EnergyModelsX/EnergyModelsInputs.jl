@@ -593,6 +593,36 @@ end
     ts = TwoLevel(2, 1, SimpleTimes(2, 1))
     @test all(time_profile(vals, ts, "")[t] == prof[t] for t ∈ ts)
 
+    # Strategic profiles of fixed profiles are written inline
+    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
+    @test EMInp.extract_values(StrategicProfile([1, 2]), misc) == [1, 2]
+
+    # Short operational profiles are written to a CSV file, as a vector is read as
+    # strategic profile
+    # - EMInp.extract_values(profile::TimeProfile, misc::Dict)
+    dir_ts = mktempdir()
+    misc = Dict(
+        :profile_threshold => 3,
+        :nested_field => ["src", "capacity"],
+        :time_series_folder => dir_ts,
+        :default_metadata => ["#metadata"],
+    )
+    prof = OperationalProfile([1, 2])
+    path = EMInp.extract_values(prof, misc)
+    @test path == joinpath(dir_ts, "src_capacity.csv")
+    prof_read = time_profile(path, ts, "")
+    @test isa(prof_read, OperationalProfile)
+    @test all(prof_read[t] == prof[t] for t ∈ ts)
+
+    # Profiles are written to a CSV file independent of the threshold
+    # - EMInp.profile_to_csv(profile::TimeProfile, misc::Dict)
+    misc[:nested_field] = ["snk", "capacity"]
+    prof = StrategicProfile([4, 5])
+    path = EMInp.profile_to_csv(prof, misc)
+    @test path == joinpath(dir_ts, "snk_capacity.csv")
+    @test all(time_profile(path, ts, "")[t] == prof[t] for t ∈ ts)
+    rm(dir_ts; recursive=true)
+
     # Anchors are only added to top-level keys equal to the id
     yaml_string = "axb:\n  a.b: 1\na.b:\n  x: 2\n"
     default_map = OrderedDict(Dict("id" => "a.b", "anchor" => "default_ab") => [])
@@ -604,4 +634,101 @@ end
         "a:\n  \"<<\": \"*default_a\"\n  b: \"x\"\n\"<<\": \"*default_c\"\n",
     ) == "a:\n  <<: *default_a\n  b: \"x\"\n<<: *default_c\n"
     @test EMInp.unquote_merge_keys("a:\n  <<: *default_a\n") == "a:\n  <<: *default_a\n"
+
+    # Type strings of storage parameters are written without the module of the type
+    # - EMInp.input_map(node::Storage)
+    power = ResourceCarrier("Power", 0.0)
+    stor = RefStorage{CyclicStrategic}(
+        "stor",
+        StorCapOpexVar(FixedProfile(10), FixedProfile(1)),
+        StorCap(FixedProfile(100)),
+        power,
+        Dict(power => 1),
+        Dict(power => 1),
+    )
+    stor_map = EMInp.input_map(stor)
+    @test stor_map["charge_parameters_type"](stor) == :StorCapOpexVar
+    @test stor_map["level_parameters_type"](stor) == :StorCap
+end
+
+@testset "Case data" begin
+    # Case data for tests of extensions with the default values of the keyword arguments
+    # - EMInp.CaseData(𝒯::TimeStructure, 𝒫::Vector{<:Resource}, modeltype::EnergyModel; kwargs...)
+    𝒯 = TwoLevel(2, 1, SimpleTimes(4, 1))
+    co2 = ResourceEmit("CO₂", 1.0)
+    power = ResourceCarrier("Power", 0.0)
+    𝒫 = [co2, power]
+    modeltype = OperationalModel(Dict(co2 => FixedProfile(10)), Dict(co2 => FixedProfile(0)), co2)
+    case_data = EMInp.CaseData(𝒯, 𝒫, modeltype)
+    @test get_time_struct(case_data) == 𝒯
+    @test get_products(case_data) == 𝒫
+    @test EMInp.get_modeltype(case_data) == modeltype
+    @test data_path(case_data) == ""
+    @test EMInp.case(case_data) == BaseCase("case")
+    @test EMInp.storyline(case_data) == BaseStoryline()
+    @test isa(EMInp.case_desc(case_data), EMInp.ElementCaseDesc)
+    @test isempty(EMInp.get_element_desc(EMInp.case_desc(case_data)))
+    @test isempty(case_data.extra_case_data)
+
+    # Case data with the keyword arguments
+    case_data = EMInp.CaseData(
+        𝒯,
+        𝒫,
+        modeltype;
+        data_path="data",
+        case=GeoBaseCase("case_geo"),
+        storyline=Storyline("story"),
+    )
+    @test data_path(case_data) == "data"
+    @test EMInp.case(case_data) == GeoBaseCase("case_geo")
+    @test EMInp.storyline(case_data) == Storyline("story")
+end
+
+@testset "Emission data" begin
+    𝒯 = TwoLevel(2, 1, SimpleTimes(4, 1))
+    co2 = ResourceEmit("CO₂", 1.0)
+    power = ResourceCarrier("Power", 0.0)
+    𝒫 = [co2, power]
+    modeltype = OperationalModel(Dict(co2 => FixedProfile(10)), Dict(co2 => FixedProfile(0)), co2)
+    case_data = EMInp.CaseData(𝒯, 𝒫, modeltype)
+
+    # An integer capture rate is read as `Float64` for a capture type with process emissions
+    # - EMInp.create_emission_data(data_type::Type{<:CaptureData}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+    node_data = Dict("emissions_process" => Dict("CO₂" => 2), "emissions_CO2_capture" => 1)
+    data = EMInp.create_emission_data(
+        CaptureProcessEmissions,
+        RefNetworkNode,
+        node_data,
+        case_data,
+        modeltype,
+    )
+    @test isa(data, CaptureProcessEmissions)
+    @test co2_capture(data) == 1.0
+
+    # An integer capture rate is read as `Float64` for `CaptureEnergyEmissions` with
+    # process emissions
+    # - EMInp.create_emission_data(data_type::Type{CaptureEnergyEmissions}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+    data = EMInp.create_emission_data(
+        CaptureEnergyEmissions,
+        RefNetworkNode,
+        node_data,
+        case_data,
+        modeltype,
+    )
+    @test isa(data, CaptureEnergyEmissions)
+    @test co2_capture(data) == 1.0
+
+    # An integer capture rate is read as `Float64` for `CaptureEnergyEmissions` without
+    # process emissions
+    # - EMInp.create_emission_data(data_type::Type{CaptureEnergyEmissions}, element_type, node_data::Dict, case_data::AbstractCaseData, modeltype::EnergyModel)
+    node_data = Dict("emissions_CO2_capture" => 1)
+    data = EMInp.create_emission_data(
+        CaptureEnergyEmissions,
+        RefNetworkNode,
+        node_data,
+        case_data,
+        modeltype,
+    )
+    @test isa(data, CaptureEnergyEmissions)
+    @test co2_capture(data) == 1.0
 end

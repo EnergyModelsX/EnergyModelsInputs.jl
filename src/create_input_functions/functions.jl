@@ -39,7 +39,8 @@ Creates input files for the given `case` and `modeltype` in the specified `folde
   ```
 
   has a length of 10. This approach is only working for a combination of `StrategicProfile`
-  with either `FixedProfile` or `OperationalProfile`.
+  with either `FixedProfile` or `OperationalProfile`. All other profiles, including a plain
+  `OperationalProfile`, are always written to a CSV file.
 - `default_map::OrderedDict = OrderedDict()` - A map of default values with anchors to be
   used in the case file. The keys are dictionaries with the keys `"id"`, `"anchor"`, and
   `"element"`. The values are lists of elements that should use the default values.

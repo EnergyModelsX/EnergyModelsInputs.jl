@@ -18,7 +18,6 @@ The new collection is combined automatically with all other collections.
 | :--- | :--- | :--- | :--- |
 | [`NodeLinkDesc`](@ref EnergyModelsInputs.NodeLinkDesc) | `techs`, `links` | `Node`, `Link` | `EnergyModelsInputs` |
 | [`AreaTransDesc`](@ref EMGExt.AreaTransDesc) | `areas`, `transmissions` | `Node`, `Link`, `Area`, `Transmission` | `EnergyModelsGeography` extension |
-| [`FutureValueDesc`](@ref EMRHExt.FutureValueDesc) | `future_values` | `FutureValue` | `EnergyModelsRecedingHorizon` extension |
 
 The following sections use the example of a new element `Market` that is read from the collection `markets` and connected to a node.
 The functions `Market` and `get_markets` are assumed to be defined in your package as described in *[Create a new element](@extref EnergyModelsBase how_to-create_element)*.
@@ -125,16 +124,16 @@ The following functions have default methods and only require a new method if th
   The requirement is satisfied independently of the element description creating the nodes, *e.g.*, through `techs` or within `areas`.
   [`create_case`](@ref EnergyModelsInputs.create_case) throws an error if no element description creates a required type.
 - [`element_order`](@ref EnergyModelsInputs.element_order) returns the position of the elements within the [`Case`](@extref EnergyModelsBase.Case).
-  The default is 100, placing the elements after the nodes, links, areas, and transmission corridors (10) and the future values (30).
+  The default is 100, placing the elements after the nodes, links, areas, and transmission corridors (10).
 - [`is_valid`](@ref EnergyModelsInputs.is_valid) returns whether the collection can be used in a given input case.
   The default is `true`.
   An [`AreaTransDesc`](@ref EMGExt.AreaTransDesc) is, *e.g.*, only valid for an [`AbstractGeoInputCase`](@ref EnergyModelsInputs.AbstractGeoInputCase), while a [`NodeLinkDesc`](@ref EnergyModelsInputs.NodeLinkDesc) is invalid for it.
 
-## [Future values of the new elements](@id how_to-add_elem_coll-fv)
+## [Reference the new elements](@id how_to-add_elem_coll-ref)
 
-Future values select their elements through the field `element`, as described in the Section *[Future value types](@ref fields-emrh-fv)*.
-The value of the field is mapped to an `AbstractElement` supertype through the mapping `ELEMENT_MAP`.
-If future values should be able to use your new elements, you must
+Collections can refer to elements of a given supertype through a string, *e.g.*, `Node` or `Area`.
+The string is mapped to the supertype through the mapping `ELEMENT_MAP`.
+If other collections should be able to refer to your new elements, you must
 
 1. register the supertype in `ELEMENT_MAP` within the function `__init__` of your extension,
 2. add a method to the function [`element_accessor`](@ref EnergyModelsInputs.element_accessor) returning the function for extracting the elements from a `Case`, and
@@ -149,13 +148,5 @@ end
 EnergyModelsInputs.element_accessor(::Type{<:Market}) = get_markets
 ```
 
-Future values only receive the elements created before them.
-The function [`element_order`](@ref EnergyModelsInputs.element_order) must hence return a value lower than 30 for your element description:
-
-```julia
-EnergyModelsInputs.element_order(::Type{MarketDesc}) = 20
-```
-
-!!! note "Supported elements"
-    The future value types `TypeFutureValue` and `StorageValueCuts` of `EnergyModelsRecedingHorizon` only support nodes and throw an error for other elements.
-    New elements can hence only be used by new future value types with a method for the function [`create_single_future_value`](@ref EMRHExt.create_single_future_value).
+A collection only receives the elements created before it.
+The function [`element_order`](@ref EnergyModelsInputs.element_order) must hence return a lower value for your element description than for the element descriptions referring to it.

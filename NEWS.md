@@ -15,14 +15,17 @@
 * A subtype of `Sink` without its own `create_single_node` method is created as its own type with the fields of a `RefSink` instead of as `RefSink`, still with a warning.
 * A CSV file with several values but without the column `op` or `part` and a missing CAPEX, maximum installed capacity, field of the investment mode, or lifetime of investment data result in an `ArgumentError` instead of a warning or a value of 0.
 * Removed the internal functions `get_CAPEX`, `get_max_inst`, `get_initial_cap`, and `get_lifetime` of the `EnergyModelsInvestments` extension, as `get_field` reads the fields directly and throws an `ArgumentError` for missing required fields.
+* Moved the extensions for `EnergyModelsCO2`, `EnergyModelsHeat`, `EnergyModelsHydrogen`, `EnergyModelsRecedingHorizon`, and `EnergyModelsRenewableProducers` into these packages as extension `EMInpExt`, accessed with `Base.get_extension(<Package>, :EMInpExt)`.
 
 ### Enhancements
 
 * New collections in the case file are supported through a subtype of `AbstractElementDesc` registered in `ELEMENTDESC_MAP` without a new `create_case` method.
 * Future values receive the elements given by the field `element`, so that new future value types can use all elements registered in `ELEMENT_MAP`.
-* Wrong or unsupported input (unregistered type strings, elements of future values other than nodes, areas without availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
+* Wrong or unsupported input (unregistered type strings, areas without availability node) results in an `ArgumentError` naming the problem, and input that is ignored (several `Availability` nodes, elements not written to input files) in a warning.
 * Storylines are merged in memory, so that no temporary folders are created in the data folder, and `keep_tmp_files=true` only writes the merged files.
-* A subtype of `Availability`, `Source`, or `NetworkNode` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
+* A subtype of `Availability`, `Source`, `NetworkNode`, or `Storage` without its own `create_single_node` method results in a warning, as it is created with the fields of the reference type.
+* Added the constructor `CaseData(𝒯, 𝒫, modeltype; data_path, case, storyline)` with an empty case description, so that tests of extensions can create the case data for, *e.g.*, `create_single_node`.
+* Added the method `get_stor_params(capacity, node_data, dir_data, 𝒯, storyline)`, which reads the storage parameter type from the field `<capacity>_parameters_type`, so that readers of storage nodes in extensions require a single call per capacity.
 
 ### Bug fixes
 
@@ -30,12 +33,17 @@
 * Fixed the resources of the availability node of an area that a transmission corridor names by its id.
 * Fixed the creation of areas whose id ends in a multibyte character.
 * Fixed the merge keys and the missing initial capacities of investment data in input files written by `create_input_files` with `YAML` 0.4.18 or later, so that the upper bound of the compat of `YAML` is removed.
+* Fixed the storage parameter types written by `create_input_files`, which included the module name if the type was not available in `Main`, so that the input files could not be read.
+* Fixed the writing of an `OperationalProfile` by `create_input_files`, which was written as a vector up to `profile_threshold` and hence read as a `StrategicProfile`; it is now always written to a CSV file.
+* Fixed the reading of an integer capture rate (`emissions_CO2_capture: 1`), which resulted in a `MethodError`.
 
 ### Documentation
 
 * Added the how-to page *Add element collections*.
 * Split the page of the internal functions into pages for reading, element descriptions, and writing.
 * Documented `create_stor_val_cuts` and removed an empty section of the internal methods of the `EnergyModelsRecedingHorizon` extension.
+* Removed the field and library pages of the moved extensions, as their fields are documented in the respective packages.
+* Added sections on the packages with an extension, the creation and the tests of an extension to the page *Extend to work with other packages*, and a section on the moved extensions to the page *Update your model to the latest versions*.
 
 ### Additional updates
 

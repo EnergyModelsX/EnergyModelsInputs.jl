@@ -80,7 +80,7 @@ export BaseCase, GeoBaseCase
 
 export setup_case, setup_case_model
 export create_input_files
-export time_profile, resource_dict, match_resource, create_data, get_stor_params
+export time_profile, resource_dict, match_resource, match_node, create_data, get_stor_params
 export data_path
 
 export RefStoryline

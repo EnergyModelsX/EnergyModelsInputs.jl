@@ -278,14 +278,18 @@ function add_anchor!(
 end
 
 """
-    extract_values(val::Dict, misc::Dict)
-    extract_values(val::TimeProfile, misc::Dict)
-    extract_values(val::FixedProfile, misc::Dict)
-    extract_values(val::Any, misc::Dict)
+    extract_values(dict::Dict, misc::Dict)
+    extract_values(profile::TimeProfile, misc::Dict)
+    extract_values(profile::FixedProfile, ::Dict)
+    extract_values(val::Any, ::Dict)
 
-Convert all entries of `val` being of type `TimeProfile` to multidimensional arrays (or
+Convert all entries of `dict` being of type `TimeProfile` to multidimensional arrays (or
 written to .csv-files if `max_length(profile) > misc[:profile_threshold]`), other values
 are left as is.
+
+An `OperationalProfile` is always written to a .csv-file, as a vector is read as a
+`StrategicProfile`. Hence, only `StrategicProfile`s of `FixedProfile`s or
+`OperationalProfile`s are converted to arrays.
 """
 function extract_values(dict::Dict, misc::Dict)
     # Extract values from the dictionary
@@ -298,21 +302,11 @@ function extract_values(dict::Dict, misc::Dict)
     return values
 end
 function extract_values(profile::TimeProfile, misc::Dict)
-    if max_length(profile) > misc[:profile_threshold] # Write to .csv-file
-        time_series_folder = misc[:time_series_folder]
-        if !isdir(time_series_folder)
-            mkpath(time_series_folder)
-        end
-        filename = join(misc[:nested_field], "_") * ".csv"
-        misc[:output_file] = joinpath(time_series_folder, filename)
-        profile_to_csv(profile, misc[:output_file], misc[:default_metadata])
-        return joinpath(misc[:time_series_folder], filename)
+    if isa(profile, OperationalProfile) || max_length(profile) > misc[:profile_threshold]
+        return profile_to_csv(profile, misc)
     else
-        if eltype(profile.vals) <: TimeProfile
-            return [extract_values(p, misc) for p ∈ profile.vals]
-        else
-            return profile.vals
-        end
+        # Only `StrategicProfile`s of `FixedProfile`s or `OperationalProfile`s remain
+        return [isa(p, FixedProfile) ? p.val : p.vals for p ∈ profile.vals]
     end
 end
 function extract_values(profile::FixedProfile, ::Dict)
@@ -342,14 +336,16 @@ function max_length(profile::StrategicProfile{T,OperationalProfile{T}}) where {T
 end
 
 """
-    profile_to_csv(
-        profile::TimeProfile,
-        filename::String,
-        metadata::Vector{String},
-    )
+    profile_to_csv(profile::TimeProfile, filename::String, metadata::Vector{String})
+    profile_to_csv(profile::TimeProfile, misc::Dict)
 
 Converts a `TimeProfile` into a CSV file starting with `metadata` (being a `Vector` of
 `String`s where each component represents a line in the CSV file and should start with `#`).
+
+When `misc` is given, the file is written to the folder `misc[:time_series_folder]` with the
+metadata `misc[:default_metadata]` and a file name joining the entries of
+`misc[:nested_field]`. The method returns the path of the file, that is the value written to
+the input file. It is used by [`extract_values`](@ref).
 """
 function profile_to_csv(
     profile::TimeProfile,
@@ -364,13 +360,23 @@ function profile_to_csv(
     cols = intersect(desired_order, names(df))
 
     # Write the metadata and profile to a CSV file
-    @info "Writing $filename"
     open(filename, "w") do io
         for line ∈ metadata
             println(io, line)
         end
         CSV.write(io, df[:, cols]; append=true, header=true)
     end
+end
+function profile_to_csv(profile::TimeProfile, misc::Dict)
+    time_series_folder = misc[:time_series_folder]
+    if !isdir(time_series_folder)
+        mkpath(time_series_folder)
+    end
+    filename = join(misc[:nested_field], "_") * ".csv"
+    misc[:output_file] = joinpath(time_series_folder, filename)
+    @info "Writing $(misc[:output_file])"
+    profile_to_csv(profile, misc[:output_file], misc[:default_metadata])
+    return misc[:output_file]
 end
 
 """
@@ -449,8 +455,8 @@ end
     is_written(::Link)
 
 Returns whether an element is written to the input files by [`create_input_files`](@ref).
-[`create_input_files`](@ref) warns for elements that are not written, *e.g.*, future values
-or elements of new element descriptions.
+[`create_input_files`](@ref) warns for elements that are not written, *e.g.*, elements of
+new element descriptions.
 
 The default method returns `false`, while `Node`s and `Link`s are written.
 """

@@ -59,31 +59,41 @@ nodelink_desc() = EMInp.NodeLinkDesc(deepcopy(techs), deepcopy(links))
     desc_types(desc) = typeof.(EMInp.get_element_desc(desc))
 
     # Test the keys of the element descriptions
-    @test EMInp.element_names(BaseCase("case")) == ["links", "techs", "future_values"]
-    @test EMInp.element_names(GeoBaseCase("case")) ==
-          ["areas", "transmissions", "future_values"]
+    @test EMInp.element_names(BaseCase("case")) == ["links", "techs"]
+    @test EMInp.element_names(GeoBaseCase("case")) == ["areas", "transmissions"]
 
     # Test the case descriptions of the base case
     @test desc_types(EMInp.case_desc(casedata)) == [EMInp.NodeLinkDesc]
-    data = Dict("techs" => Dict(), "future_values" => Dict())
+    data = Dict("techs" => Dict(), "links" => Dict())
     desc = EMInp.create_casedesc(data, BaseCase("case"), BaseStoryline())
-    @test desc_types(desc) == [EMInp.NodeLinkDesc, EMRHExt.FutureValueDesc]
+    @test desc_types(desc) == [EMInp.NodeLinkDesc]
 
     # Test the case descriptions of the geography case
     data = Dict("techs" => Dict(), "areas" => Dict(), "transmissions" => Dict())
     desc = EMInp.create_casedesc(data, GeoBaseCase("case"), BaseStoryline())
     @test desc_types(desc) == [EMGExt.AreaTransDesc]
-    data["future_values"] = Dict()
-    desc = EMInp.create_casedesc(data, GeoBaseCase("case"), BaseStoryline())
-    @test desc_types(desc) == [EMGExt.AreaTransDesc, EMRHExt.FutureValueDesc]
+end
 
-    # Test that the element order of the geography case with future values is unchanged
-    data_EMRH = joinpath(pkgdir(EMInp), "test", "data", "EMRH")
-    𝒯ʳʰ = TwoLevel(1, 1, SimpleTimes(24, 1); op_per_strat=24)
-    case_rh, _ = setup_case(data_EMRH, RecHorOperationalModel, 𝒯ʳʰ, GeoBaseCase("case_geo"))
-    el_types = [EMB.Node, Link, EMG.Area, EMG.Transmission, EMRH.FutureValue]
-    @test length(get_elements_vec(case_rh)) == length(el_types)
-    @test all(isa(𝒳, Vector{<:T}) for (𝒳, T) ∈ zip(get_elements_vec(case_rh), el_types))
+@testset "Element supertypes" begin
+    # Test the registered element supertypes of nodes and links
+    # - EMInp.element_type_map(::Type{<:EMB.Node})
+    # - EMInp.element_type_map(::Type{<:Link})
+    # - EMInp.element_accessor(::Type{<:EMB.Node})
+    # - EMInp.element_accessor(::Type{<:Link})
+    @test EMInp.ELEMENT_MAP["Node"] == EMB.Node
+    @test EMInp.ELEMENT_MAP["Link"] == EMB.Link
+    @test EMInp.element_type_map(EMB.Node) == EMInp.NODE_MAP
+    @test EMInp.element_type_map(EMB.Link) == EMInp.LINK_MAP
+    @test EMInp.element_accessor(EMB.Node) == get_nodes
+    @test EMInp.element_accessor(EMB.Link) == get_links
+
+    # Test that areas are registered as elements, but not transmission modes
+    # - EMInp.element_type_map(::Type{<:Area})
+    # - EMInp.element_accessor(::Type{<:Area})
+    @test EMInp.ELEMENT_MAP["Area"] == Area
+    @test !haskey(EMInp.ELEMENT_MAP, "TransmissionMode")
+    @test EMInp.element_type_map(Area) == EMGExt.AREA_MAP
+    @test EMInp.element_accessor(Area) == get_areas
 end
 
 @testset "Node and link description" begin
@@ -94,37 +104,6 @@ end
     @test get_nodes(desc) == techs
     @test get_links(desc) == links
     @test get_nodes(EMInp.ElementCaseDesc(EMInp.AbstractElementDesc[])) == Dict()
-end
-
-@testset "Future value description" begin
-    # Create the case data of the receding horizon case
-    data_EMRH = joinpath(pkgdir(EMInp), "test", "data", "EMRH")
-    𝒯ʳʰ = TwoLevel(1, 1, SimpleTimes(24, 1); op_per_strat=24)
-    casedata_rh, _ = EMInp.create_casedata(
-        data_EMRH,
-        RecHorOperationalModel,
-        𝒯ʳʰ,
-        BaseStoryline(),
-        BaseCase("case_base"),
-    )
-    desc_rh = EMInp.case_desc(casedata_rh)
-
-    # Create the case with the future values first to test the requirements
-    descs = [
-        EMRHExt.FutureValueDesc(get_future_value(desc_rh)),
-        EMInp.NodeLinkDesc(get_nodes(desc_rh), get_links(desc_rh)),
-    ]
-    casedata_fv = EMInp.CaseData(casedata_rh, EMInp.ElementCaseDesc(descs))
-    case = EMInp.create_case(casedata_fv, EMInp.get_modeltype(casedata_rh))
-
-    # Test the elements and the couplings
-    𝒳_𝒳 = get_couplings(case)
-    @test isa(get_elements_vec(case)[3], Vector{<:EMRH.FutureValue})
-    @test length(get_future_value(case)) == length(get_future_value(desc_rh))
-    @test [get_nodes, get_links] ∈ 𝒳_𝒳
-    @test [get_future_value, get_nodes] ∈ 𝒳_𝒳
-    @test [get_future_value] ∈ 𝒳_𝒳
-    @test length(𝒳_𝒳) == 3
 end
 
 @testset "Area and transmission description" begin

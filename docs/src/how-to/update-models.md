@@ -6,6 +6,19 @@ This document is designed to provide users with information regarding how they h
 
 ## [Adjustments from 0.8.x](@id how_to-update-08)
 
+### [Moved extensions](@id how_to-update-08-ext)
+
+The extensions for `EnergyModelsCO2`, `EnergyModelsHeat`, `EnergyModelsHydrogen`, `EnergyModelsRecedingHorizon`, and `EnergyModelsRenewableProducers` moved from `EnergyModelsInputs` into these packages.
+Each package includes the extension `EMInpExt`, which is loaded if both the package and `EnergyModelsInputs` are loaded.
+The fields of the types are described in the documentation of the packages, see *[Packages with an extension](@ref ext-gen-pkgs)*.
+
+Your input files do not require any changes.
+
+!!! warning "Required changes"
+    1. You must use a version of the package that includes the extension `EMInpExt`.
+       Otherwise, the types of the package are not registered, and reading the input files results in an error.
+    2. If you accessed an extension directly, you must access it through the package, *e.g.*, `Base.get_extension(EnergyModelsRenewableProducers, :EMInpExt)` instead of `Base.get_extension(EnergyModelsInputs, :EMRPExt)`.
+
 ### [Case descriptions](@id how_to-update-08-case_desc)
 
 We replaced the case descriptions `CaseDesc`, `FVCaseDesc`, `GeoCaseDesc`, and `FVGeoCaseDesc` by the composable [`ElementCaseDesc`](@ref EnergyModelsInputs.ElementCaseDesc).
@@ -25,13 +38,12 @@ It maps the strings to the `AbstractElement` supertypes `Node`, `Link`, and `Are
 The mapping `ELEMENT_FUN_MAP` and the string `TransmissionMode` were removed.
 
 Your input files do not require any changes.
-Other values than `Node` in the field `element` result however in an `ArgumentError`, as `EnergyModelsRecedingHorizon` only supports future values of nodes.
 
 !!! warning "Required changes"
-    1. If you created methods for the function [`create_single_future_value`](@ref EMRHExt.create_single_future_value), you must replace the argument `𝒩::Vector{<:EMB.Node}` by the vector of all element vectors `𝒳ᵛᵉᶜ::Vector{Vector}`.
-       The elements given by the field `element` are extracted through the function [`get_fv_elements`](@ref EMRHExt.get_fv_elements).
-    2. If you called the function [`create_stor_val_cuts`](@ref EMRHExt.create_stor_val_cuts), you must remove the argument `fv_data`.
-    3. If you registered elements in `ELEMENT_MAP` or `ELEMENT_FUN_MAP`, you must register their supertype in `ELEMENT_MAP` and add methods to the functions [`element_accessor`](@ref EnergyModelsInputs.element_accessor) and [`element_type_map`](@ref EnergyModelsInputs.element_type_map), as described in *[Future values of the new elements](@ref how_to-add_elem_coll-fv)*.
+    1. If you created methods for the function `create_single_future_value`, you must replace the argument `𝒩::Vector{<:EMB.Node}` by the vector of all element vectors `𝒳ᵛᵉᶜ::Vector{Vector}`.
+       The function is located in the extension `EMInpExt` of `EnergyModelsRecedingHorizon`, see its *[documentation](https://energymodelsx.github.io/EnergyModelsRecedingHorizon.jl/stable/how-to/use_input_files/)*.
+    2. If you called the function `create_stor_val_cuts`, you must remove the argument `fv_data`.
+    3. If you registered elements in `ELEMENT_MAP` or `ELEMENT_FUN_MAP`, you must register their supertype in `ELEMENT_MAP` and add methods to the functions [`element_accessor`](@ref EnergyModelsInputs.element_accessor) and [`element_type_map`](@ref EnergyModelsInputs.element_type_map), as described in *[Reference the new elements](@ref how_to-add_elem_coll-ref)*.
 
 ### [Model types and resources](@id how_to-update-08-model)
 
@@ -47,14 +59,14 @@ Your input files do not require any changes.
 We changed the handling of wrong or incomplete input:
 
 * A subtype of `Sink` without its own method for the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node) is created as its own type with the fields of a `RefSink` instead of as `RefSink`, still with a warning.
-* A subtype of `Availability`, `Source`, or `NetworkNode` without its own method for the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node) results in a warning, as it is created with the fields of a `GenAvailability`, `RefSource`, or `RefNetworkNode`.
+* A subtype of `Availability`, `Source`, `NetworkNode`, or `Storage` without its own method for the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node) results in a warning, as it is created with the fields of a `GenAvailability`, `RefSource`, `RefNetworkNode`, or `RefStorage`.
 * A CSV file with several values for the operational periods, but neither the column `op` nor `part`, results in an error instead of using the first value with a warning.
 * A missing CAPEX, maximum installed capacity, field of the investment mode, or lifetime of investment data results in an error instead of a warning or a value of 0.
 
 !!! warning "Required changes"
     If your input files result in one of the new errors, you must add the missing column or field, as described in the *[Field reference](@ref fields-intro)*.
     If you use a subtype of `Sink` with other fields than a `RefSink`, you must add a method for the function [`create_single_node`](@ref EnergyModelsInputs.create_single_node), as described in *[Add a function for your new type](@ref ext-gen-new_pkg-fun)*.
-    If you rely on the methods for `Availability`, `Source`, or `NetworkNode` for a type with the fields of the reference type, you can add a method for the function [`_warn_type`](@ref EnergyModelsInputs._warn_type) returning `nothing` to suppress the warning.
+    If you rely on the methods for `Availability`, `Source`, `NetworkNode`, or `Storage` for a type with the fields of the reference type, you can add a method for the function [`_warn_type`](@ref EnergyModelsInputs._warn_type) returning `nothing` to suppress the warning.
 
 ## [Adjustments from 0.6.x](@id how_to-update-06)
 

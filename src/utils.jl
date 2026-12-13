@@ -269,8 +269,8 @@ element_accessor(::Type{<:Link}) = get_links
 
 Warns that the node `id` of the type `node_type` is created with the fields of the reference
 type `ref_type`, if `node_type` is not `ref_type`. It is called by the methods of
-[`create_single_node`](@ref) for the abstract types `Availability`, `Source`,
-`NetworkNode`, and `Sink`, as `node_type` has no dedicated method in this case.
+[`create_single_node`](@ref) for the abstract types `Availability`, `Source`, `NetworkNode`,
+`Storage`, and `Sink`, as `node_type` has no dedicated method in this case.
 
 A new method returning `nothing` suppresses the warning for a type that has the same fields
 as the reference type, *e.g.*, `GeoAvailability` in the `EnergyModelsGeography` extension.

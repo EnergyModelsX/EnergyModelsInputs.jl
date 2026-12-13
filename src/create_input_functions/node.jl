@@ -75,7 +75,7 @@ function input_map(node::Storage)
             x -> nameof(Base.unwrap_unionall(typeof(x)).parameters[1]),
     )
     if has_charge(node)
-        map["charge_parameters_type"] = x -> typeof(charge(x))
+        map["charge_parameters_type"] = x -> nameof(typeof(charge(x)))
         if EMB.has_charge_cap(node)
             map["charge_capacity"] = x -> capacity(charge(x))
         end
@@ -86,7 +86,7 @@ function input_map(node::Storage)
             map["charge_OPEX_fixed"] = x -> opex_fixed(charge(x))
         end
     end
-    map["level_parameters_type"] = x -> typeof(level(x))
+    map["level_parameters_type"] = x -> nameof(typeof(level(x)))
     map["level_capacity"] = x -> capacity(level(x))
     if EMB.has_level_OPEX_var(node)
         map["level_OPEX_variable"] = x -> opex_var(level(x))
@@ -95,7 +95,7 @@ function input_map(node::Storage)
         map["level_OPEX_fixed"] = x -> opex_fixed(level(x))
     end
     if has_discharge(node)
-        map["discharge_parameters_type"] = x -> typeof(discharge(x))
+        map["discharge_parameters_type"] = x -> nameof(typeof(discharge(x)))
         if EMB.has_discharge_cap(node)
             map["discharge_capacity"] = x -> capacity(discharge(x))
         end

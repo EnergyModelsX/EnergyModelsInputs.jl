@@ -61,9 +61,10 @@ It is implemented for the default types of `EnergyModelsBase`, that is:
 - [`RefSink`](@extref EnergyModelsBase.RefSink).
 
 If you have created a new nodal description, it is necessary that you add a method to this
-function. A subtype of `Availability`, `Source`, `NetworkNode`, or `Sink` without its own
-method is created with the fields of the corresponding reference type (`GenAvailability`,
-`RefSource`, `RefNetworkNode`, or `RefSink`) and a warning, see [`_warn_type`](@ref).
+function. A subtype of `Availability`, `Source`, `NetworkNode`, `Storage`, or `Sink` without
+its own method is created with the fields of the corresponding reference type
+(`GenAvailability`, `RefSource`, `RefNetworkNode`, `RefStorage`, or `RefSink`) and a
+warning, see [`_warn_type`](@ref).
 """
 function create_single_node(
     node_type::Type{<:Availability},
@@ -147,7 +148,7 @@ function create_single_node(
     )
 end
 function create_single_node(
-    node_type::Type{RefStorage},
+    node_type::Type{<:Storage{T} where T},
     id,
     node_data::Dict,
     case_data::AbstractCaseData,
@@ -159,25 +160,14 @@ function create_single_node(
     𝒫 = get_products(case_data)
     dir_data = data_path(case_data)
 
+    # Warn if the node is created with the fields of a `RefStorage`
+    _warn_type(node_type, RefStorage, id)
+
     # Create the node
-    return RefStorage{map_type(STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")}(
+    return node_type{map_type(STORAGEBEHAVIOR_MAP, node_data, "storage_behavior")}(
         id,
-        get_stor_params(
-            map_type(STORAGEPARAMETERS_MAP, node_data, "charge_parameters_type"),
-            "charge",
-            node_data,
-            dir_data,
-            𝒯,
-            storyline,
-        ),
-        get_stor_params(
-            map_type(STORAGEPARAMETERS_MAP, node_data, "level_parameters_type"),
-            "level",
-            node_data,
-            dir_data,
-            𝒯,
-            storyline,
-        ),
+        get_stor_params("charge", node_data, dir_data, 𝒯, storyline),
+        get_stor_params("level", node_data, dir_data, 𝒯, storyline),
         match_resource(node_data["resource_stored"], 𝒫),
         resource_dict(Dict(node_data["input"]), 𝒫),
         resource_dict(Dict(node_data["output"]), 𝒫),
@@ -214,6 +204,7 @@ function create_single_node(
 end
 
 """
+    get_stor_params(capacity::String, node_data::Dict, dir_data::String, 𝒯::TimeStructure, storyline::AbstractStoryline)
     get_stor_params(
         stor_params_type::Type{...},
         capacity::String,
@@ -225,6 +216,10 @@ end
 
 Returns a [`AbstractStorageParameters`](@extref EnergyModelsBase.AbstractStorageParameters)
 based on the provided `stor_params_type` and `capacity` string.
+
+Without `stor_params_type`, the type is read from the field `<capacity>_parameters_type` of
+`node_data` through `STORAGEPARAMETERS_MAP`, so that new storage parameter types only
+require a method with `stor_params_type`.
 
 # Arguments
 - `stor_params_type::Type{...}` is the specified storage parameter type.
@@ -243,6 +238,17 @@ It is implemented for the default types of `EnergyModelsBase`, that is:
 - [`StorCapOpexFixed`](@extref EnergyModelsBase.StorCapOpexFixed), and
 - [`StorOpexVar`](@extref EnergyModelsBase.StorOpexVar).
 """
+function get_stor_params(
+    capacity::String,
+    node_data::Dict,
+    dir_data::String,
+    𝒯::TimeStructure,
+    storyline::AbstractStoryline,
+)
+    stor_params_type =
+        map_type(STORAGEPARAMETERS_MAP, node_data, capacity * "_parameters_type")
+    return get_stor_params(stor_params_type, capacity, node_data, dir_data, 𝒯, storyline)
+end
 function get_stor_params(
     stor_params_type::Type{StorCapOpex},
     capacity::String,
