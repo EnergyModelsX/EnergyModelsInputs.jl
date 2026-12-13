@@ -46,7 +46,6 @@
 
 * Added the how-to page *Add element collections*.
 * Split the page of the internal functions into pages for reading, element descriptions, and writing.
-* Documented `create_stor_val_cuts` and removed an empty section of the internal methods of the `EnergyModelsRecedingHorizon` extension.
 * Removed the field and library pages of the moved extensions, as their fields are documented in the respective packages.
 * Added sections on the packages with an extension and on the creation and testing of an extension to the page *Extend to work with other packages*, and a section on the moved extensions to the page *Update your model to the latest versions*.
 * Added the section *Profile dictionaries* to the page *File format* and a section on profiles to the page *Update your model to the latest versions*.
